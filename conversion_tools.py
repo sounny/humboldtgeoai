@@ -211,8 +211,21 @@ def generate_leaflet_html(
 </head>
 <body>
     <div id="header">
-        <div>&#x1F9ED; {safe_title}</div>
-        <div style="font-size: 0.8rem; font-weight: normal; opacity: 0.8;">OpenArcGIS Standalone Map</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+                <rect x="2" y="2" width="60" height="60" rx="15" fill="#132347" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="2"/>
+                <circle cx="32" cy="32" r="20" fill="none" stroke="#94A3B8" stroke-opacity="0.35" stroke-width="2"/>
+                <g transform="rotate(32 32 32)">
+                    <polygon points="32,12 37.5,32 32,29.5" fill="#FB923C"/>
+                    <polygon points="32,12 26.5,32 32,29.5" fill="#EA580C"/>
+                    <polygon points="32,52 37.5,32 32,34.5" fill="#0284C7"/>
+                    <polygon points="32,52 26.5,32 32,34.5" fill="#7DD3FC"/>
+                </g>
+                <circle cx="32" cy="32" r="4" fill="#F8FAFC"/>
+            </svg>
+            <span>{safe_title}</span>
+        </div>
+        <div style="font-size: 0.8rem; font-weight: normal; opacity: 0.8;">Humboldt GeoAI Standalone Map</div>
     </div>
     <div id="map"></div>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

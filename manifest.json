@@ -4,6 +4,13 @@
   "short_name": "Humboldt",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0021A5",
-  "theme_color": "#0021A5"
+  "background_color": "#0B1324",
+  "theme_color": "#0B1324",
+  "icons": [
+    {
+      "src": "assets/humboldt-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

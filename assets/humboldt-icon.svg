@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Humboldt GeoAI emblem">
+  <defs>
+    <linearGradient id="hb-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1324"/>
+      <stop offset="55%" stop-color="#132347"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="hb-orbit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="hb-north" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#FB923C"/>
+    </linearGradient>
+    <linearGradient id="hb-south" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Squircle Chassis -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#hb-bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" fill="none" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1.5"/>
+
+  <!-- Geodesic Azimuth Ring & Subtle Graticule -->
+  <circle cx="32" cy="32" r="20.5" fill="none" stroke="#94A3B8" stroke-opacity="0.25" stroke-width="1.25"/>
+  <ellipse cx="32" cy="32" rx="10.5" ry="20.5" fill="none" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="1"/>
+  <line x1="11.5" y1="32" x2="52.5" y2="32" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="1"/>
+
+  <!-- Cardinal Ticks -->
+  <line x1="32" y1="8.5" x2="32" y2="13" stroke="#E2E8F0" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="32" y1="51" x2="32" y2="55.5" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="8.5" y1="32" x2="13" y2="32" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="51" y1="32" x2="55.5" y2="32" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Tilted Earth-Observation Orbital Arc -->
+  <ellipse cx="32" cy="32" rx="24.5" ry="9.5" transform="rotate(-32 32 32)" fill="none" stroke="url(#hb-orbit)" stroke-width="1.6"/>
+  <circle cx="51.2" cy="19.8" r="2.6" fill="#38BDF8"/>
+  <circle cx="51.2" cy="19.8" r="4.6" fill="#38BDF8" fill-opacity="0.22"/>
+
+  <!-- Autonomous Compass Rose Needle (NE Signal Orange / SW Sky Cyan) -->
+  <g transform="rotate(32 32 32)">
+    <polygon points="32,12 37.2,32 32,29.5" fill="url(#hb-north)"/>
+    <polygon points="32,12 26.8,32 32,29.5" fill="#F97316"/>
+    <polygon points="32,52 37.2,32 32,34.5" fill="url(#hb-south)"/>
+    <polygon points="32,52 26.8,32 32,34.5" fill="#7DD3FC"/>
+  </g>
+
+  <!-- Central Spatial Node -->
+  <circle cx="32" cy="32" r="4.2" fill="#F8FAFC"/>
+  <circle cx="32" cy="32" r="1.9" fill="#0F172A"/>
+</svg>
