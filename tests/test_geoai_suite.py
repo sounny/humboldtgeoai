@@ -1,0 +1,561 @@
+"""Comprehensive unit and regression tests for GeoAI Agents."""
+
+from __future__ import annotations
+
+import io
+import json
+import math
+import subprocess
+import sys
+import tomllib
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+import requests
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+import conversion_tools
+import dd2dms
+import distance
+import file_loaders
+import geocode
+import geodesy_tools
+import layer_store
+import llm_config
+import mcp_server
+import network_routing
+import osm_harvesting
+import raster_tools
+import spatial_stats
+import terrain_tools
+import tool_registry
+import validation
+import vector_tools
+
+
+# ---------------------------------------------------------------------------
+# 1. Validation, DD2DMS, Distance, File Loaders, Geocode
+# ---------------------------------------------------------------------------
+
+
+def test_validation_bounds_and_utm_clamping():
+    assert validation.is_valid_lat_lon(0.0, 0.0)
+    assert validation.is_valid_lat_lon(-90.0, 180.0)
+    assert not validation.is_valid_lat_lon(91.0, 0.0)
+    assert not validation.is_valid_lat_lon(0.0, 181.0)
+    assert not validation.is_valid_lat_lon(float("nan"), 0.0)
+
+    # Regression: lon=180 must clamp to Zone 60 (EPSG:32660), not invalid 32661
+    assert validation.detect_utm_epsg(10.0, 180.0) == 32660
+    assert validation.detect_utm_epsg(-10.0, 180.0) == 32760
+    assert validation.detect_utm_epsg(48.5234, 7.7381) == 32632
+
+    with pytest.raises(ValueError):
+        validation.detect_utm_epsg(95.0, 0.0)
+
+
+def test_dd2dms_negative_subdegree_hemisphere():
+    # Regression: -0.5 lat must be S (not N), -0.25 lon must be W (not E)
+    table = dd2dms.convert_dd_to_dms("-0.5, -0.25; 29.6516, -82.3248")
+    assert "0°30'00.00\" S" in table
+    assert "0°15'00.00\" W" in table
+    assert "29°39'05.76\" N" in table
+    assert "82°19'29.28\" W" in table
+
+
+def test_distance_haversine_known_pair():
+    # 1 degree along equator is ~111.195 km
+    out = distance.calculate_distance("0,0,0,1; 999,0,0,0")
+    assert "111.19" in out or "111.20" in out
+    assert "Skipped invalid inputs" in out
+
+
+def test_file_loaders_geojson_kml_csv():
+    gj = json.dumps(
+        {
+            "type": "FeatureCollection",
+            "features": [
+                {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.7381, 48.5234]}, "properties": {}}
+            ],
+        }
+    )
+    assert "48.5234" in file_loaders.load_geojson(gj)
+    assert "Error parsing GeoJSON" in file_loaders.load_geojson("{bad json")
+
+    # KML without namespace AND with KML 2.1 namespace (regression)
+    kml_no_ns = "<kml><Document><Placemark><Point><coordinates>7.7381,48.5234,0</coordinates></Point></Placemark></Document></kml>"
+    assert "48.5234" in file_loaders.load_kml(kml_no_ns)
+
+    kml_21 = '<kml xmlns="http://earth.google.com/kml/2.1"><Placemark><Point><coordinates>-82.3248,29.6516</coordinates></Point></Placemark></kml>'
+    assert "29.6516" in file_loaders.load_kml(kml_21)
+
+    csv_text = " name , lat , lon \nISU, 48.5234 , 7.7381 \nInvalid, 999, 0\n"
+    csv_out = file_loaders.load_csv(csv_text)
+    assert "48.5234" in csv_out
+    assert "999" not in csv_out
+
+
+def test_geocode_zero_coordinate_not_dropped(monkeypatch):
+    # Regression: Equator/Prime Meridian (0.0, 0.0) must not be treated as falsy ""
+    monkeypatch.setattr(geocode, "get_coordinates", lambda loc: ("Null Island", 0.0, 0.0))
+    table = geocode.geocode_locations("Null Island")
+    assert "0.000000" in table
+
+
+# ---------------------------------------------------------------------------
+# 2. Vector Tools
+# ---------------------------------------------------------------------------
+
+
+def test_vector_buffer_overlay_clip_dissolve_hull_tessellation():
+    pt = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.7381, 48.5234]}, "properties": {"name": "ISU"}}
+        ],
+    }
+    buf = json.loads(vector_tools.buffer_geometry(pt, 1000.0))
+    assert buf["type"] == "FeatureCollection"
+    assert buf["properties"]["utm_projection_used"] == "EPSG:32632"
+    assert buf["features"][0]["geometry"]["type"] == "Polygon"
+
+    sq_a = {"type": "Polygon", "coordinates": [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]]}
+    sq_b = {"type": "Polygon", "coordinates": [[[1, 1], [3, 1], [3, 3], [1, 3], [1, 1]]]}
+
+    inter = json.loads(vector_tools.spatial_overlay(sq_a, sq_b, "intersection"))
+    assert inter["properties"]["is_empty"] is False
+    assert len(inter["features"]) == 1
+
+    clipped = json.loads(vector_tools.clip_features(sq_a, sq_b))
+    assert clipped["properties"]["clipped_feature_count"] == 1
+
+    fc_dissolve = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": sq_a, "properties": {"grp": "A"}},
+            {"type": "Feature", "geometry": sq_b, "properties": {"grp": "A"}},
+        ],
+    }
+    dissolved = json.loads(vector_tools.dissolve_features(fc_dissolve, "grp"))
+    assert dissolved["properties"]["unique_groups"] == 1
+
+    hull = json.loads(vector_tools.convex_hull_and_bbox(fc_dissolve))
+    assert len(hull["features"]) == 3
+
+    tess = json.loads(vector_tools.generate_tessellation([7.65, 48.45, 7.80, 48.55], "hexagon", 5.0))
+    assert tess["properties"]["count"] > 0
+
+    # Guardrail against OOM tiny cell size over huge bbox
+    too_big = json.loads(vector_tools.generate_tessellation([-10, 40, 10, 55], "square", 0.1))
+    assert "error" in too_big
+
+
+def test_vector_spatial_join_nearest_shapely2_regression():
+    # Regression: Shapely 2.x STRtree.nearest returns an int index; previously matched 0!
+    targets = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.74, 48.52]}, "properties": {"id": "T1"}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.35, 48.85]}, "properties": {"id": "T2"}},
+        ],
+    }
+    joins = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.75, 48.53]}, "properties": {"city": "Strasbourg"}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [2.36, 48.86]}, "properties": {"city": "Paris"}},
+        ],
+    }
+    res = json.loads(vector_tools.spatial_join(targets, joins, predicate="nearest"))
+    assert res["properties"]["matched_count"] == 2
+    assert res["features"][0]["properties"]["join_city"] == "Strasbourg"
+    assert res["features"][1]["properties"]["join_city"] == "Paris"
+
+
+# ---------------------------------------------------------------------------
+# 3. Geodesy Tools
+# ---------------------------------------------------------------------------
+
+
+def test_geodesy_polygon_with_hole_area_regression():
+    # Outer 2x2 deg square at equator with 1x1 deg interior hole -> area must be ~3/4 of outer
+    outer_only = {
+        "type": "Polygon",
+        "coordinates": [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]],
+    }
+    with_hole = {
+        "type": "Polygon",
+        "coordinates": [
+            [[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]],
+            [[0.5, 0.5], [1.5, 0.5], [1.5, 1.5], [0.5, 1.5], [0.5, 0.5]],
+        ],
+    }
+    area_outer = json.loads(geodesy_tools.calculate_geodesic_geometry(outer_only))["results"][0]["area_sq_km"]
+    area_holed = json.loads(geodesy_tools.calculate_geodesic_geometry(with_hole))["results"][0]["area_sq_km"]
+    ratio = area_holed / area_outer
+    assert 0.74 < ratio < 0.76
+
+
+def test_geodesy_utm_reproject_and_azimuth():
+    utm = json.loads(geodesy_tools.detect_optimal_utm(48.5234, 7.7381))
+    assert utm["epsg"] == "EPSG:32632"
+
+    pt = {"type": "Point", "coordinates": [0.0, 0.0]}
+    reproj = json.loads(geodesy_tools.reproject_geometry(pt, "EPSG:4326", "EPSG:3857"))
+    assert reproj["coordinates"] == [0.0, 0.0]
+
+    az = json.loads(geodesy_tools.calculate_azimuth_bearing(0.0, 0.0, 0.0, 1.0))
+    assert math.isclose(az["compass_bearing_degrees"], 90.0, abs_tol=0.1)
+    assert 111.0 < az["distance_km"] < 112.0
+
+
+# ---------------------------------------------------------------------------
+# 4. Spatial Statistics
+# ---------------------------------------------------------------------------
+
+
+def test_spatial_stats_morans_ellipse_kde_dbscan():
+    # Clustered points with high values in east, low values in west
+    pts = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.0, 0.0]}, "properties": {"val": 10}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.01, 0.0]}, "properties": {"val": 11}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.0, 0.01]}, "properties": {"val": 12}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [5.0, 5.0]}, "properties": {"val": 90}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [5.01, 5.0]}, "properties": {"val": 92}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [5.0, 5.01]}, "properties": {"val": 91}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [10.0, 10.0]}, "properties": {"val": 50}},
+        ],
+    }
+
+    moran = json.loads(spatial_stats.spatial_autocorrelation_morans_i(pts, "val", distance_threshold_km=20.0))
+    assert moran["morans_i_index"] > 0.5
+
+    # Missing value_field must report an explicit error, not silent 1.0 values
+    missing = json.loads(spatial_stats.spatial_autocorrelation_morans_i(pts, "nonexistent_field"))
+    assert "error" in missing
+
+    ellipse = json.loads(spatial_stats.directional_distribution_ellipse(pts, 0.95))
+    assert len(ellipse["features"]) == 3
+    assert ellipse["features"][2]["properties"]["chi2_scale_factor"] > 2.0
+
+    # Collinear points must not crash KDE (regression vs SciPy gaussian_kde LinAlgError)
+    collinear = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.0, 0.0]}, "properties": {}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.1, 0.0]}, "properties": {}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.2, 0.0]}, "properties": {}},
+        ],
+    }
+    kde = json.loads(spatial_stats.kernel_density_estimation(collinear, bandwidth_km=5.0, grid_size=20))
+    assert kde["units"] == "points_per_sq_km"
+    assert kde["max_density"] > 0
+
+    dbscan = json.loads(spatial_stats.spatial_clustering_dbscan(pts, eps_km=5.0, min_samples=3))
+    assert dbscan["properties"]["clusters_found"] == 2
+    assert dbscan["properties"]["noise_points_count"] == 1
+
+
+# ---------------------------------------------------------------------------
+# 5. Terrain, Raster, Conversion & Security
+# ---------------------------------------------------------------------------
+
+
+def test_terrain_horn_slope_and_circular_aspect():
+    # Plane sloping uniformly down toward the East (higher on west, lower on east) -> Aspect = 90 deg
+    grid = [
+        [300, 200, 100],
+        [300, 200, 100],
+        [300, 200, 100],
+    ]
+    res = json.loads(terrain_tools.calculate_slope_aspect_hillshade(grid, cell_size_meters=100.0))
+    assert math.isclose(res["slope_degrees"]["mean"], 45.0, abs_tol=0.1)
+    assert math.isclose(res["aspect_summary"]["circular_mean_azimuth"], 90.0, abs_tol=0.1)
+
+    bad = json.loads(terrain_tools.calculate_slope_aspect_hillshade(grid, cell_size_meters=0.0))
+    assert "error" in bad
+
+
+def test_spectral_indices_band_math():
+    red = [[0.1, 0.2], [0.1, 0.4]]
+    nir = [[0.7, 0.6], [0.8, 0.4]]
+    ndvi = json.loads(raster_tools.calculate_spectral_indices(red, nir, index_type="ndvi"))
+    assert ndvi["index"] == "NDVI"
+    assert ndvi["statistics"]["max"] > 0.7
+
+    mismatch = json.loads(raster_tools.calculate_spectral_indices([[0.1]], nir, index_type="ndvi"))
+    assert "error" in mismatch
+
+
+def test_conversion_kml_escaping_and_leaflet_xss_safety():
+    evil = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [7.7381, 48.5234]},
+                "properties": {"name": "A & B <script>alert(1)</script>"},
+            }
+        ],
+    }
+    kml_out = conversion_tools.convert_spatial_format(evil, "kml")
+    # Must parse as strictly valid XML without syntax error
+    ET.fromstring(kml_out)
+
+    html_out = conversion_tools.generate_leaflet_html(evil, title="<script>bad()</script>")
+    assert "<title>&lt;script&gt;bad()&lt;/script&gt;</title>" in html_out
+    assert "</script>alert" not in html_out
+    assert "function escapeHtml" in html_out
+    assert "cartocdn.com" not in html_out
+    assert "cartocdn.com" not in (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+    assert "CartoDB" not in (REPO_ROOT / "webchat.py").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# 6. Zero Mock/Synthetic Fallback Verification on Network Failure
+# ---------------------------------------------------------------------------
+
+
+def test_zero_synthetic_fallbacks_on_network_failure(monkeypatch):
+    def _fail(*args, **kwargs):
+        raise requests.ConnectionError("Simulated network outage")
+
+    monkeypatch.setattr(requests, "get", _fail)
+    monkeypatch.setattr(requests, "post", _fail)
+
+    elev = json.loads(terrain_tools.elevation_transect_profile([[48.5, 7.7], [48.6, 7.8]]))
+    assert "error" in elev and "profile" not in elev
+
+    route = json.loads(network_routing.calculate_route(48.52, 7.73, 48.58, 7.75))
+    assert "error" in route and "features" not in route
+
+    osm = json.loads(osm_harvesting.query_osm_features("hospital", lat=48.52, lon=7.73))
+    assert "error" in osm and "features" not in osm
+
+    climate = json.loads(osm_harvesting.query_climate_weather_grid(48.52, 7.73))
+    assert "error" in climate and "summary" not in climate
+
+    stac = json.loads(raster_tools.search_stac_imagery([7.65, 48.45, 7.85, 48.65]))
+    assert "error" in stac and "results" not in stac
+
+
+def test_osm_tag_injection_rejected():
+    res = json.loads(osm_harvesting.query_osm_features('hospital"];node["x"="y', lat=48.5, lon=7.7))
+    assert "error" in res
+
+
+# ---------------------------------------------------------------------------
+# 7. Tool Registry & CLI Integration
+# ---------------------------------------------------------------------------
+
+
+def test_registry_has_all_37_tools_and_modern_schemas():
+    reg = tool_registry.create_registry()
+    names = reg.list_tool_names()
+    assert len(names) == 37
+    tools_schema = reg.openai_tools()
+    assert len(tools_schema) == 37
+    assert all(t["type"] == "function" and "name" in t["function"] for t in tools_schema)
+
+
+def test_layer_store_chaining_persistence_and_export(tmp_path):
+    store = layer_store.LayerStore(workspace_dir=str(tmp_path))
+    layer_store.set_default_store(store)
+    reg = tool_registry.create_registry()
+
+    pt = json.dumps({"type": "Point", "coordinates": [7.7381, 48.5234]})
+    buf_summary = json.loads(
+        reg.invoke(
+            "buffer_geometry",
+            {"geojson": pt, "distance_meters": 1000.0},
+            compact_layers=True,
+            save_as="isu_buf",
+        )
+    )
+    assert buf_summary["status"] == "stored_in_layer_store"
+    assert buf_summary["layer_handle"] == "@isu_buf"
+    assert buf_summary["feature_count"] == 1
+    assert buf_summary["geometry_types"] == ["Polygon"]
+
+    # Chain @isu_buf and @last directly into downstream geodesy tool
+    area_res = json.loads(reg.invoke("calculate_geodesic_geometry", {"geojson": "@isu_buf"}))
+    area_km2 = area_res["results"][0]["area_sq_km"]
+    assert 3.0 < area_km2 < 3.3  # pi * 1 km^2 ~= 3.14 km^2
+
+    area_last = json.loads(reg.invoke("calculate_geodesic_geometry", {"geojson": "@last"}))
+    assert math.isclose(area_last["results"][0]["area_sq_km"], area_km2, rel_tol=1e-6)
+
+    # Export @isu_buf to standalone HTML map and KML
+    html_file = tmp_path / "map.html"
+    export_res = json.loads(
+        reg.invoke("export_layer", {"layer": "@isu_buf", "output_path": str(html_file)})
+    )
+    assert export_res["format"] == "html"
+    assert html_file.is_file() and "L.geoJSON" in html_file.read_text(encoding="utf-8")
+
+    # Verify disk persistence reloads into a fresh LayerStore
+    reloaded = layer_store.LayerStore(workspace_dir=str(tmp_path))
+    assert reloaded.has_layer("@isu_buf")
+
+    # List, inspect, and clear
+    listed = json.loads(reg.invoke("list_layers", {}))
+    assert listed["layer_count"] == 1
+    inspected = json.loads(reg.invoke("inspect_layer", {"layer": "@isu_buf"}))
+    assert inspected["feature_count"] == 1
+    cleared = json.loads(reg.invoke("clear_layers", {}))
+    assert cleared["cleared_count"] == 1
+
+
+def test_mcp_stdio_server_protocol_and_layer_chaining(tmp_path):
+    layer_store.set_default_store(layer_store.LayerStore(workspace_dir=str(tmp_path)))
+    server = mcp_server.HumboldtMCPServer(compact_layers=True)
+
+    requests_jsonl = "\n".join(
+        [
+            json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}}),
+            json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+            json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"}),
+            json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}),
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 4,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "buffer_geometry",
+                        "arguments": {
+                            "geojson": '{"type":"Point","coordinates":[7.7381,48.5234]}',
+                            "distance_meters": 500,
+                            "save_as": "mcp_buf",
+                        },
+                    },
+                }
+            ),
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 5,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "calculate_geodesic_geometry",
+                        "arguments": {"geojson": "@mcp_buf"},
+                    },
+                }
+            ),
+            json.dumps({"jsonrpc": "2.0", "id": 6, "method": "unknown/method"}),
+        ]
+    ) + "\n"
+
+    out_buf = io.StringIO()
+    assert server.serve_streams(io.StringIO(requests_jsonl), out_buf) == 0
+    responses = [json.loads(line) for line in out_buf.getvalue().strip().splitlines()]
+
+    # Notification produced no response -> 6 responses for IDs 1..6
+    assert [r["id"] for r in responses] == [1, 2, 3, 4, 5, 6]
+    assert responses[0]["result"]["serverInfo"]["name"] == "humboldt-geoai"
+    assert len(responses[2]["result"]["tools"]) == 37
+
+    buf_payload = json.loads(responses[3]["result"]["content"][0]["text"])
+    assert buf_payload["layer_handle"] == "@mcp_buf"
+    assert responses[3]["result"]["isError"] is False
+
+    area_payload = json.loads(responses[4]["result"]["content"][0]["text"])
+    assert 0.7 < area_payload["results"][0]["area_sq_km"] < 0.85
+    assert responses[5]["error"]["code"] == -32601
+
+
+def test_llm_config_dotenv_and_provider_detection(tmp_path, monkeypatch):
+    for var in (
+        "GEOAI_PROVIDER",
+        "OPENAI_BASE_URL",
+        "OPENAI_API_KEY",
+        "OPENAI_MODEL",
+        "HUMBOLDT_MODEL",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+        "OPENROUTER_API_KEY",
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+    # Default auto fallback when no keys are set -> Ollama
+    cfg_default = llm_config.resolve_llm_config(load_env_file=False)
+    assert cfg_default.provider == "ollama"
+    assert "11434" in cfg_default.base_url
+
+    # Gemini auto-detection from .env
+    env_file = tmp_path / ".env"
+    env_file.write_text('GEMINI_API_KEY="test-gemini-key"\n', encoding="utf-8")
+    assert llm_config.load_dotenv(str(env_file)) == 1
+    cfg_gemini = llm_config.resolve_llm_config(load_env_file=False)
+    assert cfg_gemini.provider == "gemini"
+    assert cfg_gemini.api_key == "test-gemini-key"
+
+    # Explicit preset overrides auto-detection
+    cfg_openrouter = llm_config.resolve_llm_config(provider="openrouter", load_env_file=False)
+    assert cfg_openrouter.provider == "openrouter"
+    assert "openrouter.ai" in cfg_openrouter.base_url
+
+
+def test_pyproject_metadata_and_modules_valid():
+    data = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert data["project"]["name"] == "geoaiagents"
+    scripts = data["project"]["scripts"]
+    assert {"geoai", "humboldt", "geoai-web", "geoai-mcp"}.issubset(scripts.keys())
+    for mod in data["tool"]["setuptools"]["py-modules"]:
+        assert (REPO_ROOT / f"{mod}.py").is_file(), f"Missing module listed in pyproject.toml: {mod}.py"
+
+
+def test_cli_list_describe_and_run_tool(tmp_path):
+    r_list = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "geoai_cli.py"), "list-tools"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "buffer_geometry" in r_list.stdout
+    assert "export_layer" in r_list.stdout
+
+    r_desc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "geoai_cli.py"), "describe-tool", "detect_optimal_utm"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    schema = json.loads(r_desc.stdout)
+    assert schema["name"] == "detect_optimal_utm"
+
+    r_run = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "geoai_cli.py"),
+            "--workspace",
+            str(tmp_path),
+            "run-tool",
+            "detect_optimal_utm",
+            "--args-json",
+            '{"latitude": 48.5234, "longitude": 7.7381}',
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    out = json.loads(r_run.stdout)
+    assert out["epsg"] == "EPSG:32632"
+
+    # Test real CLI MCP subprocess round-trip
+    mcp_in = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}) + "\n"
+    r_mcp = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "geoai_cli.py"), "mcp"],
+        input=mcp_in,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    mcp_resp = json.loads(r_mcp.stdout.strip())
+    assert mcp_resp == {"jsonrpc": "2.0", "id": 1, "result": {}}

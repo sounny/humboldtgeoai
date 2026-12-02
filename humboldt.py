@@ -1,19 +1,20 @@
-"""Interactive GeoAI agent
+"""Interactive terminal GeoAI agent harness (Humboldt REPL)."""
 
-Usage:
-    python3 humboldt.py
-"""
+from __future__ import annotations
 
 import argparse
-import os
+import importlib.util
 import logging
-from llm_utils import call_llm_with_retry
+import os
 import subprocess
 import sys
-import importlib.util
+from typing import Any, Dict
+
+from layer_store import LayerStore, set_default_store
+from llm_config import PROVIDER_PRESETS, resolve_llm_config
 
 
-def check_and_install_dependencies():
+def check_and_install_dependencies() -> None:
     """Check if required dependencies are installed and install them if missing."""
     print("Checking dependencies...")
 
@@ -24,12 +25,17 @@ def check_and_install_dependencies():
 
     missing_packages = []
 
-    with open(requirements_file, 'r') as f:
+    with open(requirements_file, "r", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
-            if line and not line.startswith('#'):
-                # Extract package name (remove version specifiers)
-                package_name = line.split('>=')[0].split('==')[0].split('<')[0].split('>')[0]
+            if line and not line.startswith("#"):
+                package_name = (
+                    line.split(">=")[0]
+                    .split("==")[0]
+                    .split("<")[0]
+                    .split(">")[0]
+                    .strip()
+                )
                 if not is_package_installed(package_name):
                     missing_packages.append(line)
 
@@ -40,29 +46,37 @@ def check_and_install_dependencies():
         for package in missing_packages:
             try:
                 print(f"Installing {package}...")
-                # Prefer --user for managed environments
-                subprocess.run([sys.executable, "-m", "pip", "install", "--user", package],
-                               check=True, capture_output=True, text=True)
-                print(f"✓ Successfully installed {package}")
+                subprocess.run(
+                    [sys.executable, "-m", "pip", "install", "--user", package],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                print(f"Successfully installed {package}")
             except subprocess.CalledProcessError as e:
-                print(f"✗ Failed to install {package} with --user flag")
+                print(f"Failed to install {package} with --user flag")
                 try:
                     print(f"Trying alternative installation for {package}...")
-                    subprocess.run([sys.executable, "-m", "pip", "install", "--break-system-packages", package],
-                                   check=True, capture_output=True, text=True)
-                    print(f"✓ Successfully installed {package}")
-                except subprocess.CalledProcessError as e2:
+                    subprocess.run(
+                        [
+                            sys.executable,
+                            "-m",
+                            "pip",
+                            "install",
+                            "--break-system-packages",
+                            package,
+                        ],
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    )
+                    print(f"Successfully installed {package}")
+                except subprocess.CalledProcessError:
                     if e.stderr:
                         print(f"Error details: {e.stderr}")
-                    if e.stdout:
-                        print(f"Output: {e.stdout}")
-                    print("\nAutomatic installation failed. Please install dependencies manually:")
-                    print("Option 1: pip install --user -r requirements.txt")
-                    print("Option 2: pip install --break-system-packages -r requirements.txt")
-                    print("Option 3: Create a virtual environment:")
-                    print("  python3 -m venv venv")
-                    print("  source venv/bin/activate")
-                    print("  pip install -r requirements.txt")
+                    print("\nAutomatic installation failed. Install manually:")
+                    print('  pip install "geoaiagents[llm]"')
+                    print("  or: pip install -r requirements.txt")
                     sys.exit(1)
 
         print("All dependencies installed successfully!")
@@ -70,13 +84,19 @@ def check_and_install_dependencies():
         print("All dependencies are already installed.")
 
 
-def is_package_installed(package_name):
-    """Check if a package is installed."""
+def is_package_installed(package_name: str) -> bool:
+    """Check if a Python package is installed."""
     package_mapping = {
-        'openai': 'openai',
-        'geopy': 'geopy'
+        "openai": "openai",
+        "geopy": "geopy",
+        "gradio": "gradio",
+        "folium": "folium",
+        "requests": "requests",
+        "numpy": "numpy",
+        "shapely": "shapely",
+        "pyproj": "pyproj",
     }
-    check_name = package_mapping.get(package_name, package_name)
+    check_name = package_mapping.get(package_name.lower(), package_name)
     try:
         spec = importlib.util.find_spec(check_name)
         return spec is not None
@@ -84,39 +104,57 @@ def is_package_installed(package_name):
         return False
 
 
-# Import modules that are definitely available; others imported after deps
+def _request_completion(client, model: str, messages: list, tool_registry):
+    """Use modern OpenAI `tools` parameter with fallback to legacy `functions`."""
+    try:
+        return client.chat.completions.create(
+            model=model,
+            messages=messages,
+            tools=tool_registry.openai_tools(),
+            tool_choice="auto",
+            max_tokens=1200,
+        )
+    except Exception:
+        return client.chat.completions.create(
+            model=model,
+            messages=messages,
+            functions=tool_registry.openai_functions(),
+            function_call="auto",
+            max_tokens=1200,
+        )
 
-def build_parser():
-    parser = argparse.ArgumentParser(description="Interactive GeoAI agent")
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Interactive Humboldt GeoAI Agent Harness")
     parser.add_argument(
-        "--base-url",
-        default=os.getenv("OPENAI_BASE_URL", "http://localhost:5272/v1/"),
-        help="OpenAI API base URL",
+        "--provider",
+        choices=["auto", *PROVIDER_PRESETS.keys()],
+        default=None,
+        help="LLM provider preset (auto detects OpenAI, Gemini, OpenRouter, or Ollama).",
+    )
+    parser.add_argument("--base-url", default=None, help="OpenAI-compatible API base URL")
+    parser.add_argument("--api-key", default=None, help="OpenAI-compatible API key")
+    parser.add_argument("--model", default=None, help="Model name to use")
+    parser.add_argument(
+        "--workspace",
+        default=os.getenv("GEOAI_LAYER_DIR") or None,
+        help="Directory to persist @layer GeoJSON outputs",
     )
     parser.add_argument(
-        "--api-key",
-        default=os.getenv("OPENAI_API_KEY", "unused"),
-        help="OpenAI API key",
-    )
-    parser.add_argument(
-        "--model",
-        default=(
-            os.getenv("OPENAI_MODEL")
-            or os.getenv("HUMBOLDT_MODEL")
-            or "Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx"
-        ),
-        help="Model name to use",
+        "--auto-install",
+        action="store_true",
+        help="Automatically run pip install for missing requirements.txt packages",
     )
     parser.add_argument(
         "--skip-deps",
         action="store_true",
-        help="Skip automatic dependency checking and installation",
+        help="Skip dependency check (default behavior unless --auto-install is passed)",
     )
     parser.add_argument(
         "--max-steps",
         type=int,
-        default=int(os.getenv("HUMBOLDT_MAX_STEPS", 3)),
-        help="Max consecutive tool calls before stopping (default: 3)",
+        default=int(os.getenv("HUMBOLDT_MAX_STEPS", 5)),
+        help="Max consecutive tool calls per turn (default: 5)",
     )
     parser.add_argument(
         "--debug",
@@ -124,104 +162,29 @@ def build_parser():
         default=os.getenv("HUMBOLDT_DEBUG", "0") in ("1", "true", "True"),
         help="Enable debug logging",
     )
-    return parser
+    args = parser.parse_args()
 
-
-def handle_direct_command(user_input, tool_registry):
-    """Handle direct slash commands."""
-    if user_input.startswith("/geocode "):
-        payload = user_input[len("/geocode "):]
-        print(tool_registry.invoke("geocode_locations", {"locations": payload}))
-        return True
-    if user_input.startswith("/reverse "):
-        payload = user_input[len("/reverse "):]
-        print(tool_registry.invoke("reverse_geocode_coordinates", {"coordinates": payload}))
-        return True
-    if user_input.startswith("/dms "):
-        payload = user_input[len("/dms "):]
-        print(tool_registry.invoke("convert_dd_to_dms", {"coordinates": payload}))
-        return True
-    if user_input.startswith("/distance "):
-        payload = user_input[len("/distance "):]
-        print(tool_registry.invoke("calculate_distance", {"coordinates": payload}))
-        return True
-    return False
-
-def execute_tool_loop(client, args, messages, functions, run_tool_call):
-    """Execute the multi-step tool loop for the LLM."""
-    steps = 0
-    last_content_printed = False
-    while steps <= args.max_steps:
-        response = call_llm_with_retry(
-            client,
-            model=args.model,
-            messages=messages,
-            functions=functions,
-            function_call="auto",
-            max_tokens=1000,
-            frequency_penalty=1,
-        )
-        message = response.choices[0].message
-        if args.debug:
-            print("[DEBUG] LLM message:", message)
-
-        if getattr(message, "function_call", None):
-            call = message.function_call
-            tool_output = run_tool_call(call.name, call.arguments)
-            messages.append({"role": "assistant", "content": None, "function_call": call})
-            messages.append({"role": "function", "name": call.name, "content": tool_output or ""})
-            steps += 1
-            continue
-
-        if message.content:
-            print(message.content)
-            last_content_printed = True
-            break
-
-        break
-
-    if steps > args.max_steps and not last_content_printed:
-        print("[INFO] Reached maximum tool-call steps. Stopping.")
-
-def chat_loop(client, args, messages, tool_registry, functions, run_tool_call):
-    """Run the main REPL chat loop."""
-    while True:
-        user_input = input("Humboldt> (type 'exit' to quit)\n")
-        if user_input.lower() in ("exit", "quit"):
-            print("Exiting Humboldt. Goodbye!")
-            break
-
-        if handle_direct_command(user_input, tool_registry):
-            continue
-
-        messages.append({"role": "user", "content": user_input})
-        if args.debug:
-            print("[DEBUG] Sending to LLM (last 2 msgs):", messages[-2:])
-
-        execute_tool_loop(client, args, messages, functions, run_tool_call)
-
-        if len(messages) > 20:
-            messages = [messages[0]] + messages[-19:]
-
-def main():
-    parser = build_parser()
-
-    args, unknown = parser.parse_known_args()
-
-    if not args.skip_deps:
+    if args.auto_install and not args.skip_deps:
         check_and_install_dependencies()
 
-    # Import modules after dependency checking
     try:
         from openai import OpenAI
         from tool_registry import create_registry
     except ImportError as e:
         print(f"Error importing required modules: {e}")
-        print("Please ensure all dependencies are installed by running:")
-        print("pip install -r requirements.txt")
+        print('Install LLM dependencies with: pip install "geoaiagents[llm]" (or pip install -r requirements.txt)')
         sys.exit(1)
 
-    client = OpenAI(base_url=args.base_url, api_key=args.api_key)
+    if args.workspace:
+        set_default_store(LayerStore(workspace_dir=args.workspace))
+
+    cfg = resolve_llm_config(
+        provider=args.provider,
+        base_url=args.base_url,
+        api_key=args.api_key,
+        model=args.model,
+    )
+    client = OpenAI(base_url=cfg.base_url, api_key=cfg.api_key)
 
     logging.basicConfig(
         level=logging.DEBUG if args.debug else logging.INFO,
@@ -229,35 +192,148 @@ def main():
     )
 
     system_prompt = (
-        "You are a GeoAI Agent who is an expert GIS and Remote Sensing Analyst, "
-        "cartographer, and Geospatial Developer. Your name is Humboldt, in honor "
-        "of Alexander von Humboldt, the father of Modern Geography. You must "
-        "always use the provided function tools to perform geospatial tasks and "
-        "never guess results. When you invoke a tool it will be logged for the "
-        "user to see. If the user requests a map marker or location to be shown, "
-        "call `geocode_locations` first so the interface can display the point. "
-        "Do not claim you are unable to manipulate maps or geospatial data; use "
-        "the provided tools and let the interface handle map updates."
+        "You are Humboldt, an expert GIS, Remote Sensing, and GeoAI Agent named after "
+        "Alexander von Humboldt. Always use the provided tools for geospatial tasks and "
+        "never guess results. GeoJSON tool outputs are saved automatically to the spatial "
+        "layer store under @layer handles (e.g., '@query_osm_features_1', '@last'). "
+        "Chain downstream tools by passing those @layer handles instead of copying raw coordinates."
     )
 
-    messages = [{"role": "system", "content": system_prompt}]
+    messages: list[Dict[str, Any]] = [{"role": "system", "content": system_prompt}]
     tool_registry = create_registry()
-    functions = tool_registry.openai_functions()
 
-    def run_tool_call(tool_name: str, raw_args):
+    def run_tool_call(tool_name: str, raw_args: Any) -> str:
         if args.debug:
             print(f"[DEBUG] Requested tool: {tool_name} with args: {raw_args}")
         if not tool_registry.has_tool(tool_name):
             print(f"[WARN] Unknown tool requested: {tool_name}")
-            return None
-        return tool_registry.invoke(tool_name, raw_args)
+            return f"Unknown tool: {tool_name}"
+        return tool_registry.invoke(tool_name, raw_args, compact_layers=True) or ""
 
-    # Greet the user
-    print("Hi, I'm Humboldt, your GeoAI Agent. How can I assist you today?")
+    print(
+        f"Hi, I'm Humboldt ({len(tool_registry.list_tool_names())} tools | provider={cfg.provider} | model={cfg.model}).\n"
+        "Commands: /tools, /layers, /geocode, /reverse, /dms, /distance, or 'exit'."
+    )
     if args.debug:
-        print("[DEBUG] Using model:", args.model)
+        print(f"[DEBUG] Endpoint: {cfg.base_url}")
 
-    chat_loop(client, args, messages, tool_registry, functions, run_tool_call)
+    while True:
+        try:
+            user_input = input("Humboldt> ").strip()
+        except (KeyboardInterrupt, EOFError):
+            print("\nExiting Humboldt. Goodbye!")
+            break
+
+        if not user_input:
+            continue
+        if user_input.lower() in ("exit", "quit"):
+            print("Exiting Humboldt. Goodbye!")
+            break
+
+        if user_input == "/tools":
+            for tool in tool_registry.openai_functions():
+                print(f"- {tool['name']}: {tool['description']}")
+            continue
+        if user_input == "/layers":
+            print(tool_registry.invoke("list_layers", {}))
+            continue
+        if user_input.startswith("/geocode "):
+            payload = user_input[len("/geocode ") :]
+            print(tool_registry.invoke("geocode_locations", {"locations": payload}))
+            continue
+        if user_input.startswith("/reverse "):
+            payload = user_input[len("/reverse ") :]
+            print(tool_registry.invoke("reverse_geocode_coordinates", {"coordinates": payload}))
+            continue
+        if user_input.startswith("/dms "):
+            payload = user_input[len("/dms ") :]
+            print(tool_registry.invoke("convert_dd_to_dms", {"coordinates": payload}))
+            continue
+        if user_input.startswith("/distance "):
+            payload = user_input[len("/distance ") :]
+            print(tool_registry.invoke("calculate_distance", {"coordinates": payload}))
+            continue
+
+        messages.append({"role": "user", "content": user_input})
+        if args.debug:
+            print("[DEBUG] Sending to LLM (last 2 msgs):", messages[-2:])
+
+        steps = 0
+        last_content_printed = False
+        while steps <= args.max_steps:
+            try:
+                response = _request_completion(client, cfg.model, messages, tool_registry)
+            except Exception as exc:
+                print(f"[ERROR] LLM request failed ({cfg.provider} @ {cfg.base_url}): {exc}")
+                break
+
+            message = response.choices[0].message
+            if args.debug:
+                print("[DEBUG] LLM message:", message)
+
+            tool_calls = getattr(message, "tool_calls", None)
+            if tool_calls:
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": message.content,
+                        "tool_calls": [
+                            {
+                                "id": tc.id,
+                                "type": "function",
+                                "function": {
+                                    "name": tc.function.name,
+                                    "arguments": tc.function.arguments,
+                                },
+                            }
+                            for tc in tool_calls
+                        ],
+                    }
+                )
+                for tc in tool_calls:
+                    tool_output = run_tool_call(tc.function.name, tc.function.arguments)
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tc.id,
+                            "name": tc.function.name,
+                            "content": tool_output,
+                        }
+                    )
+                steps += 1
+                continue
+
+            legacy_call = getattr(message, "function_call", None)
+            if legacy_call:
+                tool_output = run_tool_call(legacy_call.name, legacy_call.arguments)
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": None,
+                        "function_call": {
+                            "name": legacy_call.name,
+                            "arguments": legacy_call.arguments,
+                        },
+                    }
+                )
+                messages.append({"role": "function", "name": legacy_call.name, "content": tool_output})
+                steps += 1
+                continue
+
+            if message.content:
+                print(message.content)
+                messages.append({"role": "assistant", "content": message.content})
+                last_content_printed = True
+                break
+
+            break
+
+        if steps > args.max_steps and not last_content_printed:
+            print("[INFO] Reached maximum tool-call steps. Stopping.")
+
+        if len(messages) > 24:
+            messages = [messages[0]] + messages[-23:]
+
 
 if __name__ == "__main__":
     main()

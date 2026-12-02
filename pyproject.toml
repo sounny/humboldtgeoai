@@ -1,0 +1,102 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geoaiagents"
+version = "0.3.0"
+description = "Humboldt GeoAI: autonomous geospatial agent harness, 37 open GIS/RS tools, CLI, and stdio MCP server."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Moulay Anwar Sounny-Slitine" },
+]
+keywords = [
+    "gis",
+    "geoai",
+    "remote-sensing",
+    "geospatial",
+    "mcp",
+    "ai-agents",
+    "stac",
+    "shapely",
+    "pyproj",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: GIS",
+]
+dependencies = [
+    "requests>=2.0",
+    "numpy>=1.24",
+    "shapely>=2.0",
+    "pyproj>=3.5",
+]
+
+[project.optional-dependencies]
+llm = [
+    "openai>=1.0",
+    "geopy>=2.0",
+]
+web = [
+    "gradio>=3.50",
+    "folium>=0.14",
+    "openai>=1.0",
+    "geopy>=2.0",
+]
+dev = [
+    "pytest>=8.0",
+]
+all = [
+    "openai>=1.0",
+    "geopy>=2.0",
+    "gradio>=3.50",
+    "folium>=0.14",
+]
+
+[project.urls]
+Homepage = "https://sounny.github.io/humboldtgeoai/"
+Repository = "https://github.com/sounny/humboldtgeoai"
+
+[project.scripts]
+geoai = "geoai_cli:main"
+humboldt = "humboldt:main"
+geoai-web = "webchat:main"
+geoai-mcp = "mcp_server:main"
+
+[tool.setuptools]
+py-modules = [
+    "conversion_tools",
+    "dd2dms",
+    "distance",
+    "file_loaders",
+    "geoai_cli",
+    "geocode",
+    "geodesy_tools",
+    "humboldt",
+    "layer_store",
+    "llm_config",
+    "mcp_server",
+    "network_routing",
+    "osm_harvesting",
+    "raster_tools",
+    "spatial_stats",
+    "terrain_tools",
+    "tool_registry",
+    "validation",
+    "vector_tools",
+    "webchat",
+]
+packages = ["plugins"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

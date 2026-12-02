@@ -534,7 +534,6 @@
             transition: border-color 0.2s ease;
         }
 
-
         /* WCAG: Visible focus indicator for interactive elements */
         button:focus-visible,
         input:focus-visible,
@@ -968,9 +967,9 @@
         /* Contributors Section */
         .contributors-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 24px;
-            max-width: 900px;
+            max-width: 1180px;
             margin: 0 auto;
         }
 
@@ -1109,7 +1108,7 @@
             </ul>
             <div class="nav-actions">
                 <button id="theme-toggle" class="theme-btn" title="Toggle Theme">🌓</button>
-                <a href="https://github.com/sounny/geoaiagents" target="_blank" rel="noopener" class="btn-github">
+                <a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener" class="btn-github">
                     <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor">
                         <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
                     </svg>
@@ -1138,7 +1137,7 @@
                 <a href="#cli" class="btn-outline">
                     <span>💻 Run GeoAI CLI</span>
                 </a>
-                <a href="https://github.com/sounny/geoaiagents" target="_blank" rel="noopener" class="btn-outline">
+                <a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener" class="btn-outline">
                     <span>⭐ Star on GitHub</span>
                 </a>
             </div>
@@ -1178,14 +1177,16 @@
                                 <button class="preset-chip" onclick="setPrompt('Geocode Tokyo, Paris, and Cairo')">🗺️ Geocode 3 Megacities</button>
                                 <button class="preset-chip" onclick="setPrompt('Calculate distance between Kennedy Space Center and ISU Strasbourg')">🚀 Space Distance</button>
                                 <button class="preset-chip" onclick="setPrompt('Convert coordinates 29°39\'7.2&quot;N, 82°19\'29.3&quot;W to decimal degrees')">🔄 DMS to DD</button>
-                                <button class="preset-chip" onclick="setPrompt('Fetch political boundaries for FRA and MAR')">🌐 Boundaries</button>
+                                <button class="preset-chip" onclick="setPrompt('Fetch political boundaries for FRA and MAR')">🌐 Live Boundaries</button>
+                                <button class="preset-chip" onclick="setPrompt('Weather forecast for Strasbourg, France')">🌤️ Live Climate</button>
+                                <button class="preset-chip" onclick="setPrompt('Detect UTM zone for 48.5234, 7.7381')">🧭 UTM Zone</button>
                                 <button class="preset-chip" onclick="loadSamplePolygon()">📐 Sample Polygon</button>
                             </div>
                         </div>
 
                         <!-- Prompt Input -->
                         <div class="prompt-box">
-                            <textarea id="agent-prompt" aria-label="Describe your geospatial task" class="prompt-textarea" placeholder="Describe your geospatial task (e.g., 'Geocode Austin, TX; Paris, France and compute the distance between them')..."></textarea>
+                            <textarea id="agent-prompt" aria-label="Describe your geospatial task" class="prompt-textarea" placeholder="Describe your geospatial task (e.g., 'Geocode Austin, TX; Paris, France' or 'Weather forecast for Tokyo')..."></textarea>
                             <div class="prompt-controls">
                                 <button id="btn-run-agent" class="btn-run" onclick="executeAgentPrompt()">
                                     <span>Execute Toolchain</span>
@@ -1197,12 +1198,12 @@
 
                         <!-- Optional BYO LLM Settings (Hidden by default) -->
                         <div id="llm-settings-box" style="display: none; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px;">
-                            <div style="font-size: 0.78rem; font-weight: 600; color: var(--brand-primary); margin-bottom: 6px;">Connect LLM (Stored Locally Only)</div>
-                            <input id="llm-api-key" aria-label="API Key" type="password" placeholder="OpenAI / OpenRouter API Key (sk-...)" style="width: 100%; padding: 6px 10px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 4px; font-size: 0.75rem; font-family: var(--font-mono); margin-bottom: 6px;">
+                            <div style="font-size: 0.78rem; font-weight: 600; color: var(--brand-primary); margin-bottom: 6px;">Connect LLM (Key stays in browser memory only)</div>
+                            <input id="llm-api-key" aria-label="API Key" type="password" placeholder="OpenAI (sk-...) or OpenRouter (sk-or-...) API Key" style="width: 100%; padding: 6px 10px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 4px; font-size: 0.75rem; font-family: var(--font-mono); margin-bottom: 6px;">
                             <div style="display: flex; gap: 8px;">
                                 <select id="llm-model" aria-label="Select LLM Model" style="flex: 1; padding: 4px 8px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 4px; font-size: 0.75rem;">
-                                    <option value="gpt-4o-mini">gpt-4o-mini</option>
-                                    <option value="gpt-4o">gpt-4o</option>
+                                    <option value="gpt-4o-mini">gpt-4o-mini (OpenAI)</option>
+                                    <option value="gpt-4o">gpt-4o (OpenAI)</option>
                                     <option value="meta-llama/llama-3.1-8b-instruct:free">Llama 3.1 8B (OpenRouter)</option>
                                 </select>
                             </div>
@@ -1213,7 +1214,7 @@
                             <div class="log-entry">
                                 <span class="log-time">00:00:00</span>
                                 <span class="log-tag tag-success">READY</span>
-                                <span class="log-msg">Humboldt agent initialized with 8 tools. Awaiting spatial query...</span>
+                                <span class="log-msg">Humboldt GeoAI initialized (37 Python/MCP harness tools with @layer chaining; live browser Nominatim, geoBoundaries, Open-Meteo, and BYO LLM tool-calling ready).</span>
                             </div>
                         </div>
 
@@ -1234,7 +1235,7 @@
                             </div>
                             <div id="tab-telemetry" class="res-pane">
                                 <div id="telemetry-output-content" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">
-                                    Active tools: geocode_locations, reverse_geocode_coordinates, convert_dd_to_dms, calculate_distance, fetch_geo_boundaries, load_geojson.
+                                    Browser Engine: geocode_locations, calculate_distance, convert_dd_to_dms, fetch_geo_boundaries (live), detect_optimal_utm, query_climate_weather_grid (Open-Meteo), elevation_transect_profile (Open-Meteo). Full Python/MCP Harness (37 tools): Vector, Geodesy, Spatial Stats, Terrain, OSRM Routing, Overpass OSM, STAC/Indices, Conversion, and @layer Workspace Store.
                                 </div>
                             </div>
                         </div>
@@ -1248,9 +1249,9 @@
                     <!-- Floating Map Controls -->
                     <div class="map-floating-bar">
                         <select id="layer-select" aria-label="Select Map Base Layer" class="map-select" onchange="switchBaseLayer(this.value)">
-                            <option value="light" selected>Carto Positron (Light)</option>
+                            <option value="light" selected>Esri Light Canvas</option>
                             <option value="osm">OpenStreetMap</option>
-                            <option value="dark">Carto Dark Matter</option>
+                            <option value="dark">Esri Dark Canvas</option>
                             <option value="satellite">Esri Satellite</option>
                             <option value="topo">OpenTopoMap</option>
                         </select>
@@ -1329,10 +1330,28 @@
 
                 <!-- Tool 6 -->
                 <div class="tool-card">
-                    <div class="tool-icon-wrapper">🔌</div>
-                    <h3>Open Plugin Architecture</h3>
-                    <p>Dynamically load custom Python tools via <code>GEOAI_PLUGIN_MODULES</code> or client-side JavaScript extensions with zero agent modifications.</p>
-                    <div class="tool-schema-preview">registry.register_tool(name, handler)</div>
+                    <div class="tool-icon-wrapper">🧩</div>
+                    <h3>OpenArcGIS Vector & Geodesy</h3>
+                    <p>Metric UTM buffering, boolean overlays, STRtree spatial joins, clipping, dissolving, hexagonal tessellation, CRS reprojection, and WGS84 ellipsoidal area/azimuth.</p>
+                    <div class="tool-schema-preview">buffer_geometry | spatial_join | reproject_geometry</div>
+                    <button class="btn-tool-test" onclick="runDirectTool('utm')">Test UTM</button>
+                </div>
+
+                <!-- Tool 7 -->
+                <div class="tool-card">
+                    <div class="tool-icon-wrapper">📊</div>
+                    <h3>Spatial Stats, Terrain & Routing</h3>
+                    <p>Global Moran's I autocorrelation, Standard Deviational Ellipses, metric 2D KDE, DBSCAN clustering, Horn 1981 slope/aspect/hillshade, live DEM profiles, and OSRM routing.</p>
+                    <div class="tool-schema-preview">morans_i | dbscan | calculate_route</div>
+                    <button class="btn-tool-test" onclick="runDirectTool('climate')">Test Live Climate</button>
+                </div>
+
+                <!-- Tool 8 -->
+                <div class="tool-card">
+                    <div class="tool-icon-wrapper">🛰️</div>
+                    <h3>Earth Observation, OSM & Plugins</h3>
+                    <p>Live Overpass OSM harvesting, Open-Meteo climate grids, AWS Earth Search STAC imagery, NDVI/NDWI/NBR/EVI band math, and extensible <code>GEOAI_PLUGIN_MODULES</code>.</p>
+                    <div class="tool-schema-preview">search_stac_imagery | query_osm_features</div>
                     <button class="btn-tool-test" onclick="runDirectTool('plugin')">View Spec</button>
                 </div>
             </div>
@@ -1448,6 +1467,22 @@
                     </div>
                 </div>
 
+                <!-- Sara Bensalem -->
+                <div class="contributor-card">
+                    <div class="contributor-avatar">🏛️</div>
+                    <div class="contributor-meta">
+                        <h3>Sara Bensalem</h3>
+                        <div class="contributor-role">Spatial Design & Architecture Lead</div>
+                        <div class="contributor-affil">
+                            University of Florida (PhD Candidate, Architecture) • Sara Bensalem Studio (Strasbourg)
+                        </div>
+                        <div class="contributor-links">
+                            <a href="https://sarabensalem.com" target="_blank" rel="noopener">🌐 Studio</a>
+                            <a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener">🐙 Repository</a>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Mashoukur -->
                 <div class="contributor-card">
                     <div class="contributor-avatar">🎓</div>
@@ -1459,7 +1494,7 @@
                         </div>
                         <div class="contributor-links">
                             <a href="https://geog.ufl.edu/grad-students/rahaman/" target="_blank" rel="noopener">🏛️ UF Profile</a>
-                            <a href="https://github.com/sounny/geoaiagents" target="_blank" rel="noopener">🐙 Repository</a>
+                            <a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener">🐙 Repository</a>
                         </div>
                     </div>
                 </div>
@@ -1477,7 +1512,7 @@
                 <span>MIT Licensed • Autonomous Cartography for Earth & Planetary Science • 2026</span>
             </div>
             <div>
-                <a href="https://github.com/sounny/geoaiagents" target="_blank" rel="noopener" style="color: var(--brand-primary); text-decoration: none;">GitHub Repository</a>
+                <a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener" style="color: var(--brand-primary); text-decoration: none;">GitHub Repository</a>
             </div>
         </div>
     </footer>
@@ -1499,26 +1534,48 @@
 
         const TILE_PROVIDERS = {
             light: {
-                url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+                referenceUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+                attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap contributors, and the GIS User Community',
+                maxZoom: 16
             },
             osm: {
-                url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
             },
             dark: {
-                url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+                referenceUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+                attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap contributors, and the GIS User Community',
+                maxZoom: 16
             },
             satellite: {
                 url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                attribution: '&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+                attribution: '&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+                maxZoom: 19
             },
             topo: {
-                url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-                attribution: 'Map data: &copy; OSM contributors, SRTM | Map style: &copy; OpenTopoMap'
+                url: 'https://tile.opentopomap.org/{z}/{x}/{y}.png',
+                attribution: 'Map data: &copy; OSM contributors, SRTM | Map style: &copy; OpenTopoMap',
+                maxZoom: 17
             }
         };
+
+        function createBaseTileLayer(type) {
+            const cfg = TILE_PROVIDERS[type] || TILE_PROVIDERS.light;
+            const base = L.tileLayer(cfg.url, {
+                attribution: cfg.attribution,
+                maxZoom: cfg.maxZoom || 19
+            });
+            if (cfg.referenceUrl) {
+                const ref = L.tileLayer(cfg.referenceUrl, {
+                    maxZoom: cfg.maxZoom || 16
+                });
+                return L.layerGroup([base, ref]);
+            }
+            return base;
+        }
 
         function initMap() {
             // Default center at Strasbourg / Central Europe (ISU & Alexander von Humboldt European base)
@@ -1529,10 +1586,7 @@
             });
 
             const initialProvider = currentTheme === 'dark' ? 'dark' : 'light';
-            currentBaseTileLayer = L.tileLayer(TILE_PROVIDERS[initialProvider].url, {
-                attribution: TILE_PROVIDERS[initialProvider].attribution,
-                maxZoom: 19
-            }).addTo(map);
+            currentBaseTileLayer = createBaseTileLayer(initialProvider).addTo(map);
 
             const sel = document.getElementById('layer-select');
             if (sel) sel.value = initialProvider;
@@ -1558,10 +1612,7 @@
             if (currentBaseTileLayer) {
                 map.removeLayer(currentBaseTileLayer);
             }
-            currentBaseTileLayer = L.tileLayer(TILE_PROVIDERS[type].url, {
-                attribution: TILE_PROVIDERS[type].attribution,
-                maxZoom: 19
-            }).addTo(map);
+            currentBaseTileLayer = createBaseTileLayer(type).addTo(map);
             appendLog('INFO', `Switched base cartography layer to '${type}'.`);
         }
 
@@ -1632,62 +1683,79 @@
             return div.innerHTML;
         }
 
-        // 3. Geodesic and Spatial Algorithms (Haversine, DD2DMS)
+        // 3. Geodesic and Spatial Algorithms (Haversine, DD2DMS, UTM, Bearing)
         function haversineDistance(lat1, lon1, lat2, lon2) {
-            const R = 6371.0; // Earth radius in km
+            const R = 6371.0088; // Mean WGS84 Earth radius in km
             const dLat = (lat2 - lat1) * Math.PI / 180;
             const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = 
+            const a = Math.min(1, Math.max(0,
                 Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2)
+            ));
             const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
             const km = R * c;
-            const miles = km * 0.621371;
-            const nauticalMiles = km * 0.539957;
+            const miles = km * 0.621371192;
+            const nauticalMiles = km * 0.539956803;
             return { km, miles, nauticalMiles };
         }
 
+        function computeBearing(lat1, lon1, lat2, lon2) {
+            const phi1 = lat1 * Math.PI / 180;
+            const phi2 = lat2 * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const y = Math.sin(dLon) * Math.cos(phi2);
+            const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLon);
+            return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+        }
+
+        function detectOptimalUtm(lat, lon) {
+            const zone = Math.max(1, Math.min(60, Math.floor((lon + 180) / 6) + 1));
+            const isNorth = lat >= 0;
+            const epsg = (isNorth ? 32600 : 32700) + zone;
+            const centralMeridian = (zone - 1) * 6 - 180 + 3;
+            return {
+                epsg: `EPSG:${epsg}`,
+                utm_zone: `${zone}${isNorth ? 'N' : 'S'}`,
+                hemisphere: isNorth ? 'North' : 'South',
+                central_meridian_degrees: centralMeridian
+            };
+        }
+
         function ddToDms(dd, isLat) {
-            const hemisphere = isLat ? (dd >= 0 ? 'N' : 'S') : (dd >= 0 ? 'E' : 'W');
+            const hemisphere = isLat ? (dd < 0 ? 'S' : 'N') : (dd < 0 ? 'W' : 'E');
             const absDd = Math.abs(dd);
-            const degrees = Math.floor(absDd);
-            const minutesFloat = (absDd - degrees) * 60;
-            const minutes = Math.floor(minutesFloat);
-            const seconds = ((minutesFloat - minutes) * 60).toFixed(2);
-            return `${degrees}°${minutes}'${seconds}"${hemisphere}`;
+            let totalSec = absDd * 3600;
+            let degrees = Math.floor(totalSec / 3600);
+            let rem = totalSec - degrees * 3600;
+            let minutes = Math.floor(rem / 60);
+            let seconds = rem - minutes * 60;
+            if (seconds >= 59.995) { seconds = 0; minutes += 1; }
+            if (minutes === 60) { minutes = 0; degrees += 1; }
+            return `${degrees}°${String(minutes).padStart(2, '0')}'${seconds.toFixed(2).padStart(5, '0')}"${hemisphere}`;
         }
 
         function parseDmsToDd(dmsStr) {
             const match = dmsStr.match(/([0-9.]+)[°\s]+([0-9.]+)?['\s]*([0-9.]+)?["\s]*([NSEWnsew])?/);
             if (!match) return null;
-            let deg = parseFloat(match[1]) || 0;
-            let min = parseFloat(match[2]) || 0;
-            let sec = parseFloat(match[3]) || 0;
-            let hem = match[4] ? match[4].toUpperCase() : 'N';
+            const deg = parseFloat(match[1]) || 0;
+            const min = parseFloat(match[2]) || 0;
+            const sec = parseFloat(match[3]) || 0;
+            const hem = match[4] ? match[4].toUpperCase() : 'N';
             let dd = deg + (min / 60) + (sec / 3600);
             if (hem === 'S' || hem === 'W') dd = -dd;
             return dd;
         }
 
-        // 4. Client-side Nominatim Geocoding API with polite delay & cache
-        const geocodeCache = {
-            'tokyo': { lat: 35.6762, lon: 139.6503, name: 'Tokyo, Japan' },
-            'paris': { lat: 48.8566, lon: 2.3522, name: 'Paris, France' },
-            'cairo': { lat: 30.0444, lon: 31.2357, name: 'Cairo, Egypt' },
-            'austin': { lat: 30.2672, lon: -97.7431, name: 'Austin, Texas, USA' },
-            'gainesville': { lat: 29.6516, lon: -82.3248, name: 'Gainesville, Florida, USA' },
-            'strasbourg': { lat: 48.5734, lon: 7.7521, name: 'Strasbourg, Grand Est, France' },
-            'kennedy space center': { lat: 28.5729, lon: -80.6490, name: 'Kennedy Space Center, FL, USA' },
-            'isu': { lat: 48.5234, lon: 7.7381, name: 'International Space University, France' }
-        };
+        // 4. Client-side Nominatim Geocoding API (in-memory session cache for repeated queries)
+        const geocodeCache = {};
+        let operatingMode = 'client';
 
         async function fetchGeocodeLocation(query) {
             const cleanKey = query.trim().toLowerCase();
-            for (let k in geocodeCache) {
-                if (cleanKey.includes(k)) {
-                    return geocodeCache[k];
-                }
+            if (!cleanKey) return null;
+            if (geocodeCache[cleanKey]) {
+                return geocodeCache[cleanKey];
             }
 
             try {
@@ -1708,12 +1776,12 @@
                     return res;
                 }
             } catch (err) {
-                console.warn('Live geocoding error or rate limit, checking fallbacks:', err);
+                appendLog('INFO', `Nominatim request failed for "${query}": ${err.message}`);
             }
             return null;
         }
 
-        // 5. Humboldt Agent Execution Pipeline
+        // 5. Humboldt Agent Execution Pipeline (Client Engine + Live BYO LLM Tool-Calling)
         async function executeAgentPrompt() {
             const textarea = document.getElementById('agent-prompt');
             const promptText = textarea.value.trim();
@@ -1724,41 +1792,255 @@
 
             appendLog('THOUGHT', `Analyzing prompt: "${promptText}"`);
 
+            if (operatingMode === 'llm') {
+                await executeByoLlmAgent(promptText);
+                return;
+            }
+
             const lower = promptText.toLowerCase();
 
-            // Distance intent
+            if (lower.includes('utm')) {
+                await handleUtmIntent(promptText);
+                return;
+            }
+
+            if (lower.includes('weather') || lower.includes('climate') || lower.includes('forecast')) {
+                await handleClimateIntent(promptText);
+                return;
+            }
+
+            if (lower.includes('elevation')) {
+                await handleElevationIntent(promptText);
+                return;
+            }
+
             if (lower.includes('distance') || lower.includes('between')) {
                 await handleDistanceIntent(promptText);
                 return;
             }
 
-            // DMS conversion intent
             if (lower.includes('dms') || lower.includes('convert') || promptText.includes('°')) {
                 await handleDmsIntent(promptText);
                 return;
             }
 
-            // Boundary intent
-            if (lower.includes('boundary') || lower.includes('boundaries') || lower.includes('fra') || lower.includes('mar')) {
+            if (lower.includes('boundary') || lower.includes('boundaries')) {
                 await handleBoundaryIntent(promptText);
                 return;
             }
 
-            // Default: Geocoding intent
             await handleGeocodeIntent(promptText);
+        }
+
+        async function executeByoLlmAgent(promptText) {
+            const apiKey = (document.getElementById('llm-api-key')?.value || '').trim();
+            const model = document.getElementById('llm-model')?.value || 'gpt-4o-mini';
+            if (!apiKey) {
+                appendLog('INFO', 'BYO Key mode requires an OpenAI (sk-...) or OpenRouter (sk-or-...) API key.');
+                return;
+            }
+
+            const isOpenRouter = apiKey.startsWith('sk-or-') || model.includes('/');
+            const endpoint = isOpenRouter
+                ? 'https://openrouter.ai/api/v1/chat/completions'
+                : 'https://api.openai.com/v1/chat/completions';
+
+            const tools = [
+                {
+                    type: 'function',
+                    function: {
+                        name: 'geocode_locations',
+                        description: 'Geocode one or more semicolon-separated place names via OpenStreetMap Nominatim.',
+                        parameters: {
+                            type: 'object',
+                            properties: { locations: { type: 'string' } },
+                            required: ['locations']
+                        }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'calculate_distance',
+                        description: 'Calculate great-circle distance and bearing between two coordinates.',
+                        parameters: {
+                            type: 'object',
+                            properties: {
+                                lat1: { type: 'number' }, lon1: { type: 'number' },
+                                lat2: { type: 'number' }, lon2: { type: 'number' }
+                            },
+                            required: ['lat1', 'lon1', 'lat2', 'lon2']
+                        }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'detect_optimal_utm',
+                        description: 'Return optimal WGS84 UTM zone EPSG code for a lat/lon coordinate.',
+                        parameters: {
+                            type: 'object',
+                            properties: { latitude: { type: 'number' }, longitude: { type: 'number' } },
+                            required: ['latitude', 'longitude']
+                        }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'fetch_geo_boundaries',
+                        description: 'Fetch live ADM0/ADM1 GeoJSON political boundary from geoBoundaries by ISO3 code.',
+                        parameters: {
+                            type: 'object',
+                            properties: {
+                                iso: { type: 'string', description: 'ISO 3166-1 alpha-3 code e.g. FRA' },
+                                adm: { type: 'string', default: 'ADM0' }
+                            },
+                            required: ['iso']
+                        }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'query_climate_weather_grid',
+                        description: 'Query live 7-day forecast from Open-Meteo for latitude and longitude.',
+                        parameters: {
+                            type: 'object',
+                            properties: { lat: { type: 'number' }, lon: { type: 'number' } },
+                            required: ['lat', 'lon']
+                        }
+                    }
+                }
+            ];
+
+            const messages = [
+                {
+                    role: 'system',
+                    content: 'You are Humboldt, an expert GeoAI Agent. Always use the provided tools to resolve coordinates, distances, UTM zones, boundaries, and climate data.'
+                },
+                { role: 'user', content: promptText }
+            ];
+
+            for (let step = 0; step < 3; step++) {
+                appendLog('THOUGHT', `Calling ${model} (${isOpenRouter ? 'OpenRouter' : 'OpenAI'})...`);
+                let resp;
+                try {
+                    resp = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({ model, messages, tools, tool_choice: 'auto', max_tokens: 800 })
+                    });
+                } catch (err) {
+                    appendLog('INFO', `LLM network error: ${err.message}`);
+                    return;
+                }
+
+                if (!resp.ok) {
+                    const errText = await resp.text();
+                    appendLog('INFO', `LLM API HTTP ${resp.status}: ${errText.slice(0, 180)}`);
+                    return;
+                }
+
+                const data = await resp.json();
+                const msg = data.choices?.[0]?.message;
+                if (!msg) return;
+
+                if (msg.tool_calls && msg.tool_calls.length > 0) {
+                    messages.push(msg);
+                    for (const tc of msg.tool_calls) {
+                        const fnName = tc.function.name;
+                        let fnArgs = {};
+                        try { fnArgs = JSON.parse(tc.function.arguments || '{}'); } catch (_) {}
+                        appendLog('TOOL', `LLM invoked ${fnName}(${JSON.stringify(fnArgs)})`);
+                        const output = await runClientToolForLlm(fnName, fnArgs);
+                        messages.push({
+                            role: 'tool',
+                            tool_call_id: tc.id,
+                            name: fnName,
+                            content: JSON.stringify(output)
+                        });
+                    }
+                    continue;
+                }
+
+                if (msg.content) {
+                    appendLog('SUCCESS', msg.content);
+                }
+                return;
+            }
+        }
+
+        async function runClientToolForLlm(name, args) {
+            if (name === 'geocode_locations') {
+                const places = String(args.locations || '').split(/[;\n]/).map(s => s.trim()).filter(Boolean);
+                const out = [];
+                markerLayerGroup.clearLayers();
+                for (const p of places) {
+                    const geo = await fetchGeocodeLocation(p);
+                    if (geo) {
+                        out.push(geo);
+                        addMapMarker(geo.lat, geo.lon, `<b>${escapeHtml(geo.name)}</b><br>${geo.lat.toFixed(5)}°, ${geo.lon.toFixed(5)}°`);
+                    }
+                }
+                if (out.length) {
+                    fitMapBounds();
+                    renderTableOutput(out);
+                    renderGeoJsonOutput({
+                        type: 'FeatureCollection',
+                        features: out.map(g => ({
+                            type: 'Feature',
+                            geometry: { type: 'Point', coordinates: [g.lon, g.lat] },
+                            properties: { name: g.name }
+                        }))
+                    });
+                }
+                return out;
+            }
+            if (name === 'calculate_distance') {
+                const dist = haversineDistance(args.lat1, args.lon1, args.lat2, args.lon2);
+                const bearing = computeBearing(args.lat1, args.lon1, args.lat2, args.lon2);
+                polylineLayerGroup.clearLayers();
+                L.polyline([[args.lat1, args.lon1], [args.lat2, args.lon2]], { color: '#0284C7', weight: 3, dashArray: '6, 8' }).addTo(polylineLayerGroup);
+                fitMapBounds();
+                return { ...dist, bearing_degrees: Number(bearing.toFixed(2)) };
+            }
+            if (name === 'detect_optimal_utm') {
+                const utm = detectOptimalUtm(args.latitude, args.longitude);
+                markerLayerGroup.clearLayers();
+                addMapMarker(args.latitude, args.longitude, `<b>${escapeHtml(utm.epsg)}</b> (${escapeHtml(utm.utm_zone)})`, true);
+                map.setView([args.latitude, args.longitude], 8);
+                renderGeoJsonOutput(utm);
+                return utm;
+            }
+            if (name === 'fetch_geo_boundaries') {
+                return await fetchSingleBoundary(args.iso, args.adm || 'ADM0');
+            }
+            if (name === 'query_climate_weather_grid') {
+                return await fetchLiveClimate(args.lat, args.lon);
+            }
+            return { error: `Unknown browser tool: ${name}` };
         }
 
         // Handling Geocoding
         async function handleGeocodeIntent(promptText) {
             appendLog('TOOL', `Invoking tool: geocode_locations({'query': '${promptText}'})`);
-            
+
             let rawLocations = promptText
                 .replace(/geocode/gi, '')
                 .replace(/locations/gi, '')
                 .replace(/places/gi, '')
                 .replace(/find/gi, '');
-            
-            let places = rawLocations.split(/[,;\n]| and /).map(s => s.trim()).filter(s => s.length > 1);
+
+            let places = rawLocations.split(/[;\n]| and /).map(s => s.trim()).filter(s => s.length > 1);
+            if (places.length === 1 && places[0].includes(',') && !places[0].match(/,\s*[A-Z]{2}$/)) {
+                // Split comma-separated cities like "Tokyo, Paris, Cairo"
+                const commaParts = places[0].split(',').map(s => s.trim()).filter(s => s.length > 1);
+                if (commaParts.length >= 2) places = commaParts;
+            }
             if (places.length === 0) places = [promptText];
 
             const results = [];
@@ -1767,7 +2049,7 @@
             markerLayerGroup.clearLayers();
 
             for (let place of places) {
-                appendLog('TOOL', `Querying Nominatim for: "${place}"...`);
+                appendLog('TOOL', `Querying live Nominatim for: "${place}"...`);
                 const geo = await fetchGeocodeLocation(place);
                 if (geo) {
                     results.push(geo);
@@ -1788,54 +2070,58 @@
                 renderTableOutput(results);
                 renderGeoJsonOutput({ type: 'FeatureCollection', features: geojsonFeatures });
             } else {
-                appendLog('INFO', 'No coordinates found. Try popular locations like "Paris, France" or "Tokyo".');
+                appendLog('INFO', 'No coordinates resolved from Nominatim.');
             }
         }
 
         // Handling Distance
         async function handleDistanceIntent(promptText) {
             appendLog('TOOL', `Invoking tool: calculate_distance()`);
-            let locA = 'Kennedy Space Center';
-            let locB = 'International Space University';
+            let locA = '';
+            let locB = '';
 
-            if (promptText.toLowerCase().includes('strasbourg') || promptText.toLowerCase().includes('isu')) {
-                locA = 'Kennedy Space Center';
-                locB = 'International Space University';
+            const betweenMatch = promptText.match(/between\s+(.+?)\s+and\s+(.+)/i);
+            const fromToMatch = promptText.match(/from\s+(.+?)\s+to\s+(.+)/i);
+            if (betweenMatch) {
+                locA = betweenMatch[1].trim();
+                locB = betweenMatch[2].trim();
+            } else if (fromToMatch) {
+                locA = fromToMatch[1].trim();
+                locB = fromToMatch[2].trim();
             } else {
-                const parts = promptText.split(/to|and|between/i);
-                if (parts.length >= 2) {
-                    locA = parts[1].replace(/distance/gi, '').trim();
-                    locB = parts[2] ? parts[2].trim() : 'Paris, France';
-                }
+                appendLog('INFO', 'Specify two places using "between <Place A> and <Place B>" or "from <Place A> to <Place B>".');
+                return;
             }
 
             appendLog('TOOL', `Resolving coordinates for origin: "${locA}" and destination: "${locB}"`);
-            const geoA = await fetchGeocodeLocation(locA) || { lat: 28.5729, lon: -80.6490, name: 'Kennedy Space Center, FL' };
-            const geoB = await fetchGeocodeLocation(locB) || { lat: 48.5234, lon: 7.7381, name: 'International Space University, France' };
+            const geoA = await fetchGeocodeLocation(locA);
+            const geoB = await fetchGeocodeLocation(locB);
+
+            if (!geoA || !geoB) {
+                appendLog('INFO', `Could not geocode ${!geoA ? `"${locA}"` : `"${locB}"`}. Distance aborted without fallback values.`);
+                return;
+            }
 
             markerLayerGroup.clearLayers();
             polylineLayerGroup.clearLayers();
 
-            addMapMarker(geoA.lat, geoA.lon, `<b>Origin:</b> ${geoA.name}`, true);
-            addMapMarker(geoB.lat, geoB.lon, `<b>Destination:</b> ${geoB.name}`, true);
+            addMapMarker(geoA.lat, geoA.lon, `<b>Origin:</b> ${escapeHtml(geoA.name)}`, true);
+            addMapMarker(geoB.lat, geoB.lon, `<b>Destination:</b> ${escapeHtml(geoB.name)}`, true);
 
             const dist = haversineDistance(geoA.lat, geoA.lon, geoB.lat, geoB.lon);
+            const bearing = computeBearing(geoA.lat, geoA.lon, geoB.lat, geoB.lon);
 
-            const latlngs = [
-                [geoA.lat, geoA.lon],
-                [geoB.lat, geoB.lon]
-            ];
-            const polyline = L.polyline(latlngs, {
+            const polyline = L.polyline([[geoA.lat, geoA.lon], [geoB.lat, geoB.lon]], {
                 color: '#0284C7',
                 weight: 3,
                 dashArray: '6, 8',
                 opacity: 0.9
             }).addTo(polylineLayerGroup);
 
-            polyline.bindPopup(`<b>Great-Circle Distance:</b><br>${dist.km.toFixed(1)} km<br>${dist.miles.toFixed(1)} miles<br>${dist.nauticalMiles.toFixed(1)} NM`);
+            polyline.bindPopup(`<b>Great-Circle Distance:</b><br>${dist.km.toFixed(1)} km<br>${dist.miles.toFixed(1)} miles<br>${dist.nauticalMiles.toFixed(1)} NM<br>Bearing: ${bearing.toFixed(1)}°`);
             fitMapBounds();
 
-            appendLog('SUCCESS', `Distance calculated: ${dist.km.toFixed(1)} km (${dist.miles.toFixed(1)} mi / ${dist.nauticalMiles.toFixed(1)} NM).`);
+            appendLog('SUCCESS', `Distance: ${dist.km.toFixed(1)} km (${dist.miles.toFixed(1)} mi / ${dist.nauticalMiles.toFixed(1)} NM), Initial Bearing: ${bearing.toFixed(1)}°.`);
 
             const tableHtml = `
                 <table class="spatial-table">
@@ -1845,7 +2131,7 @@
                             <th>Destination</th>
                             <th>Kilometers</th>
                             <th>Statute Miles</th>
-                            <th>Nautical Miles</th>
+                            <th>Bearing</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1854,7 +2140,7 @@
                             <td>${escapeHtml(geoB.name)}</td>
                             <td>${dist.km.toFixed(2)} km</td>
                             <td>${dist.miles.toFixed(2)} mi</td>
-                            <td>${dist.nauticalMiles.toFixed(2)} NM</td>
+                            <td>${bearing.toFixed(1)}°</td>
                         </tr>
                     </tbody>
                 </table>
@@ -1870,8 +2156,9 @@
                 properties: {
                     origin: geoA.name,
                     destination: geoB.name,
-                    distance_km: dist.km,
-                    distance_miles: dist.miles
+                    distance_km: Number(dist.km.toFixed(3)),
+                    distance_miles: Number(dist.miles.toFixed(3)),
+                    initial_bearing_degrees: Number(bearing.toFixed(2))
                 }
             });
         }
@@ -1907,58 +2194,205 @@
                 }
             }
 
-            const sampleLat = 29.6516;
-            const sampleLon = -82.3248;
-            const dmsLat = ddToDms(sampleLat, true);
-            const dmsLon = ddToDms(sampleLon, false);
+            const numMatch = promptText.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
+            if (!numMatch) {
+                appendLog('INFO', 'Provide coordinates in DD (e.g., "29.6516, -82.3248") or DMS (e.g., "29°39\'7.2\"N, 82°19\'29.3\"W").');
+                return;
+            }
+            const lat = parseFloat(numMatch[1]);
+            const lon = parseFloat(numMatch[2]);
+            if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+                appendLog('INFO', 'Coordinates out of WGS84 bounds (-90<=lat<=90, -180<=lon<=180).');
+                return;
+            }
+            const dmsLat = ddToDms(lat, true);
+            const dmsLon = ddToDms(lon, false);
 
-            appendLog('SUCCESS', `Converted DD [${sampleLat}, ${sampleLon}] -> DMS [${dmsLat}, ${dmsLon}]`);
+            appendLog('SUCCESS', `Converted DD [${lat}, ${lon}] -> DMS [${dmsLat}, ${dmsLon}]`);
             markerLayerGroup.clearLayers();
-            addMapMarker(sampleLat, sampleLon, `<b>Gainesville, FL:</b><br>${dmsLat}, ${dmsLon}`, true);
-            map.setView([sampleLat, sampleLon], 10);
+            addMapMarker(lat, lon, `<b>Converted Coordinate:</b><br>${escapeHtml(dmsLat)}, ${escapeHtml(dmsLon)}`, true);
+            map.setView([lat, lon], 10);
 
-            const tableHtml = `
+            document.getElementById('table-output-content').innerHTML = `
                 <table class="spatial-table">
                     <thead>
-                        <tr><th>Decimal Degrees</th><th>DMS Output</th><th>Hemisphere Check</th></tr>
+                        <tr><th>Decimal Degrees</th><th>DMS Output</th><th>Hemisphere</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>${sampleLat}° (Lat)</td><td>${dmsLat}</td><td>Northern (+)</td></tr>
-                        <tr><td>${sampleLon}° (Lon)</td><td>${dmsLon}</td><td>Western (-)</td></tr>
+                        <tr><td>${lat.toFixed(6)}° (Lat)</td><td>${escapeHtml(dmsLat)}</td><td>${lat < 0 ? 'Southern (-)' : 'Northern (+)'}</td></tr>
+                        <tr><td>${lon.toFixed(6)}° (Lon)</td><td>${escapeHtml(dmsLon)}</td><td>${lon < 0 ? 'Western (-)' : 'Eastern (+)'}</td></tr>
                     </tbody>
                 </table>
             `;
-            document.getElementById('table-output-content').innerHTML = tableHtml;
         }
 
-        // Handling Boundaries Intent
-        async function handleBoundaryIntent(promptText) {
-            appendLog('TOOL', `Invoking tool: fetch_geo_boundaries({'iso': 'FRA, MAR'})`);
-            appendLog('THOUGHT', 'Harvesting national boundary centroids for France and Morocco...');
-
-            const centroids = [
-                { name: 'France (FRA) ADM0 Centroid', lat: 46.2276, lon: 2.2137, iso: 'FRA' },
-                { name: 'Morocco (MAR) ADM0 Centroid', lat: 31.7917, lon: -7.0926, iso: 'MAR' }
-            ];
-
+        // Handling UTM Zone Intent
+        async function handleUtmIntent(promptText) {
+            appendLog('TOOL', 'Invoking tool: detect_optimal_utm()');
+            const numMatch = promptText.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
+            let lat, lon, label;
+            if (numMatch) {
+                lat = parseFloat(numMatch[1]);
+                lon = parseFloat(numMatch[2]);
+                label = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+            } else {
+                const place = promptText.replace(/detect|utm|zone|for/gi, '').trim();
+                const geo = await fetchGeocodeLocation(place);
+                if (!geo) {
+                    appendLog('INFO', 'Provide lat,lon or a valid place name for UTM zone detection.');
+                    return;
+                }
+                lat = geo.lat; lon = geo.lon; label = geo.name;
+            }
+            if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+                appendLog('INFO', 'Coordinates out of WGS84 bounds.');
+                return;
+            }
+            const utm = detectOptimalUtm(lat, lon);
             markerLayerGroup.clearLayers();
-            polylineLayerGroup.clearLayers();
+            addMapMarker(lat, lon, `<b>${escapeHtml(utm.epsg)} (${escapeHtml(utm.utm_zone)})</b><br>${escapeHtml(label)}`, true);
+            map.setView([lat, lon], 8);
+            appendLog('SUCCESS', `Optimal UTM Zone: ${utm.epsg} (${utm.utm_zone}, CM ${utm.central_meridian_degrees}°).`);
+            document.getElementById('table-output-content').innerHTML = `
+                <table class="spatial-table">
+                    <thead><tr><th>EPSG</th><th>UTM Zone</th><th>Hemisphere</th><th>Central Meridian</th></tr></thead>
+                    <tbody><tr><td>${escapeHtml(utm.epsg)}</td><td>${escapeHtml(utm.utm_zone)}</td><td>${escapeHtml(utm.hemisphere)}</td><td>${utm.central_meridian_degrees}°</td></tr></tbody>
+                </table>
+            `;
+            renderGeoJsonOutput(utm);
+        }
 
-            centroids.forEach(c => {
-                addMapMarker(c.lat, c.lon, `<b>${c.name}</b><br>ISO-3: ${c.iso}<br>Lat: ${c.lat}°, Lon: ${c.lon}°`);
-            });
+        // Handling Live Boundaries Intent (geoBoundaries API)
+        async function fetchSingleBoundary(iso, adm = 'ADM0') {
+            const code = String(iso || '').trim().toUpperCase();
+            const metaUrl = `https://www.geoboundaries.org/api/current/gbOpen/${code}/${adm}/`;
+            const metaResp = await fetch(metaUrl);
+            if (!metaResp.ok) throw new Error(`geoBoundaries metadata HTTP ${metaResp.status} for ${code}`);
+            const meta = await metaResp.json();
+            const gjUrl = meta.simplifiedGeometryGeoJSON || meta.gjDownloadURL;
+            if (!gjUrl) throw new Error(`No GeoJSON URL returned for ${code}`);
+            const gjResp = await fetch(gjUrl);
+            if (!gjResp.ok) throw new Error(`GeoJSON download HTTP ${gjResp.status} for ${code}`);
+            const geojson = await gjResp.json();
+            return { iso: code, adm, boundaryName: meta.boundaryName || code, geojson };
+        }
 
-            fitMapBounds();
-            appendLog('SUCCESS', 'Retrieved geoBoundaries centroids.');
-            renderTableOutput(centroids);
-            renderGeoJsonOutput({
-                type: 'FeatureCollection',
-                features: centroids.map(c => ({
-                    type: 'Feature',
-                    geometry: { type: 'Point', coordinates: [c.lon, c.lat] },
-                    properties: { name: c.name, iso: c.iso }
-                }))
-            });
+        async function handleBoundaryIntent(promptText) {
+            const isoMatches = promptText.toUpperCase().match(/\b[A-Z]{3}\b/g) || [];
+            const stopWords = new Set(['THE', 'AND', 'FOR', 'ADM', 'GEO', 'MAP', 'GET']);
+            const isos = [...new Set(isoMatches.filter(code => !stopWords.has(code)))];
+            if (isos.length === 0) {
+                appendLog('INFO', 'Provide one or more ISO-3 country codes (e.g., "Fetch political boundaries for FRA and MAR").');
+                return;
+            }
+
+            appendLog('TOOL', `Invoking live geoBoundaries API for: ${isos.join(', ')}`);
+            geojsonLayerGroup.clearLayers();
+            markerLayerGroup.clearLayers();
+
+            const allFeatures = [];
+            const rows = [];
+            const palette = ['#0284C7', '#EA580C', '#059669', '#6366F1'];
+
+            for (let i = 0; i < isos.length; i++) {
+                const iso = isos[i];
+                try {
+                    const res = await fetchSingleBoundary(iso, 'ADM0');
+                    const color = palette[i % palette.length];
+                    L.geoJSON(res.geojson, {
+                        style: { color, weight: 2, fillColor: color, fillOpacity: 0.22 }
+                    }).bindPopup(`<b>${escapeHtml(res.boundaryName)}</b> (${escapeHtml(iso)})`).addTo(geojsonLayerGroup);
+
+                    const feats = res.geojson.type === 'FeatureCollection' ? res.geojson.features : [res.geojson];
+                    allFeatures.push(...feats);
+                    rows.push({ iso, name: res.boundaryName, features: feats.length, status: 'Live geoBoundaries' });
+                } catch (err) {
+                    appendLog('INFO', `Failed fetching ${iso}: ${err.message}`);
+                    rows.push({ iso, name: iso, features: 0, status: `Error: ${err.message}` });
+                }
+            }
+
+            if (allFeatures.length > 0) {
+                fitMapBounds();
+                appendLog('SUCCESS', `Loaded ${allFeatures.length} live boundary geometry feature(s) from geoBoundaries.`);
+                renderGeoJsonOutput({ type: 'FeatureCollection', features: allFeatures });
+            }
+
+            document.getElementById('table-output-content').innerHTML = `
+                <table class="spatial-table">
+                    <thead><tr><th>ISO-3</th><th>Territory</th><th>Features</th><th>Source</th></tr></thead>
+                    <tbody>
+                        ${rows.map(r => `<tr><td>${escapeHtml(r.iso)}</td><td>${escapeHtml(r.name)}</td><td>${r.features}</td><td>${escapeHtml(r.status)}</td></tr>`).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Handling Live Climate Weather Grid (Open-Meteo)
+        async function fetchLiveClimate(lat, lon) {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,windspeed_10m_max&timezone=auto&forecast_days=5`;
+            const resp = await fetch(url);
+            if (!resp.ok) throw new Error(`Open-Meteo HTTP ${resp.status}`);
+            return await resp.json();
+        }
+
+        async function handleClimateIntent(promptText) {
+            appendLog('TOOL', 'Invoking live Open-Meteo spatial climate grid...');
+            const place = promptText.replace(/weather|climate|forecast|for|in|get/gi, '').trim();
+            const geo = await fetchGeocodeLocation(place || 'Strasbourg, France');
+            if (!geo) {
+                appendLog('INFO', `Could not geocode "${place}" for climate lookup.`);
+                return;
+            }
+            try {
+                const data = await fetchLiveClimate(geo.lat, geo.lon);
+                const d = data.daily;
+                markerLayerGroup.clearLayers();
+                addMapMarker(geo.lat, geo.lon, `<b>${escapeHtml(geo.name)}</b><br>Live Open-Meteo Grid`, true);
+                map.setView([geo.lat, geo.lon], 8);
+                appendLog('SUCCESS', `Retrieved ${d.time.length}-day live Open-Meteo forecast for ${geo.name}.`);
+                document.getElementById('table-output-content').innerHTML = `
+                    <table class="spatial-table">
+                        <thead><tr><th>Date</th><th>Max °C</th><th>Min °C</th><th>Precip (mm)</th><th>Wind (km/h)</th></tr></thead>
+                        <tbody>
+                            ${d.time.map((t, i) => `<tr><td>${escapeHtml(t)}</td><td>${d.temperature_2m_max[i]}</td><td>${d.temperature_2m_min[i]}</td><td>${d.precipitation_sum[i]}</td><td>${d.windspeed_10m_max[i]}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                `;
+                renderGeoJsonOutput(data);
+            } catch (err) {
+                appendLog('INFO', `Open-Meteo request failed: ${err.message}`);
+            }
+        }
+
+        // Handling Live Elevation Lookup (Open-Meteo Elevation API)
+        async function handleElevationIntent(promptText) {
+            appendLog('TOOL', 'Invoking live Open-Meteo Copernicus DEM elevation lookup...');
+            const place = promptText.replace(/elevation|altitude|height|for|of|at/gi, '').trim();
+            const geo = await fetchGeocodeLocation(place);
+            if (!geo) {
+                appendLog('INFO', `Could not geocode "${place}" for elevation lookup.`);
+                return;
+            }
+            try {
+                const resp = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${geo.lat}&longitude=${geo.lon}`);
+                if (!resp.ok) throw new Error(`Open-Meteo Elevation HTTP ${resp.status}`);
+                const data = await resp.json();
+                const elev = data.elevation?.[0];
+                markerLayerGroup.clearLayers();
+                addMapMarker(geo.lat, geo.lon, `<b>${escapeHtml(geo.name)}</b><br>Elevation: ${elev} m`, true);
+                map.setView([geo.lat, geo.lon], 10);
+                appendLog('SUCCESS', `Copernicus DEM Elevation at ${geo.name}: ${elev} m.`);
+                document.getElementById('table-output-content').innerHTML = `
+                    <table class="spatial-table">
+                        <thead><tr><th>Location</th><th>Latitude</th><th>Longitude</th><th>Elevation (m)</th></tr></thead>
+                        <tbody><tr><td>${escapeHtml(geo.name)}</td><td>${geo.lat.toFixed(4)}°</td><td>${geo.lon.toFixed(4)}°</td><td>${elev} m</td></tr></tbody>
+                    </table>
+                `;
+                renderGeoJsonOutput({ location: geo.name, latitude: geo.lat, longitude: geo.lon, elevation_meters: elev, source: 'Open-Meteo Copernicus DEM 90m' });
+            } catch (err) {
+                appendLog('INFO', `Elevation API request failed: ${err.message}`);
+            }
         }
 
         // Helper renderers
@@ -1983,7 +2417,7 @@
                         <td>${escapeHtml(item.name || 'Feature')}</td>
                         <td>${item.lat.toFixed(4)}°</td>
                         <td>${item.lon.toFixed(4)}°</td>
-                        <td>${dmsLat}, ${dmsLon}</td>
+                        <td>${escapeHtml(dmsLat)}, ${escapeHtml(dmsLon)}</td>
                     </tr>
                 `;
             });
@@ -2021,7 +2455,7 @@
                     fillColor: '#EA580C',
                     fillOpacity: 0.25
                 }
-            }).bindPopup('<b>Upper Rhine Spatial Corridor</b><br>Area: ~450 km²').addTo(geojsonLayerGroup);
+            }).bindPopup('<b>Upper Rhine Spatial Corridor</b><br>Strasbourg-Ortenau Cross-Border Corridor').addTo(geojsonLayerGroup);
 
             map.fitBounds(layer.getBounds().pad(0.3));
             appendLog('SUCCESS', 'Rendered sample vector polygon on cartography.');
@@ -2055,6 +2489,8 @@
                 distance: 'Calculate distance between Kennedy Space Center and ISU Strasbourg',
                 dms: 'Convert 29°39\'7.2"N, 82°19\'29.3"W to decimal degrees',
                 boundaries: 'Fetch political boundaries for FRA and MAR',
+                utm: 'Detect UTM zone for 48.5234, 7.7381',
+                climate: 'Weather forecast for Strasbourg, France',
                 geojson: 'Load sample GeoJSON vector features',
                 plugin: 'Reviewing plugins/example_plugin.py contract'
             };
@@ -2122,9 +2558,9 @@
             }
         });
 
-
         // Mode switch (Client vs BYO Key)
         document.getElementById('mode-client').addEventListener('click', function() {
+            operatingMode = 'client';
             this.classList.add('active');
             document.getElementById('mode-llm').classList.remove('active');
             document.getElementById('llm-settings-box').style.display = 'none';
@@ -2132,10 +2568,11 @@
         });
 
         document.getElementById('mode-llm').addEventListener('click', function() {
+            operatingMode = 'llm';
             this.classList.add('active');
             document.getElementById('mode-client').classList.remove('active');
             document.getElementById('llm-settings-box').style.display = 'block';
-            appendLog('INFO', 'Operating mode set to: BYO LLM Key. Enter your OpenAI or OpenRouter key.');
+            appendLog('INFO', 'Operating mode set to: BYO LLM Key (live OpenAI/OpenRouter tool-calling).');
         });
 
         // Initialize on DOM ready

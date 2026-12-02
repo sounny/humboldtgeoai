@@ -1,12 +1,19 @@
-import json
+"""Spatial file loaders (GeoJSON, KML, CSV) and geoBoundaries fetcher."""
+
+from __future__ import annotations
+
 import csv
 import io
+import json
 import xml.etree.ElementTree as ET
+from typing import List, Tuple
+
 import requests
-import functools
+
+from validation import is_valid_lat_lon
 
 
-def _table(coords):
+def _table(coords: List[Tuple[float, float]]) -> str:
     lines = ["| Latitude | Longitude |", "|---------:|----------:|"]
     for lat, lon in coords:
         lines.append(f"| {lat} | {lon} |")
@@ -14,138 +21,127 @@ def _table(coords):
 
 
 def load_geojson(geojson: str) -> str:
-    """Parse GeoJSON text and return a markdown table of point coordinates."""
-    if not geojson or not geojson.strip():
-        raise ValueError("Empty GeoJSON string")
-
-    coords = []
+    """Parse GeoJSON text or `@layer` handle and return a markdown table of coordinate pairs."""
+    coords: List[Tuple[float, float]] = []
     try:
-        data = json.loads(geojson)
-    except json.JSONDecodeError as e:
-        raise ValueError(f"Invalid GeoJSON: {e}")
+        from validation import load_geojson_input
 
-    def extract(obj):
+        data = load_geojson_input(geojson)
+    except Exception as exc:
+        return f"Error parsing GeoJSON: {exc}\n\n" + _table(coords)
+
+    def extract(obj) -> None:
         if isinstance(obj, dict):
-            if obj.get("type") == "Point":
+            gtype = obj.get("type")
+            if gtype == "Point":
                 c = obj.get("coordinates", [])
-                if len(c) >= 2:
-                    lon, lat = c[:2]
-                    coords.append((lat, lon))
-            elif obj.get("type") == "FeatureCollection":
-                for f in obj.get("features", []):
-                    extract(f.get("geometry"))
-            elif obj.get("type") == "Feature":
-                geom = obj.get("geometry")
-                if geom is not None and not isinstance(geom, dict):
-                    raise ValueError("Feature geometry must be an object or null")
-                extract(geom)
-            else:
-                for v in obj.values():
-                    extract(v)
+                if len(c) >= 2 and isinstance(c[0], (int, float)) and isinstance(c[1], (int, float)):
+                    lon, lat = float(c[0]), float(c[1])
+                    if is_valid_lat_lon(lat, lon):
+                        coords.append((lat, lon))
+            elif gtype == "FeatureCollection":
+                for feat in obj.get("features", []):
+                    if isinstance(feat, dict):
+                        extract(feat.get("geometry"))
+            elif gtype == "Feature":
+                extract(obj.get("geometry"))
+            elif "coordinates" in obj:
+                extract(obj.get("coordinates"))
+            elif "geometries" in obj:
+                for geom in obj.get("geometries", []):
+                    extract(geom)
         elif isinstance(obj, list):
-            if len(obj) >= 2 and all(isinstance(n, (int, float)) for n in obj[:2]):
-                lon, lat = obj[:2]
-                coords.append((lat, lon))
+            if (
+                len(obj) >= 2
+                and isinstance(obj[0], (int, float))
+                and isinstance(obj[1], (int, float))
+            ):
+                lon, lat = float(obj[0]), float(obj[1])
+                if is_valid_lat_lon(lat, lon):
+                    coords.append((lat, lon))
             else:
-                for v in obj:
-                    extract(v)
+                for item in obj:
+                    extract(item)
 
     extract(data)
     return _table(coords)
 
 
 def load_kml(kml: str) -> str:
-    """Parse KML text and return a markdown table of coordinates."""
-    coords = []
+    """Parse KML text (any KML namespace or no namespace) and return a coordinate table."""
+    coords: List[Tuple[float, float]] = []
     try:
         root = ET.fromstring(kml)
-    except Exception:
-        return _table(coords)
-    ns = {"k": "http://www.opengis.net/kml/2.2"}
-    for node in root.findall('.//k:coordinates', ns):
-        if node.text:
-            for item in node.text.strip().split():
-                parts = item.split(',')
+    except Exception as exc:
+        return f"Error parsing KML: {exc}\n\n" + _table(coords)
+
+    for elem in root.iter():
+        local_name = elem.tag.split("}", 1)[-1].lower()
+        if local_name == "coordinates" and elem.text:
+            for item in elem.text.strip().split():
+                parts = item.split(",")
                 if len(parts) >= 2:
-                    lon, lat = parts[:2]
                     try:
-                        coords.append((float(lat), float(lon)))
+                        lon = float(parts[0])
+                        lat = float(parts[1])
                     except ValueError:
                         continue
+                    if is_valid_lat_lon(lat, lon):
+                        coords.append((lat, lon))
     return _table(coords)
 
 
 def load_csv(csv_text: str) -> str:
-    """Parse CSV text and return a markdown table of coordinates."""
-    coords = []
-    f = io.StringIO(csv_text)
-    try:
-        reader = csv.DictReader(f)
-    except Exception:
-        return "Error: No coordinates found in CSV data."
+    """Parse CSV text with latitude/longitude columns and return a coordinate table."""
+    coords: List[Tuple[float, float]] = []
+    if not (csv_text or "").strip():
+        return _table(coords)
+
+    reader = csv.DictReader(io.StringIO(csv_text.strip()))
     if not reader.fieldnames:
-        return "Error: No coordinates found in CSV data."
+        return _table(coords)
+
     lat_field = None
     lon_field = None
     for name in reader.fieldnames:
-        lname = name.lower()
+        if name is None:
+            continue
+        lname = name.strip().lower()
         if lname in ("lat", "latitude", "y") and lat_field is None:
             lat_field = name
-        if lname in ("lon", "lng", "longitude", "x") and lon_field is None:
+        if lname in ("lon", "lng", "long", "longitude", "x") and lon_field is None:
             lon_field = name
     if not lat_field or not lon_field:
-        return "Error: No coordinates found in CSV data."
+        return "Error parsing CSV: could not find latitude/longitude columns.\n\n" + _table(coords)
+
     for row in reader:
         try:
-            lat = float(row[lat_field])
-            lon = float(row[lon_field])
-        except (ValueError, KeyError):
+            lat = float((row.get(lat_field) or "").strip())
+            lon = float((row.get(lon_field) or "").strip())
+        except ValueError:
             continue
-        coords.append((lat, lon))
-    if not coords:
-        return "Error: No coordinates found in CSV data."
+        if is_valid_lat_lon(lat, lon):
+            coords.append((lat, lon))
     return _table(coords)
 
 
-@functools.lru_cache(maxsize=32)
-def fetch_geo_boundaries(iso: str, adm: str = "ADM0") -> str:
-    """Download simplified boundaries from geoBoundaries and return a table."""
-    url = f"https://www.geoboundaries.org/api/current/gbOpen/{iso.upper()}/{adm}/"
+def fetch_geo_boundaries(iso: str, adm: str = "ADM0", timeout: float = 15.0) -> str:
+    """Download simplified political boundaries from geoBoundaries and return a table."""
+    iso_clean = (iso or "").strip().upper()
+    adm_clean = (adm or "ADM0").strip().upper()
+    if len(iso_clean) != 3 or not iso_clean.isalpha():
+        return f"Error: invalid ISO 3166-1 alpha-3 code '{iso}'."
+
+    url = f"https://www.geoboundaries.org/api/current/gbOpen/{iso_clean}/{adm_clean}/"
     try:
-        info = requests.get(url, timeout=10)
+        info = requests.get(url, timeout=timeout)
         info.raise_for_status()
         data = info.json()
-        g_url = data.get("simplifiedGeometryGeoJSON")
+        g_url = data.get("simplifiedGeometryGeoJSON") or data.get("gjDownloadURL")
         if not g_url:
-            return _table([])
-        geo = requests.get(g_url, timeout=10)
+            return f"Error: geoBoundaries returned no GeoJSON download URL for {iso_clean}/{adm_clean}."
+        geo = requests.get(g_url, timeout=timeout)
         geo.raise_for_status()
-    except Exception:
-        return _table([])
+    except Exception as exc:
+        return f"Error fetching geoBoundaries for {iso_clean}/{adm_clean}: {exc}"
     return load_geojson(geo.text)
-
-if __name__ == "__main__":
-    import pytest
-    pytest.main(["-v", __file__])
-
-def test_load_geojson_point():
-    geojson_str = """
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [2.3, 48.8]
-      },
-      "properties": {}
-    }
-    """
-
-    result = load_geojson(geojson_str)
-
-    # Using internal formatting for robust checking
-    expected = _table([(48.8, 2.3)])
-    assert result == expected
-
-    # Also verify the coordinates are physically present in the result string
-    assert "48.8" in result
-    assert "2.3" in result

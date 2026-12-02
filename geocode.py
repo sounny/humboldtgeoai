@@ -1,32 +1,46 @@
-# geocode.py: LLM-driven geocoder using OpenAI function-calling and geopy Nominatim API
-"""Run this model in Python
+"""Geocoding and reverse geocoding tools via OpenStreetMap Nominatim.
 
-> pip install geopy
+Uses `geopy` when available and falls back to direct HTTP calls via `requests`
+against the public Nominatim API with compliant rate limiting and User-Agent.
 """
-# Standard library imports
-import json
-from llm_utils import call_llm_with_retry  # to parse and format JSON for function arguments
+
+from __future__ import annotations
+
 import argparse
+import json
 import os
-from functools import lru_cache
-# Third-party imports
-from openai import OpenAI  # OpenAI client for LLM interaction
-from geopy.geocoders import Nominatim  # Nominatim geocoder for OpenStreetMap
-from geopy.exc import GeocoderTimedOut, GeocoderServiceError  # handle geocoding errors
-from geopy.extra.rate_limiter import RateLimiter  # throttle requests
+import re
+import time
+from typing import Optional, Tuple
+
+import requests
 
 from validation import format_invalid_notes, parse_coordinate_pairs
 
+NOMINATIM_USER_AGENT = "Humboldt-GeoAI/2.7 (https://github.com/sounny/humboldtgeoai)"
+_LAST_NOMINATIM_CALL = 0.0
 
-# Global RateLimiters to enforce delays across sequential requests
-_geolocator = Nominatim(user_agent="my_geocoder_app")
-_geocode_limiter = RateLimiter(_geolocator.geocode, min_delay_seconds=1, max_retries=2)
-_reverse_limiter = RateLimiter(_geolocator.reverse, min_delay_seconds=1, max_retries=2)
 
-# Geocoding helper functions
+def _throttle_nominatim(min_delay_seconds: float = 1.0) -> None:
+    """Enforce Nominatim's 1 request/second usage policy across calls."""
+    global _LAST_NOMINATIM_CALL
+    elapsed = time.monotonic() - _LAST_NOMINATIM_CALL
+    if _LAST_NOMINATIM_CALL > 0.0 and elapsed < min_delay_seconds:
+        time.sleep(min_delay_seconds - elapsed)
+    _LAST_NOMINATIM_CALL = time.monotonic()
 
-@lru_cache(maxsize=1024)
-def get_coordinates(location_query, *, timeout=1, bounding_box=None, language="en"):
+
+def _escape_md_cell(value: str) -> str:
+    return str(value).replace("|", "\\|").replace("\n", " ")
+
+
+def get_coordinates(
+    location_query: str,
+    *,
+    timeout: float = 5.0,
+    bounding_box: Optional[Tuple[float, float, float, float]] = None,
+    language: str = "en",
+) -> Tuple[Optional[str], Optional[float], Optional[float]]:
     """Query Nominatim for a single location string.
 
     Parameters
@@ -34,116 +48,151 @@ def get_coordinates(location_query, *, timeout=1, bounding_box=None, language="e
     location_query : str
         Location to geocode.
     timeout : float, optional
-        Request timeout in seconds (default 1).
+        Request timeout in seconds (default 5.0).
     bounding_box : tuple, optional
-        Optional viewbox in the form ``(west, south, east, north)`` to bound the search.
+        Optional viewbox ``(west, south, east, north)`` to bound the search.
     language : str, optional
         Preferred language for results (default ``"en"``).
 
     Returns
     -------
     tuple
-        (matched address, latitude, longitude) if found otherwise ``(None, None, None)``.
+        ``(matched_address, latitude, longitude)`` if found, else ``(None, None, None)``.
     """
+    query = (location_query or "").strip()
+    if not query:
+        return None, None, None
+
+    _throttle_nominatim(1.0)
 
     try:
-        location = _geocode_limiter(
-            location_query,
+        from geopy.geocoders import Nominatim  # type: ignore
+
+        geolocator = Nominatim(user_agent=NOMINATIM_USER_AGENT, timeout=timeout)
+        location = geolocator.geocode(
+            query,
             language=language,
             viewbox=bounding_box,
             bounded=bool(bounding_box),
-            timeout=timeout,
         )
         if location:
-            return location.address, location.latitude, location.longitude
-        else:
-            return None, None, None
-    except (GeocoderTimedOut, GeocoderServiceError, Exception):
-        # Return empty tuple on any geocoding failure
+            return location.address, float(location.latitude), float(location.longitude)
+        return None, None, None
+    except ImportError:
+        pass
+    except Exception:
         return None, None, None
 
+    # Direct Nominatim REST fallback when geopy is not installed
+    params = {
+        "q": query,
+        "format": "json",
+        "limit": 1,
+        "accept-language": language,
+    }
+    if bounding_box and len(bounding_box) == 4:
+        west, south, east, north = bounding_box
+        params["viewbox"] = f"{west},{north},{east},{south}"
+        params["bounded"] = 1
 
-def parse_locations(locations_str):
-    """
-    Split a string of locations (newline or semicolon delimited) into a list.
-    """
-    import re
-    return [line.strip() for line in re.split(r'\n|;', locations_str) if line.strip()]
+    try:
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params=params,
+            headers={"User-Agent": NOMINATIM_USER_AGENT, "Accept": "application/json"},
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        results = resp.json()
+        if results:
+            hit = results[0]
+            return hit.get("display_name"), float(hit["lat"]), float(hit["lon"])
+    except Exception:
+        return None, None, None
+    return None, None, None
 
 
-def reverse_geocode_coordinates(coordinates_str: str, *, timeout=1, language="en") -> str:
-    """Reverse geocode lat/lon pairs to the nearest address.
+def parse_locations(locations_str: str) -> list[str]:
+    """Split a string of locations (newline or semicolon delimited) into a list."""
+    return [line.strip() for line in re.split(r"\n|;", locations_str or "") if line.strip()]
 
-    Parameters
-    ----------
-    coordinates_str : str
-        Newline- or semicolon-delimited ``lat,lon`` pairs.
-    timeout : float, optional
-        Request timeout in seconds (default 1).
-    language : str, optional
-        Preferred language for address results (default ``"en"``).
-    """
+
+def _reverse_single(lat: float, lon: float, *, timeout: float = 5.0, language: str = "en") -> str:
+    _throttle_nominatim(1.0)
+
+    try:
+        from geopy.geocoders import Nominatim  # type: ignore
+
+        geolocator = Nominatim(user_agent=NOMINATIM_USER_AGENT, timeout=timeout)
+        location = geolocator.reverse((lat, lon), language=language)
+        return location.address if location else "Not found"
+    except ImportError:
+        pass
+    except Exception:
+        return "Not found"
+
+    try:
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/reverse",
+            params={
+                "lat": lat,
+                "lon": lon,
+                "format": "json",
+                "accept-language": language,
+            },
+            headers={"User-Agent": NOMINATIM_USER_AGENT, "Accept": "application/json"},
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        return data.get("display_name") or "Not found"
+    except Exception:
+        return "Not found"
+
+
+def reverse_geocode_coordinates(
+    coordinates_str: str, *, timeout: float = 5.0, language: str = "en"
+) -> str:
+    """Reverse geocode lat/lon pairs to the nearest address."""
     pairs, invalid_entries = parse_coordinate_pairs(coordinates_str)
-
-    cache = {}
     rows = []
     for lat, lon in pairs:
-        if (lat, lon) in cache:
-            rows.append((lat, lon, cache[(lat, lon)]))
-            continue
-        try:
-            location = _reverse_limiter((lat, lon), language=language, timeout=timeout)
-            address = location.address if location else "Not found"
-            cache[(lat, lon)] = address
-        except (GeocoderTimedOut, GeocoderServiceError, Exception):
-            address = "Not found"
-            cache[(lat, lon)] = address
+        address = _reverse_single(lat, lon, timeout=timeout, language=language)
         rows.append((lat, lon, address))
+
     table = [
         "| Latitude | Longitude | Address |",
         "|---------:|----------:|---------|",
     ]
     for lat, lon, addr in rows:
-        lat_disp = f"{lat}" if isinstance(lat, float) else lat
-        lon_disp = f"{lon}" if isinstance(lon, float) else lon
-        table.append(f"| {lat_disp} | {lon_disp} | {addr} |")
+        table.append(f"| {lat} | {lon} | {_escape_md_cell(addr)} |")
     return "\n".join(table) + format_invalid_notes(invalid_entries)
 
 
 def geocode_locations(locations_str: str) -> str:
-    """
-    Geocode multiple locations and return a markdown-formatted table.
-    """
+    """Geocode multiple locations and return a markdown-formatted table."""
     locations = parse_locations(locations_str)
     rows = []
     for loc in locations:
         address, lat, lon = get_coordinates(loc)
-        # Use placeholders on missing data
-        address = address or "Not found"
-        lat = lat or ""
-        lon = lon or ""
-        rows.append((loc, address, lat, lon))
-    # Build markdown table header
+        addr_disp = _escape_md_cell(address) if address else "Not found"
+        lat_disp = "" if lat is None else f"{lat:.6f}"
+        lon_disp = "" if lon is None else f"{lon:.6f}"
+        rows.append((_escape_md_cell(loc), addr_disp, lat_disp, lon_disp))
+
     table = [
         "| Input | Matched Address | Latitude | Longitude |",
-        "|-------|-----------------|----------|-----------|"
+        "|-------|-----------------|----------|-----------|",
     ]
-    # Append each row
-    for inp, addr, lat, lon in rows:
-        table.append(f"| {inp} | {addr} | {lat} | {lon} |")
-    # Join lines and return
+    for inp, addr, lat_disp, lon_disp in rows:
+        table.append(f"| {inp} | {addr} | {lat_disp} | {lon_disp} |")
     return "\n".join(table)
 
 
-def main():
-    """
-    Main program flow:
-      1. Initialize LLM client
-      2. Read user locations
-      3. Send prompt to LLM with function schema
-      4. Execute function calls or fallback locally
-      5. Display results and datum
-    """
+def main() -> None:
+    """CLI entry point for LLM-driven geocoder."""
+    from openai import OpenAI
+
     parser = argparse.ArgumentParser(description="LLM-driven geocoder")
     parser.add_argument(
         "--base-url",
@@ -155,16 +204,19 @@ def main():
         default=os.getenv("OPENAI_API_KEY", "unused"),
         help="OpenAI API key",
     )
+    parser.add_argument(
+        "--model",
+        default=os.getenv("OPENAI_MODEL", "Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx"),
+        help="Model name to use",
+    )
     args = parser.parse_args()
 
     client = OpenAI(base_url=args.base_url, api_key=args.api_key)
-
-    # Prompt the user for location input
     user_input = input(
-        "Hello! I am a Geocoding Agent. Give me your locations and I will provide you with Longitude and Latitude Coordinates. Separate multiple locations with a semicolon.\n"
+        "Hello! I am a Geocoding Agent. Give me your locations and I will provide you with "
+        "Longitude and Latitude Coordinates. Separate multiple locations with a semicolon.\n"
     )
 
-    # System prompt defines agent behavior
     system_prompt = (
         "You are a geocoder. The user will give you addresses, places, "
         "and locations. Your job is to convert them to longitude and latitude, "
@@ -172,10 +224,9 @@ def main():
     )
     messages = [
         {"role": "system", "content": system_prompt},
-        {"role": "user", "content": user_input}
+        {"role": "user", "content": user_input},
     ]
 
-    # Define function schema for LLM to call geocode_locations
     functions = [
         {
             "name": "geocode_locations",
@@ -185,56 +236,38 @@ def main():
                 "properties": {
                     "locations": {
                         "type": "string",
-                        "description": "Newline- or semicolon-delimited list of locations."
+                        "description": "Newline- or semicolon-delimited list of locations.",
                     }
                 },
-                "required": ["locations"]
-            }
+                "required": ["locations"],
+            },
         }
     ]
 
-    try:
-        # First interaction with the LLM
-        response = call_llm_with_retry(
-            client,
-            model="Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx",
-            messages=messages,
-            functions=functions,
-            function_call="auto",
-            max_tokens=1000,
-            frequency_penalty=1,
-        )
-        message = response.choices[0].message
-    except Exception as e:
-        print(f"Error communicating with provider: {e}")
-        print("Falling back to local geocoding...")
-        table = geocode_locations(user_input)
-        print(table)
-        print("\nDatum: WGS84 (coordinates shown in Decimal Degrees).")
-        return
+    response = client.chat.completions.create(
+        model=args.model,
+        messages=messages,
+        functions=functions,
+        function_call="auto",
+        max_tokens=1000,
+        frequency_penalty=1,
+    )
+    message = response.choices[0].message
 
-
-
-    # If LLM requests our function, execute and return results
-    if message.function_call:
-        args = json.loads(message.function_call.arguments)
-        table = geocode_locations(args["locations"])
-        # Append the function call and its result
+    if getattr(message, "function_call", None):
+        fn_args = json.loads(message.function_call.arguments)
+        table = geocode_locations(fn_args["locations"])
         messages.append({"role": "assistant", "content": None, "function_call": message.function_call})
         messages.append({"role": "function", "name": message.function_call.name, "content": table})
-        # Send back to LLM for final formatting
-        second_resp = call_llm_with_retry(
-            client,
-            model="Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx",
+        second_resp = client.chat.completions.create(
+            model=args.model,
             messages=messages,
             max_tokens=1000,
             frequency_penalty=1,
         )
         print(second_resp.choices[0].message.content)
-        # Indicate datum and format
         print("\nDatum: WGS84 (coordinates shown in Decimal Degrees).")
     else:
-        # Fallback: local geocoding if LLM did not call function
         table = geocode_locations(user_input)
         print(table)
         print("\nDatum: WGS84 (coordinates shown in Decimal Degrees).")

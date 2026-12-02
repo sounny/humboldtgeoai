@@ -1,244 +1,146 @@
-# geoaiagents
-Autonomous AI agents for GIS, Remote Sensing, and Planetary Spatial Workflows.
+# geoaiagents (Humboldt GeoAI)
 
-[![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-sounny.github.io%2Fgeoaiagents-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://sounny.github.io/geoaiagents/)
-[![The 6th Component of GIS](https://img.shields.io/badge/Architecture-The%206th%20Component%20of%20GIS-818cf8?style=for-the-badge)](https://sounny.github.io/geoaiagents/#architecture)
+Autonomous geospatial agent harness, 37 open-source GIS/Remote Sensing tools, unified CLI, and zero-dependency stdio MCP server.
+
+[![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-sounny.github.io%2Fhumboldtgeoai-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://sounny.github.io/humboldtgeoai/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald?style=for-the-badge)](LICENSE)
 
-> **Live Interactive Web App**: You can now test Humboldt directly in your browser without local installation at [**https://sounny.github.io/geoaiagents/**](https://sounny.github.io/geoaiagents/) with live Leaflet cartography, batch geocoding, geodesic distance calculation, and interactive vector inspection.
-
-
-## Requirements
-
-- Python 3.8 or higher (specified in `.python-version`)
-- geopy >=2.0
-- openai >=1.0
-- requests >=2.0
+> **Live Interactive Web App**: Test Humboldt directly in your browser at [**https://sounny.github.io/humboldtgeoai/**](https://sounny.github.io/humboldtgeoai/) with live Leaflet cartography, Nominatim geocoding, live geoBoundaries polygons, Open-Meteo climate and elevation queries, geodesic distance/bearing, UTM zone detection, and BYO LLM tool-calling.
 
 ## Installation
 
-### Automatic Installation (Recommended)
-The `humboldt.py` script now automatically checks and installs missing dependencies when you run it:
-```bash
-python3 humboldt.py
-```
-
-If you want to skip the automatic dependency checking, use:
-```bash
-python3 humboldt.py --skip-deps
-```
-
-### Manual Installation
-You can also install dependencies manually:
-```bash
-pip install -r requirements.txt
-```
-
-Or for systems with externally managed Python environments:
-```bash
-pip install --user -r requirements.txt
-```
-
-## Humboldt usage
-
-Run the interactive agent:
-```bash
-python3 humboldt.py
-```
-
-Options:
-```bash
-python3 humboldt.py --help
-```
-
-Useful flags:
-- `--model <name>`: choose the chat model
-- `--max-steps <n>`: cap consecutive tool calls (default 3)
-- `--debug`: print internal debug messages
-
-Direct tool shortcuts (bypass LLM and call tools directly):
-- `/geocode <locations>` where locations are separated by semicolons or newlines
-- `/reverse <lat,lon; ...>` reverse geocoding of DD pairs
-- `/dms <lat,lon; ...>` convert DD pairs to DMS
-- `/distance <lat1,lon1,lat2,lon2; ...>` calculate great-circle distances
-
-## GeoAI CLI (new unified terminal app)
-
-Use the new multi-command CLI for direct tool execution or interactive chat:
+Install as a Python package with modular extras:
 
 ```bash
-python3 geoai_cli.py --help
+# Core geospatial CLI + stdio MCP server (lightweight: numpy, shapely, pyproj, requests)
+pip install -e .
+
+# Add LLM chat harness (OpenAI, Gemini, OpenRouter, Ollama) + geopy
+pip install -e ".[llm]"
+
+# Add Gradio + Folium WebChat UI
+pip install -e ".[web]"
+
+# Everything (including pytest)
+pip install -e ".[all,dev]"
 ```
 
-Common commands:
+Or install directly from GitHub:
 
 ```bash
-python3 geoai_cli.py list-tools
-python3 geoai_cli.py geocode "Gainesville, FL; Paris, France"
-python3 geoai_cli.py distance "29.6516,-82.3248,28.5383,-81.3792"
-python3 geoai_cli.py boundaries USA --adm ADM1
-python3 geoai_cli.py chat --model Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx
+pip install "git+https://github.com/sounny/humboldtgeoai.git"
 ```
 
-`run-tool` can invoke any registered tool (including plugins), and reads from stdin when `--payload` is omitted:
+Installed console commands:
+- `geoai`: unified CLI, tool runner, interactive chat, and `geoai mcp` server
+- `humboldt`: interactive terminal GeoAI harness REPL
+- `geoai-mcp`: standalone stdio MCP server entrypoint
+- `geoai-web`: Gradio + Folium web chat interface
+
+## Use as an MCP Server (Antigravity, Claude Code, Cursor, VS Code)
+
+Humboldt ships with a zero-dependency JSON-RPC 2.0 stdio MCP server exposing all **37 built-in tools** (plus any loaded `GEOAI_PLUGIN_MODULES`) and the `@layer` spatial workspace scratchpad:
+
+```json
+{
+  "mcpServers": {
+    "humboldt-geoai": {
+      "command": "geoai-mcp",
+      "args": ["--workspace", "./.geoai_layers"]
+    }
+  }
+}
+```
+
+Or without installing entrypoints:
+
+```json
+{
+  "mcpServers": {
+    "humboldt-geoai": {
+      "command": "python",
+      "args": ["mcp_server.py", "--workspace", "./.geoai_layers"]
+    }
+  }
+}
+```
+
+## Spatial Layer Store Harness (`@layer` Chaining)
+
+When running in agent or MCP mode, tools that output GeoJSON (`query_osm_features`, `buffer_geometry`, `spatial_overlay`, `spatial_join`, `clip_features`, `dissolve_features`, `generate_tessellation`, `calculate_route`, `generate_isochrone`, etc.) automatically save their result in the session workspace and return a compact metadata handle (e.g., `@query_osm_features_1`, `@buffer_geometry_2`, or `@last`).
+
+Downstream tools accept `@layer_name` directly as `geojson`, `layer_a`, `layer_b`, `target_geojson`, `join_geojson`, or `clip_mask`, so multi-step spatial workflows never flood LLM prompt tokens or lose coordinate precision:
 
 ```bash
-cat sample.geojson | python3 geoai_cli.py run-tool load_geojson
+geoai --workspace ./.geoai_layers run-tool buffer_geometry \
+  --args-json '{"geojson": "{\"type\":\"Point\",\"coordinates\":[7.7381,48.5234]}", "distance_meters": 1000}' \
+  --save-as isu_1km --compact
+
+geoai --workspace ./.geoai_layers run-tool calculate_geodesic_geometry \
+  --args-json '{"geojson": "@isu_1km"}'
+
+geoai --workspace ./.geoai_layers run-tool export_layer \
+  --args-json '{"layer": "@isu_1km", "output_path": "isu_1km.html"}'
 ```
 
-## Configuration
+## Tool Suite (37 Registered Tools)
 
-The scripts use the OpenAI client, which defaults to a local test server. You
-can configure the API endpoint and key using environment variables or command
-line flags.
+All tools live in `tool_registry.py` and expose MCP `inputSchema`, OpenAI `tools` (`tool_calls`), and legacy `functions` schemas:
 
-- `OPENAI_BASE_URL` – base URL of the API (default `http://localhost:5272/v1/`)
-- `OPENAI_API_KEY` – API key (default `unused`)
-- `HUMBOLDT_DEBUG` – set to `1` to enable debug logging
-- `OPENAI_MODEL` – LLM model name used by Humboldt and the web chat
+- **Core GIS & Data I/O** (`geocode.py`, `dd2dms.py`, `distance.py`, `file_loaders.py`):
+  `geocode_locations`, `reverse_geocode_coordinates`, `convert_dd_to_dms`, `calculate_distance`, `load_geojson`, `load_kml`, `load_csv`, `fetch_geo_boundaries`
+- **Vector Geoprocessing** (`vector_tools.py`):
+  `buffer_geometry`, `spatial_overlay`, `spatial_join`, `clip_features`, `dissolve_features`, `convex_hull_and_bbox`, `generate_tessellation`
+- **Geodesy & Projections** (`geodesy_tools.py`):
+  `detect_optimal_utm`, `reproject_geometry`, `calculate_geodesic_geometry`, `calculate_azimuth_bearing`
+- **Spatial Statistics** (`spatial_stats.py`):
+  `spatial_autocorrelation_morans_i`, `directional_distribution_ellipse`, `kernel_density_estimation`, `spatial_clustering_dbscan`
+- **Surface & Terrain** (`terrain_tools.py`):
+  `calculate_slope_aspect_hillshade`, `elevation_transect_profile`
+- **Network Analysis** (`network_routing.py`):
+  `calculate_route`, `generate_isochrone`
+- **Open Data Harvesting** (`osm_harvesting.py`):
+  `query_osm_features`, `query_climate_weather_grid`
+- **Raster & Earth Observation** (`raster_tools.py`):
+  `calculate_spectral_indices`, `search_stac_imagery`
+- **Conversion & Publishing** (`conversion_tools.py`):
+  `convert_spatial_format`, `generate_leaflet_html`
+- **Spatial Harness Layer Management** (`layer_store.py`):
+  `list_layers`, `inspect_layer`, `export_layer`, `clear_layers`
 
-Command line flags `--base-url`, `--api-key` and `--debug` override the environment
-variables.
+## LLM Provider Configuration
 
-Example using environment variables:
+`.env` files in the current directory are auto-loaded. When `--provider auto` (default) is used, Humboldt detects credentials in this order:
+
+1. Custom `OPENAI_BASE_URL`
+2. OpenAI (`OPENAI_API_KEY`, default `gpt-4o-mini`)
+3. Google Gemini (`GEMINI_API_KEY` or `GOOGLE_API_KEY`, default `gemini-2.5-flash`)
+4. OpenRouter (`OPENROUTER_API_KEY`)
+5. Local Ollama (`http://localhost:11434/v1`, default `llama3.2`)
+
+You can also pick a preset explicitly:
 
 ```bash
-export OPENAI_BASE_URL=http://localhost:5272/v1/
-export OPENAI_API_KEY=my-key
-export OPENAI_MODEL=Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx
-python geocode.py
+geoai chat --provider gemini
+geoai chat --provider ollama --model llama3.2
+humboldt --provider openai --model gpt-4o-mini --workspace ./.geoai_layers
 ```
 
-Or overriding on the command line:
+## Extending with Plugins
 
-```bash
-python humboldt.py --base-url https://api.example.com/v1 --api-key sk-... \
-    --model Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx
-```
-Add `--debug` (or set `HUMBOLDT_DEBUG=1`) to enable debug output.
+Create a Python module exposing `register_tools(registry)` (see `plugins/example_plugin.py`):
 
-## Scripts
-
-### geocode.py
-
-This script uses the `geopy` library to geocode locations via OpenStreetMap's Nominatim API.
-It also demonstrates OpenAI function-calling by returning results in a markdown table.
-
-The helper functions `get_coordinates` and `reverse_geocode_coordinates` now
-accept optional parameters for the Nominatim requests. You can tweak the
-`timeout` (default `1` second), specify a `bounding_box` in the form
-`(west, south, east, north)` to confine results, and set the response
-`language` (default `"en"`). Inputs outside valid latitude/longitude ranges
-are skipped and noted beneath the returned table.
-
-**Usage:**
-```bash
-python geocode.py
-```
-You will be prompted to enter locations (semicolon-separated). The script outputs a table of inputs and their coordinates (WGS84, Decimal Degrees).
-
-### distance.py
-
-This script calculates great-circle distances between coordinate pairs using the haversine formula.
-
-**Usage:**
-```bash
-python distance.py
-```
-Input newline- or semicolon-delimited pairs in the form `lat1,lon1,lat2,lon2` to receive a distance table in kilometers and miles.
-
-### humboldt.py
-
-Humboldt is an interactive REPL agent built on an LLM. It keeps conversation context and can call specialized tools (like geocoding) to fulfill user requests.
-
-**Usage:**
-```bash
-python humboldt.py
-```
-At the prompt, enter commands such as:
-```
-Humboldt> Geocode Austin, TX; Paris, France
-```
-Humboldt will call the geocode tool and return a formatted table.
-
-You can also ask Humboldt to convert coordinates into an address:
-```
-Humboldt> Reverse geocode 40.6892,-74.0445
-```
-Humboldt will look up the nearest location and print the address.
-
-### Fetching Political Boundaries
-
-Humboldt can retrieve simplified boundary data from the
-[geoBoundaries](https://www.geoboundaries.org) API. Use the
-`fetch_geo_boundaries` tool with an ISO country code to download GeoJSON
-boundaries and display them on the map.
-
-### webchat.py
-
-`webchat.py` launches a simple Gradio interface that exposes Humboldt in your
-browser. It reuses the same tools as the REPL but provides a chat box for
-interaction.
-
-**Usage:**
-```bash
-python webchat.py
-```
-Gradio will print a local URL that you can open in your browser. A small `manifest.json` is included to avoid 404 errors in the console.
-
-When you ask Humboldt to add a marker such as "add a point for Austin, Texas," the chat interface automatically geocodes the location and updates the Leaflet map with the new point.
-
-## Extending with New Tools
-
-Tools are now centralized in `tool_registry.py`, which is shared by both `humboldt.py` and `webchat.py`.
-
-### Add a built-in tool
-1. Register it in `_register_builtin_tools()` in `tool_registry.py`.
-2. Provide a JSON schema (`parameters`) and a `handler(arguments)` function.
-3. Optionally add coordinate parsing behavior in `DEFAULT_TOOL_COORD_PARSERS` if the tool returns mappable table output.
-
-### Add plugin tools (OpenCode-style extensibility)
-Set the `GEOAI_PLUGIN_MODULES` environment variable to one or more comma-delimited Python module paths.
-Each module should expose:
-
-```python
-def register_tools(registry):
-    registry.register_tool(...)
-```
-
-Example:
 ```bash
 export GEOAI_PLUGIN_MODULES=plugins.example_plugin
-python humboldt.py
+geoai list-tools
 ```
 
-A starter module is included at `plugins/example_plugin.py`.
+## Testing
 
-## Developer Documentation
-
-Dependencies for the project are managed in `requirements.txt`.
-
-### Running Automated Tests
-Automated testing is performed using `pytest` and `pytest-mock`. Install test dependencies via `pip install -r requirements-dev.txt`.
-You can run the tests by executing:
 ```bash
-pytest tests/
+pytest -v
 ```
-or
-```bash
-python -m pytest
-```
-
-### Running Key Workflows
-The project includes several key workflows:
-- **Humboldt Terminal Agent:** Run `python humboldt.py` to start the interactive terminal-based agent.
-- **Web Interface:** Run `python webchat.py` to launch the Gradio-based web interface.
-- **Unified CLI:** Run `python geoai_cli.py chat` to use the newer command-line interface.
-
-## Contributing
-
-Contributions are welcome! Please open issues or pull requests on GitHub.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+MIT License. See [LICENSE](LICENSE).

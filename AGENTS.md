@@ -138,13 +138,22 @@ Keep entries concise but informative. Include the date and a brief description o
 - Added interactive terminal emulator for `geoai_cli.py`, `humboldt.py`, stdin piping, and custom STAC plugins.
 - Updated academic credentials and affiliations across ISU Strasbourg, UW-Madison, Texas State University, and UF.
 
-### 2026-09-27 - Merge main into DMS direction fix (#34)
-- Merged latest `main` (including #36 rollover rounding) into `fix-dms-direction-bug-1854197629837488013`.
-- Kept both the near-zero N/S-E/W direction fix and the seconds-rounding rollover fix in `dd2dms.py`.
-- Combined `tests/test_dd2dms.py` so #34's direction regression and #36's rollover/format tests both run.
+### 2026-11-26 - Full Codebase Audit, Bug Fixes, Scientific Data Integrity & Test Suite
+- Removed all silent synthetic/mock fallbacks across `terrain_tools.py`, `osm_harvesting.py`, `raster_tools.py`, `network_routing.py`, and `index.html`; upstream API failures now return explicit structured error payloads instead of fabricated data.
+- Fixed critical geospatial bugs: Shapely 2.x `STRtree.nearest` integer-index handling in `vector_tools.py`, polygon interior hole area subtraction via `Geod.geometry_area_perimeter` in `geodesy_tools.py`, UTM zone clamping `[1, 60]` at `lon=180`, sub-degree negative hemisphere signs in `dd2dms.py`, `0.0` Equator/Prime Meridian falsy bug in `geocode.py`, circular mean aspect in `terrain_tools.py`, metric 2D isotropic Gaussian KDE and `arcsin` domain clamping in `spatial_stats.py`, and namespace-agnostic KML loading in `file_loaders.py`.
+- Hardened security: XML escaping and MultiGeometry/hole support in `conversion_tools.py` KML export, XSS prevention in `generate_leaflet_html` and `index.html`, and Overpass QL tag sanitization in `osm_harvesting.py`.
+- Modernized `tool_registry.py`, `geoai_cli.py`, `humboldt.py`, and `webchat.py` to support OpenAI `tools`/`tool_calls` (with legacy `functions` fallback), `--args-json` and `describe-tool` CLI commands for all 33 tools, deferred optional imports (`openai`, `geopy`), per-session Gradio state (`gr.State`), and direct Folium GeoJSON rendering.
+- Replaced `scipy.stats` in `spatial_stats.py` with exact closed-form `math.erfc` and `df=2` chi-squared quantile (`-2 * ln(1 - p)`), removing `scipy` from `requirements.txt` and cutting startup time by ~20x.
+- Wired live BYO LLM tool-calling, live geoBoundaries polygon fetching, and live Open-Meteo climate/elevation tools in `index.html`.
+- Updated `requirements.txt`, `README.md`, and added a comprehensive `pytest` test suite under `tests/`.
 
-### 2026-09-27 - Merge main into core workflow tests (#41)
-- Merged latest `main` into `jules-1522192487418728040-560e7053` after #36 added overlapping distance and validation tests.
-- Combined `tests/test_distance.py` and `tests/test_validation.py` so both suites run; left `tests/test_tool_registry.py` as added by this PR.
-- `pytest.ini` already matched `main` (`pythonpath = .`), so that add/add resolved without a content change.
+### 2026-12-02 - Spatial Harness (`@layer` Store), Zero-Dependency MCP Server & PEP 621 Packaging
+- Added `layer_store.py` (`LayerStore` with `@layer` and `@last` handles, optional disk persistence via `--workspace` / `GEOAI_LAYER_DIR`, compact bbox/schema summaries, and multi-format export) wired into `validation.py` (`load_geojson_input`) and `tool_registry.py` (`compact_layers=True` + 4 new tools: `list_layers`, `inspect_layer`, `export_layer`, `clear_layers`; 37 tools total).
+- Added `mcp_server.py` (zero-dependency JSON-RPC 2.0 stdio MCP server exposing all 37+ built-in and plugin tools via `geoai mcp` or `geoai-mcp`).
+- Added `llm_config.py` (zero-dependency `.env` loader + auto-detected provider presets for OpenAI, Gemini, OpenRouter, Ollama, and Foundry Local) and wired it into `geoai_cli.py`, `humboldt.py`, and `webchat.py`.
+- Added `pyproject.toml` with lightweight core dependencies (`requests`, `numpy`, `shapely`, `pyproj`), modular extras (`llm`, `web`, `dev`, `all`), and console entrypoints (`geoai`, `humboldt`, `geoai-web`, `geoai-mcp`).
+- Replaced CARTO basemap tiles (`basemaps.cartocdn.com` / `CartoDB positron`, which now watermark tiles with `API KEY REQUIRED`) across `index.html`, `conversion_tools.py`, and `webchat.py` with zero-API-key Esri Light/Dark Gray Canvas + Reference labels and OpenStreetMap.
+- Added Sara Bensalem (Spatial Design & Architecture Lead) to the Research Leadership & Contributors section of `index.html`.
+
+
 
