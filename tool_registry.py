@@ -24,7 +24,16 @@ from geodesy_tools import (
     detect_optimal_utm,
     reproject_geometry,
 )
+from hazard_tools import query_earthquakes, query_natural_events
 from layer_store import LayerStore, get_default_store, is_geojson_layer_payload
+from spatial_analysis_tools import (
+    calculate_solar_position,
+    generate_voronoi_polygons,
+    geohash_convert,
+    interpolate_points_along_line,
+    nearest_neighbor_index,
+    simplify_geometry,
+)
 from network_routing import (
     calculate_route,
     generate_isochrone,
@@ -843,6 +852,172 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
         ),
     )
 
+
+    # --- Live Natural Hazard Feeds ---
+    bbox_schema = {
+        "type": "array",
+        "items": {"type": "number"},
+        "description": "[min_lon, min_lat, max_lon, max_lat]",
+    }
+    registry.register_tool(
+        name="query_earthquakes",
+        description="Query the live USGS earthquake catalog (ComCat) by magnitude, time window, radius, or bbox",
+        parameters={
+            "type": "object",
+            "properties": {
+                "min_magnitude": {"type": "number", "default": 4.5},
+                "days": {"type": "integer", "default": 7, "description": "Trailing window in days (1-365)"},
+                "lat": {"type": "number"},
+                "lon": {"type": "number"},
+                "radius_km": {"type": "number", "description": "Search radius around lat/lon (default 500)"},
+                "bbox": bbox_schema,
+                "limit": {"type": "integer", "default": 100},
+            },
+        },
+        handler=lambda args: query_earthquakes(
+            float(args.get("min_magnitude", 4.5)),
+            int(args.get("days", 7)),
+            float(args["lat"]) if args.get("lat") is not None else None,
+            float(args["lon"]) if args.get("lon") is not None else None,
+            float(args["radius_km"]) if args.get("radius_km") is not None else None,
+            args.get("bbox"),
+            int(args.get("limit", 100)),
+        ),
+    )
+    registry.register_tool(
+        name="query_natural_events",
+        description="Query live NASA EONET natural events (wildfires, severeStorms, volcanoes, floods, seaLakeIce, etc.)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": sorted(
+                        [
+                            "drought", "dustHaze", "earthquakes", "floods", "landslides", "manmade",
+                            "seaLakeIce", "severeStorms", "snow", "tempExtremes", "volcanoes",
+                            "waterColor", "wildfires",
+                        ]
+                    ),
+                },
+                "days": {"type": "integer", "default": 30},
+                "status": {"type": "string", "enum": ["open", "closed", "all"], "default": "open"},
+                "bbox": bbox_schema,
+                "limit": {"type": "integer", "default": 100},
+            },
+        },
+        handler=lambda args: query_natural_events(
+            args.get("category"),
+            int(args.get("days", 30)),
+            str(args.get("status", "open")),
+            args.get("bbox"),
+            int(args.get("limit", 100)),
+        ),
+    )
+
+    # --- Offline Spatial Analysis ---
+    registry.register_tool(
+        name="calculate_solar_position",
+        description="NOAA solar geometry: sun elevation, azimuth, sunrise, solar noon, sunset, and day length (UTC)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "lat": {"type": "number"},
+                "lon": {"type": "number"},
+                "datetime_utc": {"type": "string", "description": "ISO 8601 UTC time (default: now)"},
+            },
+            "required": ["lat", "lon"],
+        },
+        handler=lambda args: calculate_solar_position(
+            float(args.get("lat", 0.0)), float(args.get("lon", 0.0)), args.get("datetime_utc")
+        ),
+    )
+    registry.register_tool(
+        name="generate_voronoi_polygons",
+        description="Create Thiessen/Voronoi proximity polygons for point features (metric UTM, attributes preserved)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"type": "string", "description": "Point features GeoJSON, file path, or @layer"},
+                "clip_buffer_km": {"type": "number", "default": 5.0},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: generate_voronoi_polygons(
+            args.get("geojson", ""), float(args.get("clip_buffer_km", 5.0))
+        ),
+    )
+    registry.register_tool(
+        name="nearest_neighbor_index",
+        description="Clark-Evans Average Nearest Neighbor test (ratio, z-score, p-value) for clustering vs dispersion",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"type": "string", "description": "Point features GeoJSON, file path, or @layer"},
+                "study_area_sq_km": {"type": "number", "description": "Optional study area (default: convex hull)"},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: nearest_neighbor_index(
+            args.get("geojson", ""),
+            float(args["study_area_sq_km"]) if args.get("study_area_sq_km") is not None else None,
+        ),
+    )
+    registry.register_tool(
+        name="simplify_geometry",
+        description="Douglas-Peucker line/polygon generalization with a metric tolerance (reports vertex reduction)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"type": "string", "description": "Line/polygon GeoJSON, file path, or @layer"},
+                "tolerance_meters": {"type": "number", "default": 50.0},
+                "preserve_topology": {"type": "boolean", "default": True},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: simplify_geometry(
+            args.get("geojson", ""),
+            float(args.get("tolerance_meters", 50.0)),
+            bool(args.get("preserve_topology", True)),
+        ),
+    )
+    registry.register_tool(
+        name="interpolate_points_along_line",
+        description="Generate regularly spaced points every N meters along a line (feeds elevation profiles)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"type": "string", "description": "LineString GeoJSON, file path, or @layer"},
+                "interval_meters": {"type": "number", "default": 100.0},
+                "max_points": {"type": "integer", "default": 2000},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: interpolate_points_along_line(
+            args.get("geojson", ""),
+            float(args.get("interval_meters", 100.0)),
+            int(args.get("max_points", 2000)),
+        ),
+    )
+    registry.register_tool(
+        name="geohash_convert",
+        description="Encode lat/lon to a Geohash with cell bbox, or decode a Geohash to its center and bbox",
+        parameters={
+            "type": "object",
+            "properties": {
+                "lat": {"type": "number"},
+                "lon": {"type": "number"},
+                "geohash": {"type": "string"},
+                "precision": {"type": "integer", "default": 9},
+            },
+        },
+        handler=lambda args: geohash_convert(
+            float(args["lat"]) if args.get("lat") is not None else None,
+            float(args["lon"]) if args.get("lon") is not None else None,
+            args.get("geohash"),
+            int(args.get("precision", 9)),
+        ),
+    )
 
     # --- Harness Spatial Layer Store Management ---
     def _list_layers_handler(_args: Dict[str, Any]) -> str:

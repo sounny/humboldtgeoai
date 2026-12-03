@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geoaiagents"
-version = "0.3.0"
-description = "Humboldt GeoAI: autonomous geospatial agent harness, 37 open GIS/RS tools, CLI, and stdio MCP server."
+version = "0.4.0"
+description = "Humboldt GeoAI: autonomous geospatial agent harness, 45 open GIS/RS tools, CLI, and stdio MCP server."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -81,6 +81,7 @@ py-modules = [
     "geoai_cli",
     "geocode",
     "geodesy_tools",
+    "hazard_tools",
     "humboldt",
     "layer_store",
     "llm_config",
@@ -88,6 +89,7 @@ py-modules = [
     "network_routing",
     "osm_harvesting",
     "raster_tools",
+    "spatial_analysis_tools",
     "spatial_stats",
     "terrain_tools",
     "tool_registry",

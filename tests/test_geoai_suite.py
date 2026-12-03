@@ -24,12 +24,14 @@ import distance
 import file_loaders
 import geocode
 import geodesy_tools
+import hazard_tools
 import layer_store
 import llm_config
 import mcp_server
 import network_routing
 import osm_harvesting
 import raster_tools
+import spatial_analysis_tools
 import spatial_stats
 import terrain_tools
 import tool_registry
@@ -344,6 +346,12 @@ def test_zero_synthetic_fallbacks_on_network_failure(monkeypatch):
     stac = json.loads(raster_tools.search_stac_imagery([7.65, 48.45, 7.85, 48.65]))
     assert "error" in stac and "results" not in stac
 
+    quakes = json.loads(hazard_tools.query_earthquakes(min_magnitude=5.0, days=7))
+    assert "error" in quakes and "features" not in quakes
+
+    events = json.loads(hazard_tools.query_natural_events(category="wildfires"))
+    assert "error" in events and "features" not in events
+
 
 def test_osm_tag_injection_rejected():
     res = json.loads(osm_harvesting.query_osm_features('hospital"];node["x"="y', lat=48.5, lon=7.7))
@@ -355,12 +363,12 @@ def test_osm_tag_injection_rejected():
 # ---------------------------------------------------------------------------
 
 
-def test_registry_has_all_37_tools_and_modern_schemas():
+def test_registry_has_all_45_tools_and_modern_schemas():
     reg = tool_registry.create_registry()
     names = reg.list_tool_names()
-    assert len(names) == 37
+    assert len(names) == 45
     tools_schema = reg.openai_tools()
-    assert len(tools_schema) == 37
+    assert len(tools_schema) == 45
     assert all(t["type"] == "function" and "name" in t["function"] for t in tools_schema)
 
 
@@ -459,7 +467,7 @@ def test_mcp_stdio_server_protocol_and_layer_chaining(tmp_path):
     # Notification produced no response -> 6 responses for IDs 1..6
     assert [r["id"] for r in responses] == [1, 2, 3, 4, 5, 6]
     assert responses[0]["result"]["serverInfo"]["name"] == "humboldt-geoai"
-    assert len(responses[2]["result"]["tools"]) == 37
+    assert len(responses[2]["result"]["tools"]) == 45
 
     buf_payload = json.loads(responses[3]["result"]["content"][0]["text"])
     assert buf_payload["layer_handle"] == "@mcp_buf"
@@ -559,3 +567,95 @@ def test_cli_list_describe_and_run_tool(tmp_path):
     )
     mcp_resp = json.loads(r_mcp.stdout.strip())
     assert mcp_resp == {"jsonrpc": "2.0", "id": 1, "result": {}}
+
+
+# ---------------------------------------------------------------------------
+# 8. Hazard feeds (input validation) & Offline Spatial Analysis
+# ---------------------------------------------------------------------------
+
+
+def test_hazard_tools_validate_inputs_without_network():
+    bad_cat = json.loads(hazard_tools.query_natural_events(category="meteors"))
+    assert "error" in bad_cat
+    bad_bbox = json.loads(hazard_tools.query_earthquakes(bbox=[10, 50, 5, 40]))
+    assert "error" in bad_bbox
+    bad_pt = json.loads(hazard_tools.query_earthquakes(lat=95, lon=0))
+    assert "error" in bad_pt
+
+
+def test_solar_position_noaa_reference_values():
+    # Strasbourg summer solstice: max elevation ~ 90 - 48.58 + 23.44 = 64.86 deg near solar noon
+    res = json.loads(spatial_analysis_tools.calculate_solar_position(48.5734, 7.7521, "2026-06-21T11:30:00Z"))
+    assert 64.0 < res["solar_elevation_degrees"] < 65.5
+    assert 150 < res["solar_azimuth_degrees"] < 210  # roughly due south
+    assert res["day_condition"] == "normal"
+    assert 15.5 < res["day_length_hours"] < 16.5  # ~16h daylight at 48.6N on solstice
+    noon_hh = int(res["solar_noon_utc"][11:13])
+    assert noon_hh == 11  # Solar noon ~11:31 UTC at lon 7.75E
+
+    polar = json.loads(spatial_analysis_tools.calculate_solar_position(78.22, 15.65, "2026-12-21T12:00:00Z"))
+    assert polar["day_condition"] == "polar_night"
+    assert polar["sunrise_utc"] is None
+
+
+def test_geohash_known_reference_and_roundtrip():
+    # Wikipedia reference: 57.64911, 10.40744 -> u4pruydqqvj
+    enc = json.loads(spatial_analysis_tools.geohash_convert(lat=57.64911, lon=10.40744, precision=11))
+    assert enc["geohash"] == "u4pruydqqvj"
+    dec = json.loads(spatial_analysis_tools.geohash_convert(geohash="u4pruydqqvj"))
+    assert abs(dec["center"]["latitude"] - 57.64911) < 1e-4
+    assert abs(dec["center"]["longitude"] - 10.40744) < 1e-4
+    assert "error" in json.loads(spatial_analysis_tools.geohash_convert(geohash="abc!"))
+
+
+def _grid_points(n_side, spacing_deg, lon0=7.0, lat0=48.0):
+    feats = []
+    for i in range(n_side):
+        for j in range(n_side):
+            feats.append(
+                {
+                    "type": "Feature",
+                    "geometry": {"type": "Point", "coordinates": [lon0 + i * spacing_deg, lat0 + j * spacing_deg]},
+                    "properties": {"id": f"{i}-{j}"},
+                }
+            )
+    return {"type": "FeatureCollection", "features": feats}
+
+
+def test_nearest_neighbor_index_dispersed_vs_clustered():
+    grid = _grid_points(6, 0.05)  # regular lattice -> dispersed (R > 1)
+    res_grid = json.loads(spatial_analysis_tools.nearest_neighbor_index(grid))
+    assert res_grid["nearest_neighbor_ratio"] > 1.2
+    assert res_grid["pattern_verdict"] == "Dispersed"
+
+    # Two tight clusters far apart inside a large study area -> clustered (R < 1)
+    clustered = _grid_points(4, 0.001, 7.0, 48.0)
+    clustered["features"] += _grid_points(4, 0.001, 7.5, 48.4)["features"]
+    res_cl = json.loads(spatial_analysis_tools.nearest_neighbor_index(clustered, study_area_sq_km=2500))
+    assert res_cl["nearest_neighbor_ratio"] < 0.5
+    assert res_cl["pattern_verdict"] == "Clustered"
+
+
+def test_voronoi_simplify_and_line_sampling_chain(tmp_path):
+    layer_store.set_default_store(layer_store.LayerStore(workspace_dir=str(tmp_path)))
+    reg = tool_registry.create_registry()
+
+    pts = _grid_points(3, 0.05)
+    vor = json.loads(reg.invoke("generate_voronoi_polygons", {"geojson": json.dumps(pts)}, compact_layers=True, save_as="vor"))
+    assert vor["layer_handle"] == "@vor"
+    assert vor["feature_count"] == 9
+    vor_full = layer_store.get_default_store().get_layer("@vor")
+    assert all(f["geometry"]["type"] == "Polygon" for f in vor_full["features"])
+    assert all("id" in f["properties"] for f in vor_full["features"])
+
+    # Wiggly line: simplify reduces vertices, then sample points every 500 m
+    coords = [[7.0 + k * 0.001, 48.0 + (0.00005 if k % 2 else 0.0)] for k in range(200)]
+    line = json.dumps({"type": "LineString", "coordinates": coords})
+    simp = json.loads(reg.invoke("simplify_geometry", {"geojson": line, "tolerance_meters": 20}))
+    assert simp["properties"]["vertices_after"] < simp["properties"]["vertices_before"]
+
+    samp = json.loads(reg.invoke("interpolate_points_along_line", {"geojson": line, "interval_meters": 500}))
+    length = samp["properties"]["line_length_m"]
+    assert 14000 < length < 15500  # ~0.199 deg lon at 48N ~ 14.8 km
+    assert samp["features"][0]["properties"]["distance_m"] == 0.0
+    assert abs(samp["features"][-1]["properties"]["distance_m"] - length) < 0.01

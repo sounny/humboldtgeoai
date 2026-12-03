@@ -1,6 +1,6 @@
 # geoaiagents (Humboldt GeoAI)
 
-Autonomous geospatial agent harness, 37 open-source GIS/Remote Sensing tools, unified CLI, and zero-dependency stdio MCP server.
+Autonomous geospatial agent harness, 45 open-source GIS/Remote Sensing tools, unified CLI, and zero-dependency stdio MCP server.
 
 [![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-humboldt.sounny.com-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald?style=for-the-badge)](LICENSE)
@@ -39,7 +39,7 @@ Installed console commands:
 
 ## Use as an MCP Server (Antigravity, Claude Code, Cursor, VS Code)
 
-Humboldt ships with a zero-dependency JSON-RPC 2.0 stdio MCP server exposing all **37 built-in tools** (plus any loaded `GEOAI_PLUGIN_MODULES`) and the `@layer` spatial workspace scratchpad:
+Humboldt ships with a zero-dependency JSON-RPC 2.0 stdio MCP server exposing all **45 built-in tools** (plus any loaded `GEOAI_PLUGIN_MODULES`) and the `@layer` spatial workspace scratchpad:
 
 ```json
 {
@@ -83,7 +83,7 @@ geoai --workspace ./.geoai_layers run-tool export_layer \
   --args-json '{"layer": "@isu_1km", "output_path": "isu_1km.html"}'
 ```
 
-## Tool Suite (37 Registered Tools)
+## Tool Suite (45 Registered Tools)
 
 All tools live in `tool_registry.py` and expose MCP `inputSchema`, OpenAI `tools` (`tool_calls`), and legacy `functions` schemas:
 
@@ -105,6 +105,10 @@ All tools live in `tool_registry.py` and expose MCP `inputSchema`, OpenAI `tools
   `calculate_spectral_indices`, `search_stac_imagery`
 - **Conversion & Publishing** (`conversion_tools.py`):
   `convert_spatial_format`, `generate_leaflet_html`
+- **Live Natural Hazards** (`hazard_tools.py`):
+  `query_earthquakes` (USGS ComCat), `query_natural_events` (NASA EONET v3)
+- **Offline Spatial Analysis** (`spatial_analysis_tools.py`):
+  `calculate_solar_position`, `generate_voronoi_polygons`, `nearest_neighbor_index`, `simplify_geometry`, `interpolate_points_along_line`, `geohash_convert`
 - **Spatial Harness Layer Management** (`layer_store.py`):
   `list_layers`, `inspect_layer`, `export_layer`, `clear_layers`
 

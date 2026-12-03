@@ -155,5 +155,10 @@ Keep entries concise but informative. Include the date and a brief description o
 - Replaced CARTO basemap tiles (`basemaps.cartocdn.com` / `CartoDB positron`, which now watermark tiles with `API KEY REQUIRED`) across `index.html`, `conversion_tools.py`, and `webchat.py` with zero-API-key Esri Light/Dark Gray Canvas + Reference labels and OpenStreetMap.
 - Added Sara Bensalem (Spatial Design & Architecture Lead) to the Research Leadership & Contributors section of `index.html`.
 
+### 2026-12-03 - Live Hazard Feeds & Offline Spatial Analysis Toolboxes (45 tools)
+- Added `hazard_tools.py`: `query_earthquakes` (live USGS ComCat FDSN, radius/bbox/magnitude/time filters) and `query_natural_events` (live NASA EONET v3, category/status/bbox filters; note EONET bbox order is min_lon,max_lat,max_lon,min_lat). Both return GeoJSON (auto-stored as @layers) or explicit JSON errors, never fabricated events.
+- Added `spatial_analysis_tools.py` (zero network): `calculate_solar_position` (NOAA algorithm, polar day/night handling), `generate_voronoi_polygons` (UTM Thiessen cells, attributes preserved), `nearest_neighbor_index` (Clark-Evans ratio, z, p; convex hull or user area), `simplify_geometry` (metric Douglas-Peucker), `interpolate_points_along_line` (metric sampling for profiles), `geohash_convert` (encode/decode, verified against Wikipedia reference `u4pruydqqvj`).
+- Registered all 8 in `tool_registry.py`, bumped package/MCP server to `0.4.0`, and added tests for reference values, validation, @layer chaining, and zero-fallback network failure.
+
 
 
