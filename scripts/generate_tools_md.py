@@ -1,0 +1,506 @@
+"""Generate (or verify) TOOLS.md directly from tool_registry.create_registry().
+
+Usage:
+    python scripts/generate_tools_md.py          # write TOOLS.md
+    python scripts/generate_tools_md.py --check  # exit 1 if TOOLS.md is out of date
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, List
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from tool_registry import ToolDefinition, create_registry  # noqa: E402
+
+CATEGORY_ORDER: List[str] = [
+    "Core GIS & Data I/O",
+    "Vector Geoprocessing",
+    "Geodesy & Projections",
+    "Spatial Statistics",
+    "Surface & Terrain",
+    "Network Analysis",
+    "Open Data Harvesting",
+    "Raster & Earth Observation",
+    "Conversion & Publishing",
+    "Live Natural Hazards",
+    "Offline Spatial Analysis",
+    "Spatial Harness Layer Management",
+]
+
+CATEGORIES: Dict[str, str] = {
+    "geocode_locations": "Core GIS & Data I/O",
+    "reverse_geocode_coordinates": "Core GIS & Data I/O",
+    "convert_dd_to_dms": "Core GIS & Data I/O",
+    "calculate_distance": "Core GIS & Data I/O",
+    "load_geojson": "Core GIS & Data I/O",
+    "load_kml": "Core GIS & Data I/O",
+    "load_csv": "Core GIS & Data I/O",
+    "fetch_geo_boundaries": "Core GIS & Data I/O",
+    "buffer_geometry": "Vector Geoprocessing",
+    "spatial_overlay": "Vector Geoprocessing",
+    "spatial_join": "Vector Geoprocessing",
+    "clip_features": "Vector Geoprocessing",
+    "dissolve_features": "Vector Geoprocessing",
+    "convex_hull_and_bbox": "Vector Geoprocessing",
+    "generate_tessellation": "Vector Geoprocessing",
+    "detect_optimal_utm": "Geodesy & Projections",
+    "reproject_geometry": "Geodesy & Projections",
+    "calculate_geodesic_geometry": "Geodesy & Projections",
+    "calculate_azimuth_bearing": "Geodesy & Projections",
+    "spatial_autocorrelation_morans_i": "Spatial Statistics",
+    "directional_distribution_ellipse": "Spatial Statistics",
+    "kernel_density_estimation": "Spatial Statistics",
+    "spatial_clustering_dbscan": "Spatial Statistics",
+    "calculate_slope_aspect_hillshade": "Surface & Terrain",
+    "elevation_transect_profile": "Surface & Terrain",
+    "calculate_route": "Network Analysis",
+    "generate_isochrone": "Network Analysis",
+    "query_osm_features": "Open Data Harvesting",
+    "query_climate_weather_grid": "Open Data Harvesting",
+    "calculate_spectral_indices": "Raster & Earth Observation",
+    "search_stac_imagery": "Raster & Earth Observation",
+    "convert_spatial_format": "Conversion & Publishing",
+    "generate_leaflet_html": "Conversion & Publishing",
+    "query_earthquakes": "Live Natural Hazards",
+    "query_natural_events": "Live Natural Hazards",
+    "calculate_solar_position": "Offline Spatial Analysis",
+    "generate_voronoi_polygons": "Offline Spatial Analysis",
+    "nearest_neighbor_index": "Offline Spatial Analysis",
+    "simplify_geometry": "Offline Spatial Analysis",
+    "interpolate_points_along_line": "Offline Spatial Analysis",
+    "geohash_convert": "Offline Spatial Analysis",
+    "list_layers": "Spatial Harness Layer Management",
+    "inspect_layer": "Spatial Harness Layer Management",
+    "export_layer": "Spatial Harness Layer Management",
+    "clear_layers": "Spatial Harness Layer Management",
+}
+
+NEEDS_INTERNET = {
+    "geocode_locations",
+    "reverse_geocode_coordinates",
+    "fetch_geo_boundaries",
+    "elevation_transect_profile",
+    "calculate_route",
+    "query_osm_features",
+    "query_climate_weather_grid",
+    "search_stac_imagery",
+    "query_earthquakes",
+    "query_natural_events",
+}
+
+# Real landmark coordinates geocoded via OpenStreetMap Nominatim:
+# - Strasbourg Cathedral: 48.5818885, 7.7510521
+# - Gare de Strasbourg:   48.5852933, 7.7339249
+# - Mont Sainte-Odile:    48.4374580, 7.4044908
+EXAMPLES: Dict[str, Dict[str, Any]] = {
+    "geocode_locations": {
+        "prompt": "Geocode Strasbourg Cathedral and Gare de Strasbourg.",
+        "args": {"locations": "Strasbourg Cathedral; Gare de Strasbourg"},
+    },
+    "reverse_geocode_coordinates": {
+        "prompt": "What address is at 48.5818885, 7.7510521?",
+        "args": {"coordinates": "48.5818885,7.7510521"},
+    },
+    "convert_dd_to_dms": {
+        "prompt": "Convert 48.5818885, 7.7510521 to degrees-minutes-seconds.",
+        "args": {"coordinates": "48.5818885,7.7510521"},
+    },
+    "calculate_distance": {
+        "prompt": "Compute the distance between Gare de Strasbourg (48.5852933, 7.7339249) and Strasbourg Cathedral (48.5818885, 7.7510521).",
+        "args": {"coordinates": "48.5852933,7.7339249,48.5818885,7.7510521"},
+    },
+    "load_geojson": {
+        "prompt": "Load the coordinates from examples/strasbourg_tram_stops.geojson into a table.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson"},
+    },
+    "load_kml": {
+        "prompt": "Parse this KML placemark for Strasbourg Cathedral into a coordinate table.",
+        "args": {
+            "kml": "<kml><Document><Placemark><name>Strasbourg Cathedral</name><Point><coordinates>7.7510521,48.5818885,0</coordinates></Point></Placemark></Document></kml>"
+        },
+    },
+    "load_csv": {
+        "prompt": "Parse the CSV coordinates in examples/args/load_csv_strasbourg.json.",
+        "args_file": "examples/args/load_csv_strasbourg.json",
+    },
+    "fetch_geo_boundaries": {
+        "prompt": "Fetch the national ADM0 political boundary for France (FRA).",
+        "args": {"iso": "FRA", "adm": "ADM0"},
+    },
+    "buffer_geometry": {
+        "prompt": "Create a 500-meter buffer around every tram stop in examples/strasbourg_tram_stops.geojson.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson", "distance_meters": 500},
+    },
+    "spatial_overlay": {
+        "prompt": "Intersect the Strasbourg walking route with the 1 km Cathedral buffer.",
+        "args": {
+            "layer_a": "examples/strasbourg_cathedral_1km.geojson",
+            "layer_b": "examples/strasbourg_station_to_cathedral_route.geojson",
+            "operation": "intersection",
+        },
+    },
+    "spatial_join": {
+        "prompt": "Join tram stops in examples/strasbourg_tram_stops.geojson that fall within the 1 km Cathedral buffer.",
+        "args": {
+            "target_geojson": "examples/strasbourg_tram_stops.geojson",
+            "join_geojson": "examples/strasbourg_cathedral_1km.geojson",
+            "predicate": "within",
+        },
+    },
+    "clip_features": {
+        "prompt": "Clip examples/strasbourg_tram_stops.geojson to the 1 km Strasbourg Cathedral buffer.",
+        "args": {
+            "input_geojson": "examples/strasbourg_tram_stops.geojson",
+            "clip_mask": "examples/strasbourg_cathedral_1km.geojson",
+        },
+    },
+    "dissolve_features": {
+        "prompt": "Dissolve all tram stop features in examples/strasbourg_tram_stops.geojson by network.",
+        "args": {
+            "geojson": "examples/strasbourg_tram_stops.geojson",
+            "attribute_field": "network:short",
+        },
+    },
+    "convex_hull_and_bbox": {
+        "prompt": "Compute the convex hull and bounding boxes for examples/strasbourg_tram_stops.geojson.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson"},
+    },
+    "generate_tessellation": {
+        "prompt": "Generate a 1 km hexagonal grid covering central Strasbourg.",
+        "args": {"bbox": [7.72, 48.56, 7.78, 48.60], "shape_type": "hexagon", "cell_size_km": 1.0},
+    },
+    "detect_optimal_utm": {
+        "prompt": "What is the optimal WGS84 UTM zone EPSG code for Strasbourg Cathedral (48.5818885, 7.7510521)?",
+        "args": {"latitude": 48.5818885, "longitude": 7.7510521},
+    },
+    "reproject_geometry": {
+        "prompt": "Reproject examples/strasbourg_cathedral_1km.geojson from EPSG:4326 to UTM Zone 32N (EPSG:32632).",
+        "args": {
+            "geojson": "examples/strasbourg_cathedral_1km.geojson",
+            "src_epsg": "EPSG:4326",
+            "dst_epsg": "EPSG:32632",
+        },
+    },
+    "calculate_geodesic_geometry": {
+        "prompt": "Calculate the WGS84 ellipsoidal area and perimeter of examples/strasbourg_cathedral_1km.geojson.",
+        "args": {"geojson": "examples/strasbourg_cathedral_1km.geojson"},
+    },
+    "calculate_azimuth_bearing": {
+        "prompt": "Compute the forward azimuth, bearing, and geodesic distance from Gare de Strasbourg to Strasbourg Cathedral.",
+        "args": {
+            "lat1": 48.5852933,
+            "lon1": 7.7339249,
+            "lat2": 48.5818885,
+            "lon2": 7.7510521,
+        },
+    },
+    "spatial_autocorrelation_morans_i": {
+        "prompt": "Test whether earthquake magnitudes in examples/usgs_earthquakes_m45_30d.geojson are spatially clustered using Global Moran's I.",
+        "args": {
+            "geojson": "examples/usgs_earthquakes_m45_30d.geojson",
+            "value_field": "magnitude",
+        },
+    },
+    "directional_distribution_ellipse": {
+        "prompt": "Compute the mean center and standard deviational ellipse for examples/strasbourg_tram_stops.geojson.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson", "confidence_level": 0.68},
+    },
+    "kernel_density_estimation": {
+        "prompt": "Estimate the kernel density surface and peak hotspot for examples/strasbourg_tram_stops.geojson.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson", "bandwidth_km": 1.0, "grid_size": 30},
+    },
+    "spatial_clustering_dbscan": {
+        "prompt": "Cluster tram stops in examples/strasbourg_tram_stops.geojson using DBSCAN with a 0.5 km radius.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson", "eps_km": 0.5, "min_samples": 3},
+    },
+    "calculate_slope_aspect_hillshade": {
+        "prompt": "Compute slope, circular aspect, and hillshade from the Vosges elevation grid in examples/args/slope_vosges_grid.json.",
+        "args_file": "examples/args/slope_vosges_grid.json",
+    },
+    "elevation_transect_profile": {
+        "prompt": "Fetch the elevation profile from Gare de Strasbourg to Strasbourg Cathedral.",
+        "args": {"coordinates": [[48.5852933, 7.7339249], [48.5818885, 7.7510521]]},
+    },
+    "calculate_route": {
+        "prompt": "Find the walking route from Gare de Strasbourg to Strasbourg Cathedral.",
+        "args": {
+            "start_lat": 48.5852933,
+            "start_lon": 7.7339249,
+            "end_lat": 48.5818885,
+            "end_lon": 7.7510521,
+            "profile": "walking",
+        },
+    },
+    "generate_isochrone": {
+        "prompt": "Generate 5, 10, and 15 minute walking catchment rings around Strasbourg Cathedral.",
+        "args": {
+            "lat": 48.5818885,
+            "lon": 7.7510521,
+            "intervals_minutes": [5, 10, 15],
+            "profile": "walking",
+        },
+    },
+    "query_osm_features": {
+        "prompt": "Find tram stops within 3 km of Strasbourg Cathedral.",
+        "args": {
+            "amenity_or_tag": "railway=tram_stop",
+            "lat": 48.5818885,
+            "lon": 7.7510521,
+            "radius_meters": 3000,
+            "limit": 25,
+        },
+    },
+    "query_climate_weather_grid": {
+        "prompt": "Get a 7-day weather forecast for Strasbourg Cathedral (48.5818885, 7.7510521).",
+        "args": {"lat": 48.5818885, "lon": 7.7510521, "forecast_days": 7},
+    },
+    "calculate_spectral_indices": {
+        "prompt": "Compute NDVI from my Red and NIR reflectance band matrices.",
+        "note": (
+            "Requires your own 2D numeric reflectance arrays (`red_band`, `nir_band`, plus optional "
+            "`green_band`/`blue_band`/`swir_band`). Pass them via `--args-file my_bands.json` "
+            "with `{\"red_band\": [[...]], \"nir_band\": [[...]], \"index_type\": \"ndvi\"}`."
+        ),
+    },
+    "search_stac_imagery": {
+        "prompt": "Search recent Sentinel-2 L2A imagery over Strasbourg with <= 20% cloud cover.",
+        "args": {"bbox": [7.72, 48.56, 7.78, 48.60], "max_cloud_cover": 20.0, "limit": 5},
+    },
+    "convert_spatial_format": {
+        "prompt": "Convert examples/strasbourg_tram_stops.geojson to CSV.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson", "target_format": "csv"},
+    },
+    "generate_leaflet_html": {
+        "prompt": "Generate a standalone Leaflet HTML map for examples/strasbourg_tram_stops.geojson.",
+        "args": {
+            "geojson": "examples/strasbourg_tram_stops.geojson",
+            "title": "Strasbourg Tram Stops",
+            "basemap": "positron",
+        },
+    },
+    "query_earthquakes": {
+        "prompt": "Query global M4.5+ earthquakes from the past 7 days.",
+        "args": {"min_magnitude": 4.5, "days": 7, "limit": 50},
+    },
+    "query_natural_events": {
+        "prompt": "List active wildfires from NASA EONET over the last 30 days.",
+        "args": {"category": "wildfires", "days": 30, "status": "open", "limit": 25},
+    },
+    "calculate_solar_position": {
+        "prompt": "What are the solar elevation, azimuth, sunrise, and sunset times at Strasbourg Cathedral?",
+        "args": {"lat": 48.5818885, "lon": 7.7510521, "datetime_utc": "2026-06-21T11:30:00Z"},
+    },
+    "generate_voronoi_polygons": {
+        "prompt": "Create Thiessen/Voronoi service-area polygons around examples/strasbourg_tram_stops.geojson.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson", "clip_buffer_km": 2.0},
+    },
+    "nearest_neighbor_index": {
+        "prompt": "Test whether tram stops in examples/strasbourg_tram_stops.geojson are clustered or dispersed.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson"},
+    },
+    "simplify_geometry": {
+        "prompt": "Simplify examples/strasbourg_station_to_cathedral_route.geojson using a 25-meter tolerance.",
+        "args": {
+            "geojson": "examples/strasbourg_station_to_cathedral_route.geojson",
+            "tolerance_meters": 25.0,
+        },
+    },
+    "interpolate_points_along_line": {
+        "prompt": "Sample points every 200 meters along examples/strasbourg_station_to_cathedral_route.geojson.",
+        "args": {
+            "geojson": "examples/strasbourg_station_to_cathedral_route.geojson",
+            "interval_meters": 200.0,
+        },
+    },
+    "geohash_convert": {
+        "prompt": "Encode Strasbourg Cathedral (48.5818885, 7.7510521) as a 9-character Geohash.",
+        "args": {"lat": 48.5818885, "lon": 7.7510521, "precision": 9},
+    },
+    "list_layers": {
+        "prompt": "List all spatial layers currently saved in my workspace.",
+        "note": (
+            "Harness workspace command (reads stored `@layer` handles; run after saving a layer with "
+            "`--save-as` or in chat/MCP mode): `geoai --workspace ./.geoai_layers layers`"
+        ),
+    },
+    "inspect_layer": {
+        "prompt": "Inspect the metadata and first 5 features of @last.",
+        "note": (
+            "Harness workspace command (inspects an existing `@layer` or `@last` saved via "
+            "`--workspace` / `--save-as`): `geoai --workspace ./.geoai_layers run-tool inspect_layer --arg \"layer=@last\"`"
+        ),
+    },
+    "export_layer": {
+        "prompt": "Export @last to an interactive HTML map at map.html.",
+        "note": (
+            "Harness workspace command (writes a previously stored `@layer` or `@last` to disk): "
+            "`geoai --workspace ./.geoai_layers run-tool export_layer --arg \"layer=@last\" --arg \"output_path=map.html\"`"
+        ),
+    },
+    "clear_layers": {
+        "prompt": "Clear all saved layers from the workspace.",
+        "note": (
+            "Harness workspace command (removes stored `@layer` handles): "
+            "`geoai --workspace ./.geoai_layers layers --clear`"
+        ),
+    },
+}
+
+
+def _anchor(text: str) -> str:
+    return (
+        text.lower()
+        .replace("&", "")
+        .replace("/", "")
+        .replace(" ", "-")
+        .replace("--", "-")
+        .strip("-")
+    )
+
+
+def _format_cli_arg_val(val: Any) -> str:
+    if isinstance(val, str):
+        return val
+    return json.dumps(val, separators=(",", ":"))
+
+
+def _render_cli_example(tool_name: str, ex: Dict[str, Any]) -> str:
+    if "args_file" in ex:
+        return f"geoai run-tool {tool_name} --args-file {ex['args_file']}"
+    if "args" in ex:
+        args_dict: Dict[str, Any] = ex["args"]
+        formatted = {k: _format_cli_arg_val(v) for k, v in args_dict.items()}
+        if all('"' not in v for v in formatted.values()):
+            flags = " ".join(f'--arg "{k}={v}"' for k, v in formatted.items())
+            return f"geoai run-tool {tool_name} {flags}".strip()
+        return (
+            f"# Pass JSON via a file when values contain double quotes:\n"
+            f"geoai run-tool {tool_name} --args-file args.json"
+        )
+    return ""
+
+
+def _render_param_table(tool: ToolDefinition) -> List[str]:
+    props = tool.parameters.get("properties") or {}
+    required = set(tool.parameters.get("required") or [])
+    if not props:
+        return ["_No parameters._"]
+
+    lines = [
+        "| Parameter | Type | Required | Default | Description |",
+        "|---|---|---|---|---|",
+    ]
+    for pname, spec in props.items():
+        ptype = spec.get("type", "any")
+        if "enum" in spec:
+            ptype = f"{ptype} ({', '.join(str(e) for e in spec['enum'])})"
+        req_str = "yes" if pname in required else "no"
+        default_str = f"`{spec['default']}`" if "default" in spec else "-"
+        desc = str(spec.get("description", "")).replace("|", "\\|").replace("\n", " ") or "-"
+        lines.append(f"| `{pname}` | `{ptype}` | {req_str} | {default_str} | {desc} |")
+    return lines
+
+
+def build_tools_markdown() -> str:
+    reg = create_registry()
+    tools_by_name: Dict[str, ToolDefinition] = {
+        name: reg.get_tool(name)  # type: ignore[misc]
+        for name in reg.list_tool_names()
+    }
+
+    missing_cats = set(tools_by_name) - set(CATEGORIES)
+    if missing_cats:
+        raise ValueError(f"Tools missing from CATEGORIES: {sorted(missing_cats)}")
+    missing_examples = set(tools_by_name) - set(EXAMPLES)
+    if missing_examples:
+        raise ValueError(f"Tools missing from EXAMPLES: {sorted(missing_examples)}")
+
+    grouped: Dict[str, List[ToolDefinition]] = {cat: [] for cat in CATEGORY_ORDER}
+    for name in reg.list_tool_names():
+        grouped[CATEGORIES[name]].append(tools_by_name[name])
+
+    lines: List[str] = [
+        "# Humboldt GeoAI Tool Reference",
+        "",
+        f"Complete reference for all **{len(tools_by_name)} registered tools** in `tool_registry.py` "
+        "(generated by `scripts/generate_tools_md.py`).",
+        "",
+        "> **Running the examples:** Example datasets referenced below live in the repository's "
+        "[examples/](examples/README.md) directory. Run CLI commands from the repository root (or "
+        "pass full paths to your own files).",
+        "",
+        "## Table of Contents",
+        "",
+    ]
+
+    for cat in CATEGORY_ORDER:
+        cat_tools = grouped[cat]
+        tool_links = ", ".join(f"[`{t.name}`](#{t.name})" for t in cat_tools)
+        lines.append(f"- **[{cat}](#{_anchor(cat)})** ({len(cat_tools)}): {tool_links}")
+    lines.append("")
+
+    for cat in CATEGORY_ORDER:
+        lines.append(f"## {cat}")
+        lines.append("")
+        for tool in grouped[cat]:
+            ex = EXAMPLES[tool.name]
+            net_str = "yes" if tool.name in NEEDS_INTERNET else "no (runs offline)"
+            lines.append(f"### {tool.name}")
+            lines.append("")
+            lines.append(tool.description)
+            lines.append("")
+            lines.append(f"- **Internet required:** {net_str}")
+            lines.append(f"- **Chat / MCP prompt:** *\"{ex['prompt']}\"*")
+            lines.append("")
+            lines.extend(_render_param_table(tool))
+            lines.append("")
+            if "note" in ex:
+                lines.append(f"**Usage note:** {ex['note']}")
+                lines.append("")
+            else:
+                cli_cmd = _render_cli_example(tool.name, ex)
+                lines.append("```bash")
+                lines.append(cli_cmd)
+                lines.append("```")
+                lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Generate or check TOOLS.md from tool_registry.")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Check that TOOLS.md is up to date without modifying it (exit 1 if stale).",
+    )
+    args = parser.parse_args()
+
+    rendered = build_tools_markdown()
+    target = REPO_ROOT / "TOOLS.md"
+
+    if args.check:
+        if not target.is_file():
+            print("TOOLS.md does not exist. Run: python scripts/generate_tools_md.py", file=sys.stderr)
+            return 1
+        current = target.read_text(encoding="utf-8").replace("\r\n", "\n")
+        if current != rendered:
+            print("TOOLS.md is out of date. Run: python scripts/generate_tools_md.py", file=sys.stderr)
+            return 1
+        print("TOOLS.md is up to date.")
+        return 0
+
+    target.write_text(rendered, encoding="utf-8")
+    print(f"Wrote {target} ({len(rendered.splitlines())} lines)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

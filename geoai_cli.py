@@ -65,6 +65,18 @@ def _build_parser() -> argparse.ArgumentParser:
     run_tool = subparsers.add_parser("run-tool", help="Run any registered tool by name.")
     run_tool.add_argument("tool_name", help="Registered tool name.")
     run_tool.add_argument(
+        "--arg",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="Named tool argument as KEY=VALUE (repeatable). Value is parsed as JSON if valid, else kept as string.",
+    )
+    run_tool.add_argument(
+        "--args-file",
+        default="",
+        help="Path to a UTF-8 JSON file containing a tool arguments object.",
+    )
+    run_tool.add_argument(
         "--args-json",
         default="",
         help='JSON object of named arguments (e.g. \'{"latitude": 48.5, "longitude": 7.7}\').',
@@ -152,12 +164,54 @@ def _read_value_or_stdin(value: str) -> str:
     return ""
 
 
-def _tool_args_for(tool_name: str, payload: str, adm: str = "ADM0", args_json: str = "") -> Dict[str, Any]:
-    if args_json:
-        parsed = json.loads(args_json)
-        if not isinstance(parsed, dict):
-            raise ValueError("--args-json must be a JSON object.")
-        return parsed
+def _parse_kv_arg(entry: str) -> tuple[str, Any]:
+    """Parse a KEY=VALUE CLI argument, decoding VALUE as JSON when valid."""
+    if "=" not in entry:
+        raise ValueError(f"--arg must be KEY=VALUE (got '{entry}').")
+    key, raw_val = entry.split("=", 1)
+    key = key.strip()
+    if not key:
+        raise ValueError(f"--arg key cannot be empty (got '{entry}').")
+    try:
+        val = json.loads(raw_val)
+    except json.JSONDecodeError:
+        val = raw_val
+    return key, val
+
+
+def _tool_args_for(
+    tool_name: str,
+    payload: str,
+    adm: str = "ADM0",
+    args_json: str = "",
+    args_file: str = "",
+    kv_args: list[str] | None = None,
+) -> Dict[str, Any]:
+    if args_file or args_json or kv_args:
+        merged: Dict[str, Any] = {}
+        if args_file:
+            try:
+                with open(args_file, "r", encoding="utf-8") as fh:
+                    file_obj = json.load(fh)
+            except OSError as exc:
+                raise ValueError(f"Could not read --args-file '{args_file}': {exc}") from exc
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"--args-file '{args_file}' is not valid JSON: {exc}") from exc
+            if not isinstance(file_obj, dict):
+                raise ValueError(f"--args-file '{args_file}' must contain a JSON object.")
+            merged.update(file_obj)
+        if args_json:
+            try:
+                parsed = json.loads(args_json)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"--args-json is not valid JSON: {exc}") from exc
+            if not isinstance(parsed, dict):
+                raise ValueError("--args-json must be a JSON object.")
+            merged.update(parsed)
+        for entry in kv_args or []:
+            k, v = _parse_kv_arg(entry)
+            merged[k] = v
+        return merged
 
     if tool_name == "geocode_locations":
         return {"locations": payload}
@@ -217,10 +271,23 @@ def _run_tool_command(args: argparse.Namespace, registry) -> int:
             print(f"Unknown tool: {args.tool_name}", file=sys.stderr)
             return 2
         payload = args.payload
-        if not payload and not args.args_json and not sys.stdin.isatty():
+        if (
+            not payload
+            and not args.args_json
+            and not args.args_file
+            and not args.arg
+            and not sys.stdin.isatty()
+        ):
             payload = sys.stdin.read().strip()
         try:
-            tool_args = _tool_args_for(args.tool_name, payload, args.adm, args.args_json)
+            tool_args = _tool_args_for(
+                args.tool_name,
+                payload,
+                args.adm,
+                args.args_json,
+                args.args_file,
+                args.arg,
+            )
         except ValueError as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2

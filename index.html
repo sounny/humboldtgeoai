@@ -1410,9 +1410,9 @@
         <div class="container">
             <div class="section-header">
                 <span class="section-tag">Developer Interface</span>
-                <h2 class="section-title">Unified GeoAI Terminal App</h2>
+                <h2 class="section-title">Unified GeoAI CLI, Harness &amp; MCP</h2>
                 <p class="section-desc">
-                    Run Humboldt interactively in your shell, integrate tools into Unix pipes, or launch the browser interface.
+                    Install the 45-tool GeoAI harness in one command, run tools from any shell with <code>--arg</code>, launch Humboldt chat, or connect via MCP. See the full <a href="https://github.com/sounny/humboldtgeoai/blob/main/TOOLS.md" target="_blank" rel="noopener" style="color: var(--brand-primary); font-weight: 600;">45-Tool Reference (TOOLS.md)</a>.
                 </p>
             </div>
 
@@ -1424,61 +1424,57 @@
                         <span class="tdot green"></span>
                     </div>
                     <div class="terminal-tabs">
-                        <button class="ttab active" onclick="switchCliTab('tab-cli-direct', this)">Direct CLI</button>
-                        <button class="ttab" onclick="switchCliTab('tab-cli-pipe', this)">Pipes & Stdin</button>
-                        <button class="ttab" onclick="switchCliTab('tab-cli-repl', this)">Humboldt REPL</button>
-                        <button class="ttab" onclick="switchCliTab('tab-cli-plugin', this)">Plugin Dev</button>
+                        <button class="ttab active" onclick="switchCliTab('tab-cli-install', this)">Install</button>
+                        <button class="ttab" onclick="switchCliTab('tab-cli-tools', this)">Run Tools</button>
+                        <button class="ttab" onclick="switchCliTab('tab-cli-chat', this)">AI Chat</button>
+                        <button class="ttab" onclick="switchCliTab('tab-cli-mcp', this)">MCP</button>
                     </div>
                 </div>
                 <div class="terminal-body">
                     <button class="btn-copy-code" onclick="copyActiveCode()">Copy Snippet</button>
                     
-                    <div id="tab-cli-direct" class="cli-code-pane active">
-                        <pre><span class="terminal-comment"># Install dependencies</span>
-<span class="terminal-cmd">pip install</span> -r requirements.txt
+                    <div id="tab-cli-install" class="cli-code-pane active">
+                        <pre><span class="terminal-comment"># Install core CLI + MCP server (Python 3.10+, works in PowerShell, bash, zsh)</span>
+<span class="terminal-cmd">pip install</span> <span style="color: #FCD34D;">"git+https://github.com/sounny/humboldtgeoai.git"</span>
 
-<span class="terminal-comment"># Geocode multiple locations into markdown table</span>
-<span class="terminal-cmd">python geoai_cli.py geocode</span> <span style="color: #FCD34D;">"Gainesville, FL; Paris, France; Tokyo, Japan"</span>
+<span class="terminal-comment"># Optional: add AI terminal chat ([llm]) or Gradio WebChat ([web])</span>
+<span class="terminal-cmd">pip install</span> <span style="color: #FCD34D;">"geoaiagents[all] @ git+https://github.com/sounny/humboldtgeoai.git"</span>
 
-<span class="terminal-comment"># Compute haversine great-circle distance between coordinates</span>
-<span class="terminal-cmd">python geoai_cli.py distance</span> <span style="color: #FCD34D;">"29.6516,-82.3248,48.8566,2.3522"</span>
-
-<span class="terminal-comment"># Fetch international boundaries from geoBoundaries</span>
-<span class="terminal-cmd">python geoai_cli.py boundaries</span> USA --adm ADM1</pre>
+<span class="terminal-comment"># Verify installation and list all 45 registered tools</span>
+<span class="terminal-cmd">geoai list-tools</span>
+<span class="terminal-cmd">geoai describe-tool</span> query_earthquakes</pre>
                     </div>
 
-                    <div id="tab-cli-pipe" class="cli-code-pane" style="display: none;">
-                        <pre><span class="terminal-comment"># Pipe GeoJSON files directly into the spatial toolchain</span>
-<span class="terminal-cmd">cat</span> dataset.geojson | <span class="terminal-cmd">python geoai_cli.py run-tool</span> load_geojson
+                    <div id="tab-cli-tools" class="cli-code-pane" style="display: none;">
+                        <pre><span class="terminal-comment"># Quote-free --arg flags work identically on Windows, macOS, and Linux</span>
+<span class="terminal-cmd">geoai run-tool</span> calculate_solar_position --arg <span style="color: #FCD34D;">"lat=48.5734"</span> --arg <span style="color: #FCD34D;">"lon=7.7521"</span>
 
-<span class="terminal-comment"># Batch convert coordinate list via stdin</span>
-<span class="terminal-cmd">cat</span> coords.txt | <span class="terminal-cmd">python geoai_cli.py dms</span></pre>
+<span class="terminal-comment"># Chain live USGS earthquakes -&gt; Voronoi service zones -&gt; HTML map via @layer</span>
+<span class="terminal-cmd">geoai --workspace ./.geoai_layers run-tool</span> query_earthquakes --arg <span style="color: #FCD34D;">"min_magnitude=5.0"</span> --arg <span style="color: #FCD34D;">"days=14"</span> --save-as quakes --compact
+<span class="terminal-cmd">geoai --workspace ./.geoai_layers run-tool</span> generate_voronoi_polygons --arg <span style="color: #FCD34D;">"geojson=@quakes"</span> --save-as quake_zones --compact
+<span class="terminal-cmd">geoai --workspace ./.geoai_layers run-tool</span> export_layer --arg <span style="color: #FCD34D;">"layer=@quake_zones"</span> --arg <span style="color: #FCD34D;">"output_path=quakes.html"</span></pre>
                     </div>
 
-                    <div id="tab-cli-repl" class="cli-code-pane" style="display: none;">
-                        <pre><span class="terminal-comment"># Launch the interactive Humboldt agent in terminal</span>
-<span class="terminal-cmd">python humboldt.py</span> --model gpt-4o-mini
+                    <div id="tab-cli-chat" class="cli-code-pane" style="display: none;">
+                        <pre><span class="terminal-comment"># Copy .env.example to .env and add one key (OpenAI, Gemini, OpenRouter, or use Ollama)</span>
+<span class="terminal-cmd">humboldt</span> --provider gemini --workspace ./.geoai_layers
 
-<span style="color: var(--brand-primary);">Humboldt&gt;</span> Geocode International Space University in Illkirch, France
-<span class="terminal-comment">Calling tool: geocode_locations({'locations': 'International Space University, Illkirch, France'})</span>
-<span class="terminal-comment">Result: [48.5234°N, 7.7381°E]</span>
-
-<span style="color: var(--brand-primary);">Humboldt&gt;</span> Calculate distance to NASA Goddard Space Flight Center</pre>
+<span style="color: var(--brand-primary);">Humboldt&gt;</span> Find M5+ earthquakes this week, build Voronoi zones, and export map.html
+<span class="terminal-comment">Calling query_earthquakes -&gt; stored as @query_earthquakes_1</span>
+<span class="terminal-comment">Calling generate_voronoi_polygons(geojson=@query_earthquakes_1) -&gt; @generate_voronoi_polygons_2</span>
+<span class="terminal-comment">Calling export_layer(layer=@last, output_path=map.html) -&gt; Saved standalone Leaflet map</span></pre>
                     </div>
 
-                    <div id="tab-cli-plugin" class="cli-code-pane" style="display: none;">
-                        <pre><span class="terminal-comment"># plugins/custom_stac_tool.py</span>
-<span class="terminal-cmd">def</span> register_tools(registry):
-    registry.register_tool(
-        name=<span style="color: #FCD34D;">"query_stac_items"</span>,
-        description=<span style="color: #FCD34D;">"Search Sentinel-2 L2A imagery over a bounding box"</span>,
-        parameters={<span style="color: #FCD34D;">"bbox"</span>: {<span style="color: #FCD34D;">"type"</span>: <span style="color: #FCD34D;">"string"</span>}},
-        handler=custom_stac_handler
-    )
-
-<span class="terminal-comment"># Run with your plugin enabled</span>
-<span class="terminal-cmd">export GEOAI_PLUGIN_MODULES</span>=plugins.custom_stac_tool
-<span class="terminal-cmd">python humboldt.py</span></pre>
+                    <div id="tab-cli-mcp" class="cli-code-pane" style="display: none;">
+                        <pre><span class="terminal-comment">// Add to Claude Desktop, Cursor, VS Code (.vscode/mcp.json), or Antigravity</span>
+{
+  <span style="color: #FCD34D;">"mcpServers"</span>: {
+    <span style="color: #FCD34D;">"humboldt-geoai"</span>: {
+      <span style="color: #FCD34D;">"command"</span>: <span style="color: #FCD34D;">"geoai-mcp"</span>,
+      <span style="color: #FCD34D;">"args"</span>: [<span style="color: #FCD34D;">"--workspace"</span>, <span style="color: #FCD34D;">"/absolute/path/to/geoai_layers"</span>]
+    }
+  }
+}</pre>
                     </div>
                 </div>
             </div>

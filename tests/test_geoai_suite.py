@@ -556,6 +556,78 @@ def test_cli_list_describe_and_run_tool(tmp_path):
     out = json.loads(r_run.stdout)
     assert out["epsg"] == "EPSG:32632"
 
+    # --arg KEY=VALUE (numbers and raw strings)
+    r_kv = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "geoai_cli.py"),
+            "run-tool",
+            "detect_optimal_utm",
+            "--arg",
+            "latitude=48.5734",
+            "--arg",
+            "longitude=7.7521",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert json.loads(r_kv.stdout)["epsg"] == "EPSG:32632"
+
+    r_str = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "geoai_cli.py"),
+            "run-tool",
+            "geohash_convert",
+            "--arg",
+            "geohash=u4pruydqqvj",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    gh_out = json.loads(r_str.stdout)
+    assert gh_out["mode"] == "decode"
+    assert abs(gh_out["center"]["latitude"] - 57.64911) < 1e-4
+
+    # --args-file with JSON file and --arg override
+    args_file = tmp_path / "utm_args.json"
+    args_file.write_text(json.dumps({"latitude": 0.0, "longitude": 0.0}), encoding="utf-8")
+    r_file = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "geoai_cli.py"),
+            "run-tool",
+            "detect_optimal_utm",
+            "--args-file",
+            str(args_file),
+            "--arg",
+            "latitude=48.5734",
+            "--arg",
+            "longitude=7.7521",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert json.loads(r_file.stdout)["epsg"] == "EPSG:32632"
+
+    # Missing '=' in --arg returns exit 2
+    r_bad = subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "geoai_cli.py"),
+            "run-tool",
+            "detect_optimal_utm",
+            "--arg",
+            "latitude_without_equals",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert r_bad.returncode == 2
+
     # Test real CLI MCP subprocess round-trip
     mcp_in = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}) + "\n"
     r_mcp = subprocess.run(

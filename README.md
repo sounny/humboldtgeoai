@@ -1,128 +1,195 @@
-# geoaiagents (Humboldt GeoAI)
+# Humboldt GeoAI (`geoaiagents`)
 
-Autonomous geospatial agent harness, 45 open-source GIS/Remote Sensing tools, unified CLI, and zero-dependency stdio MCP server.
+Autonomous spatial agent harness with **45 open-source GIS, geodesy, remote sensing, and hazard tools**, unified CLI, Python library, and zero-dependency stdio MCP server — live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
 
 [![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-humboldt.sounny.com-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-emerald?style=for-the-badge)](LICENSE)
+[![Tool Reference](https://img.shields.io/badge/Tool%20Reference-45%20Tools-10b981?style=for-the-badge)](TOOLS.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
 
-> **Live Interactive Web App**: Test Humboldt directly in your browser at [**https://humboldt.sounny.com/**](https://humboldt.sounny.com/) with live Leaflet cartography, Nominatim geocoding, live geoBoundaries polygons, Open-Meteo climate and elevation queries, geodesic distance/bearing, UTM zone detection, and BYO LLM tool-calling.
+## Quick Start (3 Steps)
 
-## Installation
+1. **Requirement:** Python **3.10 or newer**.
+2. **Install directly from GitHub:**
+   ```bash
+   pip install "git+https://github.com/sounny/humboldtgeoai.git"
+   ```
+3. **List tools and run one right away** (no API key or internet required):
+   ```bash
+   geoai list-tools
+   geoai run-tool calculate_solar_position --arg "lat=48.5734" --arg "lon=7.7521"
+   ```
+   This prints a JSON report with the current solar elevation and azimuth (degrees clockwise from North), equation of time, UTC sunrise, solar noon, sunset, and day length for Strasbourg.
 
-Install as a Python package with modular extras:
+## Choose How to Use It
 
-```bash
-# Core geospatial CLI + stdio MCP server (lightweight: numpy, shapely, pyproj, requests)
-pip install -e .
+| Mode | What you need | First command / link |
+|---|---|---|
+| **Browser playground** | Any modern web browser (zero install) | Open [https://humboldt.sounny.com/](https://humboldt.sounny.com/) |
+| **Command line (`geoai`)** | Core install (Python 3.10+) | `geoai run-tool geohash_convert --arg "lat=48.5734" --arg "lon=7.7521" --arg "precision=7"` |
+| **AI chat in terminal (`humboldt`)** | `[llm]` extra + one LLM key (or local Ollama) | `humboldt --provider gemini` |
+| **Inside an AI app via MCP (`geoai-mcp`)** | Core install + MCP client (Claude, Cursor, VS Code, Antigravity) | Configure `geoai-mcp` (see [Use Inside AI Apps (MCP)](#use-inside-ai-apps-mcp)) |
+| **Python library** | Core install | `python -c "import tool_registry; print(len(tool_registry.create_registry().list_tool_names()))"` |
 
-# Add LLM chat harness (OpenAI, Gemini, OpenRouter, Ollama) + geopy
-pip install -e ".[llm]"
+## Install Options
 
-# Add Gradio + Folium WebChat UI
-pip install -e ".[web]"
+### Recommended: Use a Virtual Environment
 
-# Everything (including pytest)
-pip install -e ".[all,dev]"
-```
-
-Or install directly from GitHub:
-
-```bash
+**Windows (PowerShell):**
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install "git+https://github.com/sounny/humboldtgeoai.git"
 ```
 
-Installed console commands:
-- `geoai`: unified CLI, tool runner, interactive chat, and `geoai mcp` server
-- `humboldt`: interactive terminal GeoAI harness REPL
-- `geoai-mcp`: standalone stdio MCP server entrypoint
-- `geoai-web`: Gradio + Folium web chat interface
+**macOS / Linux:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install "git+https://github.com/sounny/humboldtgeoai.git"
+```
 
-## Use as an MCP Server (Antigravity, Claude Code, Cursor, VS Code)
+### Package Extras
 
-Humboldt ships with a zero-dependency JSON-RPC 2.0 stdio MCP server exposing all **45 built-in tools** (plus any loaded `GEOAI_PLUGIN_MODULES`) and the `@layer` spatial workspace scratchpad:
+- **Core CLI + MCP server** (lightweight: `numpy`, `shapely`, `pyproj`, `requests`):
+  ```bash
+  pip install "git+https://github.com/sounny/humboldtgeoai.git"
+  ```
+- **Add AI terminal chat (`[llm]`)** (adds `openai` client + `geopy`):
+  ```bash
+  pip install "geoaiagents[llm] @ git+https://github.com/sounny/humboldtgeoai.git"
+  ```
+- **Add Gradio + Folium web chat UI (`[web]`):**
+  ```bash
+  pip install "geoaiagents[web] @ git+https://github.com/sounny/humboldtgeoai.git"
+  ```
+- **Everything (`[all]`):**
+  ```bash
+  pip install "geoaiagents[all] @ git+https://github.com/sounny/humboldtgeoai.git"
+  ```
+
+### Developer Install (From Cloned Repo)
+
+```bash
+git clone https://github.com/sounny/humboldtgeoai.git
+cd humboldtgeoai
+pip install -e ".[all,dev]"
+```
+
+Console commands installed: `geoai`, `humboldt`, `geoai-mcp`, `geoai-web`.
+
+## Running Tools from the Command Line
+
+Use `--arg "key=value"` so your commands work identically in PowerShell, cmd, bash, and zsh without nested quote escaping. Wrap each `--arg` in double quotes — values that are valid JSON (numbers, booleans, arrays) are parsed automatically, and everything else stays a string:
+
+```bash
+geoai run-tool detect_optimal_utm --arg "latitude=48.5818885" --arg "longitude=7.7510521"
+geoai run-tool geohash_convert --arg "geohash=u4pruydqqvj"
+geoai run-tool query_earthquakes --arg "min_magnitude=4.5" --arg "days=7" --arg "limit=10"
+```
+
+For large inputs (like a 2D elevation matrix), pass a JSON file with `--args-file`:
+
+```bash
+geoai run-tool calculate_slope_aspect_hillshade --args-file examples/args/slope_vosges_grid.json
+```
+
+Inspect any tool's exact parameters before running it:
+
+```bash
+geoai describe-tool buffer_geometry
+```
+
+### Chaining Layers with `--workspace` and `@layer`
+
+Pass `--workspace` to persist GeoJSON outputs between commands, `--save-as` to name a layer, and `@layer` (or `@last`) in downstream commands instead of copying raw coordinates (using the real datasets in [examples/](examples/README.md)):
+
+```bash
+# 1. Buffer Strasbourg tram stops by 500 m and save as @tram_500m
+geoai --workspace ./.geoai_layers run-tool buffer_geometry \
+  --arg "geojson=examples/strasbourg_tram_stops.geojson" \
+  --arg "distance_meters=500" \
+  --save-as tram_500m --compact
+
+# 2. Measure true WGS84 ellipsoidal areas on @tram_500m
+geoai --workspace ./.geoai_layers run-tool calculate_geodesic_geometry \
+  --arg "geojson=@tram_500m"
+
+# 3. Export @last to a standalone interactive Leaflet map
+geoai --workspace ./.geoai_layers run-tool export_layer \
+  --arg "layer=@last" \
+  --arg "output_path=tram_500m.html"
+
+# List or clear workspace layers
+geoai --workspace ./.geoai_layers layers
+geoai --workspace ./.geoai_layers layers --clear
+```
+
+## Use Inside AI Apps (MCP)
+
+Humboldt includes a zero-dependency JSON-RPC 2.0 stdio MCP server exposing all **45 tools** (plus plugins) and `@layer` chaining.
+
+If `geoai-mcp` is on your PATH (always use an **absolute path** for `--workspace` because GUI apps start MCP servers from arbitrary working directories):
 
 ```json
 {
   "mcpServers": {
     "humboldt-geoai": {
       "command": "geoai-mcp",
-      "args": ["--workspace", "./.geoai_layers"]
+      "args": ["--workspace", "/absolute/path/to/geoai_layers"]
     }
   }
 }
 ```
 
-Or without installing entrypoints:
+Or without installed entrypoints, using absolute paths to your Python interpreter and `mcp_server.py`:
 
+**Windows:**
 ```json
 {
   "mcpServers": {
     "humboldt-geoai": {
-      "command": "python",
-      "args": ["mcp_server.py", "--workspace", "./.geoai_layers"]
+      "command": "C:\\path\\to\\venv\\Scripts\\python.exe",
+      "args": ["C:\\path\\to\\humboldtgeoai\\mcp_server.py", "--workspace", "C:\\path\\to\\geoai_layers"]
     }
   }
 }
 ```
 
-## Spatial Layer Store Harness (`@layer` Chaining)
-
-When running in agent or MCP mode, tools that output GeoJSON (`query_osm_features`, `buffer_geometry`, `spatial_overlay`, `spatial_join`, `clip_features`, `dissolve_features`, `generate_tessellation`, `calculate_route`, `generate_isochrone`, etc.) automatically save their result in the session workspace and return a compact metadata handle (e.g., `@query_osm_features_1`, `@buffer_geometry_2`, or `@last`).
-
-Downstream tools accept `@layer_name` directly as `geojson`, `layer_a`, `layer_b`, `target_geojson`, `join_geojson`, or `clip_mask`, so multi-step spatial workflows never flood LLM prompt tokens or lose coordinate precision:
-
-```bash
-geoai --workspace ./.geoai_layers run-tool buffer_geometry \
-  --args-json '{"geojson": "{\"type\":\"Point\",\"coordinates\":[7.7381,48.5234]}", "distance_meters": 1000}' \
-  --save-as isu_1km --compact
-
-geoai --workspace ./.geoai_layers run-tool calculate_geodesic_geometry \
-  --args-json '{"geojson": "@isu_1km"}'
-
-geoai --workspace ./.geoai_layers run-tool export_layer \
-  --args-json '{"layer": "@isu_1km", "output_path": "isu_1km.html"}'
+**macOS / Linux:**
+```json
+{
+  "mcpServers": {
+    "humboldt-geoai": {
+      "command": "/path/to/venv/bin/python",
+      "args": ["/path/to/humboldtgeoai/mcp_server.py", "--workspace", "/path/to/geoai_layers"]
+    }
+  }
+}
 ```
 
-## Tool Suite (45 Registered Tools)
+Where to add this configuration:
+- **Claude Desktop:** **%APPDATA%\Claude\claude_desktop_config.json** (Windows) or **~/Library/Application Support/Claude/claude_desktop_config.json** (macOS)
+- **Cursor:** **~/.cursor/mcp.json** (or **.cursor/mcp.json** in your project)
+- **VS Code:** **.vscode/mcp.json** in your workspace (or user settings under **mcp.servers**)
+- **Antigravity:** Open **Manage MCP Servers** in the Antigravity settings / sidecar config and paste the server entry
 
-All tools live in `tool_registry.py` and expose MCP `inputSchema`, OpenAI `tools` (`tool_calls`), and legacy `functions` schemas:
+Restart your AI app after saving, then ask: *"List your Humboldt tools."*
 
-- **Core GIS & Data I/O** (`geocode.py`, `dd2dms.py`, `distance.py`, `file_loaders.py`):
-  `geocode_locations`, `reverse_geocode_coordinates`, `convert_dd_to_dms`, `calculate_distance`, `load_geojson`, `load_kml`, `load_csv`, `fetch_geo_boundaries`
-- **Vector Geoprocessing** (`vector_tools.py`):
-  `buffer_geometry`, `spatial_overlay`, `spatial_join`, `clip_features`, `dissolve_features`, `convex_hull_and_bbox`, `generate_tessellation`
-- **Geodesy & Projections** (`geodesy_tools.py`):
-  `detect_optimal_utm`, `reproject_geometry`, `calculate_geodesic_geometry`, `calculate_azimuth_bearing`
-- **Spatial Statistics** (`spatial_stats.py`):
-  `spatial_autocorrelation_morans_i`, `directional_distribution_ellipse`, `kernel_density_estimation`, `spatial_clustering_dbscan`
-- **Surface & Terrain** (`terrain_tools.py`):
-  `calculate_slope_aspect_hillshade`, `elevation_transect_profile`
-- **Network Analysis** (`network_routing.py`):
-  `calculate_route`, `generate_isochrone`
-- **Open Data Harvesting** (`osm_harvesting.py`):
-  `query_osm_features`, `query_climate_weather_grid`
-- **Raster & Earth Observation** (`raster_tools.py`):
-  `calculate_spectral_indices`, `search_stac_imagery`
-- **Conversion & Publishing** (`conversion_tools.py`):
-  `convert_spatial_format`, `generate_leaflet_html`
-- **Live Natural Hazards** (`hazard_tools.py`):
-  `query_earthquakes` (USGS ComCat), `query_natural_events` (NASA EONET v3)
-- **Offline Spatial Analysis** (`spatial_analysis_tools.py`):
-  `calculate_solar_position`, `generate_voronoi_polygons`, `nearest_neighbor_index`, `simplify_geometry`, `interpolate_points_along_line`, `geohash_convert`
-- **Spatial Harness Layer Management** (`layer_store.py`):
-  `list_layers`, `inspect_layer`, `export_layer`, `clear_layers`
+## AI Chat Setup
 
-## LLM Provider Configuration
+Terminal chat (`humboldt` or `geoai chat`) requires the `[llm]` extra (`pip install "geoaiagents[llm] @ git+https://github.com/sounny/humboldtgeoai.git"`).
 
-`.env` files in the current directory are auto-loaded. When `--provider auto` (default) is used, Humboldt detects credentials in this order:
+1. Copy `.env.example` to **.env** in your working directory and fill in **one** API key (or leave empty to use local Ollama):
+   - Windows PowerShell: `Copy-Item .env.example .env`
+   - macOS / Linux: `cp .env.example .env`
+2. When `--provider auto` (default) is used, Humboldt checks credentials in order:
+   1. Custom `OPENAI_BASE_URL`
+   2. OpenAI (`OPENAI_API_KEY`, default gpt-4o-mini)
+   3. Google Gemini (`GEMINI_API_KEY` or `GOOGLE_API_KEY`, default gemini-2.5-flash)
+   4. OpenRouter (`OPENROUTER_API_KEY`)
+   5. Local Ollama at `http://localhost:11434/v1` (default llama3.2)
 
-1. Custom `OPENAI_BASE_URL`
-2. OpenAI (`OPENAI_API_KEY`, default `gpt-4o-mini`)
-3. Google Gemini (`GEMINI_API_KEY` or `GOOGLE_API_KEY`, default `gemini-2.5-flash`)
-4. OpenRouter (`OPENROUTER_API_KEY`)
-5. Local Ollama (`http://localhost:11434/v1`, default `llama3.2`)
-
-You can also pick a preset explicitly:
+Pick a provider explicitly at any time:
 
 ```bash
 geoai chat --provider gemini
@@ -130,9 +197,26 @@ geoai chat --provider ollama --model llama3.2
 humboldt --provider openai --model gpt-4o-mini --workspace ./.geoai_layers
 ```
 
+## Tool Overview
+
+All 45 tools are documented with parameter tables, chat prompts, offline/internet requirements, and copy-paste CLI commands in **[TOOLS.md](TOOLS.md)** (real sample files are in **[examples/](examples/README.md)**):
+
+- **Core GIS & Data I/O** (`geocode.py`, `dd2dms.py`, `distance.py`, `file_loaders.py`) — 8 tools
+- **Vector Geoprocessing** (`vector_tools.py`) — 7 tools
+- **Geodesy & Projections** (`geodesy_tools.py`) — 4 tools
+- **Spatial Statistics** (`spatial_stats.py`) — 4 tools
+- **Surface & Terrain** (`terrain_tools.py`) — 2 tools
+- **Network Analysis** (`network_routing.py`) — 2 tools
+- **Open Data Harvesting** (`osm_harvesting.py`) — 2 tools
+- **Raster & Earth Observation** (`raster_tools.py`) — 2 tools
+- **Conversion & Publishing** (`conversion_tools.py`) — 2 tools
+- **Live Natural Hazards** (`hazard_tools.py`) — 2 tools
+- **Offline Spatial Analysis** (`spatial_analysis_tools.py`) — 6 tools
+- **Spatial Harness Layer Management** (`layer_store.py`) — 4 tools
+
 ## Extending with Plugins
 
-Create a Python module exposing `register_tools(registry)` (see `plugins/example_plugin.py`):
+Create a Python module exposing `register_tools(registry)` (see `plugins/example_plugin.py`), then enable it with `GEOAI_PLUGIN_MODULES`:
 
 ```bash
 export GEOAI_PLUGIN_MODULES=plugins.example_plugin
@@ -142,7 +226,7 @@ geoai list-tools
 ## Testing
 
 ```bash
-pytest -v
+python -m pytest tests/test_geoai_suite.py tests/test_tools_doc.py tests/test_readme.py -v
 ```
 
 ## License
