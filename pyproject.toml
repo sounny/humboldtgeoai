@@ -63,7 +63,7 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://sounny.github.io/humboldtgeoai/"
+Homepage = "https://humboldt.sounny.com/"
 Repository = "https://github.com/sounny/humboldtgeoai"
 
 [project.scripts]

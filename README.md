@@ -2,10 +2,10 @@
 
 Autonomous geospatial agent harness, 37 open-source GIS/Remote Sensing tools, unified CLI, and zero-dependency stdio MCP server.
 
-[![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-sounny.github.io%2Fhumboldtgeoai-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://sounny.github.io/humboldtgeoai/)
+[![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-humboldt.sounny.com-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald?style=for-the-badge)](LICENSE)
 
-> **Live Interactive Web App**: Test Humboldt directly in your browser at [**https://sounny.github.io/humboldtgeoai/**](https://sounny.github.io/humboldtgeoai/) with live Leaflet cartography, Nominatim geocoding, live geoBoundaries polygons, Open-Meteo climate and elevation queries, geodesic distance/bearing, UTM zone detection, and BYO LLM tool-calling.
+> **Live Interactive Web App**: Test Humboldt directly in your browser at [**https://humboldt.sounny.com/**](https://humboldt.sounny.com/) with live Leaflet cartography, Nominatim geocoding, live geoBoundaries polygons, Open-Meteo climate and elevation queries, geodesic distance/bearing, UTM zone detection, and BYO LLM tool-calling.
 
 ## Installation
 
