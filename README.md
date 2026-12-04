@@ -199,7 +199,7 @@ humboldt --provider openai --model gpt-4o-mini --workspace ./.geoai_layers
 
 ## Tool Overview
 
-All 62 tools are documented with parameter tables, chat prompts, offline/internet requirements, and copy-paste CLI commands in **[TOOLS.md](TOOLS.md)** (real sample files are in **[examples/](examples/README.md)**):
+All 62 tools are documented with parameter tables, interactive snippet builders, chat prompts, offline/internet requirements, and copy-paste CLI commands in the **[Interactive Web API Reference](https://humboldt.sounny.com/reference.html)** (`reference.html`), **[TOOLS.md](TOOLS.md)**, and **[assets/tools-catalog.json](assets/tools-catalog.json)** (real sample files are in **[examples/](examples/README.md)**):
 
 - **Core GIS & Data I/O** (`geocode.py`, `dd2dms.py`, `distance.py`, `file_loaders.py`) — 8 tools
 - **Vector Geoprocessing** (`vector_tools.py`) — 12 tools (buffer, overlay, STRtree join, clip, dissolve, filter, topology repair, point-in-polygon aggregation, k-nearest distance matrix, concave hull / Delaunay TIN / Pole of Inaccessibility, tessellation)

@@ -1,14 +1,16 @@
-"""Generate (or verify) TOOLS.md directly from tool_registry.create_registry().
+"""Generate (or verify) TOOLS.md, assets/tools-catalog.json, and assets/tools-catalog.js
+directly from tool_registry.create_registry().
 
 Usage:
-    python scripts/generate_tools_md.py          # write TOOLS.md
-    python scripts/generate_tools_md.py --check  # exit 1 if TOOLS.md is out of date
+    python scripts/generate_tools_md.py          # write TOOLS.md + web JSON/JS catalogs
+    python scripts/generate_tools_md.py --check  # exit 1 if any generated artifact is stale
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -18,6 +20,40 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from tool_registry import ToolDefinition, create_registry  # noqa: E402
+
+CATEGORY_DESCRIPTIONS: Dict[str, str] = {
+    "Core GIS & Data I/O": "Geocoding, coordinate formatting, great-circle distance, GeoJSON/KML/CSV parsing, and geoBoundaries country/admin polygon harvesting.",
+    "Vector Geoprocessing": "UTM-projected buffers, boolean overlays, STRtree joins, clips, dissolves, attribute/bbox filters, OGC topology repair, aggregation, OD spider matrices, concave hulls, Delaunay TINs, Poles of Inaccessibility, and grids.",
+    "Geodesy & Projections": "Optimal WGS84 UTM zone detection, PROJ/EPSG reprojection, ellipsoidal area/length, forward/reverse azimuths, direct geodesic solver, and Slippy XYZ / Quadkey tile conversions.",
+    "Spatial Statistics": "Global Moran's I, directional ellipses, metric 2D KDE, DBSCAN clustering, Getis-Ord Gi* hot/cold spots, IDW surface interpolation with LOOCV, and OLS regression with VIF & residual diagnostics.",
+    "Surface & Terrain": "Horn 1981 slope/aspect/hillshade, live DEM elevation profiles and grids, ESRI D8 flow hydrology, TWI/TRI/TPI/curvature morphometry, and curved-Earth Line of Sight visibility.",
+    "Network Analysis": "Live OSRM street-network turn-by-turn routing, origin-destination duration/distance matrices, and modal travel-time catchments.",
+    "Open Data Harvesting": "Live OpenStreetMap Overpass queries, Open-Meteo weather/climate grids, Copernicus CAMS air quality with WHO thresholds, and GloFAS river flood discharge.",
+    "Raster & Earth Observation": "Earth Search STAC imagery discovery, 8 spectral indices (NDVI, NDWI, NBR, EVI, SAVI, NDBI, MNDWI, NDSI), and bi-temporal change / USGS dNBR burn severity.",
+    "Conversion & Publishing": "GeoJSON conversion to CSV/WKT/KML and self-contained XSS-hardened Leaflet HTML map generation.",
+    "Live Natural Hazards": "Real-time USGS ComCat earthquake feeds and NASA EONET v3 global natural event tracking.",
+    "Offline Spatial Analysis": "Zero-network NOAA solar geometry, UTM Voronoi polygons, Clark-Evans nearest neighbor tests, Douglas-Peucker simplification, line sampling, and Geohash encoding.",
+    "Spatial Harness Layer Management": "Inspect, list, export, and clear GeoJSON layers stored under lightweight @layer and @last session/workspace handles.",
+}
+
+BROWSER_PLAYGROUND_TOOLS = {
+    "geocode_locations",
+    "calculate_distance",
+    "convert_dd_to_dms",
+    "fetch_geo_boundaries",
+    "detect_optimal_utm",
+    "query_climate_weather_grid",
+    "elevation_transect_profile",
+}
+
+TOP_SIX_TOOLS = [
+    "geocode_locations",
+    "aggregate_points_in_polygons",
+    "hot_spot_analysis_getis_ord",
+    "analyze_terrain_hydrology",
+    "calculate_route_matrix",
+    "search_stac_imagery",
+]
 
 CATEGORY_ORDER: List[str] = [
     "Core GIS & Data I/O",
@@ -581,31 +617,231 @@ def build_tools_markdown() -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def _read_project_version() -> str:
+    pyproject_path = REPO_ROOT / "pyproject.toml"
+    if pyproject_path.is_file():
+        m = re.search(r'^version\s*=\s*"([^"]+)"', pyproject_path.read_text(encoding="utf-8"), re.M)
+        if m:
+            return m.group(1)
+    return "0.5.0"
+
+
+def _resolve_example_args(tool_name: str, ex: Dict[str, Any]) -> Dict[str, Any]:
+    if "args" in ex:
+        return dict(ex["args"])
+    if "args_file" in ex:
+        fpath = REPO_ROOT / ex["args_file"]
+        if fpath.is_file():
+            return json.loads(fpath.read_text(encoding="utf-8"))
+    note_args = {
+        "inspect_layer": {"layer": "@last", "max_features": 5},
+        "export_layer": {"layer": "@last", "output_path": "map.html", "format": "html"},
+        "clear_layers": {},
+        "list_layers": {},
+        "calculate_spectral_indices": {
+            "red_band": [[0.1, 0.2], [0.1, 0.4]],
+            "nir_band": [[0.7, 0.6], [0.8, 0.4]],
+            "index_type": "ndvi",
+        },
+        "calculate_change_detection": {
+            "pre_grid": [[0.6, 0.5], [0.4, 0.1]],
+            "post_grid": [[-0.2, 0.1], [0.4, 0.3]],
+            "mode": "dnbr",
+        },
+    }
+    return note_args.get(tool_name, {})
+
+
+def _render_python_snippet(tool_name: str, ex: Dict[str, Any], args_dict: Dict[str, Any]) -> str:
+    if "args_file" in ex:
+        return (
+            "import json\n"
+            "from tool_registry import create_registry\n\n"
+            f'with open("{ex["args_file"]}", "r", encoding="utf-8") as f:\n'
+            "    args = json.load(f)\n\n"
+            "reg = create_registry()\n"
+            f'result = reg.invoke("{tool_name}", args)\n'
+            "print(result)"
+        )
+    args_literal = json.dumps(args_dict, indent=2, ensure_ascii=False)
+    return (
+        "from tool_registry import create_registry\n\n"
+        "reg = create_registry()\n"
+        f'result = reg.invoke("{tool_name}", {args_literal})\n'
+        "print(result)"
+    )
+
+
+def _render_cli_snippet(tool_name: str, ex: Dict[str, Any]) -> str:
+    cli_cmd = _render_cli_example(tool_name, ex)
+    if cli_cmd:
+        return cli_cmd
+    note = ex.get("note", "")
+    m = re.search(r"`(geoai [^`]+)`", note)
+    if m:
+        return m.group(1)
+    return f"geoai run-tool {tool_name} --args-file args.json"
+
+
+def build_tools_catalog() -> Dict[str, Any]:
+    reg = create_registry()
+    tools_by_name: Dict[str, ToolDefinition] = {
+        name: reg.get_tool(name)  # type: ignore[misc]
+        for name in reg.list_tool_names()
+    }
+
+    missing_cats = set(tools_by_name) - set(CATEGORIES)
+    if missing_cats:
+        raise ValueError(f"Tools missing from CATEGORIES: {sorted(missing_cats)}")
+    missing_examples = set(tools_by_name) - set(EXAMPLES)
+    if missing_examples:
+        raise ValueError(f"Tools missing from EXAMPLES: {sorted(missing_examples)}")
+
+    grouped: Dict[str, List[ToolDefinition]] = {cat: [] for cat in CATEGORY_ORDER}
+    for name in reg.list_tool_names():
+        grouped[CATEGORIES[name]].append(tools_by_name[name])
+
+    categories_payload: List[Dict[str, Any]] = []
+    tools_payload: List[Dict[str, Any]] = []
+
+    for cat in CATEGORY_ORDER:
+        cat_tools = grouped[cat]
+        cat_slug = _anchor(cat)
+        categories_payload.append(
+            {
+                "name": cat,
+                "slug": cat_slug,
+                "description": CATEGORY_DESCRIPTIONS.get(cat, ""),
+                "count": len(cat_tools),
+                "tools": [t.name for t in cat_tools],
+            }
+        )
+        for tool in cat_tools:
+            ex = EXAMPLES[tool.name]
+            props = tool.parameters.get("properties") or {}
+            required = set(tool.parameters.get("required") or [])
+            params_list = []
+            layer_aware = cat == "Spatial Harness Layer Management"
+            for pname, spec in props.items():
+                raw_type = spec.get("type", "any")
+                ptype = raw_type
+                if "enum" in spec:
+                    ptype = f"{raw_type} ({', '.join(str(e) for e in spec['enum'])})"
+                desc = str(spec.get("description", "")).strip() or "-"
+                if any(tok in pname.lower() for tok in ("geojson", "layer")) or "@layer" in desc:
+                    layer_aware = True
+                params_list.append(
+                    {
+                        "name": pname,
+                        "type": ptype,
+                        "raw_type": raw_type,
+                        "required": pname in required,
+                        "has_default": "default" in spec,
+                        "default": spec.get("default"),
+                        "enum": spec.get("enum"),
+                        "description": desc,
+                    }
+                )
+
+            example_args = _resolve_example_args(tool.name, ex)
+            mcp_payload = {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {"name": tool.name, "arguments": example_args},
+            }
+
+            tools_payload.append(
+                {
+                    "name": tool.name,
+                    "category": cat,
+                    "category_slug": cat_slug,
+                    "description": tool.description,
+                    "internet_required": tool.name in NEEDS_INTERNET,
+                    "browser_playground": tool.name in BROWSER_PLAYGROUND_TOOLS,
+                    "layer_aware": layer_aware,
+                    "featured": tool.name in TOP_SIX_TOOLS,
+                    "parameters": params_list,
+                    "input_schema": tool.parameters,
+                    "prompt": ex["prompt"],
+                    "example_args": example_args,
+                    "args_file": ex.get("args_file"),
+                    "usage_note": ex.get("note"),
+                    "snippets": {
+                        "cli": _render_cli_snippet(tool.name, ex),
+                        "python": _render_python_snippet(tool.name, ex, example_args),
+                        "mcp": json.dumps(mcp_payload, indent=2, ensure_ascii=False),
+                        "prompt": ex["prompt"],
+                    },
+                }
+            )
+
+    offline_count = sum(1 for t in tools_payload if not t["internet_required"])
+    live_count = len(tools_payload) - offline_count
+    return {
+        "name": "Humboldt GeoAI",
+        "version": _read_project_version(),
+        "repository_url": "https://github.com/sounny/humboldtgeoai",
+        "portal_url": "https://humboldt.sounny.com/",
+        "tool_count": len(tools_payload),
+        "offline_count": offline_count,
+        "live_api_count": live_count,
+        "featured_tools": TOP_SIX_TOOLS,
+        "categories": categories_payload,
+        "tools": tools_payload,
+    }
+
+
+def _check_or_write(path: Path, expected: str, *, check_only: bool) -> bool:
+    if check_only:
+        if not path.is_file():
+            print(f"{path} does not exist. Run: python scripts/generate_tools_md.py", file=sys.stderr)
+            return False
+        current = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+        if current != expected:
+            print(f"{path} is out of date. Run: python scripts/generate_tools_md.py", file=sys.stderr)
+            return False
+        return True
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(expected, encoding="utf-8")
+    return True
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate or check TOOLS.md from tool_registry.")
+    parser = argparse.ArgumentParser(
+        description="Generate or check TOOLS.md and assets/tools-catalog.{json,js} from tool_registry."
+    )
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Check that TOOLS.md is up to date without modifying it (exit 1 if stale).",
+        help="Check that generated artifacts are up to date without modifying them (exit 1 if stale).",
     )
     args = parser.parse_args()
 
-    rendered = build_tools_markdown()
-    target = REPO_ROOT / "TOOLS.md"
+    rendered_md = build_tools_markdown()
+    catalog = build_tools_catalog()
+    rendered_json = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
+    rendered_js = (
+        "// Auto-generated from tool_registry.py via scripts/generate_tools_md.py\n"
+        f"window.HUMBOLDT_TOOLS_CATALOG = {json.dumps(catalog, separators=(',', ':'), ensure_ascii=False)};\n"
+    )
+
+    targets = [
+        (REPO_ROOT / "TOOLS.md", rendered_md),
+        (REPO_ROOT / "assets" / "tools-catalog.json", rendered_json),
+        (REPO_ROOT / "assets" / "tools-catalog.js", rendered_js),
+    ]
 
     if args.check:
-        if not target.is_file():
-            print("TOOLS.md does not exist. Run: python scripts/generate_tools_md.py", file=sys.stderr)
+        ok = all(_check_or_write(path, content, check_only=True) for path, content in targets)
+        if not ok:
             return 1
-        current = target.read_text(encoding="utf-8").replace("\r\n", "\n")
-        if current != rendered:
-            print("TOOLS.md is out of date. Run: python scripts/generate_tools_md.py", file=sys.stderr)
-            return 1
-        print("TOOLS.md is up to date.")
+        print("TOOLS.md, assets/tools-catalog.json, and assets/tools-catalog.js are up to date.")
         return 0
 
-    target.write_text(rendered, encoding="utf-8")
-    print(f"Wrote {target} ({len(rendered.splitlines())} lines)")
+    for path, content in targets:
+        _check_or_write(path, content, check_only=False)
+        print(f"Wrote {path} ({len(content.splitlines())} lines)")
     return 0
 
 

@@ -174,6 +174,7 @@ Keep entries concise but informative. Include the date and a brief description o
   - `raster_tools.py`: added `SAVI`, `NDBI`, `MNDWI`, `NDSI` to `calculate_spectral_indices` and added `calculate_change_detection` (difference, percent_change, USGS dNBR burn severity, dNDVI).
   - `osm_harvesting.py`: `query_air_quality` (Copernicus CAMS AQI/PM/NO2/WHO checks) and `query_watershed_flood_discharge` (Copernicus GloFAS v4 river discharge).
 - Added `examples/args/los_vosges_transect.json`, regenerated `TOOLS.md`, bumped `pyproject.toml`/`mcp_server.py` to `0.5.0`, updated `README.md` and `index.html`, and expanded `tests/test_geoai_suite.py` with analytical & zero-fallback verification.
+- Built Google AI Studio inspired interactive 3-column API Reference (`reference.html`) backed by auto-generated `assets/tools-catalog.json` and `assets/tools-catalog.js` (`scripts/generate_tools_md.py --check` enforces sync across all 3 generated docs), and streamlined `index.html` `#tools` to the Top 6 flagship tools linking into `reference.html`.
 
 
 

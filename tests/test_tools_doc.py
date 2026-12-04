@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -60,3 +61,34 @@ def test_offline_tool_examples_execute_cleanly(tool_name, monkeypatch):
         parsed = json.loads(result)
         if isinstance(parsed, dict):
             assert "error" not in parsed, f"{tool_name} returned error: {parsed}"
+
+
+def test_web_api_catalog_and_reference_html_in_sync():
+    reg = tool_registry.create_registry()
+    reg_names = set(reg.list_tool_names())
+
+    catalog_json_path = REPO_ROOT / "assets" / "tools-catalog.json"
+    catalog_js_path = REPO_ROOT / "assets" / "tools-catalog.js"
+    ref_html_path = REPO_ROOT / "reference.html"
+
+    assert catalog_json_path.is_file()
+    assert catalog_js_path.is_file()
+    assert ref_html_path.is_file()
+
+    catalog = json.loads(catalog_json_path.read_text(encoding="utf-8"))
+    assert catalog["tool_count"] == len(reg_names) == 62
+    assert {t["name"] for t in catalog["tools"]} == reg_names
+
+    ref_html = ref_html_path.read_text(encoding="utf-8")
+    assert '<html lang="en"' in ref_html
+    assert "<title>" in ref_html
+    assert ":focus-visible" in ref_html
+    assert "http://" not in ref_html
+    assert 'src="assets/tools-catalog.js"' in ref_html
+
+
+def test_index_html_shows_top_six_tools():
+    index_html = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+    cards = re.findall(r'<div class="tool-card">', index_html)
+    assert len(cards) == 6
+    assert 'href="reference.html"' in index_html

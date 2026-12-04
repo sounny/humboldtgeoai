@@ -906,6 +906,45 @@
             color: #FFFFFF;
         }
 
+        .tool-card-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-tool-link {
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-tool-link:hover {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
+        .reference-callout {
+            margin-top: 28px;
+            padding: 20px 24px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
+        }
+
         /* CLI Terminal Showcase */
         .terminal-window {
             background: #0B0F19;
@@ -1146,9 +1185,10 @@
             </a>
             <ul class="nav-links">
                 <li><a href="#playground">Agent Playground</a></li>
-                <li><a href="#tools">Spatial Tools</a></li>
-                <li><a href="#cli">CLI & Terminal</a></li>
-                <li><a href="#team">Research & Team</a></li>
+                <li><a href="#tools">Top 6 Tools</a></li>
+                <li><a href="reference.html">API Reference</a></li>
+                <li><a href="#cli">CLI &amp; Terminal</a></li>
+                <li><a href="#team">Research &amp; Team</a></li>
             </ul>
             <div class="nav-actions">
                 <button id="theme-toggle" class="theme-btn" title="Toggle Theme">🌓</button>
@@ -1181,11 +1221,11 @@
                 <a href="#playground" class="btn-primary">
                     <span>⚡ Launch Web Playground</span>
                 </a>
+                <a href="reference.html" class="btn-outline">
+                    <span>📘 API Reference (62 Tools)</span>
+                </a>
                 <a href="#cli" class="btn-outline">
                     <span>💻 Run GeoAI CLI</span>
-                </a>
-                <a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener" class="btn-outline">
-                    <span>⭐ Star on GitHub</span>
                 </a>
             </div>
         </div>
@@ -1318,88 +1358,95 @@
         </div>
     </section>
 
-    <!-- Spatial Tools Suite -->
+    <!-- Spatial Tools Suite (Top 6 Flagships) -->
     <section id="tools" class="section">
         <div class="container">
             <div class="section-header">
                 <span class="section-tag">Modular Tool Registry</span>
-                <h2 class="section-title">Centralized Geospatial Tool Suite</h2>
+                <h2 class="section-title">Top 6 Flagship Geospatial Tools</h2>
                 <p class="section-desc">
-                    Each capability in Humboldt is encapsulated as a distinct, JSON-schema tool compliant with OpenAI function calling, MCP, and CLI pipelines.
+                    Six core entry points across geocoding, vector aggregation, geostatistics, hydrology, routing, and Earth Observation. Explore all 62 JSON-schema methods in the <a href="reference.html" style="color: var(--brand-primary); font-weight: 600;">interactive API Reference</a>.
                 </p>
             </div>
 
             <div class="tools-grid">
-                <!-- Tool 1 -->
+                <!-- Flagship 1: Geocoding -->
                 <div class="tool-card">
                     <div class="tool-icon-wrapper">🗺️</div>
-                    <h3>Intelligent Geocoding</h3>
-                    <p>Converts freeform addresses and toponyms into high-precision WGS84 coordinates using OpenStreetMap Nominatim with rate limiting and boundary constraints.</p>
+                    <h3>geocode_locations</h3>
+                    <p><strong>Geocoding &amp; Spatial Lookup.</strong> Resolves freeform addresses and landmarks to WGS84 coordinates via OpenStreetMap Nominatim with built-in bounds validation and throttling.</p>
                     <div class="tool-schema-preview">geocode_locations(locations: str)</div>
-                    <button class="btn-tool-test" onclick="runDirectTool('geocode')">Test Tool</button>
+                    <div class="tool-card-actions">
+                        <button class="btn-tool-test" onclick="runDirectTool('geocode')">Test in Playground</button>
+                        <a class="btn-tool-link" href="reference.html#geocode_locations">API Docs →</a>
+                    </div>
                 </div>
 
-                <!-- Tool 2 -->
-                <div class="tool-card">
-                    <div class="tool-icon-wrapper">📏</div>
-                    <h3>Haversine Geodesic Distance</h3>
-                    <p>Computes accurate great-circle distances across the terrestrial geoid from coordinate pairs, outputting distance in kilometers, statute miles, and nautical miles.</p>
-                    <div class="tool-schema-preview">calculate_distance(coordinates: str)</div>
-                    <button class="btn-tool-test" onclick="runDirectTool('distance')">Test Tool</button>
-                </div>
-
-                <!-- Tool 3 -->
-                <div class="tool-card">
-                    <div class="tool-icon-wrapper">🔄</div>
-                    <h3>DD ⇄ DMS Transformation</h3>
-                    <p>Converts between Decimal Degrees and Degrees/Minutes/Seconds notation with strict latitude [-90, +90] and longitude [-180, +180] validity validation.</p>
-                    <div class="tool-schema-preview">convert_dd_to_dms(coordinates: str)</div>
-                    <button class="btn-tool-test" onclick="runDirectTool('dms')">Test Tool</button>
-                </div>
-
-                <!-- Tool 4 -->
-                <div class="tool-card">
-                    <div class="tool-icon-wrapper">🌐</div>
-                    <h3>Boundary Centroid Harvester</h3>
-                    <p>Queries the geoBoundaries API by ISO 3166-1 alpha-3 country code to retrieve verified administrative boundary centroids and boundary polygon geometries.</p>
-                    <div class="tool-schema-preview">fetch_geo_boundaries(iso: str, adm: str)</div>
-                    <button class="btn-tool-test" onclick="runDirectTool('boundaries')">Test Tool</button>
-                </div>
-
-                <!-- Tool 5 -->
-                <div class="tool-card">
-                    <div class="tool-icon-wrapper">📁</div>
-                    <h3>Multi-Format Spatial I/O</h3>
-                    <p>Parses and standardizes GeoJSON FeatureCollections, KML placemarks, and latitude/longitude delimited CSV files into unified map layers.</p>
-                    <div class="tool-schema-preview">load_geojson(geojson_str: str)</div>
-                    <button class="btn-tool-test" onclick="runDirectTool('geojson')">Test Tool</button>
-                </div>
-
-                <!-- Tool 6 -->
+                <!-- Flagship 2: Vector Aggregation -->
                 <div class="tool-card">
                     <div class="tool-icon-wrapper">🧩</div>
-                    <h3>OpenArcGIS Vector & Geodesy</h3>
-                    <p>UTM buffering, overlays, STRtree joins, attribute/bbox filtering, OGC topology repair, point-in-polygon aggregation, k-nearest distance matrices, concave hull, Delaunay TIN, Pole of Inaccessibility, Slippy XYZ/Quadkey tiles, and WGS84 geodesics.</p>
-                    <div class="tool-schema-preview">aggregate_points_in_polygons | slippy_tile_convert</div>
-                    <button class="btn-tool-test" onclick="runDirectTool('utm')">Test UTM</button>
+                    <h3>aggregate_points_in_polygons</h3>
+                    <p><strong>Vector Geoprocessing &amp; @layer Harness.</strong> STRtree point-in-polygon counts, WGS84 density (points/km²), and attribute summaries — flagship of 12 vector tools (buffers, overlays, topology repair, hulls &amp; TINs).</p>
+                    <div class="tool-schema-preview">aggregate_points_in_polygons(polygons_geojson, points_geojson)</div>
+                    <div class="tool-card-actions">
+                        <a class="btn-tool-link" href="reference.html#aggregate_points_in_polygons">API Docs →</a>
+                    </div>
                 </div>
 
-                <!-- Tool 7 -->
+                <!-- Flagship 3: Getis-Ord Gi* -->
                 <div class="tool-card">
-                    <div class="tool-icon-wrapper">📊</div>
-                    <h3>Geostatistics, Hydrology & Routing</h3>
-                    <p>Getis-Ord Gi* hot spots, IDW interpolation with LOOCV, OLS regression (VIF/residuals), Moran's I, DBSCAN, D8 flow hydrology & TWI/TPI, Line of Sight visibility, and OSRM turn-by-turn routes & OD matrices.</p>
-                    <div class="tool-schema-preview">hot_spot_analysis_getis_ord | analyze_terrain_hydrology | calculate_line_of_sight</div>
-                    <button class="btn-tool-test" onclick="runDirectTool('climate')">Test Live Climate</button>
+                    <div class="tool-icon-wrapper">🔥</div>
+                    <h3>hot_spot_analysis_getis_ord</h3>
+                    <p><strong>Spatial Statistics &amp; Geostatistics.</strong> Ord &amp; Getis Gi* 90/95/99% hot and cold spot mapping alongside IDW interpolation with LOOCV, OLS regression, Moran's I, KDE, and DBSCAN.</p>
+                    <div class="tool-schema-preview">hot_spot_analysis_getis_ord(geojson, value_field)</div>
+                    <div class="tool-card-actions">
+                        <a class="btn-tool-link" href="reference.html#hot_spot_analysis_getis_ord">API Docs →</a>
+                    </div>
                 </div>
 
-                <!-- Tool 8 -->
+                <!-- Flagship 4: Terrain Hydrology -->
+                <div class="tool-card">
+                    <div class="tool-icon-wrapper">⛰️</div>
+                    <h3>analyze_terrain_hydrology</h3>
+                    <p><strong>Terrain Hydrology &amp; Visibility.</strong> ESRI D8 flow direction &amp; accumulation, TWI, TRI/TPI, Zevenbergen-Thorne curvature, Horn hillshade, Copernicus DEM grids, and Line of Sight.</p>
+                    <div class="tool-schema-preview">analyze_terrain_hydrology(elevation_grid, cell_size_meters)</div>
+                    <div class="tool-card-actions">
+                        <a class="btn-tool-link" href="reference.html#analyze_terrain_hydrology">API Docs →</a>
+                    </div>
+                </div>
+
+                <!-- Flagship 5: Network OD Matrix -->
+                <div class="tool-card">
+                    <div class="tool-icon-wrapper">🚗</div>
+                    <h3>calculate_route_matrix</h3>
+                    <p><strong>Network Routing &amp; Catchments.</strong> Live OSRM street-network origin-destination travel times and road distances across up to 25 locations, paired with turn-by-turn routes and isochrones.</p>
+                    <div class="tool-schema-preview">calculate_route_matrix(locations, profile)</div>
+                    <div class="tool-card-actions">
+                        <a class="btn-tool-link" href="reference.html#calculate_route_matrix">API Docs →</a>
+                    </div>
+                </div>
+
+                <!-- Flagship 6: Earth Observation & Hazards -->
                 <div class="tool-card">
                     <div class="tool-icon-wrapper">🛰️</div>
-                    <h3>EO, Environment &amp; Live Hazards</h3>
-                    <p>STAC imagery search, 8 spectral indices (NDVI/SAVI/NDBI/MNDWI/NDSI), USGS dNBR burn severity &amp; change detection, Copernicus CAMS air quality, GloFAS flood discharge, Overpass OSM, USGS quakes, and NASA EONET.</p>
-                    <div class="tool-schema-preview">calculate_change_detection | query_air_quality | query_watershed_flood_discharge</div>
-                    <button class="btn-tool-test" onclick="runDirectTool('plugin')">View Spec</button>
+                    <h3>search_stac_imagery</h3>
+                    <p><strong>Earth Observation &amp; Live Hazards.</strong> AWS Earth Search STAC Sentinel-2/Landsat COGs, 8 spectral indices, USGS dNBR burn severity, CAMS air quality, GloFAS flood discharge, USGS quakes, and NASA EONET.</p>
+                    <div class="tool-schema-preview">search_stac_imagery(bbox, collections, max_cloud_cover)</div>
+                    <div class="tool-card-actions">
+                        <button class="btn-tool-test" onclick="runDirectTool('climate')">Test Live Climate</button>
+                        <a class="btn-tool-link" href="reference.html#search_stac_imagery">API Docs →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reference-callout">
+                <div>
+                    <strong style="font-size: 1rem;">Showing Top 6 of 62 Registered Geospatial Tools</strong>
+                    <p style="margin: 4px 0 0; font-size: 0.88rem; color: var(--text-secondary);">Search by keyword, filter Offline vs. Live APIs, inspect full parameter schemas, and build live CLI / Python / MCP snippets.</p>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="reference.html" class="btn-primary">Open Full 62-Tool API Reference →</a>
+                    <a href="assets/tools-catalog.json" target="_blank" rel="noopener" class="btn-outline">JSON Schema Catalog</a>
                 </div>
             </div>
         </div>
@@ -1412,7 +1459,7 @@
                 <span class="section-tag">Developer Interface</span>
                 <h2 class="section-title">Unified GeoAI CLI, Harness &amp; MCP</h2>
                 <p class="section-desc">
-                    Install the 62-tool GeoAI harness in one command, run tools from any shell with <code>--arg</code>, launch Humboldt chat, or connect via MCP. See the full <a href="https://github.com/sounny/humboldtgeoai/blob/main/TOOLS.md" target="_blank" rel="noopener" style="color: var(--brand-primary); font-weight: 600;">62-Tool Reference (TOOLS.md)</a>.
+                    Install the 62-tool GeoAI harness in one command, run tools from any shell with <code>--arg</code>, launch Humboldt chat, or connect via MCP. Explore the interactive <a href="reference.html" style="color: var(--brand-primary); font-weight: 600;">62-Tool Web API Reference</a> or <a href="https://github.com/sounny/humboldtgeoai/blob/main/TOOLS.md" target="_blank" rel="noopener" style="color: var(--brand-primary); font-weight: 600;">TOOLS.md</a>.
                 </p>
             </div>
 
