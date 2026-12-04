@@ -1,9 +1,9 @@
 # Humboldt GeoAI (`geoaiagents`)
 
-Autonomous spatial agent harness with **45 open-source GIS, geodesy, remote sensing, and hazard tools**, unified CLI, Python library, and zero-dependency stdio MCP server — live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
+Autonomous spatial agent harness with **62 open-source GIS, geodesy, remote sensing, hydrology, and hazard tools**, unified CLI, Python library, and zero-dependency stdio MCP server — live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
 
 [![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-humboldt.sounny.com-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/)
-[![Tool Reference](https://img.shields.io/badge/Tool%20Reference-45%20Tools-10b981?style=for-the-badge)](TOOLS.md)
+[![Tool Reference](https://img.shields.io/badge/Tool%20Reference-62%20Tools-10b981?style=for-the-badge)](TOOLS.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
 
 ## Quick Start (3 Steps)
@@ -126,7 +126,7 @@ geoai --workspace ./.geoai_layers layers --clear
 
 ## Use Inside AI Apps (MCP)
 
-Humboldt includes a zero-dependency JSON-RPC 2.0 stdio MCP server exposing all **45 tools** (plus plugins) and `@layer` chaining.
+Humboldt includes a zero-dependency JSON-RPC 2.0 stdio MCP server exposing all **62 tools** (plus plugins) and `@layer` chaining.
 
 If `geoai-mcp` is on your PATH (always use an **absolute path** for `--workspace` because GUI apps start MCP servers from arbitrary working directories):
 
@@ -199,19 +199,19 @@ humboldt --provider openai --model gpt-4o-mini --workspace ./.geoai_layers
 
 ## Tool Overview
 
-All 45 tools are documented with parameter tables, chat prompts, offline/internet requirements, and copy-paste CLI commands in **[TOOLS.md](TOOLS.md)** (real sample files are in **[examples/](examples/README.md)**):
+All 62 tools are documented with parameter tables, chat prompts, offline/internet requirements, and copy-paste CLI commands in **[TOOLS.md](TOOLS.md)** (real sample files are in **[examples/](examples/README.md)**):
 
 - **Core GIS & Data I/O** (`geocode.py`, `dd2dms.py`, `distance.py`, `file_loaders.py`) — 8 tools
-- **Vector Geoprocessing** (`vector_tools.py`) — 7 tools
-- **Geodesy & Projections** (`geodesy_tools.py`) — 4 tools
-- **Spatial Statistics** (`spatial_stats.py`) — 4 tools
-- **Surface & Terrain** (`terrain_tools.py`) — 2 tools
-- **Network Analysis** (`network_routing.py`) — 2 tools
-- **Open Data Harvesting** (`osm_harvesting.py`) — 2 tools
-- **Raster & Earth Observation** (`raster_tools.py`) — 2 tools
+- **Vector Geoprocessing** (`vector_tools.py`) — 12 tools (buffer, overlay, STRtree join, clip, dissolve, filter, topology repair, point-in-polygon aggregation, k-nearest distance matrix, concave hull / Delaunay TIN / Pole of Inaccessibility, tessellation)
+- **Geodesy & Projections** (`geodesy_tools.py`) — 6 tools (UTM detector, CRS transform, WGS84 area/length, azimuth/bearing, forward geodesic destination/arc, Slippy XYZ / Quadkey tiles)
+- **Spatial Statistics** (`spatial_stats.py`) — 7 tools (Global Moran's I, directional ellipse, KDE, DBSCAN, Getis-Ord Gi* hot spots, IDW + LOOCV, OLS spatial regression)
+- **Surface & Terrain** (`terrain_tools.py`) — 5 tools (Horn slope/aspect/hillshade, live DEM transect, DEM grid fetcher, D8 flow hydrology & TWI/TRI/TPI/curvature, Line of Sight visibility)
+- **Network Analysis** (`network_routing.py`) — 3 tools (OSRM turn-by-turn routing, multi-ring isochrones, OSRM OD travel-time/distance matrix)
+- **Open Data Harvesting** (`osm_harvesting.py`) — 4 tools (Overpass OSM features, Open-Meteo climate grid, Copernicus CAMS air quality, GloFAS watershed flood discharge)
+- **Raster & Earth Observation** (`raster_tools.py`) — 3 tools (8 spectral indices including SAVI/NDBI/MNDWI/NDSI, bi-temporal change/dNBR burn severity, AWS Earth Search STAC)
 - **Conversion & Publishing** (`conversion_tools.py`) — 2 tools
-- **Live Natural Hazards** (`hazard_tools.py`) — 2 tools
-- **Offline Spatial Analysis** (`spatial_analysis_tools.py`) — 6 tools
+- **Live Natural Hazards** (`hazard_tools.py`) — 2 tools (USGS earthquakes, NASA EONET v3)
+- **Offline Spatial Analysis** (`spatial_analysis_tools.py`) — 6 tools (NOAA solar, Voronoi, Clark-Evans ANN, Douglas-Peucker, line interpolation, Geohash)
 - **Spatial Harness Layer Management** (`layer_store.py`) — 4 tools
 
 ## Extending with Plugins

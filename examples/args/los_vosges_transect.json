@@ -1,0 +1,15 @@
+{
+  "start_lat": 48.44286,
+  "start_lon": 7.39638,
+  "end_lat": 48.43206,
+  "end_lon": 7.4126,
+  "observer_height_m": 2.0,
+  "target_height_m": 2.0,
+  "elevations_m": [
+    680.0,
+    568.0,
+    765.0,
+    560.0,
+    586.0
+  ]
+}

@@ -9,6 +9,11 @@ Recreates core ArcGIS Analysis and Data Management vector tools using open stand
 - dissolve_features: Dissolves matching or contiguous polygon/line features.
 - convex_hull_and_bbox: Convex hull, bounding box, and oriented envelope.
 - generate_tessellation: Hexagonal bins and square fishnet grids.
+- filter_features: Attribute, geometry-type, and bbox spatial filtering.
+- validate_and_repair_geometries: OGC topology inspection and make_valid repair.
+- aggregate_points_in_polygons: STRtree point-in-polygon counts, density, and stats.
+- compute_distance_matrix: WGS84 ellipsoidal k-nearest OD distance matrix + spider lines.
+- generate_concave_hull_and_tin: Concave hull, Delaunay TIN triangles, and Pole of Inaccessibility.
 """
 
 from __future__ import annotations
@@ -17,9 +22,18 @@ import json
 import math
 from typing import Any, Dict, List, Optional, Tuple, Union
 
-from pyproj import Transformer
-from shapely.geometry import Polygon, mapping, shape
-from shapely.ops import transform as shapely_transform, unary_union
+import numpy as np
+from pyproj import Geod, Transformer
+from shapely import (
+    concave_hull,
+    delaunay_triangles,
+    get_coordinates,
+    is_valid_reason,
+    make_valid,
+    maximum_inscribed_circle,
+)
+from shapely.geometry import LineString, MultiPoint, MultiPolygon, Point, Polygon, box, mapping, shape
+from shapely.ops import orient, transform as shapely_transform, unary_union
 from shapely.strtree import STRtree
 
 from validation import detect_utm_epsg, is_valid_lat_lon, load_geojson_input
@@ -525,3 +539,682 @@ def generate_tessellation(
         "count": len(fc["features"]),
     }
     return json.dumps(fc, indent=2)
+
+
+def _to_finite_float(val: Any) -> Optional[float]:
+    if isinstance(val, bool) or val is None:
+        return None
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return None
+    return num if math.isfinite(num) else None
+
+
+def _matches_attribute_filter(props: Dict[str, Any], field: str, op: str, target: Any) -> bool:
+    if op == "exists":
+        return field in props and props[field] is not None
+    if op == "not_exists":
+        return field not in props or props[field] is None
+    if field not in props:
+        return False
+
+    fval = props[field]
+    if op == "eq":
+        if isinstance(fval, bool) or isinstance(target, bool):
+            return fval is target if (isinstance(fval, bool) and isinstance(target, bool)) else False
+        num_a = _to_finite_float(fval)
+        num_b = _to_finite_float(target)
+        if num_a is not None and num_b is not None:
+            return num_a == num_b
+        return fval == target
+    if op == "ne":
+        return not _matches_attribute_filter(props, field, "eq", target)
+    if op in ("gt", "gte", "lt", "lte"):
+        num_a = _to_finite_float(fval)
+        num_b = _to_finite_float(target)
+        if num_a is None or num_b is None:
+            return False
+        if op == "gt":
+            return num_a > num_b
+        if op == "gte":
+            return num_a >= num_b
+        if op == "lt":
+            return num_a < num_b
+        return num_a <= num_b
+    if op == "contains":
+        if fval is None or target is None:
+            return False
+        if isinstance(fval, (list, tuple, set)):
+            target_str = str(target).lower()
+            return target in fval or any(str(item).lower() == target_str for item in fval)
+        return str(target).lower() in str(fval).lower()
+    if op == "in":
+        if isinstance(target, (list, tuple, set)):
+            return any(
+                _matches_attribute_filter(props, field, "eq", candidate) for candidate in target
+            )
+    return False
+
+
+def filter_features(
+    geojson_data: Union[str, Dict[str, Any]],
+    field: Optional[str] = None,
+    operator: str = "eq",
+    value: Any = None,
+    geometry_type: Optional[str] = None,
+    bbox: Optional[List[float]] = None,
+) -> str:
+    """ArcGIS Equivalent: Analysis Tools -> Extract -> Select.
+
+    Filters vector features by attribute predicate, geometry type, and/or WGS84 bbox.
+    """
+    try:
+        obj = load_geojson_input(geojson_data)
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
+    op = (operator or "eq").strip().lower()
+    valid_ops = {"eq", "ne", "gt", "gte", "lt", "lte", "contains", "in", "exists", "not_exists"}
+    if field is not None and str(field).strip():
+        if op not in valid_ops:
+            return json.dumps(
+                {
+                    "error": (
+                        f"Unsupported operator '{operator}'. Use one of: "
+                        + ", ".join(sorted(valid_ops))
+                    )
+                }
+            )
+        if op == "in" and not isinstance(value, (list, tuple, set)):
+            return json.dumps({"error": "Operator 'in' requires 'value' to be a JSON array."})
+
+    bbox_poly = None
+    if bbox is not None:
+        if not isinstance(bbox, (list, tuple)) or len(bbox) != 4:
+            return json.dumps({"error": "bbox must be [min_lon, min_lat, max_lon, max_lat]."})
+        min_lon, min_lat, max_lon, max_lat = map(float, bbox)
+        if not (is_valid_lat_lon(min_lat, min_lon) and is_valid_lat_lon(max_lat, max_lon)):
+            return json.dumps({"error": "bbox coordinates are out of WGS84 bounds."})
+        if min_lon >= max_lon or min_lat >= max_lat:
+            return json.dumps({"error": "bbox must satisfy min_lon < max_lon and min_lat < max_lat."})
+        bbox_poly = box(min_lon, min_lat, max_lon, max_lat)
+
+    geoms, props = _extract_geometries_and_props(obj)
+    if not geoms:
+        return json.dumps({"error": "No valid geometries found to filter."})
+
+    gtype_filter = geometry_type.strip().lower() if isinstance(geometry_type, str) and geometry_type.strip() else None
+    field_name = field.strip() if isinstance(field, str) and field.strip() else None
+
+    matched_geoms = []
+    matched_props = []
+    for g, p in zip(geoms, props):
+        if bbox_poly is not None and not g.intersects(bbox_poly):
+            continue
+        if gtype_filter and g.geom_type.lower() != gtype_filter:
+            continue
+        if field_name and not _matches_attribute_filter(p, field_name, op, value):
+            continue
+        matched_geoms.append(g)
+        matched_props.append(p)
+
+    fc = _to_feature_collection(matched_geoms, matched_props)
+    fc["properties"] = {
+        "operation": "filter_features",
+        "input_count": len(geoms),
+        "matched_count": len(fc["features"]),
+        "filtered_out_count": len(geoms) - len(fc["features"]),
+        "filters_applied": {
+            "field": field_name,
+            "operator": op if field_name else None,
+            "value": value if field_name else None,
+            "geometry_type": gtype_filter,
+            "bbox": list(map(float, bbox)) if bbox is not None else None,
+        },
+    }
+    return json.dumps(fc, indent=2)
+
+
+def validate_and_repair_geometries(
+    geojson_data: Union[str, Dict[str, Any]],
+    repair: bool = True,
+    explode_collections: bool = False,
+) -> str:
+    """ArcGIS Equivalent: Data Management -> Features -> Check Geometry / Repair Geometry.
+
+    Inspects OGC validity (self-intersections, unclosed rings, etc.) and repairs invalid
+    geometries using Shapely's `make_valid`.
+    """
+    try:
+        obj = load_geojson_input(geojson_data)
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
+    gtype = obj.get("type")
+    if gtype == "FeatureCollection":
+        raw_features = [f for f in obj.get("features", []) if isinstance(f, dict)]
+    elif gtype == "Feature":
+        raw_features = [obj]
+    elif "coordinates" in obj or gtype == "GeometryCollection":
+        raw_features = [{"type": "Feature", "geometry": obj, "properties": {}}]
+    else:
+        raw_features = []
+
+    if not raw_features:
+        return json.dumps({"error": "No features found to validate."})
+
+    out_features: List[Dict[str, Any]] = []
+    issues: List[Dict[str, Any]] = []
+    valid_count = 0
+    invalid_count = 0
+    repaired_count = 0
+    empty_count = 0
+
+    for idx, feat in enumerate(raw_features):
+        geom_raw = feat.get("geometry")
+        props = dict(feat.get("properties") or {})
+        if not geom_raw:
+            empty_count += 1
+            if len(issues) < 20:
+                issues.append({"feature_index": idx, "reason": "Missing or null geometry"})
+            continue
+
+        try:
+            s_geom = shape(geom_raw)
+        except Exception as exc:
+            invalid_count += 1
+            if len(issues) < 20:
+                issues.append({"feature_index": idx, "reason": f"Unparseable geometry: {exc}"})
+            continue
+
+        if s_geom.is_empty:
+            empty_count += 1
+            if len(issues) < 20:
+                issues.append({"feature_index": idx, "reason": "Empty geometry"})
+            continue
+
+        was_valid = bool(s_geom.is_valid)
+        issue_reason = None if was_valid else str(is_valid_reason(s_geom))
+        repaired_flag = False
+        final_geom = s_geom
+
+        if was_valid:
+            valid_count += 1
+        else:
+            invalid_count += 1
+            if len(issues) < 20:
+                issues.append({"feature_index": idx, "reason": issue_reason})
+            if repair:
+                final_geom = make_valid(s_geom)
+                repaired_flag = not final_geom.is_empty and bool(final_geom.is_valid)
+                if repaired_flag:
+                    repaired_count += 1
+
+        if final_geom.is_empty:
+            empty_count += 1
+            continue
+
+        emit_geoms = (
+            [g for g in final_geom.geoms if not g.is_empty]
+            if (explode_collections and hasattr(final_geom, "geoms"))
+            else [final_geom]
+        )
+        for member in emit_geoms:
+            p_out = dict(props)
+            p_out["_was_valid"] = was_valid
+            p_out["_validity_issue"] = issue_reason
+            p_out["_repaired"] = repaired_flag
+            out_features.append(
+                {
+                    "type": "Feature",
+                    "geometry": mapping(member),
+                    "properties": p_out,
+                }
+            )
+
+    return json.dumps(
+        {
+            "type": "FeatureCollection",
+            "features": out_features,
+            "properties": {
+                "operation": "validate_and_repair_geometries",
+                "repair_enabled": bool(repair),
+                "explode_collections": bool(explode_collections),
+                "input_count": len(raw_features),
+                "output_count": len(out_features),
+                "valid_count": valid_count,
+                "invalid_count": invalid_count,
+                "repaired_count": repaired_count,
+                "empty_count": empty_count,
+                "issues": issues,
+            },
+        },
+        indent=2,
+    )
+
+
+def _geodesic_area_sq_km(geod: Geod, geom: Any) -> float:
+    if isinstance(geom, Polygon):
+        oriented = orient(geom, sign=1.0)
+    elif isinstance(geom, MultiPolygon):
+        oriented = MultiPolygon([orient(p, sign=1.0) for p in geom.geoms])
+    else:
+        return 0.0
+    area_m2, _ = geod.geometry_area_perimeter(oriented)
+    return abs(area_m2) / 1_000_000.0
+
+
+def aggregate_points_in_polygons(
+    polygons_geojson: Union[str, Dict[str, Any]],
+    points_geojson: Union[str, Dict[str, Any]],
+    value_field: Optional[str] = None,
+    keep_empty: bool = True,
+) -> str:
+    """ArcGIS Equivalent: Analysis Tools -> Summarize Within.
+
+    Aggregates point counts, true WGS84 area density (points/km²), and optional numeric
+    attribute summaries (sum, mean, min, max, median, std) into polygon features.
+    """
+    try:
+        poly_obj = load_geojson_input(polygons_geojson)
+        pt_obj = load_geojson_input(points_geojson)
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
+    raw_poly_geoms, raw_poly_props = _extract_geometries_and_props(poly_obj)
+    polys: List[Any] = []
+    poly_props: List[Dict[str, Any]] = []
+    for g, p in zip(raw_poly_geoms, raw_poly_props):
+        if g.geom_type in ("Polygon", "MultiPolygon") and not g.is_empty:
+            polys.append(g)
+            poly_props.append(p)
+    if not polys:
+        return json.dumps({"error": "polygons_geojson must contain at least one Polygon or MultiPolygon."})
+
+    raw_pt_geoms, raw_pt_props = _extract_geometries_and_props(pt_obj)
+    if not raw_pt_geoms:
+        return json.dumps({"error": "points_geojson must contain at least one valid geometry."})
+
+    pt_geoms = [g if g.geom_type == "Point" else g.centroid for g in raw_pt_geoms]
+    tree = STRtree(pt_geoms)
+    geod = Geod(ellps="WGS84")
+    vfield = value_field.strip() if isinstance(value_field, str) and value_field.strip() else None
+
+    out_features: List[Dict[str, Any]] = []
+    matched_pt_indices: set[int] = set()
+
+    for poly, props in zip(polys, poly_props):
+        candidates = tree.query(poly)
+        matched_indices: List[int] = []
+        for cand in candidates:
+            j = int(cand) if (isinstance(cand, int) or hasattr(cand, "__index__")) else None
+            if j is None:
+                continue
+            if poly.covers(pt_geoms[j]):
+                matched_indices.append(j)
+
+        count = len(matched_indices)
+        if not keep_empty and count == 0:
+            continue
+        matched_pt_indices.update(matched_indices)
+
+        area_km2 = _geodesic_area_sq_km(geod, poly)
+        density = round(count / area_km2, 4) if area_km2 > 0 else 0.0
+
+        p_out = dict(props)
+        p_out["point_count"] = count
+        p_out["area_sq_km"] = round(area_km2, 6)
+        p_out["point_density_per_sq_km"] = density
+
+        if vfield:
+            vals: List[float] = []
+            for j in matched_indices:
+                val = _to_finite_float(raw_pt_props[j].get(vfield))
+                if val is not None:
+                    vals.append(val)
+            p_out[f"{vfield}_count"] = len(vals)
+            if vals:
+                arr = np.array(vals, dtype=float)
+                p_out[f"{vfield}_sum"] = round(float(np.sum(arr)), 4)
+                p_out[f"{vfield}_mean"] = round(float(np.mean(arr)), 4)
+                p_out[f"{vfield}_min"] = round(float(np.min(arr)), 4)
+                p_out[f"{vfield}_max"] = round(float(np.max(arr)), 4)
+                p_out[f"{vfield}_median"] = round(float(np.median(arr)), 4)
+                p_out[f"{vfield}_std"] = round(float(np.std(arr)), 4)
+            else:
+                for suffix in ("sum", "mean", "min", "max", "median", "std"):
+                    p_out[f"{vfield}_{suffix}"] = None
+
+        out_features.append(
+            {
+                "type": "Feature",
+                "geometry": mapping(poly),
+                "properties": p_out,
+            }
+        )
+
+    return json.dumps(
+        {
+            "type": "FeatureCollection",
+            "features": out_features,
+            "properties": {
+                "operation": "aggregate_points_in_polygons",
+                "input_polygon_count": len(polys),
+                "output_polygon_count": len(out_features),
+                "input_point_count": len(pt_geoms),
+                "total_points_matched": len(matched_pt_indices),
+                "value_field": vfield,
+                "keep_empty": bool(keep_empty),
+            },
+        },
+        indent=2,
+    )
+
+
+def compute_distance_matrix(
+    origins_geojson: Union[str, Dict[str, Any]],
+    destinations_geojson: Optional[Union[str, Dict[str, Any]]] = None,
+    k_nearest: int = 1,
+    max_distance_km: Optional[float] = None,
+    origin_id_field: Optional[str] = None,
+    destination_id_field: Optional[str] = None,
+) -> str:
+    """ArcGIS Equivalent: Analysis Tools -> Proximity -> Generate Near Table / Point Distance.
+
+    Computes exact WGS84 ellipsoidal distances and forward bearings for the k-nearest
+    destinations from each origin, emitting connecting geodesic-ready spider LineStrings.
+    """
+    try:
+        obj_o = load_geojson_input(origins_geojson)
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
+    geoms_o, props_o = _extract_geometries_and_props(obj_o)
+    if not geoms_o:
+        return json.dumps({"error": "origins_geojson must contain at least one valid geometry."})
+
+    same_layer = destinations_geojson is None or (
+        isinstance(destinations_geojson, str) and not destinations_geojson.strip()
+    )
+    if same_layer:
+        geoms_d, props_d = geoms_o, props_o
+        if len(geoms_o) < 2:
+            return json.dumps({"error": "Self-distance matrix requires at least 2 origin features."})
+    else:
+        try:
+            obj_d = load_geojson_input(destinations_geojson)
+        except ValueError as exc:
+            return json.dumps({"error": str(exc)})
+        geoms_d, props_d = _extract_geometries_and_props(obj_d)
+        if not geoms_d:
+            return json.dumps({"error": "destinations_geojson must contain at least one valid geometry."})
+
+    k = max(1, min(10, int(k_nearest)))
+    if max_distance_km is not None:
+        if not math.isfinite(float(max_distance_km)) or float(max_distance_km) <= 0:
+            return json.dumps({"error": "max_distance_km must be a positive finite number."})
+        max_distance_km = float(max_distance_km)
+
+    n_o = len(geoms_o)
+    n_d = len(geoms_d)
+    if n_o * n_d > 250_000:
+        return json.dumps(
+            {
+                "error": f"Origin-destination matrix size ({n_o} x {n_d} = {n_o * n_d}) exceeds 250,000 pairs."
+            }
+        )
+
+    o_coords = np.array([(g.centroid.x, g.centroid.y) for g in geoms_o], dtype=float)
+    d_coords = np.array([(g.centroid.x, g.centroid.y) for g in geoms_d], dtype=float)
+
+    o_lon_r = np.radians(o_coords[:, 0])[:, None]
+    o_lat_r = np.radians(o_coords[:, 1])[:, None]
+    d_lon_r = np.radians(d_coords[:, 0])[None, :]
+    d_lat_r = np.radians(d_coords[:, 1])[None, :]
+
+    dlat = d_lat_r - o_lat_r
+    dlon = d_lon_r - o_lon_r
+    a = np.sin(dlat / 2.0) ** 2 + np.cos(o_lat_r) * np.cos(d_lat_r) * np.sin(dlon / 2.0) ** 2
+    a = np.clip(a, 0.0, 1.0)
+    hav_km = 6371.0088 * 2.0 * np.arcsin(np.sqrt(a))
+    if same_layer:
+        np.fill_diagonal(hav_km, np.inf)
+
+    geod = Geod(ellps="WGS84")
+    candidate_pool = min(n_d, k + 5) if n_d > k + 5 else n_d
+    links: List[Dict[str, Any]] = []
+    rank1_km: List[float] = []
+
+    for i in range(n_o):
+        o_lon, o_lat = float(o_coords[i, 0]), float(o_coords[i, 1])
+        row = hav_km[i]
+        cand_indices = np.argsort(row)[:candidate_pool]
+
+        exact_candidates: List[Tuple[float, float, int]] = []
+        for j_np in cand_indices:
+            j = int(j_np)
+            if same_layer and j == i:
+                continue
+            d_lon, d_lat = float(d_coords[j, 0]), float(d_coords[j, 1])
+            fwd_az, _, dist_m = geod.inv(o_lon, o_lat, d_lon, d_lat)
+            dist_km = dist_m / 1000.0
+            if max_distance_km is not None and dist_km > max_distance_km:
+                continue
+            bearing = (fwd_az + 360.0) % 360.0
+            exact_candidates.append((dist_m, bearing, j))
+
+        exact_candidates.sort(key=lambda item: item[0])
+        for rank_idx, (dist_m, bearing, j) in enumerate(exact_candidates[:k], start=1):
+            d_lon, d_lat = float(d_coords[j, 0]), float(d_coords[j, 1])
+            dist_km = dist_m / 1000.0
+            if rank_idx == 1:
+                rank1_km.append(dist_km)
+            props: Dict[str, Any] = {
+                "origin_index": i,
+                "destination_index": j,
+                "rank": rank_idx,
+                "distance_m": round(dist_m, 2),
+                "distance_km": round(dist_km, 4),
+                "bearing_deg": round(bearing, 2),
+            }
+            if origin_id_field and origin_id_field in props_o[i]:
+                props["origin_id"] = props_o[i][origin_id_field]
+            if destination_id_field and destination_id_field in props_d[j]:
+                props["destination_id"] = props_d[j][destination_id_field]
+            links.append(
+                {
+                    "type": "Feature",
+                    "geometry": mapping(LineString([(o_lon, o_lat), (d_lon, d_lat)])),
+                    "properties": props,
+                }
+            )
+
+    stats = None
+    if rank1_km:
+        arr = np.array(rank1_km, dtype=float)
+        stats = {
+            "min_km": round(float(np.min(arr)), 4),
+            "mean_km": round(float(np.mean(arr)), 4),
+            "median_km": round(float(np.median(arr)), 4),
+            "max_km": round(float(np.max(arr)), 4),
+        }
+
+    return json.dumps(
+        {
+            "type": "FeatureCollection",
+            "features": links,
+            "properties": {
+                "operation": "compute_distance_matrix",
+                "ellipsoid": "WGS84",
+                "self_matrix": same_layer,
+                "origin_count": n_o,
+                "destination_count": n_d,
+                "k_nearest": k,
+                "max_distance_km": max_distance_km,
+                "link_count": len(links),
+                "nearest_distance_km_stats": stats,
+            },
+        },
+        indent=2,
+    )
+
+
+def generate_concave_hull_and_tin(
+    geojson_data: Union[str, Dict[str, Any]],
+    mode: str = "concave_hull",
+    ratio: float = 0.3,
+    tolerance_meters: float = 10.0,
+) -> str:
+    """ArcGIS Equivalent: Minimum Bounding Geometry (Concave Hull), Create TIN, Feature To Point (Pole).
+
+    Computes UTM-projected concave hulls, Delaunay Triangulated Irregular Networks (TIN), or
+    maximum inscribed circle centers (Pole of Inaccessibility) for polygons.
+    """
+    try:
+        obj = load_geojson_input(geojson_data)
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
+    mode_key = (mode or "concave_hull").strip().lower()
+    if mode_key not in ("concave_hull", "delaunay_tin", "pole_of_inaccessibility"):
+        return json.dumps(
+            {
+                "error": (
+                    f"Unsupported mode '{mode}'. Use 'concave_hull', "
+                    "'delaunay_tin', or 'pole_of_inaccessibility'."
+                )
+            }
+        )
+    if not math.isfinite(float(ratio)) or not (0.0 <= float(ratio) <= 1.0):
+        return json.dumps({"error": "ratio must be between 0.0 and 1.0."})
+    if not math.isfinite(float(tolerance_meters)) or float(tolerance_meters) <= 0:
+        return json.dumps({"error": "tolerance_meters must be a positive number."})
+
+    geoms, props = _extract_geometries_and_props(obj)
+    if not geoms:
+        return json.dumps({"error": "No valid geometries found."})
+
+    centroid = unary_union(geoms).centroid
+    try:
+        utm_epsg = detect_utm_epsg(centroid.y, centroid.x)
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
+    to_utm = Transformer.from_crs("EPSG:4326", f"EPSG:{utm_epsg}", always_xy=True)
+    to_wgs84 = Transformer.from_crs(f"EPSG:{utm_epsg}", "EPSG:4326", always_xy=True)
+
+    features: List[Dict[str, Any]] = []
+    extra_meta: Dict[str, Any] = {}
+
+    if mode_key == "concave_hull":
+        utm_geoms = [_transform_geom(g, to_utm.transform) for g in geoms]
+        union_utm = unary_union(utm_geoms)
+        coords_arr = get_coordinates(union_utm)
+        if len(coords_arr) < 3:
+            return json.dumps({"error": "concave_hull requires at least 3 vertices/points."})
+        hull_utm = concave_hull(union_utm, ratio=float(ratio))
+        convex_utm = union_utm.convex_hull
+        concave_km2 = hull_utm.area / 1_000_000.0
+        convex_km2 = convex_utm.area / 1_000_000.0
+        area_ratio = round(concave_km2 / convex_km2, 4) if convex_km2 > 0 else None
+        hull_wgs = _transform_geom(hull_utm, to_wgs84.transform)
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": mapping(hull_wgs),
+                "properties": {
+                    "type": "Concave Hull",
+                    "ratio": float(ratio),
+                    "concave_area_sq_km": round(concave_km2, 6),
+                    "convex_area_sq_km": round(convex_km2, 6),
+                    "area_ratio_to_convex": area_ratio,
+                },
+            }
+        )
+        extra_meta = {
+            "ratio": float(ratio),
+            "concave_area_sq_km": round(concave_km2, 6),
+            "convex_area_sq_km": round(convex_km2, 6),
+            "area_ratio_to_convex": area_ratio,
+        }
+
+    elif mode_key == "delaunay_tin":
+        utm_geoms = [_transform_geom(g, to_utm.transform) for g in geoms]
+        raw_pts = []
+        seen = set()
+        for ug in utm_geoms:
+            for x, y in get_coordinates(ug):
+                key = (round(float(x), 4), round(float(y), 4))
+                if key not in seen:
+                    seen.add(key)
+                    raw_pts.append((float(x), float(y)))
+        if len(raw_pts) < 3:
+            return json.dumps({"error": "delaunay_tin requires at least 3 unique vertices/points."})
+        mp_utm = MultiPoint(raw_pts)
+        if mp_utm.convex_hull.area <= 0:
+            return json.dumps({"error": "delaunay_tin requires non-collinear vertices/points."})
+        tin = delaunay_triangles(mp_utm)
+        for idx, tri in enumerate(tin.geoms):
+            if tri.is_empty:
+                continue
+            tri_wgs = _transform_geom(tri, to_wgs84.transform)
+            features.append(
+                {
+                    "type": "Feature",
+                    "geometry": mapping(tri_wgs),
+                    "properties": {
+                        "triangle_index": idx,
+                        "area_sq_km": round(tri.area / 1_000_000.0, 6),
+                        "perimeter_m": round(tri.length, 2),
+                    },
+                }
+            )
+        extra_meta = {"vertex_count": len(raw_pts), "triangle_count": len(features)}
+
+    else:  # pole_of_inaccessibility
+        poly_inputs = [(g, p) for g, p in zip(geoms, props) if g.geom_type in ("Polygon", "MultiPolygon")]
+        if not poly_inputs:
+            return json.dumps(
+                {"error": "pole_of_inaccessibility requires at least one Polygon or MultiPolygon feature."}
+            )
+        for idx, (g, p) in enumerate(poly_inputs):
+            poly_utm = _transform_geom(g, to_utm.transform)
+            if not poly_utm.is_valid:
+                poly_utm = make_valid(poly_utm)
+            if poly_utm.geom_type == "MultiPolygon":
+                poly_utm = max(poly_utm.geoms, key=lambda part: part.area)
+            if poly_utm.geom_type != "Polygon" or poly_utm.area <= 0:
+                continue
+            mic_line = maximum_inscribed_circle(poly_utm, tolerance=float(tolerance_meters))
+            cx, cy = mic_line.coords[0]
+            center_wgs = _transform_geom(Point(cx, cy), to_wgs84.transform)
+            radius_m = float(mic_line.length)
+            p_out = dict(p)
+            p_out["feature_index"] = idx
+            p_out["inscribed_radius_m"] = round(radius_m, 2)
+            p_out["inscribed_diameter_m"] = round(radius_m * 2.0, 2)
+            p_out["tolerance_meters"] = float(tolerance_meters)
+            features.append(
+                {
+                    "type": "Feature",
+                    "geometry": mapping(center_wgs),
+                    "properties": p_out,
+                }
+            )
+        extra_meta = {"tolerance_meters": float(tolerance_meters), "pole_count": len(features)}
+
+    return json.dumps(
+        {
+            "type": "FeatureCollection",
+            "features": features,
+            "properties": {
+                "operation": "generate_concave_hull_and_tin",
+                "mode": mode_key,
+                "utm_projection_used": f"EPSG:{utm_epsg}",
+                "feature_count": len(features),
+                **extra_meta,
+            },
+        },
+        indent=2,
+    )

@@ -20,9 +20,11 @@ from file_loaders import fetch_geo_boundaries, load_csv, load_geojson, load_kml
 from geocode import geocode_locations, reverse_geocode_coordinates
 from geodesy_tools import (
     calculate_azimuth_bearing,
+    calculate_geodesic_destination,
     calculate_geodesic_geometry,
     detect_optimal_utm,
     reproject_geometry,
+    slippy_tile_convert,
 )
 from hazard_tools import query_earthquakes, query_natural_events
 from layer_store import LayerStore, get_default_store, is_geojson_layer_payload
@@ -36,34 +38,49 @@ from spatial_analysis_tools import (
 )
 from network_routing import (
     calculate_route,
+    calculate_route_matrix,
     generate_isochrone,
 )
 from osm_harvesting import (
+    query_air_quality,
     query_climate_weather_grid,
     query_osm_features,
+    query_watershed_flood_discharge,
 )
 from raster_tools import (
+    calculate_change_detection,
     calculate_spectral_indices,
     search_stac_imagery,
 )
 from spatial_stats import (
     directional_distribution_ellipse,
+    hot_spot_analysis_getis_ord,
+    idw_spatial_interpolation,
     kernel_density_estimation,
     spatial_autocorrelation_morans_i,
     spatial_clustering_dbscan,
+    spatial_regression_ols,
 )
 from terrain_tools import (
+    analyze_terrain_hydrology,
+    calculate_line_of_sight,
     calculate_slope_aspect_hillshade,
     elevation_transect_profile,
+    fetch_elevation_grid,
 )
 from vector_tools import (
+    aggregate_points_in_polygons,
     buffer_geometry,
     clip_features,
+    compute_distance_matrix,
     convex_hull_and_bbox,
     dissolve_features,
+    filter_features,
+    generate_concave_hull_and_tin,
     generate_tessellation,
     spatial_join,
     spatial_overlay,
+    validate_and_repair_geometries,
 )
 
 ToolHandler = Callable[[Dict[str, Any]], str]
@@ -761,7 +778,7 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
     # --- OpenArcGIS Image Analyst & Raster Tools ---
     registry.register_tool(
         name="calculate_spectral_indices",
-        description="Calculate NDVI, NDWI, NBR, or EVI spectral indices from band matrices with ecological classification",
+        description="Calculate NDVI, NDWI, NBR, EVI, SAVI, NDBI, MNDWI, or NDSI spectral indices from band matrices",
         parameters={
             "type": "object",
             "properties": {
@@ -770,17 +787,45 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
                 "green_band": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
                 "blue_band": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
                 "swir_band": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
-                "index_type": {"type": "string", "enum": ["ndvi", "ndwi", "nbr", "evi"], "default": "ndvi"},
+                "index_type": {
+                    "type": "string",
+                    "enum": ["ndvi", "ndwi", "nbr", "evi", "savi", "ndbi", "mndwi", "ndsi"],
+                    "default": "ndvi",
+                },
             },
-            "required": ["red_band", "nir_band"],
+            "required": [],
         },
         handler=lambda args: calculate_spectral_indices(
-            args.get("red_band", []),
-            args.get("nir_band", []),
+            args.get("red_band"),
+            args.get("nir_band"),
             args.get("green_band"),
             args.get("blue_band"),
             args.get("swir_band"),
             str(args.get("index_type", "ndvi")),
+        ),
+    )
+    registry.register_tool(
+        name="calculate_change_detection",
+        description="Bi-temporal 2D raster change detection (difference, percent_change, USGS dNBR burn severity, dNDVI)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "pre_grid": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+                "post_grid": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+                "mode": {
+                    "type": "string",
+                    "enum": ["difference", "percent_change", "dnbr", "dndvi"],
+                    "default": "difference",
+                },
+                "anomaly_z_threshold": {"type": "number", "default": 2.0},
+            },
+            "required": ["pre_grid", "post_grid"],
+        },
+        handler=lambda args: calculate_change_detection(
+            args.get("pre_grid", []),
+            args.get("post_grid", []),
+            str(args.get("mode", "difference")),
+            float(args.get("anomaly_z_threshold", 2.0)),
         ),
     )
     registry.register_tool(
@@ -1129,6 +1174,367 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
             },
         },
         handler=_clear_layers_handler,
+    )
+
+    # --- Extended GIS, Hydrology, Geostatistics & Environmental Feeds (v0.5.0) ---
+    registry.register_tool(
+        name="filter_features",
+        description="Filter vector features by attribute predicate (eq, ne, gt, gte, lt, lte, contains, in, exists), geometry type, and/or WGS84 bbox",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"type": "string", "description": "GeoJSON features, file path, or @layer"},
+                "field": {"type": "string", "description": "Optional attribute property name to test"},
+                "operator": {
+                    "type": "string",
+                    "enum": ["eq", "ne", "gt", "gte", "lt", "lte", "contains", "in", "exists", "not_exists"],
+                    "default": "eq",
+                },
+                "value": {"description": "Comparison value (number, string, boolean, or array for 'in')"},
+                "geometry_type": {"type": "string", "description": "Optional Shapely geometry type (Point, LineString, Polygon, etc.)"},
+                "bbox": bbox_schema,
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: filter_features(
+            args.get("geojson", ""),
+            args.get("field"),
+            str(args.get("operator", "eq")),
+            args.get("value"),
+            args.get("geometry_type"),
+            args.get("bbox"),
+        ),
+    )
+    registry.register_tool(
+        name="validate_and_repair_geometries",
+        description="Inspect OGC topology validity (is_valid_reason) and repair self-intersections/rings with make_valid",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"type": "string", "description": "GeoJSON features, file path, or @layer"},
+                "repair": {"type": "boolean", "default": True},
+                "explode_collections": {"type": "boolean", "default": False},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: validate_and_repair_geometries(
+            args.get("geojson", ""),
+            bool(args.get("repair", True)),
+            bool(args.get("explode_collections", False)),
+        ),
+    )
+    registry.register_tool(
+        name="aggregate_points_in_polygons",
+        description="Summarize point counts, WGS84 area density (points/km²), and optional numeric stats inside polygons",
+        parameters={
+            "type": "object",
+            "properties": {
+                "polygons_geojson": {"type": "string", "description": "Polygon/MultiPolygon features, file path, or @layer"},
+                "points_geojson": {"type": "string", "description": "Point features, file path, or @layer"},
+                "value_field": {"type": "string", "description": "Optional numeric point attribute field to aggregate"},
+                "keep_empty": {"type": "boolean", "default": True},
+            },
+            "required": ["polygons_geojson", "points_geojson"],
+        },
+        handler=lambda args: aggregate_points_in_polygons(
+            args.get("polygons_geojson", ""),
+            args.get("points_geojson", ""),
+            args.get("value_field"),
+            bool(args.get("keep_empty", True)),
+        ),
+    )
+    registry.register_tool(
+        name="compute_distance_matrix",
+        description="WGS84 ellipsoidal k-nearest origin-destination distance matrix, bearings, and connecting spider LineStrings",
+        parameters={
+            "type": "object",
+            "properties": {
+                "origins_geojson": {"type": "string", "description": "Origin GeoJSON features, file path, or @layer"},
+                "destinations_geojson": {"type": "string", "description": "Optional destination features (omit for self-distance matrix)"},
+                "k_nearest": {"type": "integer", "default": 1},
+                "max_distance_km": {"type": "number", "description": "Optional maximum distance filter in km"},
+                "origin_id_field": {"type": "string"},
+                "destination_id_field": {"type": "string"},
+            },
+            "required": ["origins_geojson"],
+        },
+        handler=lambda args: compute_distance_matrix(
+            args.get("origins_geojson", ""),
+            args.get("destinations_geojson"),
+            int(args.get("k_nearest", 1)),
+            float(args["max_distance_km"]) if args.get("max_distance_km") is not None else None,
+            args.get("origin_id_field"),
+            args.get("destination_id_field"),
+        ),
+    )
+    registry.register_tool(
+        name="generate_concave_hull_and_tin",
+        description="Compute UTM concave hull polygons, Delaunay TIN triangles, or polygon Pole of Inaccessibility centers",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"type": "string", "description": "GeoJSON features, file path, or @layer"},
+                "mode": {
+                    "type": "string",
+                    "enum": ["concave_hull", "delaunay_tin", "pole_of_inaccessibility"],
+                    "default": "concave_hull",
+                },
+                "ratio": {"type": "number", "default": 0.3, "description": "Concave hull detail ratio (0=tightest, 1=convex hull)"},
+                "tolerance_meters": {"type": "number", "default": 10.0, "description": "Precision tolerance for Pole of Inaccessibility"},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: generate_concave_hull_and_tin(
+            args.get("geojson", ""),
+            str(args.get("mode", "concave_hull")),
+            float(args.get("ratio", 0.3)),
+            float(args.get("tolerance_meters", 10.0)),
+        ),
+    )
+    registry.register_tool(
+        name="calculate_geodesic_destination",
+        description="Direct geodesic problem on WGS84: origin + forward azimuth + distance (m) -> destination coordinate and arc",
+        parameters={
+            "type": "object",
+            "properties": {
+                "lat": {"type": "number"},
+                "lon": {"type": "number"},
+                "azimuth_deg": {"type": "number", "description": "Forward azimuth in degrees clockwise from North"},
+                "distance_meters": {"type": "number", "description": "Distance along ellipsoid in meters"},
+                "num_arc_points": {"type": "integer", "default": 24},
+            },
+            "required": ["lat", "lon", "azimuth_deg", "distance_meters"],
+        },
+        handler=lambda args: calculate_geodesic_destination(
+            float(args.get("lat", 0.0)),
+            float(args.get("lon", 0.0)),
+            float(args.get("azimuth_deg", 0.0)),
+            float(args.get("distance_meters", 0.0)),
+            int(args.get("num_arc_points", 24)),
+        ),
+    )
+    registry.register_tool(
+        name="slippy_tile_convert",
+        description="Convert between WGS84 lat/lon, Web Mercator Slippy XYZ tiles, Bing Quadkeys, and tile coverage GeoJSON grids",
+        parameters={
+            "type": "object",
+            "properties": {
+                "lat": {"type": "number"},
+                "lon": {"type": "number"},
+                "zoom": {"type": "integer", "default": 14},
+                "x": {"type": "integer"},
+                "y": {"type": "integer"},
+                "quadkey": {"type": "string"},
+                "bbox": bbox_schema,
+            },
+        },
+        handler=lambda args: slippy_tile_convert(
+            float(args["lat"]) if args.get("lat") is not None else None,
+            float(args["lon"]) if args.get("lon") is not None else None,
+            int(args.get("zoom", 14)),
+            int(args["x"]) if args.get("x") is not None else None,
+            int(args["y"]) if args.get("y") is not None else None,
+            args.get("quadkey"),
+            args.get("bbox"),
+        ),
+    )
+    registry.register_tool(
+        name="hot_spot_analysis_getis_ord",
+        description="Ord & Getis (1995) Gi* local hot spot and cold spot statistical cluster mapping (90/95/99% confidence)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"type": "string", "description": "Features with numerical values, file path, or @layer"},
+                "value_field": {"type": "string", "description": "Numeric attribute field to evaluate"},
+                "distance_threshold_km": {"type": "number", "description": "Optional neighborhood radius in km"},
+                "weight_type": {"type": "string", "enum": ["fixed", "inverse_distance"], "default": "fixed"},
+            },
+            "required": ["geojson", "value_field"],
+        },
+        handler=lambda args: hot_spot_analysis_getis_ord(
+            args.get("geojson", ""),
+            str(args.get("value_field", "")),
+            float(args["distance_threshold_km"]) if args.get("distance_threshold_km") is not None else None,
+            str(args.get("weight_type", "fixed")),
+        ),
+    )
+    registry.register_tool(
+        name="idw_spatial_interpolation",
+        description="Inverse Distance Weighted (IDW) spatial surface interpolation grid with Leave-One-Out Cross-Validation (LOOCV)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"type": "string", "description": "Sample observation features, file path, or @layer"},
+                "value_field": {"type": "string", "description": "Numeric attribute field to interpolate"},
+                "power": {"type": "number", "default": 2.0},
+                "grid_size": {"type": "integer", "default": 15},
+                "k_neighbors": {"type": "integer", "default": 12},
+            },
+            "required": ["geojson", "value_field"],
+        },
+        handler=lambda args: idw_spatial_interpolation(
+            args.get("geojson", ""),
+            str(args.get("value_field", "")),
+            float(args.get("power", 2.0)),
+            int(args.get("grid_size", 15)),
+            int(args.get("k_neighbors", 12)),
+        ),
+    )
+    registry.register_tool(
+        name="spatial_regression_ols",
+        description="Ordinary Least Squares (OLS) regression with t-tests, VIF multicollinearity, Jarque-Bera, AICc, and residual Moran's I",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"type": "string", "description": "Features with dependent & independent fields, file path, or @layer"},
+                "dependent_field": {"type": "string"},
+                "independent_fields": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "List of numeric predictor attribute names",
+                },
+                "distance_threshold_km": {"type": "number", "description": "Optional distance threshold for residual Moran's I"},
+            },
+            "required": ["geojson", "dependent_field", "independent_fields"],
+        },
+        handler=lambda args: spatial_regression_ols(
+            args.get("geojson", ""),
+            str(args.get("dependent_field", "")),
+            args.get("independent_fields", []),
+            float(args["distance_threshold_km"]) if args.get("distance_threshold_km") is not None else None,
+        ),
+    )
+    registry.register_tool(
+        name="fetch_elevation_grid",
+        description="Fetch a real Copernicus DEM 90m elevation grid matrix across a bbox from Open-Meteo",
+        parameters={
+            "type": "object",
+            "properties": {
+                "bbox": bbox_schema,
+                "rows": {"type": "integer", "default": 7, "description": "Grid rows (3-10)"},
+                "cols": {"type": "integer", "default": 7, "description": "Grid columns (3-10)"},
+            },
+            "required": ["bbox"],
+        },
+        handler=lambda args: fetch_elevation_grid(
+            args.get("bbox", []),
+            int(args.get("rows", 7)),
+            int(args.get("cols", 7)),
+        ),
+    )
+    registry.register_tool(
+        name="analyze_terrain_hydrology",
+        description="D8 flow direction/accumulation, Topographic Wetness Index (TWI), TRI, TPI, and Zevenbergen-Thorne curvature",
+        parameters={
+            "type": "object",
+            "properties": {
+                "elevation_grid": {
+                    "type": "array",
+                    "items": {"type": "array", "items": {"type": "number"}},
+                    "description": "2D matrix of elevation values (>=3x3)",
+                },
+                "cell_size_meters": {"type": "number", "default": 30.0},
+                "stream_threshold": {"type": "integer", "description": "Optional minimum contributing cell threshold"},
+            },
+            "required": ["elevation_grid"],
+        },
+        handler=lambda args: analyze_terrain_hydrology(
+            args.get("elevation_grid", []),
+            float(args.get("cell_size_meters", 30.0)),
+            int(args["stream_threshold"]) if args.get("stream_threshold") is not None else None,
+        ),
+    )
+    registry.register_tool(
+        name="calculate_line_of_sight",
+        description="Curvature- & refraction-corrected terrain Line of Sight visibility analysis along WGS84 geodesic",
+        parameters={
+            "type": "object",
+            "properties": {
+                "start_lat": {"type": "number"},
+                "start_lon": {"type": "number"},
+                "end_lat": {"type": "number"},
+                "end_lon": {"type": "number"},
+                "observer_height_m": {"type": "number", "default": 2.0},
+                "target_height_m": {"type": "number", "default": 2.0},
+                "sample_points": {"type": "integer", "default": 25},
+                "elevations_m": {
+                    "type": "array",
+                    "items": {"type": "number"},
+                    "description": "Optional pre-sampled elevation profile (runs offline when supplied)",
+                },
+            },
+            "required": ["start_lat", "start_lon", "end_lat", "end_lon"],
+        },
+        handler=lambda args: calculate_line_of_sight(
+            float(args.get("start_lat", 0.0)),
+            float(args.get("start_lon", 0.0)),
+            float(args.get("end_lat", 0.0)),
+            float(args.get("end_lon", 0.0)),
+            float(args.get("observer_height_m", 2.0)),
+            float(args.get("target_height_m", 2.0)),
+            int(args.get("sample_points", 25)),
+            args.get("elevations_m"),
+        ),
+    )
+    registry.register_tool(
+        name="calculate_route_matrix",
+        description="Origin-Destination street network travel time (minutes) and distance (km) matrix via live OSRM Table API",
+        parameters={
+            "type": "object",
+            "properties": {
+                "locations": {
+                    "description": "List of [lat, lon] waypoints (2-25) or GeoJSON/@layer string",
+                },
+                "profile": {"type": "string", "enum": ["driving", "walking", "cycling"], "default": "driving"},
+                "source_indices": {"type": "array", "items": {"type": "integer"}},
+                "destination_indices": {"type": "array", "items": {"type": "integer"}},
+            },
+            "required": ["locations"],
+        },
+        handler=lambda args: calculate_route_matrix(
+            args.get("locations", []),
+            str(args.get("profile", "driving")),
+            args.get("source_indices"),
+            args.get("destination_indices"),
+        ),
+    )
+    registry.register_tool(
+        name="query_air_quality",
+        description="Query live Copernicus CAMS air quality (PM2.5, PM10, NO2, O3, SO2, CO, UV, European/US AQI, WHO checks)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "lat": {"type": "number"},
+                "lon": {"type": "number"},
+                "forecast_days": {"type": "integer", "default": 3},
+            },
+            "required": ["lat", "lon"],
+        },
+        handler=lambda args: query_air_quality(
+            float(args.get("lat", 0.0)),
+            float(args.get("lon", 0.0)),
+            int(args.get("forecast_days", 3)),
+        ),
+    )
+    registry.register_tool(
+        name="query_watershed_flood_discharge",
+        description="Query live Open-Meteo GloFAS v4 watershed river discharge observations and flood ensemble forecast (m³/s)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "lat": {"type": "number"},
+                "lon": {"type": "number"},
+                "past_days": {"type": "integer", "default": 7},
+                "forecast_days": {"type": "integer", "default": 7},
+            },
+            "required": ["lat", "lon"],
+        },
+        handler=lambda args: query_watershed_flood_discharge(
+            float(args.get("lat", 0.0)),
+            float(args.get("lon", 0.0)),
+            int(args.get("past_days", 7)),
+            int(args.get("forecast_days", 7)),
+        ),
     )
 
 

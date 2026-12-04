@@ -22,7 +22,7 @@ from layer_store import LayerStore, set_default_store
 from tool_registry import ToolRegistry, create_registry
 
 SERVER_NAME = "humboldt-geoai"
-SERVER_VERSION = "0.4.0"
+SERVER_VERSION = "0.5.0"
 SUPPORTED_PROTOCOL_VERSION = "2024-11-05"
 
 
@@ -77,8 +77,9 @@ class HumboldtMCPServer:
                     "capabilities": {"tools": {"listChanged": False}},
                     "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
                     "instructions": (
-                        "Humboldt GeoAI provides 45+ open geospatial tools (vector, geodesy, "
-                        "spatial statistics, terrain, routing, OSM, climate, STAC, live USGS/NASA hazards, "
+                        "Humboldt GeoAI provides 62+ open geospatial tools (vector, geodesy & Slippy tiles, "
+                        "spatial statistics & OLS/IDW/Gi*, terrain hydrology & visibility, OSRM routing & OD matrix, "
+                        "OSM/Climate/Air Quality/GloFAS Flood, STAC/Indices/Change Detection, USGS/NASA hazards, "
                         "solar geometry, Voronoi, nearest neighbor, generalization, geohash, conversion, "
                         "and a spatial @layer scratchpad). GeoJSON tool outputs are stored under "
                         "@layer handles that can be passed directly to downstream tools."

@@ -1,7 +1,8 @@
 """OpenArcGIS Image Analyst & Raster Geoprocessing Toolbox.
 
 Recreates ArcGIS Image Analyst capabilities on open standards (NumPy, Requests):
-- calculate_spectral_indices: Multispectral band math for NDVI, NDWI, NBR, and EVI.
+- calculate_spectral_indices: Multispectral band math for NDVI, NDWI, NBR, EVI, SAVI, NDBI, MNDWI, and NDSI.
+- calculate_change_detection: Bi-temporal raster change (difference, percent change, dNBR burn severity, dNDVI).
 - search_stac_imagery: Queries live open STAC catalogs (Earth Search / AWS) for Sentinel-2 & Landsat COGs.
 
 Never returns fabricated STAC items or dead placeholder S3 URLs on failure.
@@ -10,8 +11,9 @@ Never returns fabricated STAC items or dead placeholder S3 URLs on failure.
 from __future__ import annotations
 
 import json
+import math
 from datetime import datetime, timedelta, timezone
-from typing import List, Optional, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import requests
@@ -19,9 +21,21 @@ import requests
 from validation import is_valid_lat_lon
 
 
+def _parse_band(band: Any, name: str) -> Tuple[Optional[np.ndarray], Optional[str]]:
+    if band is None:
+        return None, f"{name} is required."
+    try:
+        arr = np.array(band, dtype=float)
+    except Exception as exc:
+        return None, f"Invalid {name}: {exc}"
+    if arr.size == 0:
+        return None, f"{name} must be non-empty."
+    return arr, None
+
+
 def calculate_spectral_indices(
-    red_band: Union[List[List[float]], np.ndarray],
-    nir_band: Union[List[List[float]], np.ndarray],
+    red_band: Optional[Union[List[List[float]], np.ndarray]] = None,
+    nir_band: Optional[Union[List[List[float]], np.ndarray]] = None,
     green_band: Optional[Union[List[List[float]], np.ndarray]] = None,
     blue_band: Optional[Union[List[List[float]], np.ndarray]] = None,
     swir_band: Optional[Union[List[List[float]], np.ndarray]] = None,
@@ -30,65 +44,103 @@ def calculate_spectral_indices(
     """ArcGIS Equivalent: Image Analyst -> Band Arithmetic / Indices.
 
     Computes standard Earth Observation spectral indices:
-    - 'ndvi': (NIR - Red) / (NIR + Red)
-    - 'ndwi': (Green - NIR) / (Green + NIR)
-    - 'nbr':  (NIR - SWIR) / (NIR + SWIR)
-    - 'evi':  2.5 * (NIR - Red) / (NIR + 6*Red - 7.5*Blue + 1)
+    - 'ndvi':  (NIR - Red) / (NIR + Red)
+    - 'ndwi':  (Green - NIR) / (Green + NIR)
+    - 'nbr':   (NIR - SWIR) / (NIR + SWIR)
+    - 'evi':   2.5 * (NIR - Red) / (NIR + 6*Red - 7.5*Blue + 1)
+    - 'savi':  1.5 * (NIR - Red) / (NIR + Red + 0.5)
+    - 'ndbi':  (SWIR - NIR) / (SWIR + NIR)
+    - 'mndwi': (Green - SWIR) / (Green + SWIR)
+    - 'ndsi':  (Green - SWIR) / (Green + SWIR)
     """
-    try:
-        nir = np.array(nir_band, dtype=float)
-        red = np.array(red_band, dtype=float)
-    except Exception as exc:
-        return json.dumps({"error": f"Invalid band array: {exc}"})
+    idx_name = (index_type or "ndvi").lower()
 
-    if nir.size == 0 or red.size == 0 or nir.shape != red.shape:
-        return json.dumps(
-            {
-                "error": f"red_band shape {list(red.shape)} and nir_band shape {list(nir.shape)} "
-                "must be non-empty and identical."
-            }
-        )
-
-    idx_name = index_type.lower()
-
-    with np.errstate(divide="ignore", invalid="ignore"):
+    if idx_name in ("ndvi", "savi", "evi"):
+        red, err = _parse_band(red_band, "red_band")
+        if err:
+            return json.dumps({"error": err})
+        nir, err = _parse_band(nir_band, "nir_band")
+        if err:
+            return json.dumps({"error": err})
+        if nir.shape != red.shape:
+            return json.dumps(
+                {
+                    "error": f"red_band shape {list(red.shape)} and nir_band shape {list(nir.shape)} "
+                    "must be non-empty and identical."
+                }
+            )
         if idx_name == "ndvi":
-            denom = nir + red
-            result = np.where(denom != 0, (nir - red) / denom, 0.0)
-        elif idx_name == "ndwi":
-            if green_band is None:
-                return json.dumps({"error": "ndwi requires green_band."})
-            green = np.array(green_band, dtype=float)
-            if green.shape != nir.shape:
-                return json.dumps({"error": "green_band shape must match nir_band."})
-            denom = green + nir
-            result = np.where(denom != 0, (green - nir) / denom, 0.0)
-        elif idx_name == "nbr":
-            if swir_band is None:
-                return json.dumps({"error": "nbr requires swir_band."})
-            swir = np.array(swir_band, dtype=float)
-            if swir.shape != nir.shape:
-                return json.dumps({"error": "swir_band shape must match nir_band."})
-            denom = nir + swir
-            result = np.where(denom != 0, (nir - swir) / denom, 0.0)
-        elif idx_name == "evi":
-            if blue_band is None:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                denom = nir + red
+                result = np.where(denom != 0, (nir - red) / denom, 0.0)
+        elif idx_name == "savi":
+            with np.errstate(divide="ignore", invalid="ignore"):
+                denom = nir + red + 0.5
+                result = np.where(denom != 0, 1.5 * ((nir - red) / denom), 0.0)
+        else:
+            blue, err = _parse_band(blue_band, "blue_band")
+            if err:
                 return json.dumps({"error": "evi requires blue_band."})
-            blue = np.array(blue_band, dtype=float)
             if blue.shape != nir.shape:
                 return json.dumps({"error": "blue_band shape must match nir_band."})
-            denom = nir + 6.0 * red - 7.5 * blue + 1.0
-            result = np.where(denom != 0, 2.5 * ((nir - red) / denom), 0.0)
-        else:
-            return json.dumps(
-                {"error": f"Unsupported index '{index_type}'. Use ndvi, ndwi, nbr, or evi."}
-            )
+            with np.errstate(divide="ignore", invalid="ignore"):
+                denom = nir + 6.0 * red - 7.5 * blue + 1.0
+                result = np.where(denom != 0, 2.5 * ((nir - red) / denom), 0.0)
+
+    elif idx_name == "ndwi":
+        green, err = _parse_band(green_band, "green_band")
+        if err:
+            return json.dumps({"error": "ndwi requires green_band."})
+        nir, err = _parse_band(nir_band, "nir_band")
+        if err:
+            return json.dumps({"error": "ndwi requires nir_band."})
+        if green.shape != nir.shape:
+            return json.dumps({"error": "green_band shape must match nir_band."})
+        with np.errstate(divide="ignore", invalid="ignore"):
+            denom = green + nir
+            result = np.where(denom != 0, (green - nir) / denom, 0.0)
+
+    elif idx_name in ("nbr", "ndbi"):
+        nir, err = _parse_band(nir_band, "nir_band")
+        if err:
+            return json.dumps({"error": f"{idx_name} requires nir_band."})
+        swir, err = _parse_band(swir_band, "swir_band")
+        if err:
+            return json.dumps({"error": f"{idx_name} requires swir_band."})
+        if swir.shape != nir.shape:
+            return json.dumps({"error": "swir_band shape must match nir_band."})
+        with np.errstate(divide="ignore", invalid="ignore"):
+            denom = nir + swir
+            num = (nir - swir) if idx_name == "nbr" else (swir - nir)
+            result = np.where(denom != 0, num / denom, 0.0)
+
+    elif idx_name in ("mndwi", "ndsi"):
+        green, err = _parse_band(green_band, "green_band")
+        if err:
+            return json.dumps({"error": f"{idx_name} requires green_band."})
+        swir, err = _parse_band(swir_band, "swir_band")
+        if err:
+            return json.dumps({"error": f"{idx_name} requires swir_band."})
+        if swir.shape != green.shape:
+            return json.dumps({"error": "swir_band shape must match green_band."})
+        with np.errstate(divide="ignore", invalid="ignore"):
+            denom = green + swir
+            result = np.where(denom != 0, (green - swir) / denom, 0.0)
+
+    else:
+        return json.dumps(
+            {
+                "error": (
+                    f"Unsupported index '{index_type}'. Use ndvi, ndwi, nbr, evi, savi, ndbi, mndwi, or ndsi."
+                )
+            }
+        )
 
     result = np.nan_to_num(result, nan=0.0, posinf=1.0, neginf=-1.0)
     result = np.clip(result, -1.0, 1.0)
 
-    classification = None
-    if idx_name == "ndvi":
+    classification: Optional[Dict[str, Any]] = None
+    if idx_name in ("ndvi", "savi"):
         water_barren = float(np.mean(result < 0.2)) * 100.0
         moderate_veg = float(np.mean((result >= 0.2) & (result < 0.5))) * 100.0
         dense_veg = float(np.mean(result >= 0.5)) * 100.0
@@ -96,6 +148,21 @@ def calculate_spectral_indices(
             "water_or_barren_soil_pct": round(water_barren, 2),
             "moderate_sparse_vegetation_pct": round(moderate_veg, 2),
             "dense_canopy_vegetation_pct": round(dense_veg, 2),
+        }
+    elif idx_name == "ndsi":
+        classification = {
+            "snow_or_ice_pct": round(float(np.mean(result >= 0.4)) * 100.0, 2),
+            "snow_free_pct": round(float(np.mean(result < 0.4)) * 100.0, 2),
+        }
+    elif idx_name == "mndwi":
+        classification = {
+            "open_water_pct": round(float(np.mean(result > 0.0)) * 100.0, 2),
+            "land_pct": round(float(np.mean(result <= 0.0)) * 100.0, 2),
+        }
+    elif idx_name == "ndbi":
+        classification = {
+            "built_up_urban_pct": round(float(np.mean(result > 0.0)) * 100.0, 2),
+            "non_built_pct": round(float(np.mean(result <= 0.0)) * 100.0, 2),
         }
 
     sample = result[:3, :3].round(3).tolist() if result.ndim == 2 else result[:9].round(3).tolist()
@@ -114,6 +181,115 @@ def calculate_spectral_indices(
             },
             "vegetation_classification": classification,
             "sample_center_3x3": sample,
+        },
+        indent=2,
+    )
+
+
+def calculate_change_detection(
+    pre_grid: Union[List[List[float]], np.ndarray],
+    post_grid: Union[List[List[float]], np.ndarray],
+    mode: str = "difference",
+    anomaly_z_threshold: float = 2.0,
+) -> str:
+    """ArcGIS Equivalent: Image Analyst -> Change Detection -> Compute Change Raster.
+
+    Evaluates bi-temporal 2D raster change between `pre_grid` and `post_grid`:
+    - 'difference': post - pre
+    - 'percent_change': 100 * (post - pre) / |pre|
+    - 'dnbr': pre_NBR - post_NBR with USGS 7-class burn severity classification
+    - 'dndvi': post_NDVI - pre_NDVI with 5-class vegetation trajectory summary
+    """
+    mode_key = (mode or "difference").strip().lower()
+    if mode_key not in ("difference", "percent_change", "dnbr", "dndvi"):
+        return json.dumps(
+            {
+                "error": f"Unsupported mode '{mode}'. Use 'difference', 'percent_change', 'dnbr', or 'dndvi'."
+            }
+        )
+    z_thresh = float(anomaly_z_threshold)
+    if not math.isfinite(z_thresh) or z_thresh <= 0:
+        return json.dumps({"error": "anomaly_z_threshold must be a positive finite number."})
+
+    try:
+        pre = np.array(pre_grid, dtype=float)
+        post = np.array(post_grid, dtype=float)
+    except Exception as exc:
+        return json.dumps({"error": f"Invalid pre_grid/post_grid array: {exc}"})
+
+    if pre.ndim != 2 or post.ndim != 2 or pre.size == 0 or pre.shape != post.shape:
+        return json.dumps(
+            {
+                "error": (
+                    f"pre_grid shape {list(pre.shape)} and post_grid shape {list(post.shape)} "
+                    "must be non-empty 2D matrices of identical shape."
+                )
+            }
+        )
+    if not (np.all(np.isfinite(pre)) and np.all(np.isfinite(post))):
+        return json.dumps({"error": "pre_grid and post_grid must contain only finite numeric values."})
+
+    if mode_key == "dnbr":
+        delta = pre - post
+        classification: Dict[str, Any] = {
+            "enhanced_regrowth_high_pct": round(float(np.mean(delta < -0.25)) * 100.0, 2),
+            "enhanced_regrowth_low_pct": round(float(np.mean((delta >= -0.25) & (delta < -0.10))) * 100.0, 2),
+            "unburned_pct": round(float(np.mean((delta >= -0.10) & (delta < 0.10))) * 100.0, 2),
+            "low_severity_pct": round(float(np.mean((delta >= 0.10) & (delta < 0.27))) * 100.0, 2),
+            "moderate_low_severity_pct": round(float(np.mean((delta >= 0.27) & (delta < 0.44))) * 100.0, 2),
+            "moderate_high_severity_pct": round(float(np.mean((delta >= 0.44) & (delta < 0.66))) * 100.0, 2),
+            "high_severity_pct": round(float(np.mean(delta >= 0.66)) * 100.0, 2),
+        }
+    elif mode_key == "dndvi":
+        delta = post - pre
+        classification = {
+            "strong_loss_pct": round(float(np.mean(delta < -0.25)) * 100.0, 2),
+            "moderate_loss_pct": round(float(np.mean((delta >= -0.25) & (delta < -0.05))) * 100.0, 2),
+            "stable_pct": round(float(np.mean((delta >= -0.05) & (delta <= 0.05))) * 100.0, 2),
+            "moderate_gain_pct": round(float(np.mean((delta > 0.05) & (delta <= 0.25))) * 100.0, 2),
+            "strong_gain_pct": round(float(np.mean(delta > 0.25)) * 100.0, 2),
+        }
+    elif mode_key == "percent_change":
+        with np.errstate(divide="ignore", invalid="ignore"):
+            delta = np.where(np.abs(pre) > 1e-12, ((post - pre) / np.abs(pre)) * 100.0, 0.0)
+        classification = {
+            "increased_pct": round(float(np.mean(delta > 1e-6)) * 100.0, 2),
+            "unchanged_pct": round(float(np.mean(np.abs(delta) <= 1e-6)) * 100.0, 2),
+            "decreased_pct": round(float(np.mean(delta < -1e-6)) * 100.0, 2),
+        }
+    else:
+        delta = post - pre
+        classification = {
+            "increased_pct": round(float(np.mean(delta > 1e-9)) * 100.0, 2),
+            "unchanged_pct": round(float(np.mean(np.abs(delta) <= 1e-9)) * 100.0, 2),
+            "decreased_pct": round(float(np.mean(delta < -1e-9)) * 100.0, 2),
+        }
+
+    mean_d = float(np.mean(delta))
+    std_d = float(np.std(delta))
+    if std_d > 1e-12:
+        anomaly_count = int(np.sum(np.abs((delta - mean_d) / std_d) >= z_thresh))
+    else:
+        anomaly_count = 0
+
+    return json.dumps(
+        {
+            "operation": "calculate_change_detection",
+            "mode": mode_key,
+            "matrix_shape": list(delta.shape),
+            "total_pixels": int(delta.size),
+            "statistics": {
+                "mean": round(mean_d, 4),
+                "min": round(float(np.min(delta)), 4),
+                "max": round(float(np.max(delta)), 4),
+                "std": round(std_d, 4),
+                "median": round(float(np.median(delta)), 4),
+            },
+            "anomaly_z_threshold": z_thresh,
+            "anomaly_count": anomaly_count,
+            "anomaly_pct": round((anomaly_count / delta.size) * 100.0, 2),
+            "classification": classification,
+            "sample_center_3x3": delta[:3, :3].round(3).tolist(),
         },
         indent=2,
     )

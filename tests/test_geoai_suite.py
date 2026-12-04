@@ -352,6 +352,21 @@ def test_zero_synthetic_fallbacks_on_network_failure(monkeypatch):
     events = json.loads(hazard_tools.query_natural_events(category="wildfires"))
     assert "error" in events and "features" not in events
 
+    dem_grid = json.loads(terrain_tools.fetch_elevation_grid([7.39, 48.43, 7.42, 48.45], rows=5, cols=5))
+    assert "error" in dem_grid and "elevation_grid" not in dem_grid
+
+    los_net = json.loads(terrain_tools.calculate_line_of_sight(48.52, 7.73, 48.58, 7.75))
+    assert "error" in los_net and "features" not in los_net
+
+    od_mat = json.loads(network_routing.calculate_route_matrix([[48.52, 7.73], [48.58, 7.75]]))
+    assert "error" in od_mat and "durations_minutes" not in od_mat
+
+    aq = json.loads(osm_harvesting.query_air_quality(48.58, 7.75))
+    assert "error" in aq and "current" not in aq
+
+    flood = json.loads(osm_harvesting.query_watershed_flood_discharge(48.58, 7.75))
+    assert "error" in flood and "daily_records" not in flood
+
 
 def test_osm_tag_injection_rejected():
     res = json.loads(osm_harvesting.query_osm_features('hospital"];node["x"="y', lat=48.5, lon=7.7))
@@ -363,12 +378,12 @@ def test_osm_tag_injection_rejected():
 # ---------------------------------------------------------------------------
 
 
-def test_registry_has_all_45_tools_and_modern_schemas():
+def test_registry_has_all_62_tools_and_modern_schemas():
     reg = tool_registry.create_registry()
     names = reg.list_tool_names()
-    assert len(names) == 45
+    assert len(names) == 62
     tools_schema = reg.openai_tools()
-    assert len(tools_schema) == 45
+    assert len(tools_schema) == 62
     assert all(t["type"] == "function" and "name" in t["function"] for t in tools_schema)
 
 
@@ -467,7 +482,7 @@ def test_mcp_stdio_server_protocol_and_layer_chaining(tmp_path):
     # Notification produced no response -> 6 responses for IDs 1..6
     assert [r["id"] for r in responses] == [1, 2, 3, 4, 5, 6]
     assert responses[0]["result"]["serverInfo"]["name"] == "humboldt-geoai"
-    assert len(responses[2]["result"]["tools"]) == 45
+    assert len(responses[2]["result"]["tools"]) == 62
 
     buf_payload = json.loads(responses[3]["result"]["content"][0]["text"])
     assert buf_payload["layer_handle"] == "@mcp_buf"
@@ -731,3 +746,220 @@ def test_voronoi_simplify_and_line_sampling_chain(tmp_path):
     assert 14000 < length < 15500  # ~0.199 deg lon at 48N ~ 14.8 km
     assert samp["features"][0]["properties"]["distance_m"] == 0.0
     assert abs(samp["features"][-1]["properties"]["distance_m"] - length) < 0.01
+
+
+# ---------------------------------------------------------------------------
+# 9. Expanded GIS Tools (v0.5.0: +17 tools & spectral indices)
+# ---------------------------------------------------------------------------
+
+
+def test_vector_filter_repair_aggregate_distance_and_hull():
+    # filter_features: numeric gte, contains, geometry_type, and bbox
+    pts = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.74, 48.58]}, "properties": {"id": "A", "val": 10}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.75, 48.59]}, "properties": {"id": "B", "val": 25}},
+            {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[7.70, 48.55], [7.72, 48.55], [7.72, 48.57], [7.70, 48.57], [7.70, 48.55]]]}, "properties": {"id": "C", "val": 40}},
+        ],
+    }
+    flt = json.loads(vector_tools.filter_features(pts, field="val", operator="gte", value=20, geometry_type="Point"))
+    assert flt["properties"]["matched_count"] == 1
+    assert flt["features"][0]["properties"]["id"] == "B"
+    assert "error" in json.loads(vector_tools.filter_features(pts, field="val", operator="bad_op", value=1))
+
+    # validate_and_repair_geometries on self-intersecting bowtie polygon
+    bowtie = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [[[0.0, 0.0], [2.0, 2.0], [2.0, 0.0], [0.0, 2.0], [0.0, 0.0]]],
+                },
+                "properties": {"name": "bowtie"},
+            }
+        ],
+    }
+    rep = json.loads(vector_tools.validate_and_repair_geometries(bowtie, repair=True, explode_collections=True))
+    assert rep["properties"]["invalid_count"] == 1
+    assert rep["properties"]["repaired_count"] == 1
+    assert rep["features"][0]["properties"]["_was_valid"] is False
+    assert rep["features"][0]["properties"]["_repaired"] is True
+
+    # aggregate_points_in_polygons
+    polys = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[7.73, 48.57], [7.76, 48.57], [7.76, 48.60], [7.73, 48.60], [7.73, 48.57]]]}, "properties": {"zone": "Z1"}},
+            {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[8.00, 48.57], [8.03, 48.57], [8.03, 48.60], [8.00, 48.60], [8.00, 48.57]]]}, "properties": {"zone": "Z2"}},
+        ],
+    }
+    agg = json.loads(vector_tools.aggregate_points_in_polygons(polys, pts, value_field="val", keep_empty=False))
+    assert len(agg["features"]) == 1
+    assert agg["features"][0]["properties"]["zone"] == "Z1"
+    assert agg["features"][0]["properties"]["point_count"] == 2
+    assert agg["features"][0]["properties"]["val_sum"] == 35.0
+    assert agg["features"][0]["properties"]["point_density_per_sq_km"] > 0
+
+    # compute_distance_matrix (k-nearest spider LineStrings)
+    only_pts = json.loads(vector_tools.filter_features(pts, geometry_type="Point"))
+    dmat = json.loads(vector_tools.compute_distance_matrix(only_pts, k_nearest=1, origin_id_field="id", destination_id_field="id"))
+    assert dmat["properties"]["link_count"] == 2
+    assert dmat["features"][0]["geometry"]["type"] == "LineString"
+    assert dmat["features"][0]["properties"]["distance_km"] > 0.5
+
+    # generate_concave_hull_and_tin: all 3 modes (L-shape polygon for pole_of_inaccessibility)
+    grid = _grid_points(4, 0.02, 7.70, 48.55)
+    tin = json.loads(vector_tools.generate_concave_hull_and_tin(grid, mode="delaunay_tin"))
+    assert tin["properties"]["triangle_count"] >= 18
+    ch = json.loads(vector_tools.generate_concave_hull_and_tin(grid, mode="concave_hull", ratio=0.2))
+    assert ch["features"][0]["geometry"]["type"] in ("Polygon", "MultiPolygon")
+
+    l_poly = {
+        "type": "Feature",
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [[[7.70, 48.55], [7.74, 48.55], [7.74, 48.56], [7.71, 48.56], [7.71, 48.59], [7.70, 48.59], [7.70, 48.55]]],
+        },
+        "properties": {"shape": "L"},
+    }
+    pole = json.loads(vector_tools.generate_concave_hull_and_tin(l_poly, mode="pole_of_inaccessibility", tolerance_meters=5.0))
+    assert pole["features"][0]["geometry"]["type"] == "Point"
+    assert pole["features"][0]["properties"]["inscribed_radius_m"] > 200.0
+
+
+def test_geodesic_destination_and_slippy_tiles():
+    # Direct problem + inverse round-trip check
+    dest = json.loads(geodesy_tools.calculate_geodesic_destination(48.5818885, 7.7510521, 90.0, 5000.0, num_arc_points=10))
+    d_lat = dest["properties"]["destination"]["latitude"]
+    d_lon = dest["properties"]["destination"]["longitude"]
+    inv = json.loads(geodesy_tools.calculate_azimuth_bearing(48.5818885, 7.7510521, d_lat, d_lon))
+    assert math.isclose(inv["distance_meters"], 5000.0, abs_tol=0.5)
+    assert math.isclose(inv["compass_bearing_degrees"], 90.0, abs_tol=0.1)
+
+    # Slippy tile <-> Quadkey round trip + bbox tile grid
+    enc = json.loads(geodesy_tools.slippy_tile_convert(lat=48.5818885, lon=7.7510521, zoom=14))
+    dec_qk = json.loads(geodesy_tools.slippy_tile_convert(quadkey=enc["quadkey"]))
+    assert dec_qk["x"] == enc["x"] and dec_qk["y"] == enc["y"] and dec_qk["z"] == 14
+    tile_grid = json.loads(geodesy_tools.slippy_tile_convert(bbox=[7.72, 48.56, 7.78, 48.60], zoom=13))
+    assert tile_grid["properties"]["tile_count"] >= 4
+    assert tile_grid["features"][0]["geometry"]["type"] == "Polygon"
+
+
+def test_geostatistics_gi_star_idw_and_ols_and_layer_chain(tmp_path):
+    # Hot cluster around (7.74, 48.58) vs cold cluster around (7.84, 48.58)
+    feats = []
+    for idx, (dx, dy, val) in enumerate(
+        [
+            (0.00, 0.00, 100.0), (0.01, 0.00, 98.0), (0.00, 0.01, 96.0), (0.01, 0.01, 95.0),
+            (0.10, 0.00, 2.0), (0.11, 0.00, 3.0), (0.10, 0.01, 1.0), (0.11, 0.01, 4.0),
+        ]
+    ):
+        feats.append(
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [7.74 + dx, 48.58 + dy]},
+                "properties": {"idx": idx, "score": val, "x1": float(idx), "x2": float((idx * idx) % 5)},
+            }
+        )
+    fc = {"type": "FeatureCollection", "features": feats}
+
+    gi = json.loads(spatial_stats.hot_spot_analysis_getis_ord(fc, "score", distance_threshold_km=2.0))
+    assert gi["properties"]["hot_spots"] >= 4
+    assert gi["properties"]["cold_spots"] >= 4
+    assert gi["features"][0]["properties"]["gi_bin"] >= 2
+    assert gi["features"][4]["properties"]["gi_bin"] <= -2
+
+    # IDW interpolation surface + LOOCV
+    idw = json.loads(spatial_stats.idw_spatial_interpolation(fc, "score", power=2.0, grid_size=6))
+    assert idw["properties"]["cell_count"] == 36
+    assert 0.0 <= idw["properties"]["loocv"]["r_squared"] <= 1.0
+
+    # OLS exact recovery: y = 2 + 3*x1 - 1.5*x2
+    ols_feats = []
+    for i in range(12):
+        x1 = float(i + 1)
+        x2 = float((i * 3) % 7)
+        y = 2.0 + 3.0 * x1 - 1.5 * x2
+        ols_feats.append(
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [7.7 + i * 0.01, 48.5 + (i % 3) * 0.01]},
+                "properties": {"y": y, "x1": x1, "x2": x2},
+            }
+        )
+    ols = json.loads(spatial_stats.spatial_regression_ols({"type": "FeatureCollection", "features": ols_feats}, "y", ["x1", "x2"]))
+    assert math.isclose(ols["properties"]["r_squared"], 1.0, abs_tol=1e-9)
+    coeffs = {c["variable"]: c["coefficient"] for c in ols["properties"]["coefficients"]}
+    assert math.isclose(coeffs["Intercept"], 2.0, abs_tol=1e-6)
+    assert math.isclose(coeffs["x1"], 3.0, abs_tol=1e-6)
+    assert math.isclose(coeffs["x2"], -1.5, abs_tol=1e-6)
+
+    # @layer chaining across tessellation -> aggregate -> Getis-Ord Gi*
+    layer_store.set_default_store(layer_store.LayerStore(workspace_dir=str(tmp_path)))
+    reg = tool_registry.create_registry()
+    reg.invoke("generate_tessellation", {"bbox": [7.73, 48.57, 7.86, 48.60], "shape_type": "square", "cell_size_km": 2.0}, compact_layers=True, save_as="grid")
+    reg.invoke("aggregate_points_in_polygons", {"polygons_geojson": "@grid", "points_geojson": json.dumps(fc), "value_field": "score"}, compact_layers=True, save_as="agg_grid")
+    agg_layer = layer_store.get_default_store().get_layer("@agg_grid")
+    assert sum(f["properties"]["point_count"] for f in agg_layer["features"]) == 8
+
+
+def test_hydrology_line_of_sight_and_raster_change():
+    # Funnel bowl draining to center-bottom pit (row=3, col=2)
+    bowl = [
+        [100, 90, 80, 90, 100],
+        [90, 70, 50, 70, 90],
+        [80, 50, 20, 50, 80],
+        [75, 40, 5, 40, 75],
+        [85, 60, 30, 60, 85],
+    ]
+    hydro = json.loads(terrain_tools.analyze_terrain_hydrology(bowl, cell_size_meters=30.0))
+    assert hydro["hydrology"]["max_flow_accumulation_cells"] == 25
+    assert hydro["hydrology"]["outlet_cell"] == {"row": 3, "col": 2}
+    assert hydro["hydrology"]["sink_count"] == 1
+    assert hydro["morphometry"]["landform_counts"]["valley"] >= 1
+
+    # Line of Sight: obstructed by mid peak, becomes visible when observer tower raised
+    blocked = json.loads(
+        terrain_tools.calculate_line_of_sight(
+            48.44286, 7.39638, 48.43206, 7.4126,
+            observer_height_m=2.0, target_height_m=2.0,
+            elevations_m=[680.0, 568.0, 765.0, 560.0, 586.0],
+        )
+    )
+    assert blocked["properties"]["is_visible"] is False
+    req_h = blocked["properties"]["required_observer_height_m"]
+    assert req_h > 250.0
+    cleared = json.loads(
+        terrain_tools.calculate_line_of_sight(
+            48.44286, 7.39638, 48.43206, 7.4126,
+            observer_height_m=req_h + 5.0, target_height_m=2.0,
+            elevations_m=[680.0, 568.0, 765.0, 560.0, 586.0],
+        )
+    )
+    assert cleared["properties"]["is_visible"] is True
+
+    # New spectral indices + dNBR change detection
+    savi = json.loads(raster_tools.calculate_spectral_indices([[0.1, 0.2]], [[0.7, 0.6]], index_type="savi"))
+    assert savi["index"] == "SAVI" and savi["statistics"]["mean"] > 0.4
+    mndwi = json.loads(raster_tools.calculate_spectral_indices(green_band=[[0.5, 0.1]], swir_band=[[0.1, 0.5]], index_type="mndwi"))
+    assert mndwi["index"] == "MNDWI" and mndwi["vegetation_classification"]["open_water_pct"] == 50.0
+    ndsi = json.loads(raster_tools.calculate_spectral_indices(green_band=[[0.8, 0.2]], swir_band=[[0.1, 0.6]], index_type="ndsi"))
+    assert ndsi["index"] == "NDSI" and ndsi["vegetation_classification"]["snow_or_ice_pct"] == 50.0
+    ndbi = json.loads(raster_tools.calculate_spectral_indices(nir_band=[[0.2, 0.6]], swir_band=[[0.6, 0.2]], index_type="ndbi"))
+    assert ndbi["index"] == "NDBI"
+
+    chg = json.loads(
+        raster_tools.calculate_change_detection(
+            [[0.6, 0.5], [0.4, 0.1]],
+            [[-0.2, 0.1], [0.4, 0.3]],
+            mode="dnbr",
+        )
+    )
+    assert chg["mode"] == "dnbr"
+    assert chg["classification"]["high_severity_pct"] == 25.0
+    assert chg["classification"]["moderate_low_severity_pct"] == 25.0
+    assert chg["classification"]["unburned_pct"] == 25.0
+    assert chg["classification"]["enhanced_regrowth_low_pct"] == 25.0

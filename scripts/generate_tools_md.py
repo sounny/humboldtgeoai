@@ -50,21 +50,38 @@ CATEGORIES: Dict[str, str] = {
     "dissolve_features": "Vector Geoprocessing",
     "convex_hull_and_bbox": "Vector Geoprocessing",
     "generate_tessellation": "Vector Geoprocessing",
+    "filter_features": "Vector Geoprocessing",
+    "validate_and_repair_geometries": "Vector Geoprocessing",
+    "aggregate_points_in_polygons": "Vector Geoprocessing",
+    "compute_distance_matrix": "Vector Geoprocessing",
+    "generate_concave_hull_and_tin": "Vector Geoprocessing",
     "detect_optimal_utm": "Geodesy & Projections",
     "reproject_geometry": "Geodesy & Projections",
     "calculate_geodesic_geometry": "Geodesy & Projections",
     "calculate_azimuth_bearing": "Geodesy & Projections",
+    "calculate_geodesic_destination": "Geodesy & Projections",
+    "slippy_tile_convert": "Geodesy & Projections",
     "spatial_autocorrelation_morans_i": "Spatial Statistics",
     "directional_distribution_ellipse": "Spatial Statistics",
     "kernel_density_estimation": "Spatial Statistics",
     "spatial_clustering_dbscan": "Spatial Statistics",
+    "hot_spot_analysis_getis_ord": "Spatial Statistics",
+    "idw_spatial_interpolation": "Spatial Statistics",
+    "spatial_regression_ols": "Spatial Statistics",
     "calculate_slope_aspect_hillshade": "Surface & Terrain",
     "elevation_transect_profile": "Surface & Terrain",
+    "fetch_elevation_grid": "Surface & Terrain",
+    "analyze_terrain_hydrology": "Surface & Terrain",
+    "calculate_line_of_sight": "Surface & Terrain",
     "calculate_route": "Network Analysis",
     "generate_isochrone": "Network Analysis",
+    "calculate_route_matrix": "Network Analysis",
     "query_osm_features": "Open Data Harvesting",
     "query_climate_weather_grid": "Open Data Harvesting",
+    "query_air_quality": "Open Data Harvesting",
+    "query_watershed_flood_discharge": "Open Data Harvesting",
     "calculate_spectral_indices": "Raster & Earth Observation",
+    "calculate_change_detection": "Raster & Earth Observation",
     "search_stac_imagery": "Raster & Earth Observation",
     "convert_spatial_format": "Conversion & Publishing",
     "generate_leaflet_html": "Conversion & Publishing",
@@ -87,9 +104,13 @@ NEEDS_INTERNET = {
     "reverse_geocode_coordinates",
     "fetch_geo_boundaries",
     "elevation_transect_profile",
+    "fetch_elevation_grid",
     "calculate_route",
+    "calculate_route_matrix",
     "query_osm_features",
     "query_climate_weather_grid",
+    "query_air_quality",
+    "query_watershed_flood_discharge",
     "search_stac_imagery",
     "query_earthquakes",
     "query_natural_events",
@@ -350,6 +371,92 @@ EXAMPLES: Dict[str, Dict[str, Any]] = {
             "Harness workspace command (removes stored `@layer` handles): "
             "`geoai --workspace ./.geoai_layers layers --clear`"
         ),
+    },
+    "filter_features": {
+        "prompt": "Filter earthquakes in examples/usgs_earthquakes_m45_30d.geojson with magnitude >= 5.5.",
+        "args": {
+            "geojson": "examples/usgs_earthquakes_m45_30d.geojson",
+            "field": "magnitude",
+            "operator": "gte",
+            "value": 5.5,
+        },
+    },
+    "validate_and_repair_geometries": {
+        "prompt": "Validate OGC topology and repair any invalid geometries in examples/strasbourg_cathedral_1km.geojson.",
+        "args": {"geojson": "examples/strasbourg_cathedral_1km.geojson", "repair": True},
+    },
+    "aggregate_points_in_polygons": {
+        "prompt": "Count Strasbourg tram stops falling inside the 1 km Cathedral buffer and compute point density.",
+        "args": {
+            "polygons_geojson": "examples/strasbourg_cathedral_1km.geojson",
+            "points_geojson": "examples/strasbourg_tram_stops.geojson",
+        },
+    },
+    "compute_distance_matrix": {
+        "prompt": "Find the nearest neighbor distance (WGS84 meters) for each Strasbourg tram stop.",
+        "args": {"origins_geojson": "examples/strasbourg_tram_stops.geojson", "k_nearest": 1},
+    },
+    "generate_concave_hull_and_tin": {
+        "prompt": "Compute a tight concave hull polygon enclosing examples/strasbourg_tram_stops.geojson.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson", "mode": "concave_hull", "ratio": 0.3},
+    },
+    "calculate_geodesic_destination": {
+        "prompt": "Find the destination 5 km due East (90 deg) from Strasbourg Cathedral on WGS84.",
+        "args": {"lat": 48.5818885, "lon": 7.7510521, "azimuth_deg": 90.0, "distance_meters": 5000.0},
+    },
+    "slippy_tile_convert": {
+        "prompt": "Get the Web Mercator Slippy z/x/y tile and Bing quadkey for Strasbourg Cathedral at zoom 14.",
+        "args": {"lat": 48.5818885, "lon": 7.7510521, "zoom": 14},
+    },
+    "hot_spot_analysis_getis_ord": {
+        "prompt": "Run Getis-Ord Gi* hot spot analysis on earthquake magnitudes in examples/usgs_earthquakes_m45_30d.geojson.",
+        "args": {"geojson": "examples/usgs_earthquakes_m45_30d.geojson", "value_field": "magnitude"},
+    },
+    "idw_spatial_interpolation": {
+        "prompt": "Interpolate a continuous magnitude surface over examples/usgs_earthquakes_m45_30d.geojson using IDW.",
+        "args": {"geojson": "examples/usgs_earthquakes_m45_30d.geojson", "value_field": "magnitude", "grid_size": 10},
+    },
+    "spatial_regression_ols": {
+        "prompt": "Model earthquake magnitude from depth_km and significance using spatial OLS regression.",
+        "args": {
+            "geojson": "examples/usgs_earthquakes_m45_30d.geojson",
+            "dependent_field": "magnitude",
+            "independent_fields": ["depth_km", "significance"],
+        },
+    },
+    "fetch_elevation_grid": {
+        "prompt": "Fetch a 5x5 Copernicus DEM elevation matrix over Mont Sainte-Odile in the Vosges.",
+        "args": {"bbox": [7.39, 48.43, 7.42, 48.45], "rows": 5, "cols": 5},
+    },
+    "analyze_terrain_hydrology": {
+        "prompt": "Compute D8 flow accumulation, TWI, TRI, TPI, and curvature on examples/args/slope_vosges_grid.json.",
+        "args_file": "examples/args/slope_vosges_grid.json",
+    },
+    "calculate_line_of_sight": {
+        "prompt": "Check terrain Line of Sight visibility across the Vosges elevation transect in examples/args/los_vosges_transect.json.",
+        "args_file": "examples/args/los_vosges_transect.json",
+    },
+    "calculate_route_matrix": {
+        "prompt": "Compute walking travel times and distances between Gare de Strasbourg, Cathedral, and central Strasbourg.",
+        "args": {
+            "locations": [[48.5852933, 7.7339249], [48.5818885, 7.7510521], [48.5734, 7.7521]],
+            "profile": "walking",
+        },
+    },
+    "calculate_change_detection": {
+        "prompt": "Compute USGS dNBR burn severity or dNDVI change statistics between pre and post raster grids.",
+        "note": (
+            "Requires two identically shaped 2D numeric matrices (`pre_grid`, `post_grid`). Pass them via "
+            "`--args-file change.json` with `{\"pre_grid\": [[...]], \"post_grid\": [[...]], \"mode\": \"dnbr\"}`."
+        ),
+    },
+    "query_air_quality": {
+        "prompt": "Query live Copernicus CAMS air quality (PM2.5, NO2, European/US AQI) for Strasbourg.",
+        "args": {"lat": 48.5818885, "lon": 7.7510521, "forecast_days": 3},
+    },
+    "query_watershed_flood_discharge": {
+        "prompt": "Check live GloFAS river discharge and 7-day flood forecast near Strasbourg.",
+        "args": {"lat": 48.5818885, "lon": 7.7510521, "past_days": 7, "forecast_days": 7},
     },
 }
 

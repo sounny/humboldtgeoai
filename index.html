@@ -1261,7 +1261,7 @@
                             <div class="log-entry">
                                 <span class="log-time">00:00:00</span>
                                 <span class="log-tag tag-success">READY</span>
-                                <span class="log-msg">Humboldt GeoAI initialized (45 Python/MCP harness tools with @layer chaining; live browser Nominatim, geoBoundaries, Open-Meteo, and BYO LLM tool-calling ready).</span>
+                                <span class="log-msg">Humboldt GeoAI initialized (62 Python/MCP harness tools with @layer chaining; live browser Nominatim, geoBoundaries, Open-Meteo, and BYO LLM tool-calling ready).</span>
                             </div>
                         </div>
 
@@ -1282,7 +1282,7 @@
                             </div>
                             <div id="tab-telemetry" class="res-pane">
                                 <div id="telemetry-output-content" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">
-                                    Browser Engine: geocode_locations, calculate_distance, convert_dd_to_dms, fetch_geo_boundaries (live), detect_optimal_utm, query_climate_weather_grid (Open-Meteo), elevation_transect_profile (Open-Meteo). Full Python/MCP Harness (45 tools): Vector, Geodesy, Spatial Stats, Terrain, OSRM Routing, Overpass OSM, STAC/Indices, USGS Earthquakes, NASA EONET Hazards, Solar Geometry, Voronoi, Nearest Neighbor, Generalization, Geohash, Conversion, and @layer Workspace Store.
+                                    Browser Engine: geocode_locations, calculate_distance, convert_dd_to_dms, fetch_geo_boundaries (live), detect_optimal_utm, query_climate_weather_grid (Open-Meteo), elevation_transect_profile (Open-Meteo). Full Python/MCP Harness (62 tools): Vector Geoprocessing, Geodesy &amp; Slippy Tiles, Spatial Stats (Moran's I, Gi*, IDW, OLS, DBSCAN), Terrain Hydrology &amp; Visibility (D8/TWI/LOS), OSRM Routing &amp; OD Matrix, OSM/Climate/Air Quality/GloFAS Flood, STAC/Indices/Change Detection, USGS &amp; NASA EONET Hazards, Solar/Voronoi/ANN/Geohash, and @layer Workspace Store.
                                 </div>
                             </div>
                         </div>
@@ -1379,26 +1379,26 @@
                 <div class="tool-card">
                     <div class="tool-icon-wrapper">🧩</div>
                     <h3>OpenArcGIS Vector & Geodesy</h3>
-                    <p>Metric UTM buffering, boolean overlays, STRtree spatial joins, clipping, dissolving, hexagonal tessellation, CRS reprojection, and WGS84 ellipsoidal area/azimuth.</p>
-                    <div class="tool-schema-preview">buffer_geometry | spatial_join | reproject_geometry</div>
+                    <p>UTM buffering, overlays, STRtree joins, attribute/bbox filtering, OGC topology repair, point-in-polygon aggregation, k-nearest distance matrices, concave hull, Delaunay TIN, Pole of Inaccessibility, Slippy XYZ/Quadkey tiles, and WGS84 geodesics.</p>
+                    <div class="tool-schema-preview">aggregate_points_in_polygons | slippy_tile_convert</div>
                     <button class="btn-tool-test" onclick="runDirectTool('utm')">Test UTM</button>
                 </div>
 
                 <!-- Tool 7 -->
                 <div class="tool-card">
                     <div class="tool-icon-wrapper">📊</div>
-                    <h3>Spatial Stats, Terrain & Routing</h3>
-                    <p>Global Moran's I autocorrelation, Standard Deviational Ellipses, metric 2D KDE, DBSCAN clustering, Horn 1981 slope/aspect/hillshade, live DEM profiles, and OSRM routing.</p>
-                    <div class="tool-schema-preview">morans_i | dbscan | calculate_route</div>
+                    <h3>Geostatistics, Hydrology & Routing</h3>
+                    <p>Getis-Ord Gi* hot spots, IDW interpolation with LOOCV, OLS regression (VIF/residuals), Moran's I, DBSCAN, D8 flow hydrology & TWI/TPI, Line of Sight visibility, and OSRM turn-by-turn routes & OD matrices.</p>
+                    <div class="tool-schema-preview">hot_spot_analysis_getis_ord | analyze_terrain_hydrology | calculate_line_of_sight</div>
                     <button class="btn-tool-test" onclick="runDirectTool('climate')">Test Live Climate</button>
                 </div>
 
                 <!-- Tool 8 -->
                 <div class="tool-card">
                     <div class="tool-icon-wrapper">🛰️</div>
-                    <h3>Earth Observation, OSM & Plugins</h3>
-                    <p>Live Overpass OSM harvesting, Open-Meteo climate grids, AWS Earth Search STAC imagery, NDVI/NDWI/NBR/EVI band math, and extensible <code>GEOAI_PLUGIN_MODULES</code>.</p>
-                    <div class="tool-schema-preview">search_stac_imagery | query_osm_features</div>
+                    <h3>EO, Environment &amp; Live Hazards</h3>
+                    <p>STAC imagery search, 8 spectral indices (NDVI/SAVI/NDBI/MNDWI/NDSI), USGS dNBR burn severity &amp; change detection, Copernicus CAMS air quality, GloFAS flood discharge, Overpass OSM, USGS quakes, and NASA EONET.</p>
+                    <div class="tool-schema-preview">calculate_change_detection | query_air_quality | query_watershed_flood_discharge</div>
                     <button class="btn-tool-test" onclick="runDirectTool('plugin')">View Spec</button>
                 </div>
             </div>
@@ -1412,7 +1412,7 @@
                 <span class="section-tag">Developer Interface</span>
                 <h2 class="section-title">Unified GeoAI CLI, Harness &amp; MCP</h2>
                 <p class="section-desc">
-                    Install the 45-tool GeoAI harness in one command, run tools from any shell with <code>--arg</code>, launch Humboldt chat, or connect via MCP. See the full <a href="https://github.com/sounny/humboldtgeoai/blob/main/TOOLS.md" target="_blank" rel="noopener" style="color: var(--brand-primary); font-weight: 600;">45-Tool Reference (TOOLS.md)</a>.
+                    Install the 62-tool GeoAI harness in one command, run tools from any shell with <code>--arg</code>, launch Humboldt chat, or connect via MCP. See the full <a href="https://github.com/sounny/humboldtgeoai/blob/main/TOOLS.md" target="_blank" rel="noopener" style="color: var(--brand-primary); font-weight: 600;">62-Tool Reference (TOOLS.md)</a>.
                 </p>
             </div>
 
@@ -1440,7 +1440,7 @@
 <span class="terminal-comment"># Optional: add AI terminal chat ([llm]) or Gradio WebChat ([web])</span>
 <span class="terminal-cmd">pip install</span> <span style="color: #FCD34D;">"geoaiagents[all] @ git+https://github.com/sounny/humboldtgeoai.git"</span>
 
-<span class="terminal-comment"># Verify installation and list all 45 registered tools</span>
+<span class="terminal-comment"># Verify installation and list all 62 registered tools</span>
 <span class="terminal-cmd">geoai list-tools</span>
 <span class="terminal-cmd">geoai describe-tool</span> query_earthquakes</pre>
                     </div>

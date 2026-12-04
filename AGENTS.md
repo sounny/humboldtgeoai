@@ -164,5 +164,16 @@ Keep entries concise but informative. Include the date and a brief description o
 - Added `scripts/generate_tools_md.py` (`--check`) generating `TOOLS.md` from `tool_registry` and `tests/test_tools_doc.py` exercising every offline tool example.
 - Rewrote `README.md` (3-step quick start, mode picker, Windows/Unix venv, `--arg` chaining, MCP configs, `.env.example`), updated `.env.example`, and modernized the CLI/MCP terminal tabs in `index.html`.
 
+### 2026-12-04 - Geoprocessing, Geostatistics, Hydrology, Visibility & Environmental Feeds Expansion (62 tools, v0.5.0)
+- Added 17 new GIS & Remote Sensing tools (total 62) with zero new dependencies:
+  - `vector_tools.py`: `filter_features`, `validate_and_repair_geometries`, `aggregate_points_in_polygons`, `compute_distance_matrix`, `generate_concave_hull_and_tin` (concave hull, Delaunay TIN, Pole of Inaccessibility).
+  - `geodesy_tools.py`: `calculate_geodesic_destination` and `slippy_tile_convert` (Slippy XYZ, Bing Quadkeys, tile coverage grids).
+  - `spatial_stats.py`: `hot_spot_analysis_getis_ord`, `idw_spatial_interpolation` (with LOOCV), and `spatial_regression_ols` (pure-Python regularized incomplete beta for Student-t/F p-values, VIF, Jarque-Bera, AICc, residual Moran's I).
+  - `terrain_tools.py`: `fetch_elevation_grid` (Open-Meteo Copernicus DEM 90m), `analyze_terrain_hydrology` (D8 flow dir/accum, TWI, TRI, TPI, Zevenbergen-Thorne curvature), and `calculate_line_of_sight` (curvature & refraction corrected).
+  - `network_routing.py`: `calculate_route_matrix` (live OSRM Table API).
+  - `raster_tools.py`: added `SAVI`, `NDBI`, `MNDWI`, `NDSI` to `calculate_spectral_indices` and added `calculate_change_detection` (difference, percent_change, USGS dNBR burn severity, dNDVI).
+  - `osm_harvesting.py`: `query_air_quality` (Copernicus CAMS AQI/PM/NO2/WHO checks) and `query_watershed_flood_discharge` (Copernicus GloFAS v4 river discharge).
+- Added `examples/args/los_vosges_transect.json`, regenerated `TOOLS.md`, bumped `pyproject.toml`/`mcp_server.py` to `0.5.0`, updated `README.md` and `index.html`, and expanded `tests/test_geoai_suite.py` with analytical & zero-fallback verification.
+
 
 

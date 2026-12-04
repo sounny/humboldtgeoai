@@ -4,17 +4,19 @@ Recreates ArcGIS Network Analyst routing and catchment calculations using open s
 (OSRM Public Routing API, Shapely, PyProj) with zero paid API keys:
 - calculate_route: Shortest/fastest road/path routing (driving, walking, cycling) via live OSRM.
 - generate_isochrone: Multi-ring travel-time catchment estimates using projected UTM buffers.
+- calculate_route_matrix: All-pairs road/path origin-destination duration & distance matrix via live OSRM Table API.
 """
 
 from __future__ import annotations
 
 import json
 import math
-from typing import List, Optional
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import requests
+from shapely.geometry import shape
 
-from validation import is_valid_lat_lon
+from validation import is_valid_lat_lon, load_geojson_input
 from vector_tools import buffer_geometry
 
 
@@ -213,6 +215,182 @@ def generate_isochrone(
                 "intervals_minutes": cleaned_intervals,
                 "facility_location": [lon, lat],
             },
+        },
+        indent=2,
+    )
+
+
+def _extract_od_latlon_list(locations: Union[List[Any], str, Dict[str, Any]]) -> Tuple[List[Tuple[float, float]], List[str]]:
+    coords: List[Tuple[float, float]] = []
+    labels: List[str] = []
+    if isinstance(locations, (str, dict)):
+        obj = load_geojson_input(locations)
+        gtype = obj.get("type")
+        if gtype == "FeatureCollection":
+            feats = obj.get("features", [])
+        elif gtype == "Feature":
+            feats = [obj]
+        elif "coordinates" in obj or gtype == "GeometryCollection":
+            feats = [{"type": "Feature", "geometry": obj, "properties": {}}]
+        else:
+            feats = []
+        for idx, feat in enumerate(feats):
+            if not isinstance(feat, dict) or not feat.get("geometry"):
+                continue
+            geom = shape(feat["geometry"])
+            if geom.is_empty:
+                continue
+            c = geom.centroid
+            lat, lon = float(c.y), float(c.x)
+            if not is_valid_lat_lon(lat, lon):
+                raise ValueError(f"Feature {idx} coordinates ({lat}, {lon}) out of WGS84 bounds.")
+            props = feat.get("properties") or {}
+            lbl = str(props.get("name") or props.get("id") or f"Point_{idx}")
+            coords.append((lat, lon))
+            labels.append(lbl)
+        return coords, labels
+
+    if isinstance(locations, (list, tuple)):
+        for idx, pt in enumerate(locations):
+            if not isinstance(pt, (list, tuple)) or len(pt) < 2:
+                raise ValueError(f"Location at index {idx} must be [latitude, longitude].")
+            lat, lon = float(pt[0]), float(pt[1])
+            if not is_valid_lat_lon(lat, lon):
+                raise ValueError(f"Location at index {idx} ({lat}, {lon}) out of WGS84 bounds.")
+            coords.append((lat, lon))
+            labels.append(f"Point_{idx}")
+        return coords, labels
+
+    raise ValueError("locations must be a list of [lat, lon] pairs, GeoJSON, file path, or @layer.")
+
+
+MAX_MATRIX_LOCATIONS = 25
+
+
+def calculate_route_matrix(
+    locations: Union[List[Any], str, Dict[str, Any]],
+    profile: str = "driving",
+    source_indices: Optional[List[int]] = None,
+    destination_indices: Optional[List[int]] = None,
+    timeout_seconds: float = 12.0,
+) -> str:
+    """ArcGIS Equivalent: Network Analyst -> Origin-Destination Cost Matrix.
+
+    Queries the live public OSRM Table API for real street-network travel durations (minutes)
+    and distances (km) across 2 to 25 locations. Never fabricates routes on failure.
+    """
+    valid_profiles = {"driving": "driving", "walking": "foot", "cycling": "bike"}
+    prof_key = (profile or "driving").lower()
+    if prof_key not in valid_profiles:
+        return json.dumps(
+            {"error": f"Unsupported routing profile '{profile}'. Use driving, walking, or cycling."}
+        )
+
+    try:
+        coords, labels = _extract_od_latlon_list(locations)
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
+    n = len(coords)
+    if n < 2 or n > MAX_MATRIX_LOCATIONS:
+        return json.dumps(
+            {"error": f"Route matrix requires between 2 and {MAX_MATRIX_LOCATIONS} locations (got {n})."}
+        )
+
+    params: Dict[str, str] = {"annotations": "duration,distance"}
+    src_list = list(range(n))
+    dst_list = list(range(n))
+    if source_indices is not None:
+        src_list = [int(i) for i in source_indices]
+        if not src_list or any(i < 0 or i >= n for i in src_list):
+            return json.dumps({"error": f"source_indices must be valid indices in [0, {n - 1}]."})
+        params["sources"] = ";".join(str(i) for i in src_list)
+    if destination_indices is not None:
+        dst_list = [int(i) for i in destination_indices]
+        if not dst_list or any(i < 0 or i >= n for i in dst_list):
+            return json.dumps({"error": f"destination_indices must be valid indices in [0, {n - 1}]."})
+        params["destinations"] = ";".join(str(i) for i in dst_list)
+
+    coord_str = ";".join(f"{lon},{lat}" for lat, lon in coords)
+    osrm_profile = valid_profiles[prof_key]
+    url = f"https://router.project-osrm.org/table/v1/{osrm_profile}/{coord_str}"
+
+    try:
+        resp = requests.get(
+            url,
+            params=params,
+            headers={"User-Agent": "Humboldt-GeoAI/0.5"},
+            timeout=timeout_seconds,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+    except Exception as exc:
+        return json.dumps(
+            {"error": f"OSRM table service request failed: {exc}", "profile": prof_key},
+            indent=2,
+        )
+
+    if data.get("code") != "Ok":
+        return json.dumps(
+            {
+                "error": "OSRM table service returned non-Ok status.",
+                "osrm_code": data.get("code"),
+                "osrm_message": data.get("message"),
+            },
+            indent=2,
+        )
+
+    raw_dur = data.get("durations")
+    raw_dist = data.get("distances")
+    if not isinstance(raw_dur, list) or not isinstance(raw_dist, list):
+        return json.dumps({"error": "OSRM table response missing durations/distances matrices."})
+
+    dur_minutes = [
+        [round(float(val) / 60.0, 2) if val is not None else None for val in row]
+        for row in raw_dur
+    ]
+    dist_km = [
+        [round(float(val) / 1000.0, 3) if val is not None else None for val in row]
+        for row in raw_dist
+    ]
+
+    fastest_per_source = []
+    for r_idx, s_idx in enumerate(src_list):
+        d_row = dur_minutes[r_idx] if r_idx < len(dur_minutes) else []
+        dist_row = dist_km[r_idx] if r_idx < len(dist_km) else []
+        best: Optional[Tuple[float, int, Optional[float]]] = None
+        for c_idx, dest_idx in enumerate(dst_list):
+            if dest_idx == s_idx or c_idx >= len(d_row):
+                continue
+            val_min = d_row[c_idx]
+            if val_min is None:
+                continue
+            if best is None or val_min < best[0]:
+                dkm = dist_row[c_idx] if c_idx < len(dist_row) else None
+                best = (val_min, dest_idx, dkm)
+        fastest_per_source.append(
+            {
+                "source_index": s_idx,
+                "source_label": labels[s_idx],
+                "fastest_destination_index": best[1] if best else None,
+                "fastest_destination_label": labels[best[1]] if best else None,
+                "duration_minutes": best[0] if best else None,
+                "distance_km": best[2] if best else None,
+            }
+        )
+
+    return json.dumps(
+        {
+            "operation": "calculate_route_matrix",
+            "routing_engine": "OSRM Table API (OpenStreetMap road network)",
+            "profile": prof_key,
+            "location_count": n,
+            "labels": labels,
+            "source_indices": src_list,
+            "destination_indices": dst_list,
+            "durations_minutes": dur_minutes,
+            "distances_km": dist_km,
+            "fastest_reachable_by_source": fastest_per_source,
         },
         indent=2,
     )
