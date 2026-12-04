@@ -1,0 +1,19 @@
+{
+  "geojson": "examples/usgs_earthquakes_m45_30d.geojson",
+  "criteria": [
+    "magnitude",
+    "significance",
+    "depth_km"
+  ],
+  "weights": [
+    0.5,
+    0.35,
+    0.15
+  ],
+  "benefit_flags": [
+    true,
+    true,
+    false
+  ],
+  "top_k": 10
+}

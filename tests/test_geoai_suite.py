@@ -30,11 +30,14 @@ import llm_config
 import mcp_server
 import network_routing
 import osm_harvesting
+import pysal_stats_tools
+import raster_hydro_grid_tools
 import raster_tools
 import spatial_analysis_tools
 import spatial_stats
 import terrain_tools
 import tool_registry
+import turf_geometry_tools
 import validation
 import vector_tools
 
@@ -378,12 +381,12 @@ def test_osm_tag_injection_rejected():
 # ---------------------------------------------------------------------------
 
 
-def test_registry_has_all_62_tools_and_modern_schemas():
+def test_registry_has_all_80_tools_and_modern_schemas():
     reg = tool_registry.create_registry()
     names = reg.list_tool_names()
-    assert len(names) == 62
+    assert len(names) == 80
     tools_schema = reg.openai_tools()
-    assert len(tools_schema) == 62
+    assert len(tools_schema) == 80
     assert all(t["type"] == "function" and "name" in t["function"] for t in tools_schema)
 
 
@@ -482,7 +485,7 @@ def test_mcp_stdio_server_protocol_and_layer_chaining(tmp_path):
     # Notification produced no response -> 6 responses for IDs 1..6
     assert [r["id"] for r in responses] == [1, 2, 3, 4, 5, 6]
     assert responses[0]["result"]["serverInfo"]["name"] == "humboldt-geoai"
-    assert len(responses[2]["result"]["tools"]) == 62
+    assert len(responses[2]["result"]["tools"]) == 80
 
     buf_payload = json.loads(responses[3]["result"]["content"][0]["text"])
     assert buf_payload["layer_handle"] == "@mcp_buf"
@@ -963,3 +966,261 @@ def test_hydrology_line_of_sight_and_raster_change():
     assert chg["classification"]["moderate_low_severity_pct"] == 25.0
     assert chg["classification"]["unburned_pct"] == 25.0
     assert chg["classification"]["enhanced_regrowth_low_pct"] == 25.0
+
+
+# ---------------------------------------------------------------------------
+# 10. Open-Source GIS Library Expansion (v0.6.0: +18 tools -> 80 total)
+# ---------------------------------------------------------------------------
+
+
+def test_pysal_lisa_breaks_ripley_weights_and_kmeans():
+    # Spatially separated bimodal cluster (west high=100 vs east low=1) -> clear HH/LL LISA clusters
+    pts = [
+        (7.70 + i * 0.005, 48.58 + j * 0.005, 100.0 + i)
+        for i in range(3)
+        for j in range(2)
+    ] + [
+        (7.80 + i * 0.005, 48.58 + j * 0.005, 1.0 + i)
+        for i in range(3)
+        for j in range(2)
+    ]
+    fc = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lon, lat]}, "properties": {"val": val}}
+            for lon, lat, val in pts
+        ],
+    }
+
+    lisa = json.loads(
+        pysal_stats_tools.local_morans_i_lisa(fc, "val", k_neighbors=3, permutations=199, random_seed=7)
+    )
+    assert lisa["lisa_summary"]["feature_count"] == 12
+    assert lisa["lisa_summary"]["cluster_counts"]["HH"] >= 1
+    assert lisa["lisa_summary"]["cluster_counts"]["LL"] >= 1
+
+    # Also run on real Strasbourg hex dataset
+    hex_path = str(REPO_ROOT / "examples" / "strasbourg_hex_grid_1km.geojson")
+    hex_lisa = json.loads(pysal_stats_tools.local_morans_i_lisa(hex_path, "point_count", k_neighbors=6, permutations=99))
+    assert hex_lisa["lisa_summary"]["feature_count"] == 77
+
+    # Fisher-Jenks natural breaks gives near-1.0 GVF on bimodal values, plus other break methods
+    fj = json.loads(pysal_stats_tools.classify_choropleth_breaks(fc, "val", method="fisher_jenks", num_classes=2))
+    assert fj["classification_summary"]["goodness_of_variance_fit_gvf"] > 0.95
+    for m in ("quantile", "equal_interval", "std_mean", "head_tail"):
+        cls_res = json.loads(pysal_stats_tools.classify_choropleth_breaks(fc, "val", method=m, num_classes=3))
+        assert "bins" in cls_res["classification_summary"]
+
+    # Ripley's K on real Strasbourg tram stops
+    tram_path = str(REPO_ROOT / "examples" / "strasbourg_tram_stops.geojson")
+    rip = json.loads(pysal_stats_tools.ripleys_k_function(tram_path, num_steps=5, permutations=19, random_seed=11))
+    assert rip["point_count"] > 10
+    assert len(rip["curve"]) == 5
+    assert all(row["k_sq_km"] >= 0 for row in rip["curve"])
+
+    # Contiguity weights (Queen vs Rook on two edge-sharing and one corner-sharing square + hex grid)
+    sq_fc = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[7.70, 48.50], [7.71, 48.50], [7.71, 48.51], [7.70, 48.51], [7.70, 48.50]]]}, "properties": {"id": 0}},
+            {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[7.71, 48.50], [7.72, 48.50], [7.72, 48.51], [7.71, 48.51], [7.71, 48.50]]]}, "properties": {"id": 1}},
+            {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[7.71, 48.51], [7.72, 48.51], [7.72, 48.52], [7.71, 48.52], [7.71, 48.51]]]}, "properties": {"id": 2}},
+        ],
+    }
+    queen = json.loads(pysal_stats_tools.build_spatial_weights_contiguity(sq_fc, criterion="queen", tolerance_km=0.0))
+    rook = json.loads(pysal_stats_tools.build_spatial_weights_contiguity(sq_fc, criterion="rook", tolerance_km=0.0))
+    assert 2 in queen["neighbors"]["0"]  # shares vertex at (7.71, 48.51)
+    assert 2 not in rook["neighbors"]["0"]  # shares only a corner, not an edge
+    knn_w = json.loads(pysal_stats_tools.build_spatial_weights_contiguity(fc, criterion="knn", k_neighbors=3))
+    assert knn_w["min_neighbors"] == 3 and knn_w["max_neighbors"] == 3
+
+    # Spatial K-Means clustering
+    km = json.loads(pysal_stats_tools.spatial_clustering_kmeans(fc, n_clusters=3, value_fields=["val"], random_seed=5))
+    assert km["clustering_summary"]["n_clusters"] == 3
+    assert all(c["member_count"] >= 1 for c in km["clustering_summary"]["clusters"])
+
+
+def test_turf_geometry_trajectory_graph_and_mcda(tmp_path):
+    pt = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.7510521, 48.5818885]}, "properties": {"name": "Cathedral"}}]}
+    rings = json.loads(turf_geometry_tools.generate_multi_ring_buffer(pt, [0.5, 1.0, 2.0], dissolve=True))
+    assert len(rings["features"]) == 3
+    areas = [f["properties"]["area_sq_km"] for f in rings["features"]]
+    # Ring areas pi*(0.5^2), pi*(1^2-0.5^2), pi*(2^2-1^2) -> strictly increasing donuts
+    assert 0.7 < areas[0] < 0.85 and 2.2 < areas[1] < 2.5 and 9.0 < areas[2] < 9.8
+
+    # Smooth & densify
+    route_path = str(REPO_ROOT / "examples" / "strasbourg_station_to_cathedral_route.geojson")
+    orig_route = json.loads((REPO_ROOT / "examples" / "strasbourg_station_to_cathedral_route.geojson").read_text(encoding="utf-8"))
+    orig_v = len(orig_route["features"][0]["geometry"]["coordinates"])
+    smoothed = json.loads(turf_geometry_tools.smooth_and_densify_geometry(route_path, operation="both", iterations=2, max_segment_km=0.1))
+    assert len(smoothed["features"][0]["geometry"]["coordinates"]) > orig_v
+
+    # Slice and chunk line along WGS84 (sum must match OSRM route distance_km = 3.241 km)
+    chunked = json.loads(turf_geometry_tools.slice_and_chunk_line(route_path, chunk_length_km=0.4))
+    chunk_sum = sum(f["properties"]["length_km"] for f in chunked["features"])
+    expected_len = orig_route["features"][0]["properties"]["distance_km"]
+    assert len(chunked["features"]) == 9 and abs(chunk_sum - expected_len) < 0.01
+
+    # Topology ops: kinks, polygonize, explode
+    bowtie = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[7.70, 48.50], [7.72, 48.52], [7.72, 48.50], [7.70, 48.52]]}, "properties": {}}]}
+    kinks = json.loads(turf_geometry_tools.topology_ops_explode_and_polygonize(bowtie, operation="kinks"))
+    assert len(kinks["features"]) == 1
+
+    box_edges = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[7.70, 48.50], [7.71, 48.50]]}, "properties": {}},
+            {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[7.71, 48.50], [7.71, 48.51]]}, "properties": {}},
+            {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[7.71, 48.51], [7.70, 48.51]]}, "properties": {}},
+            {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[7.70, 48.51], [7.70, 48.50]]}, "properties": {}},
+        ],
+    }
+    polys = json.loads(turf_geometry_tools.topology_ops_explode_and_polygonize(box_edges, operation="polygonize"))
+    assert len(polys["features"]) == 1 and polys["features"][0]["properties"]["area_sq_km"] > 0.5
+    exploded = json.loads(turf_geometry_tools.topology_ops_explode_and_polygonize(bowtie, operation="explode"))
+    assert len(exploded["features"]) == 4
+
+    # MovingPandas trajectory (3 stationary stop points for 180s, then move east)
+    traj = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.7500, 48.5800]}, "properties": {"timestamp": "2026-12-04T08:00:00Z"}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.7501, 48.5800]}, "properties": {"timestamp": "2026-12-04T08:01:30Z"}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.7501, 48.5801]}, "properties": {"timestamp": "2026-12-04T08:03:00Z"}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.7650, 48.5800]}, "properties": {"timestamp": "2026-12-04T08:04:00Z"}},
+        ],
+    }
+    traj_res = json.loads(turf_geometry_tools.analyze_gps_trajectory(traj, stop_radius_m=50.0, min_stop_duration_sec=120.0))
+    assert traj_res["trajectory_summary"]["stop_count"] == 1
+    assert 85.0 <= traj_res["features"][2]["properties"]["bearing_deg"] <= 95.0
+
+    # OSMnx network graph topology + Brandes centrality + Dijkstra path on connected cross graph
+    graph_fc = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[7.70, 48.58], [7.71, 48.58]]}, "properties": {}},
+            {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[7.71, 48.58], [7.72, 48.58]]}, "properties": {}},
+            {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[7.71, 48.57], [7.71, 48.58]]}, "properties": {}},
+            {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[7.71, 48.58], [7.71, 48.59]]}, "properties": {}},
+        ],
+    }
+    net = json.loads(
+        turf_geometry_tools.analyze_spatial_network_graph(
+            graph_fc, origin=[7.70, 48.58], destination=[7.72, 48.58]
+        )
+    )
+    assert net["network_summary"]["node_count"] == 5
+    assert net["network_summary"]["edge_count"] == 4
+    assert net["network_summary"]["connected_components"] == 1
+    assert net["network_summary"]["dead_end_nodes"] == 4
+    assert net["network_summary"]["intersection_nodes"] == 1
+    assert net["network_summary"]["shortest_path"]["reachable"] is True
+
+    # Spatial Suitability MCDA
+    mcda_fc = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.70, 48.58]}, "properties": {"name": "ideal", "solar": 100, "cost": 10}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [7.71, 48.58]}, "properties": {"name": "worst", "solar": 20, "cost": 90}},
+        ],
+    }
+    mcda = json.loads(
+        turf_geometry_tools.spatial_suitability_mcda(
+            mcda_fc, criteria=["solar", "cost"], weights=[0.6, 0.4], benefit_flags=[True, False]
+        )
+    )
+    assert mcda["features"][0]["properties"]["name"] == "ideal"
+    assert mcda["features"][0]["properties"]["suitability_score"] == 1.0
+    assert mcda["features"][1]["properties"]["suitability_score"] == 0.0
+
+    # @layer chain via ToolRegistry(compact_layers=True)
+    layer_store.set_default_store(layer_store.LayerStore(workspace_dir=str(tmp_path)))
+    reg = tool_registry.create_registry()
+    reg.invoke("generate_multi_ring_buffer", {"geojson": pt, "distances_km": [0.5, 1.0]}, compact_layers=True, save_as="rings")
+    chained = json.loads(reg.invoke("classify_choropleth_breaks", {"geojson": "@last", "value_field": "area_sq_km", "method": "equal_interval", "num_classes": 2}))
+    assert len(chained["features"]) == 2 and "class_index" in chained["features"][0]["properties"]
+
+
+def test_raster_hydro_viewshed_pluscode_and_ecef_enu():
+    # Priority-Flood fills an interior depression pit (5.0 -> ~20.0) cleanly
+    pit_dem = [
+        [30.0, 30.0, 20.0, 30.0, 30.0],
+        [30.0, 25.0, 22.0, 25.0, 30.0],
+        [30.0, 22.0, 5.0, 22.0, 30.0],
+        [30.0, 25.0, 22.0, 25.0, 30.0],
+        [30.0, 30.0, 25.0, 30.0, 30.0],
+    ]
+    hydro = json.loads(
+        raster_hydro_grid_tools.fill_depressions_and_delineate_watersheds(
+            pit_dem, cell_size_meters=30.0, stream_threshold=4
+        )
+    )
+    assert hydro["filled_cell_count"] >= 1
+    assert hydro["max_fill_depth_m"] > 14.0
+    assert hydro["filled_dem_grid"][2][2] >= 20.0
+    assert hydro["max_strahler_order"] >= 1
+
+    # Contours on tilted planar ramp
+    ramp = [[100.0 - 10.0 * r for _ in range(4)] for r in range(4)]
+    contours = json.loads(
+        raster_hydro_grid_tools.generate_contour_isolines(
+            ramp, origin_lon=7.70, origin_lat=48.60, cell_size_deg=0.01, interval=10.0, base_level=0.0
+        )
+    )
+    assert len(contours["features"]) >= 2
+
+    # Zonal stats over inner top-left 2x2 pixels (100, 100, 90, 90 -> mean=95, min=90, max=100)
+    zone = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[7.70, 48.58], [7.72, 48.58], [7.72, 48.60], [7.70, 48.60], [7.70, 48.58]]]}, "properties": {"id": 1}}
+        ],
+    }
+    zonal = json.loads(
+        raster_hydro_grid_tools.calculate_raster_zonal_stats(
+            zone, ramp, origin_lon=7.70, origin_lat=48.60, cell_size_deg=0.01
+        )
+    )
+    zprops = zonal["features"][0]["properties"]
+    assert zprops["zonal_count"] == 4
+    assert zprops["zonal_min"] == 90.0 and zprops["zonal_max"] == 100.0 and zprops["zonal_mean"] == 95.0
+
+    # Viewshed: high wall at col 2 blocks cols 3 & 4 from observer at (2, 0)
+    wall_dem = [
+        [10.0, 10.0, 100.0, 10.0, 10.0],
+        [10.0, 10.0, 100.0, 10.0, 10.0],
+        [10.0, 10.0, 100.0, 10.0, 10.0],
+    ]
+    vs = json.loads(
+        raster_hydro_grid_tools.calculate_viewshed_grid(
+            wall_dem, cell_size_meters=50.0, observer_row=1, observer_col=0, observer_height_m=2.0
+        )
+    )
+    assert vs["viewshed_mask"][1][1] == 1
+    assert vs["viewshed_mask"][1][2] == 1
+    assert vs["viewshed_mask"][1][4] == 0
+
+    # Google Open Location Code official reference vectors
+    p1 = json.loads(raster_hydro_grid_tools.plus_code_convert("encode", 47.365590, 8.524997, code_length=10))
+    assert p1["plus_code"] == "8FVC9G8F+6X"
+    p2 = json.loads(raster_hydro_grid_tools.plus_code_convert("encode", 47.0000625, 8.0000625, code_length=10))
+    assert p2["plus_code"] == "8FVC2222+22"
+    dec = json.loads(raster_hydro_grid_tools.plus_code_convert("decode", code="8FVC9G8F+6X"))
+    assert abs(dec["center_latitude"] - 47.3655625) < 1e-6
+
+    # Space Geodesy: WGS84 (0, 0, 0) -> (6378137, 0, 0) + roundtrip + ENU East target
+    ecef = json.loads(raster_hydro_grid_tools.convert_ecef_and_enu("geodetic_to_ecef", points=[[0.0, 0.0, 0.0], [7.7510521, 48.5818885, 144.0]]))
+    assert math.isclose(ecef["results"][0]["ecef_m"][0], 6378137.0, abs_tol=0.01)
+    assert abs(ecef["results"][0]["ecef_m"][1]) < 0.01 and abs(ecef["results"][0]["ecef_m"][2]) < 0.01
+
+    back = json.loads(raster_hydro_grid_tools.convert_ecef_and_enu("ecef_to_geodetic", points=[ecef["results"][1]["ecef_m"]]))
+    assert math.isclose(back["results"][0]["geodetic_deg_m"][0], 7.7510521, abs_tol=1e-6)
+    assert math.isclose(back["results"][0]["geodetic_deg_m"][1], 48.5818885, abs_tol=1e-6)
+
+    enu = json.loads(
+        raster_hydro_grid_tools.convert_ecef_and_enu(
+            "geodetic_to_enu", points=[[7.7610521, 48.5818885, 144.0]], ref_lat=48.5818885, ref_lon=7.7510521, ref_alt_m=144.0
+        )
+    )
+    assert enu["results"][0]["enu_m"][0] > 700.0
+    assert 89.0 < enu["results"][0]["azimuth_deg"] < 91.0

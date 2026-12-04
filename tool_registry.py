@@ -47,10 +47,34 @@ from osm_harvesting import (
     query_osm_features,
     query_watershed_flood_discharge,
 )
+from pysal_stats_tools import (
+    build_spatial_weights_contiguity,
+    classify_choropleth_breaks,
+    local_morans_i_lisa,
+    ripleys_k_function,
+    spatial_clustering_kmeans,
+)
+from raster_hydro_grid_tools import (
+    calculate_raster_zonal_stats,
+    calculate_viewshed_grid,
+    convert_ecef_and_enu,
+    fill_depressions_and_delineate_watersheds,
+    generate_contour_isolines,
+    plus_code_convert,
+)
 from raster_tools import (
     calculate_change_detection,
     calculate_spectral_indices,
     search_stac_imagery,
+)
+from turf_geometry_tools import (
+    analyze_gps_trajectory,
+    analyze_spatial_network_graph,
+    generate_multi_ring_buffer,
+    slice_and_chunk_line,
+    smooth_and_densify_geometry,
+    spatial_suitability_mcda,
+    topology_ops_explode_and_polygonize,
 )
 from spatial_stats import (
     directional_distribution_ellipse,
@@ -1534,6 +1558,400 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
             float(args.get("lon", 0.0)),
             int(args.get("past_days", 7)),
             int(args.get("forecast_days", 7)),
+        ),
+    )
+    registry.register_tool(
+        name="local_morans_i_lisa",
+        description="Compute Anselin Local Moran's I (LISA) HH/LL hot-cold clusters and HL/LH outliers",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "GeoJSON FeatureCollection or @layer handle"},
+                "value_field": {"type": "string"},
+                "distance_threshold_km": {"type": "number"},
+                "k_neighbors": {"type": "integer"},
+                "permutations": {"type": "integer", "default": 999},
+                "significance_level": {"type": "number", "default": 0.05},
+                "random_seed": {"type": "integer", "default": 42},
+            },
+            "required": ["geojson", "value_field"],
+        },
+        handler=lambda args: local_morans_i_lisa(
+            args.get("geojson", ""),
+            str(args.get("value_field", "")),
+            float(args["distance_threshold_km"]) if args.get("distance_threshold_km") is not None else None,
+            int(args["k_neighbors"]) if args.get("k_neighbors") is not None else None,
+            int(args.get("permutations", 999)),
+            float(args.get("significance_level", 0.05)),
+            int(args.get("random_seed", 42)),
+        ),
+    )
+    registry.register_tool(
+        name="classify_choropleth_breaks",
+        description="Classify values via Fisher-Jenks natural breaks, Quantile, Equal Interval, Std, or Head-Tail",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "GeoJSON FeatureCollection or @layer handle"},
+                "value_field": {"type": "string"},
+                "method": {"type": "string", "enum": ["fisher_jenks", "jenks", "quantile", "equal_interval", "std_mean", "head_tail"], "default": "fisher_jenks"},
+                "num_classes": {"type": "integer", "default": 5},
+            },
+            "required": ["geojson", "value_field"],
+        },
+        handler=lambda args: classify_choropleth_breaks(
+            args.get("geojson", ""),
+            str(args.get("value_field", "")),
+            str(args.get("method", "fisher_jenks")),
+            int(args.get("num_classes", 5)),
+        ),
+    )
+    registry.register_tool(
+        name="ripleys_k_function",
+        description="Compute Ripley's K(d), Besag L(d)-d, and CSR simulation envelopes for point patterns",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "Point GeoJSON or @layer handle"},
+                "distances_km": {"type": "array", "items": {"type": "number"}},
+                "num_steps": {"type": "integer", "default": 10},
+                "max_distance_km": {"type": "number"},
+                "study_area_sq_km": {"type": "number"},
+                "permutations": {"type": "integer", "default": 99},
+                "random_seed": {"type": "integer", "default": 42},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: ripleys_k_function(
+            args.get("geojson", ""),
+            args.get("distances_km"),
+            int(args.get("num_steps", 10)),
+            float(args["max_distance_km"]) if args.get("max_distance_km") is not None else None,
+            float(args["study_area_sq_km"]) if args.get("study_area_sq_km") is not None else None,
+            int(args.get("permutations", 99)),
+            int(args.get("random_seed", 42)),
+        ),
+    )
+    registry.register_tool(
+        name="build_spatial_weights_contiguity",
+        description="Build libpysal-style spatial weights (Queen, Rook, KNN, DistanceBand) and connectivity diagnostics",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "GeoJSON FeatureCollection or @layer handle"},
+                "criterion": {"type": "string", "enum": ["queen", "rook", "knn", "distance_band"], "default": "queen"},
+                "k_neighbors": {"type": "integer"},
+                "distance_threshold_km": {"type": "number"},
+                "tolerance_km": {"type": "number", "default": 0.05},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: build_spatial_weights_contiguity(
+            args.get("geojson", ""),
+            str(args.get("criterion", "queen")),
+            int(args["k_neighbors"]) if args.get("k_neighbors") is not None else None,
+            float(args["distance_threshold_km"]) if args.get("distance_threshold_km") is not None else None,
+            float(args.get("tolerance_km", 0.05)),
+        ),
+    )
+    registry.register_tool(
+        name="spatial_clustering_kmeans",
+        description="Partition spatial features into k spatially coherent clusters via weighted k-means++",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "GeoJSON FeatureCollection or @layer handle"},
+                "n_clusters": {"type": "integer", "default": 5},
+                "value_fields": {"type": "array", "items": {"type": "string"}},
+                "spatial_weight": {"type": "number", "default": 1.0},
+                "random_seed": {"type": "integer", "default": 42},
+                "max_iter": {"type": "integer", "default": 100},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: spatial_clustering_kmeans(
+            args.get("geojson", ""),
+            int(args.get("n_clusters", 5)),
+            args.get("value_fields"),
+            float(args.get("spatial_weight", 1.0)),
+            int(args.get("random_seed", 42)),
+            int(args.get("max_iter", 100)),
+        ),
+    )
+    registry.register_tool(
+        name="generate_multi_ring_buffer",
+        description="Create concentric non-overlapping multi-ring proximity buffers around geometries",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "GeoJSON or @layer handle"},
+                "distances_km": {"type": "array", "items": {"type": "number"}},
+                "dissolve": {"type": "boolean", "default": True},
+            },
+            "required": ["geojson", "distances_km"],
+        },
+        handler=lambda args: generate_multi_ring_buffer(
+            args.get("geojson", ""),
+            args.get("distances_km", []),
+            bool(args.get("dissolve", True)),
+        ),
+    )
+    registry.register_tool(
+        name="smooth_and_densify_geometry",
+        description="Apply Chaikin corner-cutting spline smoothing or metric ST_Segmentize densification",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "Line/Polygon GeoJSON or @layer handle"},
+                "operation": {"type": "string", "enum": ["chaikin", "densify", "both"], "default": "chaikin"},
+                "iterations": {"type": "integer", "default": 2},
+                "max_segment_km": {"type": "number", "default": 1.0},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: smooth_and_densify_geometry(
+            args.get("geojson", ""),
+            str(args.get("operation", "chaikin")),
+            int(args.get("iterations", 2)),
+            float(args.get("max_segment_km", 1.0)),
+        ),
+    )
+    registry.register_tool(
+        name="slice_and_chunk_line",
+        description="Slice LineStrings by geodesic distance or split into fixed-length chunks along WGS84",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "Line/Polygon GeoJSON or @layer handle"},
+                "start_km": {"type": "number", "default": 0.0},
+                "stop_km": {"type": "number"},
+                "chunk_length_km": {"type": "number"},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: slice_and_chunk_line(
+            args.get("geojson", ""),
+            float(args.get("start_km", 0.0)),
+            float(args["stop_km"]) if args.get("stop_km") is not None else None,
+            float(args["chunk_length_km"]) if args.get("chunk_length_km") is not None else None,
+        ),
+    )
+    registry.register_tool(
+        name="topology_ops_explode_and_polygonize",
+        description="Run Turf/PostGIS topology operations: explode vertices, detect self-kinks, polygonize, or line_merge",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "GeoJSON or @layer handle"},
+                "operation": {"type": "string", "enum": ["explode", "kinks", "polygonize", "line_merge"], "default": "explode"},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: topology_ops_explode_and_polygonize(
+            args.get("geojson", ""),
+            str(args.get("operation", "explode")),
+        ),
+    )
+    registry.register_tool(
+        name="analyze_gps_trajectory",
+        description="Compute MovingPandas-style GPS speed, bearing, sinuosity, and dwell stop detections",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "Timestamped Point collection or LineString GeoJSON / @layer"},
+                "timestamp_field": {"type": "string", "default": "timestamp"},
+                "stop_radius_m": {"type": "number", "default": 50.0},
+                "min_stop_duration_sec": {"type": "number", "default": 120.0},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: analyze_gps_trajectory(
+            args.get("geojson", ""),
+            str(args.get("timestamp_field", "timestamp")),
+            float(args.get("stop_radius_m", 50.0)),
+            float(args.get("min_stop_duration_sec", 120.0)),
+        ),
+    )
+    registry.register_tool(
+        name="analyze_spatial_network_graph",
+        description="Compute OSMnx-style street graph topology, circuity, Brandes centrality, and shortest path",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "LineString street/network GeoJSON or @layer handle"},
+                "origin": {"type": "array", "items": {"type": "number"}, "description": "Optional [lon, lat]"},
+                "destination": {"type": "array", "items": {"type": "number"}, "description": "Optional [lon, lat]"},
+                "weight_field": {"type": "string"},
+                "snap_tolerance_m": {"type": "number", "default": 5.0},
+            },
+            "required": ["geojson"],
+        },
+        handler=lambda args: analyze_spatial_network_graph(
+            args.get("geojson", ""),
+            args.get("origin"),
+            args.get("destination"),
+            args.get("weight_field"),
+            float(args.get("snap_tolerance_m", 5.0)),
+        ),
+    )
+    registry.register_tool(
+        name="spatial_suitability_mcda",
+        description="Rank spatial sites using Weighted Linear Combination Multi-Criteria Decision Analysis (MCDA)",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "GeoJSON FeatureCollection or @layer handle"},
+                "criteria": {"type": "array", "items": {"type": "string"}},
+                "weights": {"type": "array", "items": {"type": "number"}},
+                "benefit_flags": {"type": "array", "items": {"type": "boolean"}},
+                "top_k": {"type": "integer"},
+            },
+            "required": ["geojson", "criteria"],
+        },
+        handler=lambda args: spatial_suitability_mcda(
+            args.get("geojson", ""),
+            args.get("criteria", []),
+            args.get("weights"),
+            args.get("benefit_flags"),
+            int(args["top_k"]) if args.get("top_k") is not None else None,
+        ),
+    )
+    registry.register_tool(
+        name="fill_depressions_and_delineate_watersheds",
+        description="Fill DEM sinks via Barnes 2014 Priority-Flood, compute Strahler order, and delineate watersheds",
+        parameters={
+            "type": "object",
+            "properties": {
+                "elevation_grid": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+                "cell_size_meters": {"type": "number"},
+                "pour_points": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}},
+                "stream_threshold": {"type": "integer", "default": 5},
+            },
+            "required": ["elevation_grid", "cell_size_meters"],
+        },
+        handler=lambda args: fill_depressions_and_delineate_watersheds(
+            args.get("elevation_grid", []),
+            float(args.get("cell_size_meters", 30.0)),
+            args.get("pour_points"),
+            int(args.get("stream_threshold", 5)),
+        ),
+    )
+    registry.register_tool(
+        name="generate_contour_isolines",
+        description="Extract GeoJSON contour isolines from a georeferenced 2D grid via Marching Squares",
+        parameters={
+            "type": "object",
+            "properties": {
+                "grid_values": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+                "origin_lon": {"type": "number"},
+                "origin_lat": {"type": "number"},
+                "cell_size_deg": {"type": "number"},
+                "interval": {"type": "number"},
+                "base_level": {"type": "number", "default": 0.0},
+            },
+            "required": ["grid_values", "origin_lon", "origin_lat", "cell_size_deg", "interval"],
+        },
+        handler=lambda args: generate_contour_isolines(
+            args.get("grid_values", []),
+            float(args.get("origin_lon", 0.0)),
+            float(args.get("origin_lat", 0.0)),
+            float(args.get("cell_size_deg", 0.001)),
+            float(args.get("interval", 10.0)),
+            float(args.get("base_level", 0.0)),
+        ),
+    )
+    registry.register_tool(
+        name="calculate_raster_zonal_stats",
+        description="Compute zonal statistics (count, min, max, mean, median, std, sum) inside polygons",
+        parameters={
+            "type": "object",
+            "properties": {
+                "geojson": {"description": "Polygon GeoJSON or @layer handle"},
+                "raster_grid": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+                "origin_lon": {"type": "number"},
+                "origin_lat": {"type": "number"},
+                "cell_size_deg": {"type": "number"},
+                "nodata": {"type": "number"},
+            },
+            "required": ["geojson", "raster_grid", "origin_lon", "origin_lat", "cell_size_deg"],
+        },
+        handler=lambda args: calculate_raster_zonal_stats(
+            args.get("geojson", ""),
+            args.get("raster_grid", []),
+            float(args.get("origin_lon", 0.0)),
+            float(args.get("origin_lat", 0.0)),
+            float(args.get("cell_size_deg", 0.001)),
+            float(args["nodata"]) if args.get("nodata") is not None else None,
+        ),
+    )
+    registry.register_tool(
+        name="calculate_viewshed_grid",
+        description="Compute GRASS-style binary DEM viewshed visibility mask with Earth curvature and refraction",
+        parameters={
+            "type": "object",
+            "properties": {
+                "elevation_grid": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+                "cell_size_meters": {"type": "number"},
+                "observer_row": {"type": "integer"},
+                "observer_col": {"type": "integer"},
+                "observer_height_m": {"type": "number", "default": 1.7},
+                "target_height_m": {"type": "number", "default": 0.0},
+                "radius_cells": {"type": "integer"},
+            },
+            "required": ["elevation_grid", "cell_size_meters", "observer_row", "observer_col"],
+        },
+        handler=lambda args: calculate_viewshed_grid(
+            args.get("elevation_grid", []),
+            float(args.get("cell_size_meters", 30.0)),
+            int(args.get("observer_row", 0)),
+            int(args.get("observer_col", 0)),
+            float(args.get("observer_height_m", 1.7)),
+            float(args.get("target_height_m", 0.0)),
+            int(args["radius_cells"]) if args.get("radius_cells") is not None else None,
+        ),
+    )
+    registry.register_tool(
+        name="plus_code_convert",
+        description="Encode lat/lon into Google Open Location Code (Plus Code) or decode a Plus Code cell",
+        parameters={
+            "type": "object",
+            "properties": {
+                "operation": {"type": "string", "enum": ["encode", "decode"], "default": "encode"},
+                "latitude": {"type": "number"},
+                "longitude": {"type": "number"},
+                "code": {"type": "string"},
+                "code_length": {"type": "integer", "default": 10},
+            },
+            "required": [],
+        },
+        handler=lambda args: plus_code_convert(
+            str(args.get("operation", "encode")),
+            float(args["latitude"]) if args.get("latitude") is not None else None,
+            float(args["longitude"]) if args.get("longitude") is not None else None,
+            args.get("code"),
+            int(args.get("code_length", 10)),
+        ),
+    )
+    registry.register_tool(
+        name="convert_ecef_and_enu",
+        description="Transform 3D coordinates between WGS84 Geodetic, ECEF (EPSG:4978), and Local Tangent ENU",
+        parameters={
+            "type": "object",
+            "properties": {
+                "operation": {"type": "string", "enum": ["geodetic_to_ecef", "ecef_to_geodetic", "geodetic_to_enu", "enu_to_geodetic"], "default": "geodetic_to_ecef"},
+                "points": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+                "ref_lat": {"type": "number"},
+                "ref_lon": {"type": "number"},
+                "ref_alt_m": {"type": "number", "default": 0.0},
+            },
+            "required": ["points"],
+        },
+        handler=lambda args: convert_ecef_and_enu(
+            str(args.get("operation", "geodetic_to_ecef")),
+            args.get("points"),
+            float(args["ref_lat"]) if args.get("ref_lat") is not None else None,
+            float(args["ref_lon"]) if args.get("ref_lon") is not None else None,
+            float(args.get("ref_alt_m", 0.0)),
         ),
     )
 

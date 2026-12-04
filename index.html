@@ -1222,7 +1222,7 @@
                     <span>⚡ Launch Web Playground</span>
                 </a>
                 <a href="reference.html" class="btn-outline">
-                    <span>📘 API Reference (62 Tools)</span>
+                    <span>📘 API Reference (80 Tools)</span>
                 </a>
                 <a href="#cli" class="btn-outline">
                     <span>💻 Run GeoAI CLI</span>
@@ -1301,7 +1301,7 @@
                             <div class="log-entry">
                                 <span class="log-time">00:00:00</span>
                                 <span class="log-tag tag-success">READY</span>
-                                <span class="log-msg">Humboldt GeoAI initialized (62 Python/MCP harness tools with @layer chaining; live browser Nominatim, geoBoundaries, Open-Meteo, and BYO LLM tool-calling ready).</span>
+                                <span class="log-msg">Humboldt GeoAI initialized (80 Python/MCP harness tools with @layer chaining; live browser Nominatim, geoBoundaries, Open-Meteo, and BYO LLM tool-calling ready).</span>
                             </div>
                         </div>
 
@@ -1322,7 +1322,7 @@
                             </div>
                             <div id="tab-telemetry" class="res-pane">
                                 <div id="telemetry-output-content" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">
-                                    Browser Engine: geocode_locations, calculate_distance, convert_dd_to_dms, fetch_geo_boundaries (live), detect_optimal_utm, query_climate_weather_grid (Open-Meteo), elevation_transect_profile (Open-Meteo). Full Python/MCP Harness (62 tools): Vector Geoprocessing, Geodesy &amp; Slippy Tiles, Spatial Stats (Moran's I, Gi*, IDW, OLS, DBSCAN), Terrain Hydrology &amp; Visibility (D8/TWI/LOS), OSRM Routing &amp; OD Matrix, OSM/Climate/Air Quality/GloFAS Flood, STAC/Indices/Change Detection, USGS &amp; NASA EONET Hazards, Solar/Voronoi/ANN/Geohash, and @layer Workspace Store.
+                                    Browser Engine: geocode_locations, calculate_distance, convert_dd_to_dms, fetch_geo_boundaries (live), detect_optimal_utm, query_climate_weather_grid (Open-Meteo), elevation_transect_profile (Open-Meteo). Full Python/MCP Harness (80 tools): Vector &amp; Turf/PostGIS Geoprocessing, Geodesy (Slippy Tiles, Plus Codes, ECEF/ENU), PySAL Spatial Stats (LISA, Fisher-Jenks, Ripley's K, Contiguity Weights, Spatial K-Means, Gi*, IDW, OLS, MCDA), Priority-Flood Watersheds/Contours/Viewshed/Zonal Stats, MovingPandas Trajectories &amp; OSMnx Network Graphs, OSRM Routing &amp; OD Matrix, OSM/Climate/Air Quality/GloFAS Flood, STAC/Indices/Change Detection, USGS &amp; NASA EONET Hazards, Solar/Voronoi/ANN/Geohash, and @layer Workspace Store.
                                 </div>
                             </div>
                         </div>
@@ -1365,7 +1365,7 @@
                 <span class="section-tag">Modular Tool Registry</span>
                 <h2 class="section-title">Top 6 Flagship Geospatial Tools</h2>
                 <p class="section-desc">
-                    Six core entry points across geocoding, vector aggregation, geostatistics, hydrology, routing, and Earth Observation. Explore all 62 JSON-schema methods in the <a href="reference.html" style="color: var(--brand-primary); font-weight: 600;">interactive API Reference</a>.
+                    Six core entry points across geocoding, vector aggregation, geostatistics, hydrology, routing, and Earth Observation. Explore all 80 JSON-schema methods in the <a href="reference.html" style="color: var(--brand-primary); font-weight: 600;">interactive API Reference</a>.
                 </p>
             </div>
 
@@ -1441,11 +1441,11 @@
 
             <div class="reference-callout">
                 <div>
-                    <strong style="font-size: 1rem;">Showing Top 6 of 62 Registered Geospatial Tools</strong>
+                    <strong style="font-size: 1rem;">Showing Top 6 of 80 Registered Geospatial Tools</strong>
                     <p style="margin: 4px 0 0; font-size: 0.88rem; color: var(--text-secondary);">Search by keyword, filter Offline vs. Live APIs, inspect full parameter schemas, and build live CLI / Python / MCP snippets.</p>
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <a href="reference.html" class="btn-primary">Open Full 62-Tool API Reference →</a>
+                    <a href="reference.html" class="btn-primary">Open Full 80-Tool API Reference →</a>
                     <a href="assets/tools-catalog.json" target="_blank" rel="noopener" class="btn-outline">JSON Schema Catalog</a>
                 </div>
             </div>
@@ -1459,7 +1459,7 @@
                 <span class="section-tag">Developer Interface</span>
                 <h2 class="section-title">Unified GeoAI CLI, Harness &amp; MCP</h2>
                 <p class="section-desc">
-                    Install the 62-tool GeoAI harness in one command, run tools from any shell with <code>--arg</code>, launch Humboldt chat, or connect via MCP. Explore the interactive <a href="reference.html" style="color: var(--brand-primary); font-weight: 600;">62-Tool Web API Reference</a> or <a href="https://github.com/sounny/humboldtgeoai/blob/main/TOOLS.md" target="_blank" rel="noopener" style="color: var(--brand-primary); font-weight: 600;">TOOLS.md</a>.
+                    Install the 80-tool GeoAI harness in one command, run tools from any shell with <code>--arg</code>, launch Humboldt chat, or connect via MCP. Explore the interactive <a href="reference.html" style="color: var(--brand-primary); font-weight: 600;">80-Tool Web API Reference</a> or <a href="https://github.com/sounny/humboldtgeoai/blob/main/TOOLS.md" target="_blank" rel="noopener" style="color: var(--brand-primary); font-weight: 600;">TOOLS.md</a>.
                 </p>
             </div>
 
@@ -1487,7 +1487,7 @@
 <span class="terminal-comment"># Optional: add AI terminal chat ([llm]) or Gradio WebChat ([web])</span>
 <span class="terminal-cmd">pip install</span> <span style="color: #FCD34D;">"geoaiagents[all] @ git+https://github.com/sounny/humboldtgeoai.git"</span>
 
-<span class="terminal-comment"># Verify installation and list all 62 registered tools</span>
+<span class="terminal-comment"># Verify installation and list all 80 registered tools</span>
 <span class="terminal-cmd">geoai list-tools</span>
 <span class="terminal-cmd">geoai describe-tool</span> query_earthquakes</pre>
                     </div>

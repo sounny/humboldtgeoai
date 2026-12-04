@@ -176,5 +176,12 @@ Keep entries concise but informative. Include the date and a brief description o
 - Added `examples/args/los_vosges_transect.json`, regenerated `TOOLS.md`, bumped `pyproject.toml`/`mcp_server.py` to `0.5.0`, updated `README.md` and `index.html`, and expanded `tests/test_geoai_suite.py` with analytical & zero-fallback verification.
 - Built Google AI Studio inspired interactive 3-column API Reference (`reference.html`) backed by auto-generated `assets/tools-catalog.json` and `assets/tools-catalog.js` (`scripts/generate_tools_md.py --check` enforces sync across all 3 generated docs), and streamlined `index.html` `#tools` to the Top 6 flagship tools linking into `reference.html`.
 
+### 2026-12-04 - Open-Source GIS Library Digest Expansion (80 tools, v0.6.0)
+- Digested and adapted 18 classic open-source GIS/RS algorithms across 3 new zero-dependency modules (62 -> 80 tools, keeping `requirements`/`pyproject.toml` core at `requests`, `numpy`, `shapely`, `pyproj`):
+  - `pysal_stats_tools.py` (+5 tools): `local_morans_i_lisa` (Anselin LISA + conditional permutation inference), `classify_choropleth_breaks` (DP Fisher-Jenks natural breaks + GVF, quantile, equal interval, std, head-tail), `ripleys_k_function` (K(d), Besag L(d)-d, CSR simulation envelopes), `build_spatial_weights_contiguity` (Queen, Rook, KNN, DistanceBand), `spatial_clustering_kmeans` (k-means++ spatially weighted clustering).
+  - `turf_geometry_tools.py` (+7 tools): `generate_multi_ring_buffer`, `smooth_and_densify_geometry` (Chaikin spline + metric ST_Segmentize), `slice_and_chunk_line`, `topology_ops_explode_and_polygonize`, `analyze_gps_trajectory` (MovingPandas speed/bearing/sinuosity/stops), `analyze_spatial_network_graph` (OSMnx circuity, Brandes centrality, Dijkstra routing), `spatial_suitability_mcda` (Weighted Linear Combination MCDA).
+  - `raster_hydro_grid_tools.py` (+6 tools): `fill_depressions_and_delineate_watersheds` (Barnes 2014 Priority-Flood + Strahler order), `generate_contour_isolines` (Marching Squares), `calculate_raster_zonal_stats`, `calculate_viewshed_grid` (curvature/refraction corrected), `plus_code_convert` (Google Open Location Code), `convert_ecef_and_enu` (EPSG:4978 ECEF & Local ENU).
+- Generated real empirical example fixtures (`examples/strasbourg_hex_grid_1km.geojson`, `examples/args/mcda_usgs_hazard.json`, `contours_vosges_grid.json`, `zonal_vosges_stats.json`, `viewshed_vosges_grid.json`) and updated docs, MCP server, web catalog, and tests (`v0.6.0`).
+
 
 

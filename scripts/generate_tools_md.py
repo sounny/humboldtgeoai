@@ -23,13 +23,13 @@ from tool_registry import ToolDefinition, create_registry  # noqa: E402
 
 CATEGORY_DESCRIPTIONS: Dict[str, str] = {
     "Core GIS & Data I/O": "Geocoding, coordinate formatting, great-circle distance, GeoJSON/KML/CSV parsing, and geoBoundaries country/admin polygon harvesting.",
-    "Vector Geoprocessing": "UTM-projected buffers, boolean overlays, STRtree joins, clips, dissolves, attribute/bbox filters, OGC topology repair, aggregation, OD spider matrices, concave hulls, Delaunay TINs, Poles of Inaccessibility, and grids.",
-    "Geodesy & Projections": "Optimal WGS84 UTM zone detection, PROJ/EPSG reprojection, ellipsoidal area/length, forward/reverse azimuths, direct geodesic solver, and Slippy XYZ / Quadkey tile conversions.",
-    "Spatial Statistics": "Global Moran's I, directional ellipses, metric 2D KDE, DBSCAN clustering, Getis-Ord Gi* hot/cold spots, IDW surface interpolation with LOOCV, and OLS regression with VIF & residual diagnostics.",
-    "Surface & Terrain": "Horn 1981 slope/aspect/hillshade, live DEM elevation profiles and grids, ESRI D8 flow hydrology, TWI/TRI/TPI/curvature morphometry, and curved-Earth Line of Sight visibility.",
-    "Network Analysis": "Live OSRM street-network turn-by-turn routing, origin-destination duration/distance matrices, and modal travel-time catchments.",
+    "Vector Geoprocessing": "UTM-projected buffers, concentric multi-ring proximity bands, Chaikin spline smoothing & ST_Segmentize densification, geodesic line slicing/chunking, explode/kinks/polygonize topology ops, boolean overlays, STRtree joins, clips, dissolves, attribute/bbox filters, OGC topology repair, aggregation, OD spider matrices, concave hulls, Delaunay TINs, Poles of Inaccessibility, and grids.",
+    "Geodesy & Projections": "Optimal WGS84 UTM zone detection, PROJ/EPSG reprojection, ellipsoidal area/length, forward/reverse azimuths, direct geodesic solver, Slippy XYZ / Quadkey tiles, Google Open Location Code (Plus Codes), and Space Geodesy WGS84 ECEF (EPSG:4978) / Local Tangent ENU transformations.",
+    "Spatial Statistics": "PySAL-style Local Moran's I (LISA HH/LL/HL/LH), Fisher-Jenks optimal choropleth breaks (with Quantile/Equal/Std/Head-Tail), Ripley's K(d)/L(d)-d CSR envelopes, Queen/Rook/KNN/DistanceBand contiguity weights, weighted k-means++ clustering, Global Moran's I, directional ellipses, KDE, DBSCAN, Getis-Ord Gi*, IDW + LOOCV, OLS regression, and Multi-Criteria Decision Analysis (MCDA).",
+    "Surface & Terrain": "Horn 1981 slope/aspect/hillshade, live DEM elevation profiles and grids, ESRI D8 flow hydrology, Barnes 2014 Priority-Flood depression filling & Strahler watersheds, Marching Squares contour isolines, TWI/TRI/TPI/curvature morphometry, curved-Earth Line of Sight, and binary DEM viewshed masks.",
+    "Network Analysis": "Live OSRM street-network turn-by-turn routing, OD duration/distance matrices, modal travel-time catchments, MovingPandas-style GPS trajectory speed/bearing/stop detection, and OSMnx-style street graph circuity, Brandes centrality, and Dijkstra routing.",
     "Open Data Harvesting": "Live OpenStreetMap Overpass queries, Open-Meteo weather/climate grids, Copernicus CAMS air quality with WHO thresholds, and GloFAS river flood discharge.",
-    "Raster & Earth Observation": "Earth Search STAC imagery discovery, 8 spectral indices (NDVI, NDWI, NBR, EVI, SAVI, NDBI, MNDWI, NDSI), and bi-temporal change / USGS dNBR burn severity.",
+    "Raster & Earth Observation": "Earth Search STAC imagery discovery, 8 spectral indices (NDVI, NDWI, NBR, EVI, SAVI, NDBI, MNDWI, NDSI), bi-temporal change / USGS dNBR burn severity, and polygon raster zonal statistics.",
     "Conversion & Publishing": "GeoJSON conversion to CSV/WKT/KML and self-contained XSS-hardened Leaflet HTML map generation.",
     "Live Natural Hazards": "Real-time USGS ComCat earthquake feeds and NASA EONET v3 global natural event tracking.",
     "Offline Spatial Analysis": "Zero-network NOAA solar geometry, UTM Voronoi polygons, Clark-Evans nearest neighbor tests, Douglas-Peucker simplification, line sampling, and Geohash encoding.",
@@ -104,14 +104,25 @@ CATEGORIES: Dict[str, str] = {
     "hot_spot_analysis_getis_ord": "Spatial Statistics",
     "idw_spatial_interpolation": "Spatial Statistics",
     "spatial_regression_ols": "Spatial Statistics",
+    "local_morans_i_lisa": "Spatial Statistics",
+    "classify_choropleth_breaks": "Spatial Statistics",
+    "ripleys_k_function": "Spatial Statistics",
+    "build_spatial_weights_contiguity": "Spatial Statistics",
+    "spatial_clustering_kmeans": "Spatial Statistics",
     "calculate_slope_aspect_hillshade": "Surface & Terrain",
     "elevation_transect_profile": "Surface & Terrain",
     "fetch_elevation_grid": "Surface & Terrain",
     "analyze_terrain_hydrology": "Surface & Terrain",
     "calculate_line_of_sight": "Surface & Terrain",
+    "fill_depressions_and_delineate_watersheds": "Surface & Terrain",
+    "generate_contour_isolines": "Surface & Terrain",
+    "calculate_raster_zonal_stats": "Raster & Earth Observation",
+    "calculate_viewshed_grid": "Surface & Terrain",
     "calculate_route": "Network Analysis",
     "generate_isochrone": "Network Analysis",
     "calculate_route_matrix": "Network Analysis",
+    "analyze_gps_trajectory": "Network Analysis",
+    "analyze_spatial_network_graph": "Network Analysis",
     "query_osm_features": "Open Data Harvesting",
     "query_climate_weather_grid": "Open Data Harvesting",
     "query_air_quality": "Open Data Harvesting",
@@ -129,6 +140,13 @@ CATEGORIES: Dict[str, str] = {
     "simplify_geometry": "Offline Spatial Analysis",
     "interpolate_points_along_line": "Offline Spatial Analysis",
     "geohash_convert": "Offline Spatial Analysis",
+    "plus_code_convert": "Geodesy & Projections",
+    "convert_ecef_and_enu": "Geodesy & Projections",
+    "generate_multi_ring_buffer": "Vector Geoprocessing",
+    "smooth_and_densify_geometry": "Vector Geoprocessing",
+    "slice_and_chunk_line": "Vector Geoprocessing",
+    "topology_ops_explode_and_polygonize": "Vector Geoprocessing",
+    "spatial_suitability_mcda": "Spatial Statistics",
     "list_layers": "Spatial Harness Layer Management",
     "inspect_layer": "Spatial Harness Layer Management",
     "export_layer": "Spatial Harness Layer Management",
@@ -493,6 +511,107 @@ EXAMPLES: Dict[str, Dict[str, Any]] = {
     "query_watershed_flood_discharge": {
         "prompt": "Check live GloFAS river discharge and 7-day flood forecast near Strasbourg.",
         "args": {"lat": 48.5818885, "lon": 7.7510521, "past_days": 7, "forecast_days": 7},
+    },
+    "local_morans_i_lisa": {
+        "prompt": "Identify HH/LL hot-cold clusters and HL/LH spatial outliers of Strasbourg tram density.",
+        "args": {
+            "geojson": "examples/strasbourg_hex_grid_1km.geojson",
+            "value_field": "point_count",
+            "k_neighbors": 6,
+            "permutations": 199,
+        },
+    },
+    "classify_choropleth_breaks": {
+        "prompt": "Classify Strasbourg 1 km hex tram counts using Fisher-Jenks optimal natural breaks.",
+        "args": {
+            "geojson": "examples/strasbourg_hex_grid_1km.geojson",
+            "value_field": "point_count",
+            "method": "fisher_jenks",
+            "num_classes": 4,
+        },
+    },
+    "ripleys_k_function": {
+        "prompt": "Evaluate multi-scale clustering vs dispersion of Strasbourg tram stops using Ripley's K and L(d)-d.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson", "num_steps": 6, "permutations": 19},
+    },
+    "build_spatial_weights_contiguity": {
+        "prompt": "Construct a Queen contiguity spatial weights graph over the Strasbourg 1 km hexagonal grid.",
+        "args": {"geojson": "examples/strasbourg_hex_grid_1km.geojson", "criterion": "queen"},
+    },
+    "spatial_clustering_kmeans": {
+        "prompt": "Partition Strasbourg tram stops into 4 spatially balanced service zones with k-means++.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson", "n_clusters": 4},
+    },
+    "generate_multi_ring_buffer": {
+        "prompt": "Build dissolved 0.5 km and 1.0 km concentric transit coverage rings around Strasbourg tram stops.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson", "distances_km": [0.5, 1.0], "dissolve": True},
+    },
+    "smooth_and_densify_geometry": {
+        "prompt": "Smooth the Gare de Strasbourg to Cathedral walking route with Chaikin corner cutting.",
+        "args": {
+            "geojson": "examples/strasbourg_station_to_cathedral_route.geojson",
+            "operation": "chaikin",
+            "iterations": 2,
+        },
+    },
+    "slice_and_chunk_line": {
+        "prompt": "Split the Strasbourg walking route into equal 0.5 km geodesic segments along WGS84.",
+        "args": {"geojson": "examples/strasbourg_station_to_cathedral_route.geojson", "chunk_length_km": 0.5},
+    },
+    "topology_ops_explode_and_polygonize": {
+        "prompt": "Explode all vertices along the Gare de Strasbourg to Cathedral route with ring and vertex indices.",
+        "args": {"geojson": "examples/strasbourg_station_to_cathedral_route.geojson", "operation": "explode"},
+    },
+    "analyze_gps_trajectory": {
+        "prompt": "Analyze chronological displacement, speed, bearing, and stops along a timestamped GeoJSON point track.",
+        "args": {
+            "geojson": "examples/usgs_earthquakes_m45_30d.geojson",
+            "timestamp_field": "time_utc",
+            "stop_radius_m": 50000.0,
+            "min_stop_duration_sec": 60.0,
+        },
+    },
+    "analyze_spatial_network_graph": {
+        "prompt": "Extract network graph nodes, edges, circuity, Brandes hub centrality, and path topology.",
+        "args": {
+            "geojson": "examples/strasbourg_station_to_cathedral_route.geojson",
+            "origin": [7.7339249, 48.5852933],
+            "destination": [7.7510521, 48.5818885],
+        },
+    },
+    "spatial_suitability_mcda": {
+        "prompt": "Rank global earthquake events by weighted MCDA hazard severity using examples/args/mcda_usgs_hazard.json.",
+        "args_file": "examples/args/mcda_usgs_hazard.json",
+    },
+    "fill_depressions_and_delineate_watersheds": {
+        "prompt": "Run Barnes Priority-Flood sink filling, Strahler order, and D8 watersheds on examples/args/slope_vosges_grid.json.",
+        "args_file": "examples/args/slope_vosges_grid.json",
+    },
+    "generate_contour_isolines": {
+        "prompt": "Extract 25 m elevation contour isolines over Mont Sainte-Odile from examples/args/contours_vosges_grid.json.",
+        "args_file": "examples/args/contours_vosges_grid.json",
+    },
+    "calculate_raster_zonal_stats": {
+        "prompt": "Compute zonal elevation statistics inside the summit sector polygon from examples/args/zonal_vosges_stats.json.",
+        "args_file": "examples/args/zonal_vosges_stats.json",
+    },
+    "calculate_viewshed_grid": {
+        "prompt": "Calculate the curvature-corrected binary viewshed from Mont Sainte-Odile summit in examples/args/viewshed_vosges_grid.json.",
+        "args_file": "examples/args/viewshed_vosges_grid.json",
+    },
+    "plus_code_convert": {
+        "prompt": "Encode Strasbourg Cathedral coordinates into a Google Open Location Code (Plus Code).",
+        "args": {"operation": "encode", "latitude": 48.5818885, "longitude": 7.7510521, "code_length": 10},
+    },
+    "convert_ecef_and_enu": {
+        "prompt": "Convert Strasbourg Cathedral into Local Tangent East-North-Up coordinates relative to Gare de Strasbourg.",
+        "args": {
+            "operation": "geodetic_to_enu",
+            "points": [[7.7510521, 48.5818885, 144.0]],
+            "ref_lat": 48.5852933,
+            "ref_lon": 7.7339249,
+            "ref_alt_m": 143.0,
+        },
     },
 }
 
