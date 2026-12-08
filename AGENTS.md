@@ -183,5 +183,9 @@ Keep entries concise but informative. Include the date and a brief description o
   - `raster_hydro_grid_tools.py` (+6 tools): `fill_depressions_and_delineate_watersheds` (Barnes 2014 Priority-Flood + Strahler order), `generate_contour_isolines` (Marching Squares), `calculate_raster_zonal_stats`, `calculate_viewshed_grid` (curvature/refraction corrected), `plus_code_convert` (Google Open Location Code), `convert_ecef_and_enu` (EPSG:4978 ECEF & Local ENU).
 - Generated real empirical example fixtures (`examples/strasbourg_hex_grid_1km.geojson`, `examples/args/mcda_usgs_hazard.json`, `contours_vosges_grid.json`, `zonal_vosges_stats.json`, `viewshed_vosges_grid.json`) and updated docs, MCP server, web catalog, and tests (`v0.6.0`).
 
+### 2026-12-08 - Contributor Title & Affiliation Update
+- Updated Mashoukur Rahaman's contributor card in `index.html` per his email request to "Original Academic Project Contributor" with affiliation "PhD Candidate in Geography, University of Florida", explicit historical coursework acknowledgment, and updated UF Profile and Google Scholar links.
+
+
 
 
