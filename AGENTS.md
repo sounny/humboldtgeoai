@@ -185,6 +185,7 @@ Keep entries concise but informative. Include the date and a brief description o
 
 ### 2026-12-08 - Contributor Title & Affiliation Update
 - Updated Mashoukur Rahaman's contributor card in `index.html` per his email request to "Original Academic Project Contributor" with affiliation "PhD Candidate in Geography, University of Florida", explicit historical coursework acknowledgment, and updated UF Profile and Google Scholar links.
+- Replaced the emoji avatars in `index.html` with face-centered black-and-white portraits (`assets/anwar-bw.jpg`, `assets/sara-bw.jpg`, `assets/mashoukur-bw.jpg`).
 
 
 
