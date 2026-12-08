@@ -187,6 +187,20 @@ Keep entries concise but informative. Include the date and a brief description o
 - Updated Mashoukur Rahaman's contributor card in `index.html` per his email request to "Original Academic Project Contributor" with affiliation "PhD Candidate in Geography, University of Florida", explicit historical coursework acknowledgment, and updated UF Profile and Google Scholar links.
 - Replaced the emoji avatars in `index.html` with face-centered black-and-white portraits (`assets/anwar-bw.jpg`, `assets/sara-bw.jpg`, `assets/mashoukur-bw.jpg`).
 
+### 2026-12-08 - v0.7.0 Capability Expansion (80 -> 108 Tools) & Affiliation Fix
+- Added 28 zero-new-dependency tools across 9 new tool modules and 2 shared helper modules (`safe_expression.py`, `tool_common.py`):
+  - `attribute_tools.py` (+3): `summarize_attributes`, `calculate_field`, `attribute_join`.
+  - `geometry_design_tools.py` (+2): `calculate_shape_metrics`, `generate_sampling_locations`.
+  - `raster_analysis_tools.py` (+4): `raster_focal_statistics`, `raster_reclassify`, `calculate_least_cost_path`, `raster_map_algebra`.
+  - `landscape_metrics_tools.py` (+1): `calculate_landscape_metrics`.
+  - `geostatistics_tools.py` (+2): `ordinary_kriging_interpolation`, `geographically_weighted_regression`.
+  - `spatial_relationships_tools.py` (+2): `spatial_autocorrelation_gearys_c`, `find_nearest_features`.
+  - `planetary_grid_tools.py` (+2): `planetary_geodesy` (IAU WGCCRE 2015 bodies), `grid_reference_convert` (MGRS/UTM/Maidenhead with Norway/Svalbard exceptions).
+  - `live_context_tools.py` (+5): `query_gbif_occurrences`, `query_wikipedia_nearby`, `query_live_aircraft`, `query_world_bank_indicator`, `query_us_census_geography`.
+  - `live_environment_tools.py` + `live_environment_us_tools.py` (+7): `query_historical_weather`, `query_nasa_power_climatology`, `query_marine_conditions`, `query_space_weather_aurora`, `query_nws_alerts`, `query_usgs_streamgauges`, `query_tide_predictions`.
+- Fixed Anwar's affiliation in `index.html` from `Texas State University` to `Texas Southern University`.
+- Regenerated `TOOLS.md`, `assets/tools-catalog.json`, and `assets/tools-catalog.js`, bumped `pyproject.toml`/`mcp_server.py`/`reference.html`/`README.md` to `v0.7.0` (`108` tools), and verified all tests and meta-test baselines.
+
 
 
 

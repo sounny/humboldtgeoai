@@ -32,6 +32,8 @@ CATEGORY_DESCRIPTIONS: Dict[str, str] = {
     "Raster & Earth Observation": "Earth Search STAC imagery discovery, 8 spectral indices (NDVI, NDWI, NBR, EVI, SAVI, NDBI, MNDWI, NDSI), bi-temporal change / USGS dNBR burn severity, and polygon raster zonal statistics.",
     "Conversion & Publishing": "GeoJSON conversion to CSV/WKT/KML and self-contained XSS-hardened Leaflet HTML map generation.",
     "Live Natural Hazards": "Real-time USGS ComCat earthquake feeds and NASA EONET v3 global natural event tracking.",
+    "Live Environment & Climate": "Keyless live Open-Meteo ERA5 historical weather, NASA POWER climatology, Open-Meteo marine waves, NOAA SWPC space weather/aurora, NWS active alerts, USGS streamgauges, and NOAA CO-OPS tides.",
+    "Live Context & Open Data": "Keyless live GBIF biodiversity occurrences, Wikipedia nearby articles, OpenSky/adsb.lol live aircraft, World Bank country indicators, and US Census geographies.",
     "Offline Spatial Analysis": "Zero-network NOAA solar geometry, UTM Voronoi polygons, Clark-Evans nearest neighbor tests, Douglas-Peucker simplification, line sampling, and Geohash encoding.",
     "Spatial Harness Layer Management": "Inspect, list, export, and clear GeoJSON layers stored under lightweight @layer and @last session/workspace handles.",
 }
@@ -66,6 +68,8 @@ CATEGORY_ORDER: List[str] = [
     "Raster & Earth Observation",
     "Conversion & Publishing",
     "Live Natural Hazards",
+    "Live Environment & Climate",
+    "Live Context & Open Data",
     "Offline Spatial Analysis",
     "Spatial Harness Layer Management",
 ]
@@ -151,6 +155,34 @@ CATEGORIES: Dict[str, str] = {
     "inspect_layer": "Spatial Harness Layer Management",
     "export_layer": "Spatial Harness Layer Management",
     "clear_layers": "Spatial Harness Layer Management",
+    "summarize_attributes": "Vector Geoprocessing",
+    "calculate_field": "Vector Geoprocessing",
+    "attribute_join": "Vector Geoprocessing",
+    "calculate_shape_metrics": "Vector Geoprocessing",
+    "generate_sampling_locations": "Vector Geoprocessing",
+    "find_nearest_features": "Vector Geoprocessing",
+    "raster_focal_statistics": "Raster & Earth Observation",
+    "raster_reclassify": "Raster & Earth Observation",
+    "raster_map_algebra": "Raster & Earth Observation",
+    "calculate_landscape_metrics": "Raster & Earth Observation",
+    "calculate_least_cost_path": "Surface & Terrain",
+    "ordinary_kriging_interpolation": "Spatial Statistics",
+    "geographically_weighted_regression": "Spatial Statistics",
+    "spatial_autocorrelation_gearys_c": "Spatial Statistics",
+    "planetary_geodesy": "Geodesy & Projections",
+    "grid_reference_convert": "Geodesy & Projections",
+    "query_gbif_occurrences": "Live Context & Open Data",
+    "query_wikipedia_nearby": "Live Context & Open Data",
+    "query_live_aircraft": "Live Context & Open Data",
+    "query_world_bank_indicator": "Live Context & Open Data",
+    "query_us_census_geography": "Live Context & Open Data",
+    "query_historical_weather": "Live Environment & Climate",
+    "query_nasa_power_climatology": "Live Environment & Climate",
+    "query_marine_conditions": "Live Environment & Climate",
+    "query_space_weather_aurora": "Live Environment & Climate",
+    "query_nws_alerts": "Live Environment & Climate",
+    "query_usgs_streamgauges": "Live Environment & Climate",
+    "query_tide_predictions": "Live Environment & Climate",
 }
 
 NEEDS_INTERNET = {
@@ -168,6 +200,18 @@ NEEDS_INTERNET = {
     "search_stac_imagery",
     "query_earthquakes",
     "query_natural_events",
+    "query_gbif_occurrences",
+    "query_wikipedia_nearby",
+    "query_live_aircraft",
+    "query_world_bank_indicator",
+    "query_us_census_geography",
+    "query_historical_weather",
+    "query_nasa_power_climatology",
+    "query_marine_conditions",
+    "query_space_weather_aurora",
+    "query_nws_alerts",
+    "query_usgs_streamgauges",
+    "query_tide_predictions",
 }
 
 # Real landmark coordinates geocoded via OpenStreetMap Nominatim:
@@ -612,6 +656,152 @@ EXAMPLES: Dict[str, Dict[str, Any]] = {
             "ref_lon": 7.7339249,
             "ref_alt_m": 143.0,
         },
+    },
+    "summarize_attributes": {
+        "prompt": "Summarize USGS earthquake magnitudes grouped by magnitude type, sorted by event count.",
+        "args": {
+            "geojson": "examples/usgs_earthquakes_m45_30d.geojson",
+            "fields": ["magnitude", "depth_km"],
+            "group_by": "magnitude_type",
+            "sort_groups_by": "count",
+        },
+    },
+    "calculate_field": {
+        "prompt": "Compute tram stop density per square kilometer across Strasbourg hex bins using geodesic polygon area.",
+        "args": {
+            "geojson": "examples/strasbourg_hex_grid_1km.geojson",
+            "expression": "point_count / _area_km2",
+            "output_field": "stops_per_km2",
+        },
+    },
+    "attribute_join": {
+        "prompt": "Join tram hub tier classifications onto Strasbourg tram stops by stop name.",
+        "args_file": "examples/args/attribute_join_strasbourg.json",
+    },
+    "calculate_shape_metrics": {
+        "prompt": "Compute geodesic area, perimeter, Polsby-Popper compactness, Reock, and elongation for Strasbourg hex cells.",
+        "args": {"geojson": "examples/strasbourg_hex_grid_1km.geojson"},
+    },
+    "generate_sampling_locations": {
+        "prompt": "Generate 30 reproducible stratified random survey points inside Strasbourg 1 km hex cells.",
+        "args": {
+            "geojson": "examples/strasbourg_hex_grid_1km.geojson",
+            "n_points": 30,
+            "method": "stratified",
+            "seed": 42,
+        },
+    },
+    "find_nearest_features": {
+        "prompt": "Find the 3 nearest tram stops to Strasbourg Cathedral with geodesic distances and connector lines.",
+        "args": {
+            "input_geojson": "examples/strasbourg_cathedral_1km.geojson",
+            "near_geojson": "examples/strasbourg_tram_stops.geojson",
+            "k_nearest": 3,
+        },
+    },
+    "raster_focal_statistics": {
+        "prompt": "Compute a 3x3 circular focal mean filter over the Mont Sainte-Odile elevation grid.",
+        "args_file": "examples/args/focal_vosges_grid.json",
+    },
+    "raster_reclassify": {
+        "prompt": "Reclassify Mont Sainte-Odile elevations into 4 equal-interval elevation bands with class areas.",
+        "args_file": "examples/args/reclass_vosges_grid.json",
+    },
+    "raster_map_algebra": {
+        "prompt": "Create a binary high-elevation mask (>= 700 m) across Mont Sainte-Odile using raster map algebra.",
+        "args_file": "examples/args/algebra_vosges_grid.json",
+    },
+    "calculate_landscape_metrics": {
+        "prompt": "Compute FRAGSTATS patch, edge, Shannon diversity, and contagion metrics for Kilimanjaro elevation zones.",
+        "args_file": "examples/args/landscape_kilimanjaro_classes.json",
+    },
+    "calculate_least_cost_path": {
+        "prompt": "Compute the Tobler hiking-time least-cost path to the Mont Sainte-Odile summit.",
+        "args_file": "examples/args/lcp_vosges_tobler.json",
+    },
+    "ordinary_kriging_interpolation": {
+        "prompt": "Fit an empirical variogram and run ordinary kriging over Kilimanjaro elevation samples.",
+        "args_file": "examples/args/kriging_kilimanjaro_samples.json",
+    },
+    "geographically_weighted_regression": {
+        "prompt": "Run Geographically Weighted Regression of earthquake magnitude vs depth across regional Japan-Korea events.",
+        "args_file": "examples/args/gwr_japan_quakes.json",
+    },
+    "spatial_autocorrelation_gearys_c": {
+        "prompt": "Test global Geary's C spatial autocorrelation of tram stop counts across Strasbourg hex cells.",
+        "args": {
+            "geojson": "examples/strasbourg_hex_grid_1km.geojson",
+            "value_field": "point_count",
+            "weights": "queen",
+            "permutations": 99,
+            "seed": 42,
+        },
+    },
+    "planetary_geodesy": {
+        "prompt": "Calculate geodesic distance and azimuth on Mars between Olympus Mons and Spirit crater coordinates.",
+        "args": {
+            "body": "mars",
+            "operation": "distance",
+            "coordinates": [[18.65, -133.8, -14.6, 175.5]],
+        },
+    },
+    "grid_reference_convert": {
+        "prompt": "Convert Strasbourg Cathedral coordinates to a 1-meter precision MGRS grid reference.",
+        "args": {
+            "system": "mgrs",
+            "operation": "encode",
+            "latitude": 48.5818885,
+            "longitude": 7.7510521,
+            "precision": 5,
+        },
+    },
+    "query_gbif_occurrences": {
+        "prompt": "Show recent cougar (Puma concolor) sightings from GBIF between 2020 and 2022 in the western US box.",
+        "args": {"scientific_name": "Puma concolor", "bbox": [-120, 30, -100, 45], "year": "2020,2022", "limit": 20},
+    },
+    "query_wikipedia_nearby": {
+        "prompt": "Find Wikipedia articles within 1 km of Strasbourg Cathedral with short article extracts.",
+        "args": {"lat": 48.5846, "lon": 7.7507, "radius_m": 1000, "limit": 10, "language": "en", "include_extracts": True},
+    },
+    "query_live_aircraft": {
+        "prompt": "Show live ADS-B aircraft currently flying over the Upper Rhine region.",
+        "args": {"bbox": [7.0, 47.0, 9.0, 49.0], "limit": 50},
+    },
+    "query_world_bank_indicator": {
+        "prompt": "Fetch World Bank total population (SP.POP.TOTL) for all countries in 2022 ready for attribute_join.",
+        "args": {"indicator": "SP.POP.TOTL", "countries": "all", "year": "2022", "limit": 400},
+    },
+    "query_us_census_geography": {
+        "prompt": "Look up US Census state, county, tract, and block group GEOIDs for Austin, Texas.",
+        "args": {"lat": 30.2672, "lon": -97.7431},
+    },
+    "query_historical_weather": {
+        "prompt": "Fetch ERA5 daily historical weather summary for Austin, Texas during the first week of June 2024.",
+        "args": {"lat": 30.2672, "lon": -97.7431, "start_date": "2024-06-01", "end_date": "2024-06-07"},
+    },
+    "query_nasa_power_climatology": {
+        "prompt": "Fetch NASA POWER monthly solar irradiance, temperature, rainfall, and wind climatology for Austin, TX.",
+        "args": {"lat": 30.2672, "lon": -97.7431, "community": "RE"},
+    },
+    "query_marine_conditions": {
+        "prompt": "Fetch live marine wave height, swell, and sea surface temperature offshore of San Francisco.",
+        "args": {"lat": 37.75, "lon": -122.75, "days": 2},
+    },
+    "query_space_weather_aurora": {
+        "prompt": "Check NOAA SWPC planetary Kp index and OVATION aurora visibility probability for Fairbanks, Alaska.",
+        "args": {"lat": 64.84, "lon": -147.72},
+    },
+    "query_nws_alerts": {
+        "prompt": "Fetch active NOAA/NWS severe weather alerts and forecast-zone polygons for Texas.",
+        "args": {"state": "TX", "limit": 10},
+    },
+    "query_usgs_streamgauges": {
+        "prompt": "Query live USGS instantaneous stream gauge discharge readings around Austin, Texas.",
+        "args": {"bbox": [-98.0, 30.0, -97.5, 30.5]},
+    },
+    "query_tide_predictions": {
+        "prompt": "Fetch 2-day NOAA CO-OPS high/low tide predictions for the nearest station to San Francisco.",
+        "args": {"lat": 37.806, "lon": -122.465, "days": 2},
     },
 }
 

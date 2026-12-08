@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
+from attribute_tools import register_tools as register_attribute_tools
 from conversion_tools import (
     convert_spatial_format,
     generate_leaflet_html,
@@ -26,8 +27,16 @@ from geodesy_tools import (
     reproject_geometry,
     slippy_tile_convert,
 )
+from geometry_design_tools import register_tools as register_geometry_design_tools
+from geostatistics_tools import register_tools as register_geostatistics_tools
 from hazard_tools import query_earthquakes, query_natural_events
+from landscape_metrics_tools import register_tools as register_landscape_metrics_tools
 from layer_store import LayerStore, get_default_store, is_geojson_layer_payload
+from live_context_tools import register_tools as register_live_context_tools
+from live_environment_tools import register_tools as register_live_environment_tools
+from planetary_grid_tools import register_tools as register_planetary_grid_tools
+from raster_analysis_tools import register_tools as register_raster_analysis_tools
+from spatial_relationships_tools import register_tools as register_spatial_relationships_tools
 from spatial_analysis_tools import (
     calculate_solar_position,
     generate_voronoi_polygons,
@@ -1954,6 +1963,16 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
             float(args.get("ref_alt_m", 0.0)),
         ),
     )
+
+    register_attribute_tools(registry)
+    register_geometry_design_tools(registry)
+    register_raster_analysis_tools(registry)
+    register_landscape_metrics_tools(registry)
+    register_geostatistics_tools(registry)
+    register_spatial_relationships_tools(registry)
+    register_planetary_grid_tools(registry)
+    register_live_context_tools(registry)
+    register_live_environment_tools(registry)
 
 
 def _load_plugins(registry: ToolRegistry) -> None:

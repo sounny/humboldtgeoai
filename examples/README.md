@@ -16,3 +16,12 @@ All files in this folder come from real, live geospatial data sources fetched vi
 | `args/contours_vosges_grid.json` | Georeferenced 5×5 Mont Sainte-Odile Copernicus DEM matrix (`origin: 7.39638, 48.44286`, `25 m` contour interval) | 5×5 elevation grid | Open-Meteo Copernicus DEM, CC BY 4.0 |
 | `args/zonal_vosges_stats.json` | Mont Sainte-Odile summit polygon overlay over `args/slope_vosges_grid.json` DEM grid | 1 summit zone Polygon + 5×5 grid | Open-Meteo Copernicus DEM, CC BY 4.0 |
 | `args/viewshed_vosges_grid.json` | Summit observer `(row=2, col=2, h=15m)` visibility analysis across the Mont Sainte-Odile 5×5 DEM grid | 5×5 elevation grid | Open-Meteo Copernicus DEM, CC BY 4.0 |
+| `args/kilimanjaro_dem_32x32.json` | Open-Meteo Elevation API (32×32 Copernicus DEM GLO-90 lattice at 556.6 m spacing on Mount Kilimanjaro `origin: 37.28, -2.99`) | 32×32 elevation grid | Open-Meteo Copernicus DEM, CC BY 4.0 |
+| `args/focal_vosges_grid.json` | 3×3 circular focal mean parameters over `args/slope_vosges_grid.json` | 5×5 elevation grid | Open-Meteo Copernicus DEM, CC BY 4.0 |
+| `args/reclass_vosges_grid.json` | 4-class equal-interval reclassification parameters over `args/slope_vosges_grid.json` | 5×5 elevation grid | Open-Meteo Copernicus DEM, CC BY 4.0 |
+| `args/lcp_vosges_tobler.json` | Tobler hiking-time least-cost path parameters (`[0, 4]` to `[2, 2]`) on `args/slope_vosges_grid.json` | 5×5 elevation grid | Open-Meteo Copernicus DEM, CC BY 4.0 |
+| `args/algebra_vosges_grid.json` | High-elevation mask expression (`where(elev >= 700, 1, 0)`) over `args/slope_vosges_grid.json` | 5×5 elevation grid | Open-Meteo Copernicus DEM, CC BY 4.0 |
+| `args/landscape_kilimanjaro_classes.json` | 4 elevation-zone classes reclassified from `args/kilimanjaro_dem_32x32.json` for FRAGSTATS metrics | 32×32 class grid | Open-Meteo Copernicus DEM, CC BY 4.0 |
+| `args/kriging_kilimanjaro_samples.json` | 64 regularly sampled Copernicus DEM points from `args/kilimanjaro_dem_32x32.json` for ordinary kriging | 64 Point features | Open-Meteo Copernicus DEM, CC BY 4.0 |
+| `args/gwr_japan_quakes.json` | Regional Japan-Korea earthquake subset (`120<=lon<=150`, `20<=lat<=50`) from `usgs_earthquakes_m45_30d.geojson` | 11 Point features | USGS public domain |
+| `args/attribute_join_strasbourg.json` | Hub tier lookup table keyed on `stop_name` joined onto `strasbourg_tram_stops.geojson` | 3 table rows + 80 stops | OpenStreetMap contributors, ODbL |

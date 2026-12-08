@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geoaiagents"
-version = "0.6.0"
-description = "Humboldt GeoAI: autonomous geospatial agent harness, 80 open GIS/RS tools, CLI, and stdio MCP server."
+version = "0.7.0"
+description = "Humboldt GeoAI: autonomous geospatial agent harness, 108 open GIS/RS tools, CLI, and stdio MCP server."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -74,6 +74,7 @@ geoai-mcp = "mcp_server:main"
 
 [tool.setuptools]
 py-modules = [
+    "attribute_tools",
     "conversion_tools",
     "dd2dms",
     "distance",
@@ -81,19 +82,30 @@ py-modules = [
     "geoai_cli",
     "geocode",
     "geodesy_tools",
+    "geometry_design_tools",
+    "geostatistics_tools",
     "hazard_tools",
     "humboldt",
+    "landscape_metrics_tools",
     "layer_store",
+    "live_context_tools",
+    "live_environment_tools",
+    "live_environment_us_tools",
     "llm_config",
     "mcp_server",
     "network_routing",
     "osm_harvesting",
+    "planetary_grid_tools",
     "pysal_stats_tools",
+    "raster_analysis_tools",
     "raster_hydro_grid_tools",
     "raster_tools",
+    "safe_expression",
     "spatial_analysis_tools",
+    "spatial_relationships_tools",
     "spatial_stats",
     "terrain_tools",
+    "tool_common",
     "tool_registry",
     "turf_geometry_tools",
     "validation",
