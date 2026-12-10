@@ -24,4 +24,11 @@ All files in this folder come from real, live geospatial data sources fetched vi
 | `args/landscape_kilimanjaro_classes.json` | 4 elevation-zone classes reclassified from `args/kilimanjaro_dem_32x32.json` for FRAGSTATS metrics | 32×32 class grid | Open-Meteo Copernicus DEM, CC BY 4.0 |
 | `args/kriging_kilimanjaro_samples.json` | 64 regularly sampled Copernicus DEM points from `args/kilimanjaro_dem_32x32.json` for ordinary kriging | 64 Point features | Open-Meteo Copernicus DEM, CC BY 4.0 |
 | `args/gwr_japan_quakes.json` | Regional Japan-Korea earthquake subset (`120<=lon<=150`, `20<=lat<=50`) from `usgs_earthquakes_m45_30d.geojson` | 11 Point features | USGS public domain |
+| `args/pipeline_strasbourg_stops.json` | Multi-step `@layer` workflow filtering and buffering Strasbourg CTS tram stops | 3-step pipeline + 279 stops | CTS Strasbourg / OSM |
+| `args/urban_2sfca_strasbourg.json` | Two-Step Floating Catchment Area (2SFCA) transit accessibility from Strasbourg hex centroids to CTS stops | 77 demand hexes + 279 stops | OSM / CTS Strasbourg |
+| `args/urban_huff_strasbourg.json` | Huff spatial interaction probability model from Strasbourg hex centroids to CTS transit hubs | 77 demand hexes + hub centers | OSM / CTS Strasbourg |
+| `args/segregation_strasbourg_hex.json` | Segregation dissimilarity and location quotient sample across Strasbourg 1 km hex bins | 77 Polygon features | OSM / CTS Strasbourg |
+| `args/pca_vosges_terrain.json` | Multi-band terrain matrix (elevation, slope, relief) from `args/slope_vosges_grid.json` for PCA dimensionality reduction | 3 x 5 x 5 bands | Open-Meteo Copernicus DEM 90m |
+| `args/kmeans_vosges_terrain.json` | Multi-band Vosges terrain matrix for unsupervised spatial K-means landcover/terrain clustering | 3 x 5 x 5 bands | Open-Meteo Copernicus DEM 90m |
+| `args/phenology_austin_solar.json` | Monthly 2024 NASA POWER solar/climate curve at Austin, TX for NDVI/phenology season metrics & Mann-Kendall trend | 12 monthly steps | NASA POWER Prediction Of Worldwide Energy Resources |
 | `args/attribute_join_strasbourg.json` | Hub tier lookup table keyed on `stop_name` joined onto `strasbourg_tram_stops.geojson` | 3 table rows + 80 stops | OpenStreetMap contributors, ODbL |

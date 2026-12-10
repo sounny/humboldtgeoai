@@ -76,7 +76,7 @@ def test_web_api_catalog_and_reference_html_in_sync():
     assert ref_html_path.is_file()
 
     catalog = json.loads(catalog_json_path.read_text(encoding="utf-8"))
-    assert catalog["tool_count"] == len(reg_names) == 108
+    assert catalog["tool_count"] == len(reg_names) == 120
     assert {t["name"] for t in catalog["tools"]} == reg_names
 
     ref_html = ref_html_path.read_text(encoding="utf-8")

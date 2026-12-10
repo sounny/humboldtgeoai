@@ -34,9 +34,13 @@ from landscape_metrics_tools import register_tools as register_landscape_metrics
 from layer_store import LayerStore, get_default_store, is_geojson_layer_payload
 from live_context_tools import register_tools as register_live_context_tools
 from live_environment_tools import register_tools as register_live_environment_tools
+from live_space_geo_tools import register_tools as register_live_space_geo_tools
 from planetary_grid_tools import register_tools as register_planetary_grid_tools
 from raster_analysis_tools import register_tools as register_raster_analysis_tools
+from rs_timeseries_tools import register_tools as register_rs_timeseries_tools
 from spatial_relationships_tools import register_tools as register_spatial_relationships_tools
+from urban_carto_tools import register_tools as register_urban_carto_tools
+from workflow_tools import register_tools as register_workflow_tools
 from spatial_analysis_tools import (
     calculate_solar_position,
     generate_voronoi_polygons,
@@ -1973,6 +1977,10 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
     register_planetary_grid_tools(registry)
     register_live_context_tools(registry)
     register_live_environment_tools(registry)
+    register_workflow_tools(registry)
+    register_urban_carto_tools(registry)
+    register_rs_timeseries_tools(registry)
+    register_live_space_geo_tools(registry)
 
 
 def _load_plugins(registry: ToolRegistry) -> None:

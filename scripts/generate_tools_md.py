@@ -46,6 +46,8 @@ BROWSER_PLAYGROUND_TOOLS = {
     "detect_optimal_utm",
     "query_climate_weather_grid",
     "elevation_transect_profile",
+    "query_iss_position_and_passes",
+    "query_earthquakes",
 }
 
 TOP_SIX_TOOLS = [
@@ -183,6 +185,18 @@ CATEGORIES: Dict[str, str] = {
     "query_nws_alerts": "Live Environment & Climate",
     "query_usgs_streamgauges": "Live Environment & Climate",
     "query_tide_predictions": "Live Environment & Climate",
+    "run_spatial_pipeline": "Spatial Harness Layer Management",
+    "validate_geojson_schema": "Core GIS & Data I/O",
+    "calculate_two_step_fca_accessibility": "Vector Geoprocessing",
+    "compute_huff_gravity_model": "Spatial Statistics",
+    "calculate_spatial_segregation_indices": "Spatial Statistics",
+    "generate_great_circle_arcs": "Geodesy & Projections",
+    "calculate_pca_spectral_bands": "Raster & Earth Observation",
+    "unsupervised_kmeans_raster": "Raster & Earth Observation",
+    "analyze_ndvi_phenology_timeseries": "Raster & Earth Observation",
+    "query_iss_position_and_passes": "Live Environment & Climate",
+    "query_sun_moon_ephemeris": "Offline Spatial Analysis",
+    "query_overpass_landuse_summary": "Open Data Harvesting",
 }
 
 NEEDS_INTERNET = {
@@ -212,6 +226,8 @@ NEEDS_INTERNET = {
     "query_nws_alerts",
     "query_usgs_streamgauges",
     "query_tide_predictions",
+    "query_iss_position_and_passes",
+    "query_overpass_landuse_summary",
 }
 
 # Real landmark coordinates geocoded via OpenStreetMap Nominatim:
@@ -802,6 +818,66 @@ EXAMPLES: Dict[str, Dict[str, Any]] = {
     "query_tide_predictions": {
         "prompt": "Fetch 2-day NOAA CO-OPS high/low tide predictions for the nearest station to San Francisco.",
         "args": {"lat": 37.806, "lon": -122.465, "days": 2},
+    },
+    "run_spatial_pipeline": {
+        "prompt": "Execute a 3-step spatial pipeline loading Strasbourg tram stops, filtering Place de l'Homme de Fer, and buffering 500 m.",
+        "args_file": "examples/args/pipeline_strasbourg_stops.json",
+    },
+    "validate_geojson_schema": {
+        "prompt": "Validate Strasbourg tram stops GeoJSON against RFC 7946 winding order, WGS84 bounds, and required 'name' properties.",
+        "args": {
+            "geojson": "examples/strasbourg_tram_stops.geojson",
+            "required_properties": ["name"],
+            "expected_geometry_types": ["Point"],
+            "check_wgs84_bounds": True,
+            "check_winding_order": True,
+        },
+    },
+    "calculate_two_step_fca_accessibility": {
+        "prompt": "Compute 2-Step Floating Catchment Area (2SFCA) Gaussian transit accessibility from Strasbourg hex centroids to CTS stops.",
+        "args_file": "examples/args/urban_2sfca_strasbourg.json",
+    },
+    "compute_huff_gravity_model": {
+        "prompt": "Run the Huff spatial interaction gravity model across Strasbourg hex cells and competing CTS transit hubs.",
+        "args_file": "examples/args/urban_huff_strasbourg.json",
+    },
+    "calculate_spatial_segregation_indices": {
+        "prompt": "Calculate Duncan Dissimilarity (D), Interaction, Isolation, Shannon Entropy, and Location Quotients on Strasbourg hex cells.",
+        "args_file": "examples/args/segregation_strasbourg_hex.json",
+    },
+    "generate_great_circle_arcs": {
+        "prompt": "Generate antimeridian-split WGS84 great-circle flight arcs from Strasbourg and San Francisco to Tokyo.",
+        "args": {
+            "pairs": [
+                {"name": "SXB-HND", "from_lat": 48.5819, "from_lon": 7.7511, "to_lat": 35.5494, "to_lon": 139.7798},
+                {"name": "SFO-NRT", "from_lat": 37.6213, "from_lon": -122.379, "to_lat": 35.772, "to_lon": 140.3929},
+            ],
+            "num_points": 30,
+        },
+    },
+    "calculate_pca_spectral_bands": {
+        "prompt": "Run Principal Component Analysis (PCA) dimensionality reduction across 3 Vosges terrain grids.",
+        "args_file": "examples/args/pca_vosges_terrain.json",
+    },
+    "unsupervised_kmeans_raster": {
+        "prompt": "Classify 3 normalized Vosges terrain grids into 3 unsupervised K-means terrain clusters.",
+        "args_file": "examples/args/kmeans_vosges_terrain.json",
+    },
+    "analyze_ndvi_phenology_timeseries": {
+        "prompt": "Extract SOS/POS/EOS phenology metrics, Sen's slope, and Mann-Kendall trend on Austin 2024 NASA POWER timeseries.",
+        "args_file": "examples/args/phenology_austin_solar.json",
+    },
+    "query_iss_position_and_passes": {
+        "prompt": "Track live International Space Station sub-satellite coordinates, velocity, visibility footprint, and range from Strasbourg.",
+        "args": {"lat": 48.5819, "lon": 7.7511},
+    },
+    "query_sun_moon_ephemeris": {
+        "prompt": "Calculate summer solstice sunrise, sunset, solar noon, golden hours, and lunar phase for Strasbourg.",
+        "args": {"lat": 48.5819, "lon": 7.7511, "date_utc": "2026-06-21"},
+    },
+    "query_overpass_landuse_summary": {
+        "prompt": "Summarize live OpenStreetMap urban morphology (buildings, roads, parks, water, amenities) within 400 m of Strasbourg Cathedral.",
+        "args": {"lat": 48.5819, "lon": 7.7511, "radius_m": 400},
     },
 }
 

@@ -1,9 +1,9 @@
 # Humboldt GeoAI (`geoaiagents`)
 
-Autonomous spatial agent harness with **108 open-source GIS, geodesy, remote sensing, hydrology, geostatistics, planetary, and live environment tools**, unified CLI, Python library, and zero-dependency stdio MCP server, live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
+Autonomous spatial agent harness with **120 open-source GIS, geodesy, remote sensing, hydrology, urban accessibility, geostatistics, planetary, and live environment tools**, unified CLI, Python library, and zero-dependency stdio MCP server, live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
 
 [![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-humboldt.sounny.com-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/)
-[![Tool Reference](https://img.shields.io/badge/Tool%20Reference-108%20Tools-10b981?style=for-the-badge)](TOOLS.md)
+[![Tool Reference](https://img.shields.io/badge/Tool%20Reference-120%20Tools-10b981?style=for-the-badge)](TOOLS.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
 
 ## Quick Start (3 Steps)
@@ -126,7 +126,7 @@ geoai --workspace ./.geoai_layers layers --clear
 
 ## Use Inside AI Apps (MCP)
 
-Humboldt includes a zero-dependency JSON-RPC 2.0 stdio MCP server exposing all **108 tools** (plus plugins) and `@layer` chaining.
+Humboldt includes a zero-dependency JSON-RPC 2.0 stdio MCP server exposing all **120 tools** (plus plugins) and `@layer` chaining.
 
 If `geoai-mcp` is on your PATH (always use an **absolute path** for `--workspace` because GUI apps start MCP servers from arbitrary working directories):
 
@@ -199,22 +199,22 @@ humboldt --provider openai --model gpt-4o-mini --workspace ./.geoai_layers
 
 ## Tool Overview
 
-All 108 tools are documented with parameter tables, interactive snippet builders, chat prompts, offline/internet requirements, and copy-paste CLI commands in the **[Interactive Web API Reference](https://humboldt.sounny.com/reference.html)** (`reference.html`), **[TOOLS.md](TOOLS.md)**, and **[assets/tools-catalog.json](assets/tools-catalog.json)** (real sample files are in **[examples/](examples/README.md)**):
+All 120 tools are documented with parameter tables, interactive snippet builders, chat prompts, offline/internet requirements, and copy-paste CLI commands in the **[Interactive Web API Reference](https://humboldt.sounny.com/reference.html)** (`reference.html`), **[TOOLS.md](TOOLS.md)**, and **[assets/tools-catalog.json](assets/tools-catalog.json)** (real sample files are in **[examples/](examples/README.md)**):
 
-- **Core GIS & Data I/O** (`geocode.py`, `dd2dms.py`, `distance.py`, `file_loaders.py`): 8 tools
-- **Vector Geoprocessing** (`vector_tools.py`, `turf_geometry_tools.py`, `attribute_tools.py`, `geometry_design_tools.py`, `spatial_relationships_tools.py`): 22 tools (buffer, multi-ring buffer, Chaikin smooth/densify, geodesic line slice/chunk, explode/kinks/polygonize, overlay, STRtree join, clip, dissolve, filter, topology repair, point-in-polygon aggregation, k-nearest distance matrix, Generate Near Table, concave hull / Delaunay TIN / Pole of Inaccessibility, tessellation, summary statistics, safe field calculator, tabular attribute join, shape compactness metrics, stratified/systematic/random sampling)
-- **Geodesy & Projections** (`geodesy_tools.py`, `raster_hydro_grid_tools.py`, `planetary_grid_tools.py`): 10 tools (UTM detector, CRS transform, WGS84 area/length, azimuth/bearing, forward geodesic destination/arc, Slippy XYZ / Quadkey tiles, Plus Codes, ECEF/ENU, MGRS/UTM/Maidenhead grid references, planetary geodesy on Mars/Moon/Mercury/Venus/Galilean moons/Titan/Pluto)
-- **Spatial Statistics** (`spatial_stats.py`, `pysal_stats_tools.py`, `turf_geometry_tools.py`, `geostatistics_tools.py`, `spatial_relationships_tools.py`): 16 tools (Global & Local Moran's I LISA, Global Geary's C, Fisher-Jenks/Quantile/Equal/Std/Head-Tail breaks, Ripley's K & CSR envelopes, Queen/Rook/KNN/DistanceBand weights, spatial k-means++, directional ellipse, KDE, DBSCAN, Getis-Ord Gi*, IDW + LOOCV, Ordinary Kriging + variogram fitting, GWR with AICc bandwidth, OLS spatial regression, MCDA)
+- **Core GIS & Data I/O** (`geocode.py`, `dd2dms.py`, `distance.py`, `file_loaders.py`, `workflow_tools.py`): 9 tools (including RFC 7946 GeoJSON schema/winding validator)
+- **Vector Geoprocessing** (`vector_tools.py`, `turf_geometry_tools.py`, `attribute_tools.py`, `geometry_design_tools.py`, `spatial_relationships_tools.py`, `urban_carto_tools.py`): 23 tools (buffer, multi-ring buffer, Chaikin smooth/densify, geodesic line slice/chunk, explode/kinks/polygonize, overlay, STRtree join, clip, dissolve, filter, topology repair, point-in-polygon aggregation, k-nearest distance matrix, Generate Near Table, concave hull / Delaunay TIN / Pole of Inaccessibility, tessellation, 2SFCA catchment accessibility, summary statistics, safe field calculator, tabular attribute join, shape compactness metrics, stratified/systematic/random sampling)
+- **Geodesy & Projections** (`geodesy_tools.py`, `raster_hydro_grid_tools.py`, `planetary_grid_tools.py`, `urban_carto_tools.py`): 11 tools (UTM detector, CRS transform, WGS84 area/length, azimuth/bearing, forward geodesic destination, antimeridian-split great-circle arcs, Slippy XYZ / Quadkey tiles, Plus Codes, ECEF/ENU, MGRS/UTM/Maidenhead grid references, planetary geodesy on Mars/Moon/Mercury/Venus/Galilean moons/Titan/Pluto)
+- **Spatial Statistics** (`spatial_stats.py`, `pysal_stats_tools.py`, `turf_geometry_tools.py`, `geostatistics_tools.py`, `spatial_relationships_tools.py`, `urban_carto_tools.py`): 18 tools (Global & Local Moran's I LISA, Global Geary's C, Fisher-Jenks/Quantile/Equal/Std/Head-Tail breaks, Ripley's K & CSR envelopes, Queen/Rook/KNN/DistanceBand weights, spatial k-means++, Huff gravity market share, Duncan segregation indices & Location Quotients, directional ellipse, KDE, DBSCAN, Getis-Ord Gi*, IDW + LOOCV, Ordinary Kriging + variogram fitting, GWR with AICc bandwidth, OLS spatial regression, MCDA)
 - **Surface & Terrain** (`terrain_tools.py`, `raster_hydro_grid_tools.py`, `raster_analysis_tools.py`): 9 tools (Horn slope/aspect/hillshade, live DEM transect, DEM grid fetcher, D8 flow hydrology & TWI/TRI/TPI/curvature, Line of Sight, Priority-Flood sink fill & Strahler watersheds, Marching Squares contours, curvature-corrected viewshed, Dijkstra & Tobler hiking least-cost path)
 - **Network Analysis** (`network_routing.py`, `turf_geometry_tools.py`): 5 tools (OSRM turn-by-turn routing, multi-ring isochrones, OSRM OD travel-time/distance matrix, GPS trajectory speed/stop analysis, street network graph topology & Brandes centrality / Dijkstra routing)
-- **Open Data Harvesting** (`osm_harvesting.py`): 4 tools (Overpass OSM features, Open-Meteo climate grid, Copernicus CAMS air quality, GloFAS watershed flood discharge)
-- **Raster & Earth Observation** (`raster_tools.py`, `raster_hydro_grid_tools.py`, `raster_analysis_tools.py`, `landscape_metrics_tools.py`): 8 tools (8 spectral indices including SAVI/NDBI/MNDWI/NDSI, bi-temporal change/dNBR burn severity, AWS Earth Search STAC, raster zonal statistics, focal window statistics, raster reclassify, raster map algebra, FRAGSTATS landscape metrics)
+- **Open Data Harvesting** (`osm_harvesting.py`, `live_space_geo_tools.py`): 5 tools (Overpass OSM features, OSM urban morphology landuse summary, Open-Meteo climate grid, Copernicus CAMS air quality, GloFAS watershed flood discharge)
+- **Raster & Earth Observation** (`raster_tools.py`, `raster_hydro_grid_tools.py`, `raster_analysis_tools.py`, `landscape_metrics_tools.py`, `rs_timeseries_tools.py`): 11 tools (8 spectral indices including SAVI/NDBI/MNDWI/NDSI, bi-temporal change/dNBR burn severity, AWS Earth Search STAC, raster zonal statistics, focal window statistics, raster reclassify, raster map algebra, FRAGSTATS landscape metrics, multi-band PCA, unsupervised raster K-means, NDVI phenology & Mann-Kendall trend)
 - **Conversion & Publishing** (`conversion_tools.py`): 2 tools
 - **Live Natural Hazards** (`hazard_tools.py`): 2 tools (USGS earthquakes, NASA EONET v3)
-- **Live Environment & Climate** (`live_environment_tools.py`, `live_environment_us_tools.py`): 7 tools (Open-Meteo ERA5 historical weather, NASA POWER climatology, Open-Meteo marine waves, NOAA SWPC Kp & OVATION aurora, NWS active alerts, USGS streamgauges, NOAA CO-OPS tides)
+- **Live Environment & Climate** (`live_environment_tools.py`, `live_environment_us_tools.py`, `live_space_geo_tools.py`): 8 tools (Open-Meteo ERA5 historical weather, NASA POWER climatology, Open-Meteo marine waves, NOAA SWPC Kp & OVATION aurora, live ISS position & horizon visibility, NWS active alerts, USGS streamgauges, NOAA CO-OPS tides)
 - **Live Context & Open Data** (`live_context_tools.py`): 5 tools (GBIF occurrences, Wikipedia nearby, OpenSky/adsb.lol live aircraft, World Bank indicators, US Census geographies)
-- **Offline Spatial Analysis** (`spatial_analysis_tools.py`): 6 tools (NOAA solar, Voronoi, Clark-Evans ANN, Douglas-Peucker, line interpolation, Geohash)
-- **Spatial Harness Layer Management** (`layer_store.py`): 4 tools
+- **Offline Spatial Analysis** (`spatial_analysis_tools.py`, `live_space_geo_tools.py`): 7 tools (NOAA solar, sun/moon ephemeris & golden hours, Voronoi, Clark-Evans ANN, Douglas-Peucker, line interpolation, Geohash)
+- **Spatial Harness Layer Management** (`layer_store.py`, `workflow_tools.py`): 5 tools (list/inspect/export/clear `@layer` handles and declarative multi-step `run_spatial_pipeline` DAG runner)
 
 ## Extending with Plugins
 

@@ -201,6 +201,16 @@ Keep entries concise but informative. Include the date and a brief description o
 - Fixed Anwar's affiliation in `index.html` from `Texas State University` to `Texas Southern University`.
 - Regenerated `TOOLS.md`, `assets/tools-catalog.json`, and `assets/tools-catalog.js`, bumped `pyproject.toml`/`mcp_server.py`/`reference.html`/`README.md` to `v0.7.0` (`108` tools), and verified all tests and meta-test baselines.
 
+### 2026-12-10 - v0.8.0 Capability Expansion (108 -> 120 Tools) & Live ISS/USGS Playground
+- Added 12 zero-new-dependency tools across 4 modular toolboxes:
+  - `workflow_tools.py` (+2): `run_spatial_pipeline`, `validate_geojson_schema`.
+  - `urban_carto_tools.py` (+4): `calculate_two_step_fca_accessibility`, `compute_huff_gravity_model`, `calculate_spatial_segregation_indices`, `generate_great_circle_arcs`.
+  - `rs_timeseries_tools.py` (+3): `calculate_pca_spectral_bands`, `unsupervised_kmeans_raster`, `analyze_ndvi_phenology_timeseries`.
+  - `live_space_geo_tools.py` (+3): `query_iss_position_and_passes`, `query_sun_moon_ephemeris`, `query_overpass_landuse_summary`.
+- Upgraded the live browser playground in `index.html` with `Live ISS Tracker` and `Live USGS Quakes` interactive presets, Leaflet overlays, and BYO LLM client tools.
+- Fixed `calculate_spatial_segregation_indices` parameter alignment (`geojson`), updated `README.md`, `pyproject.toml`, `mcp_server.py`, `reference.html`, `TOOLS.md`, and `assets/tools-catalog.{json,js}` to `v0.8.0` (`120` tools).
+
+
 
 
 

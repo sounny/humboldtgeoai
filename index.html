@@ -1230,7 +1230,7 @@
                     <span>⚡ Launch Web Playground</span>
                 </a>
                 <a href="reference.html" class="btn-outline">
-                    <span>📘 API Reference (108 Tools)</span>
+                    <span>📘 API Reference (120 Tools)</span>
                 </a>
                 <a href="#cli" class="btn-outline">
                     <span>💻 Run GeoAI CLI</span>
@@ -1275,6 +1275,8 @@
                                 <button class="preset-chip" onclick="setPrompt('Fetch political boundaries for FRA and MAR')">🌐 Live Boundaries</button>
                                 <button class="preset-chip" onclick="setPrompt('Weather forecast for Strasbourg, France')">🌤️ Live Climate</button>
                                 <button class="preset-chip" onclick="setPrompt('Detect UTM zone for 48.5234, 7.7381')">🧭 UTM Zone</button>
+                                <button class="preset-chip" onclick="setPrompt('Track live ISS orbital position and footprint')">🛰️ Live ISS Tracker</button>
+                                <button class="preset-chip" onclick="setPrompt('Map live USGS M4.5+ earthquakes worldwide')">🌋 Live USGS Quakes</button>
                                 <button class="preset-chip" onclick="loadSamplePolygon()">📐 Sample Polygon</button>
                             </div>
                         </div>
@@ -1309,7 +1311,7 @@
                             <div class="log-entry">
                                 <span class="log-time">00:00:00</span>
                                 <span class="log-tag tag-success">READY</span>
-                                <span class="log-msg">Humboldt GeoAI initialized (108 Python/MCP harness tools with @layer chaining; live browser Nominatim, geoBoundaries, Open-Meteo, and BYO LLM tool-calling ready).</span>
+                                <span class="log-msg">Humboldt GeoAI initialized (120 Python/MCP harness tools with @layer chaining; live browser ISS, USGS Quakes, Nominatim, geoBoundaries, Open-Meteo, and BYO LLM tool-calling ready).</span>
                             </div>
                         </div>
 
@@ -1330,7 +1332,7 @@
                             </div>
                             <div id="tab-telemetry" class="res-pane">
                                 <div id="telemetry-output-content" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">
-                                    Browser Engine: geocode_locations, calculate_distance, convert_dd_to_dms, fetch_geo_boundaries (live), detect_optimal_utm, query_climate_weather_grid (Open-Meteo), elevation_transect_profile (Open-Meteo). Full Python/MCP Harness (108 tools): Vector, Attribute &amp; Shape Geoprocessing, Planetary Geodesy &amp; MGRS/UTM/Maidenhead/Plus Codes, PySAL Spatial Stats (LISA, Geary's C, Kriging, GWR, Fisher-Jenks, Ripley's K, Gi*, IDW, OLS, MCDA), Focal/Reclass/Map Algebra/FRAGSTATS/Tobler Cost Path/Priority-Flood/Contours/Viewshed, Trajectories &amp; Network Graphs, Live Weather/POWER/NWS/USGS/Tides/Marine/SWPC/GBIF/Wikipedia/ADS-B/World Bank/Census/Hazards, and @layer Workspace Store.
+                                    Browser Engine: geocode_locations, calculate_distance, convert_dd_to_dms, fetch_geo_boundaries (live), detect_optimal_utm, query_climate_weather_grid (Open-Meteo), elevation_transect_profile (Open-Meteo), query_iss_position_and_passes (live ISS), query_earthquakes (live USGS). Full Python/MCP Harness (120 tools): Workflow Pipelines, RFC 7946 Schema Validator, 2SFCA/Huff/Segregation Urban Models, Great-Circle Arcs, Vector/Attribute/Shape Geoprocessing, Planetary Geodesy &amp; MGRS/UTM/Maidenhead/Plus Codes, PySAL Spatial Stats (LISA, Geary's C, Kriging, GWR, Fisher-Jenks, Ripley's K, Gi*, IDW, OLS, MCDA), PCA/K-Means/NDVI Phenology/Focal/Reclass/Map Algebra/FRAGSTATS/Tobler Cost Path/Priority-Flood/Contours/Viewshed, Trajectories &amp; Network Graphs, Live Weather/POWER/NWS/USGS/Tides/Marine/SWPC/ISS/Ephemeris/OSM Landuse/GBIF/Wikipedia/ADS-B/World Bank/Census/Hazards, and @layer Workspace Store.
                                 </div>
                             </div>
                         </div>
@@ -1373,7 +1375,7 @@
                 <span class="section-tag">Modular Tool Registry</span>
                 <h2 class="section-title">Top 6 Flagship Geospatial Tools</h2>
                 <p class="section-desc">
-                    Six core entry points across geocoding, vector aggregation, geostatistics, hydrology, routing, and Earth Observation. Explore all 108 JSON-schema methods in the <a href="reference.html" style="color: var(--brand-primary); font-weight: 600;">interactive API Reference</a>.
+                    Six core entry points across geocoding, vector aggregation, geostatistics, hydrology, routing, and Earth Observation. Explore all 120 JSON-schema methods in the <a href="reference.html" style="color: var(--brand-primary); font-weight: 600;">interactive API Reference</a>.
                 </p>
             </div>
 
@@ -1449,11 +1451,11 @@
 
             <div class="reference-callout">
                 <div>
-                    <strong style="font-size: 1rem;">Showing Top 6 of 108 Registered Geospatial Tools</strong>
+                    <strong style="font-size: 1rem;">Showing Top 6 of 120 Registered Geospatial Tools</strong>
                     <p style="margin: 4px 0 0; font-size: 0.88rem; color: var(--text-secondary);">Search by keyword, filter Offline vs. Live APIs, inspect full parameter schemas, and build live CLI / Python / MCP snippets.</p>
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <a href="reference.html" class="btn-primary">Open Full 108-Tool API Reference →</a>
+                    <a href="reference.html" class="btn-primary">Open Full 120-Tool API Reference →</a>
                     <a href="assets/tools-catalog.json" target="_blank" rel="noopener" class="btn-outline">JSON Schema Catalog</a>
                 </div>
             </div>
@@ -1467,7 +1469,7 @@
                 <span class="section-tag">Developer Interface</span>
                 <h2 class="section-title">Unified GeoAI CLI, Harness &amp; MCP</h2>
                 <p class="section-desc">
-                    Install the 108-tool GeoAI harness in one command, run tools from any shell with <code>--arg</code>, launch Humboldt chat, or connect via MCP. Explore the interactive <a href="reference.html" style="color: var(--brand-primary); font-weight: 600;">108-Tool Web API Reference</a> or <a href="https://github.com/sounny/humboldtgeoai/blob/main/TOOLS.md" target="_blank" rel="noopener" style="color: var(--brand-primary); font-weight: 600;">TOOLS.md</a>.
+                    Install the 120-tool GeoAI harness in one command, run tools from any shell with <code>--arg</code>, launch Humboldt chat, or connect via MCP. Explore the interactive <a href="reference.html" style="color: var(--brand-primary); font-weight: 600;">120-Tool Web API Reference</a> or <a href="https://github.com/sounny/humboldtgeoai/blob/main/TOOLS.md" target="_blank" rel="noopener" style="color: var(--brand-primary); font-weight: 600;">TOOLS.md</a>.
                 </p>
             </div>
 
@@ -1495,7 +1497,7 @@
 <span class="terminal-comment"># Optional: add AI terminal chat ([llm]) or Gradio WebChat ([web])</span>
 <span class="terminal-cmd">pip install</span> <span style="color: #FCD34D;">"geoaiagents[all] @ git+https://github.com/sounny/humboldtgeoai.git"</span>
 
-<span class="terminal-comment"># Verify installation and list all 108 registered tools</span>
+<span class="terminal-comment"># Verify installation and list all 120 registered tools</span>
 <span class="terminal-cmd">geoai list-tools</span>
 <span class="terminal-cmd">geoai describe-tool</span> query_earthquakes</pre>
                     </div>
@@ -1928,6 +1930,16 @@
                 return;
             }
 
+            if (lower.includes('iss') || lower.includes('space station') || lower.includes('satellite orbit')) {
+                await handleLiveIssIntent(promptText);
+                return;
+            }
+
+            if (lower.includes('earthquake') || lower.includes('quake') || lower.includes('usgs') || lower.includes('seismic')) {
+                await handleLiveQuakesIntent(promptText);
+                return;
+            }
+
             await handleGeocodeIntent(promptText);
         }
 
@@ -2008,6 +2020,33 @@
                             type: 'object',
                             properties: { lat: { type: 'number' }, lon: { type: 'number' } },
                             required: ['lat', 'lon']
+                        }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'query_iss_position_and_passes',
+                        description: 'Fetch live International Space Station sub-satellite position, altitude, velocity, and visibility footprint.',
+                        parameters: {
+                            type: 'object',
+                            properties: { lat: { type: 'number' }, lon: { type: 'number' } },
+                            required: []
+                        }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'query_earthquakes',
+                        description: 'Fetch live USGS M4.5+ earthquakes worldwide from USGS ComCat FDSN.',
+                        parameters: {
+                            type: 'object',
+                            properties: {
+                                min_magnitude: { type: 'number', default: 4.5 },
+                                limit: { type: 'integer', default: 25 }
+                            },
+                            required: []
                         }
                     }
                 }
@@ -2120,6 +2159,12 @@
             }
             if (name === 'query_climate_weather_grid') {
                 return await fetchLiveClimate(args.lat, args.lon);
+            }
+            if (name === 'query_iss_position_and_passes') {
+                return await fetchLiveIssData(args.lat, args.lon);
+            }
+            if (name === 'query_earthquakes') {
+                return await fetchLiveQuakesData(args.min_magnitude ?? 4.5, args.limit ?? 25);
             }
             return { error: `Unknown browser tool: ${name}` };
         }
@@ -2491,6 +2536,121 @@
                 renderGeoJsonOutput({ location: geo.name, latitude: geo.lat, longitude: geo.lon, elevation_meters: elev, source: 'Open-Meteo Copernicus DEM 90m' });
             } catch (err) {
                 appendLog('INFO', `Elevation API request failed: ${err.message}`);
+            }
+        }
+
+        // Handling Live ISS Tracker (WhereTheISS.at API)
+        async function fetchLiveIssData(obsLat, obsLon) {
+            const resp = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
+            if (!resp.ok) throw new Error(`WhereTheISS HTTP ${resp.status}`);
+            const d = await resp.json();
+            const radiusMeters = ((Number(d.footprint) || 4500) / 2) * 1000;
+            markerLayerGroup.clearLayers();
+            polylineLayerGroup.clearLayers();
+            geojsonLayerGroup.clearLayers();
+            addMapMarker(d.latitude, d.longitude, `<b>ISS (ZARYA / 25544)</b><br>Alt: ${Number(d.altitude).toFixed(1)} km<br>Vel: ${Math.round(d.velocity)} km/h<br>Visibility: ${escapeHtml(d.visibility || 'unknown')}`, true);
+            L.circle([d.latitude, d.longitude], {
+                radius: radiusMeters,
+                color: '#0EA5E9',
+                weight: 2,
+                fillColor: '#0EA5E9',
+                fillOpacity: 0.14
+            }).addTo(geojsonLayerGroup);
+            map.setView([d.latitude, d.longitude], 3);
+            const featureCollection = {
+                type: 'FeatureCollection',
+                features: [{
+                    type: 'Feature',
+                    geometry: { type: 'Point', coordinates: [d.longitude, d.latitude] },
+                    properties: {
+                        name: d.name || 'iss',
+                        norad_id: d.id || 25544,
+                        altitude_km: Number(d.altitude),
+                        velocity_kmh: Number(d.velocity),
+                        footprint_km: Number(d.footprint),
+                        visibility: d.visibility,
+                        solar_lat: d.solar_lat,
+                        solar_lon: d.solar_lon,
+                        observer_lat: obsLat ?? null,
+                        observer_lon: obsLon ?? null
+                    }
+                }]
+            };
+            document.getElementById('table-output-content').innerHTML = `
+                <table class="spatial-table">
+                    <thead><tr><th>Satellite</th><th>Lat</th><th>Lon</th><th>Altitude</th><th>Velocity</th><th>Footprint</th><th>Visibility</th></tr></thead>
+                    <tbody><tr><td>ISS (25544)</td><td>${Number(d.latitude).toFixed(4)}°</td><td>${Number(d.longitude).toFixed(4)}°</td><td>${Number(d.altitude).toFixed(1)} km</td><td>${Math.round(d.velocity)} km/h</td><td>${Math.round(d.footprint)} km</td><td>${escapeHtml(d.visibility || '')}</td></tr></tbody>
+                </table>
+            `;
+            renderGeoJsonOutput(featureCollection);
+            return featureCollection;
+        }
+
+        async function handleLiveIssIntent() {
+            appendLog('TOOL', 'Invoking tool: query_iss_position_and_passes() via WhereTheISS.at');
+            try {
+                const fc = await fetchLiveIssData(null, null);
+                const p = fc.features[0].properties;
+                const [lon, lat] = fc.features[0].geometry.coordinates;
+                appendLog('SUCCESS', `Live ISS position: ${lat.toFixed(3)}°, ${lon.toFixed(3)}° at ${p.altitude_km.toFixed(1)} km altitude (${Math.round(p.velocity_kmh)} km/h, ${p.visibility}).`);
+            } catch (err) {
+                appendLog('INFO', `ISS live telemetry failed: ${err.message}`);
+            }
+        }
+
+        // Handling Live USGS Earthquakes Feed
+        async function fetchLiveQuakesData(minMag = 4.5, limit = 25) {
+            const url = `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude=${encodeURIComponent(minMag)}&limit=${encodeURIComponent(limit)}&orderby=time`;
+            const resp = await fetch(url);
+            if (!resp.ok) throw new Error(`USGS FDSN HTTP ${resp.status}`);
+            const data = await resp.json();
+            const feats = data.features || [];
+            markerLayerGroup.clearLayers();
+            polylineLayerGroup.clearLayers();
+            geojsonLayerGroup.clearLayers();
+            const layer = L.geoJSON(data, {
+                pointToLayer: (feat, latlng) => L.circleMarker(latlng, {
+                    radius: Math.max(4, (feat.properties?.mag || 4.5) * 2.1),
+                    color: '#DC2626',
+                    weight: 1.5,
+                    fillColor: '#F97316',
+                    fillOpacity: 0.72
+                }),
+                onEachFeature: (feat, lyr) => {
+                    const pr = feat.properties || {};
+                    const depth = feat.geometry?.coordinates?.[2];
+                    lyr.bindPopup(`<b>M${pr.mag ?? '?'} Earthquake</b><br>${escapeHtml(pr.place || 'Unknown')}<br>Depth: ${depth !== undefined ? Number(depth).toFixed(1) + ' km' : 'N/A'}`);
+                }
+            }).addTo(geojsonLayerGroup);
+            if (feats.length) {
+                map.fitBounds(layer.getBounds().pad(0.15));
+            }
+            document.getElementById('table-output-content').innerHTML = `
+                <table class="spatial-table">
+                    <thead><tr><th>Mag</th><th>Location</th><th>Latitude</th><th>Longitude</th><th>Depth (km)</th></tr></thead>
+                    <tbody>
+                        ${feats.slice(0, 15).map(f => {
+                            const [qlon, qlat, qdepth] = f.geometry?.coordinates || [0, 0, 0];
+                            const pr = f.properties || {};
+                            return `<tr><td><b>M${Number(pr.mag || 0).toFixed(1)}</b></td><td>${escapeHtml(pr.place || 'Unknown')}</td><td>${Number(qlat).toFixed(3)}°</td><td>${Number(qlon).toFixed(3)}°</td><td>${Number(qdepth || 0).toFixed(1)}</td></tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+            renderGeoJsonOutput(data);
+            return data;
+        }
+
+        async function handleLiveQuakesIntent(promptText) {
+            const magMatch = promptText.match(/m\s*(\d+(?:\.\d+)?)/i);
+            const minMag = magMatch ? Number(magMatch[1]) : 4.5;
+            appendLog('TOOL', `Invoking tool: query_earthquakes(min_magnitude=${minMag}, limit=25) via USGS FDSN`);
+            try {
+                const data = await fetchLiveQuakesData(minMag, 25);
+                const count = (data.features || []).length;
+                appendLog('SUCCESS', `Mapped ${count} live USGS M${minMag}+ earthquakes.`);
+            } catch (err) {
+                appendLog('INFO', `USGS earthquake feed failed: ${err.message}`);
             }
         }
 

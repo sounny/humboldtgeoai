@@ -22,7 +22,7 @@ from layer_store import LayerStore, set_default_store
 from tool_registry import ToolRegistry, create_registry
 
 SERVER_NAME = "humboldt-geoai"
-SERVER_VERSION = "0.7.0"
+SERVER_VERSION = "0.8.0"
 SUPPORTED_PROTOCOL_VERSION = "2024-11-05"
 
 
@@ -77,13 +77,15 @@ class HumboldtMCPServer:
                     "capabilities": {"tools": {"listChanged": False}},
                     "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
                     "instructions": (
-                        "Humboldt GeoAI provides 108 open geospatial tools (vector & Turf/PostGIS geometry, "
+                        "Humboldt GeoAI provides 120 open geospatial tools (vector & Turf/PostGIS geometry, "
+                        "2SFCA/Huff/segregation urban metrics, great-circle arcs, schema validation, "
                         "attribute tables/expressions/joins, shape compactness & survey sampling, "
                         "PySAL LISA/Geary-C/Fisher-Jenks/Ripley-K/weights/k-means/Kriging/GWR, "
                         "MovingPandas trajectories & OSMnx graphs, Priority-Flood watersheds/contours/focal/reclass/"
                         "cost-path/FRAGSTATS/zonal/viewshed, planetary geodesy & MGRS/UTM/Maidenhead/Plus Codes/"
                         "ECEF/ENU, OSRM routing & OD matrix, live weather/POWER/NWS/USGS/tides/marine/SWPC/"
-                        "GBIF/Wikipedia/ADS-B/World Bank/Census/earthquakes/EONET, STAC/Indices/MCDA, "
+                        "ISS/ephemeris/OSM landuse/GBIF/Wikipedia/ADS-B/World Bank/Census/earthquakes/EONET, "
+                        "STAC/Indices/PCA/K-means/phenology/MCDA, multi-step workflow pipelines, "
                         "and a spatial @layer scratchpad). GeoJSON tool outputs are stored under "
                         "@layer handles that can be passed directly to downstream tools."
                     ),
