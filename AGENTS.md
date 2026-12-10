@@ -210,6 +210,11 @@ Keep entries concise but informative. Include the date and a brief description o
 - Upgraded the live browser playground in `index.html` with `Live ISS Tracker` and `Live USGS Quakes` interactive presets, Leaflet overlays, and BYO LLM client tools.
 - Fixed `calculate_spatial_segregation_indices` parameter alignment (`geojson`), updated `README.md`, `pyproject.toml`, `mcp_server.py`, `reference.html`, `TOOLS.md`, and `assets/tools-catalog.{json,js}` to `v0.8.0` (`120` tools).
 
+### 2026-12-10 - Full-Screen Spatial Workbench (`workbench.html`) & Local `geoai serve` Bridge
+- Added `workbench_server.py` (zero-dependency `ThreadingHTTPServer` bound to `127.0.0.1:8765` with CORS + Private Network Access headers) and registered `geoai serve` in `geoai_cli.py` and `pyproject.toml` so browser sessions can invoke all 120 Python tools against `LayerStore`.
+- Built `workbench.html` (`100vw x 100vh` full-screen GIS workspace): multi-layer `@layer` stack with visibility/zoom/quick-ops/GeoJSON-CSV-KML export, interactive draw tools (Point, Line, Polygon, Measure), drag-and-drop GeoJSON/KML/CSV import, collapsible Attribute Table / GeoJSON / Stats Summary drawer, live CORS feeds (ISS, USGS Quakes, NASA EONET, GBIF, Wikipedia, Open-Meteo CAMS/GloFAS/Forecast, geoBoundaries, Nominatim), BYO LLM mode, and a searchable 120-tool runner powered by `assets/tools-catalog.js`.
+- Wired `workbench.html` links into `index.html`, `reference.html`, and `README.md`, and added `tests/test_workbench.py`.
+
 
 
 

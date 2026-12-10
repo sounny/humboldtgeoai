@@ -3,8 +3,20 @@
 Autonomous spatial agent harness with **120 open-source GIS, geodesy, remote sensing, hydrology, urban accessibility, geostatistics, planetary, and live environment tools**, unified CLI, Python library, and zero-dependency stdio MCP server, live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
 
 [![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-humboldt.sounny.com-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/)
+[![Full-Screen Workbench](https://img.shields.io/badge/Spatial%20Workbench-Full%20Screen-0284c7?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/workbench.html)
 [![Tool Reference](https://img.shields.io/badge/Tool%20Reference-120%20Tools-10b981?style=for-the-badge)](TOOLS.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
+
+### Full-Screen Spatial Workbench & Local 120-Tool Bridge
+
+Open the full-screen `100vw x 100vh` GIS workspace at **[https://humboldt.sounny.com/workbench.html](https://humboldt.sounny.com/workbench.html)** (`workbench.html`) to stack multiple `@layer` outputs, draw Points/Lines/Polygons, drag-and-drop GeoJSON/KML/CSV files, inspect sortable attribute tables, and run live browser feeds (ISS, USGS Earthquakes, NASA EONET, GBIF, Wikipedia, Copernicus CAMS, GloFAS, Open-Meteo, geoBoundaries, Nominatim).
+
+To unlock all **120 Python tools** directly inside the browser workbench via localhost HTTP:
+
+```bash
+pip install -e .
+geoai serve --port 8765
+```
 
 ## Quick Start (3 Steps)
 

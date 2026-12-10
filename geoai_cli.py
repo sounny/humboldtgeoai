@@ -13,6 +13,7 @@ from layer_store import LayerStore, get_default_store, set_default_store
 from llm_config import PROVIDER_PRESETS, resolve_llm_config
 from mcp_server import run_mcp_server
 from tool_registry import create_registry
+from workbench_server import DEFAULT_HOST, DEFAULT_PORT, run_workbench_server
 
 SYSTEM_PROMPT = (
     "You are Humboldt, an expert GIS, Remote Sensing, and GeoAI Agent named after "
@@ -131,6 +132,22 @@ def _build_parser() -> argparse.ArgumentParser:
         "--raw-geojson",
         action="store_true",
         help="Return raw GeoJSON payloads instead of compact @layer summaries.",
+    )
+
+    serve_cmd = subparsers.add_parser(
+        "serve",
+        help="Start local HTTP bridge so https://humboldt.sounny.com/workbench.html can run all 120 tools.",
+    )
+    serve_cmd.add_argument(
+        "--host",
+        default=DEFAULT_HOST,
+        help=f"Bind address for the local workbench bridge (default: {DEFAULT_HOST}).",
+    )
+    serve_cmd.add_argument(
+        "--port",
+        type=int,
+        default=DEFAULT_PORT,
+        help=f"Port for the local workbench bridge (default: {DEFAULT_PORT}).",
     )
 
     chat = subparsers.add_parser(
@@ -461,6 +478,13 @@ def main() -> int:
 
     if args.command == "mcp":
         return run_mcp_server(workspace=args.workspace, compact_layers=not args.raw_geojson)
+
+    if args.command == "serve":
+        logging.basicConfig(
+            level=logging.DEBUG if args.debug else logging.INFO,
+            format="%(levelname)s: %(message)s",
+        )
+        return run_workbench_server(host=args.host, port=args.port, workspace=args.workspace)
 
     logging.basicConfig(
         level=logging.DEBUG if args.debug else logging.INFO,

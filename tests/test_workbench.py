@@ -1,0 +1,128 @@
+"""Tests for the full-screen spatial workbench HTML and local geoai serve bridge."""
+
+from __future__ import annotations
+
+import json
+import threading
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from layer_store import LayerStore
+from workbench_server import create_workbench_server
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _http_json(url: str, method: str = "GET", payload: dict | None = None) -> tuple[int, dict]:
+    body = None
+    headers = {"Origin": "https://humboldt.sounny.com"}
+    if payload is not None:
+        body = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        return exc.code, json.loads(exc.read().decode("utf-8"))
+
+
+def test_workbench_server_endpoints_and_layer_chaining(tmp_path):
+    store = LayerStore(workspace_dir=str(tmp_path))
+    server = create_workbench_server(host="127.0.0.1", port=0, layer_store=store)
+    port = server.server_address[1]
+    base_url = f"http://127.0.0.1:{port}"
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    try:
+        status, health = _http_json(f"{base_url}/api/health")
+        assert status == 200
+        assert health["status"] == "ok"
+        assert health["tool_count"] == 120
+
+        status, tools_payload = _http_json(f"{base_url}/api/tools")
+        assert status == 200
+        assert tools_payload["tool_count"] == 120
+        assert len(tools_payload["tools"]) == 120
+
+        sample_point = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "geometry": {"type": "Point", "coordinates": [7.7511, 48.5819]},
+                    "properties": {"name": "Strasbourg Cathedral"},
+                }
+            ],
+        }
+        status, uploaded = _http_json(
+            f"{base_url}/api/layers/upload",
+            method="POST",
+            payload={"name": "wb_test", "geojson": sample_point},
+        )
+        assert status == 200
+        assert uploaded["layer_handle"] == "@wb_test"
+
+        status, buffered = _http_json(
+            f"{base_url}/api/invoke",
+            method="POST",
+            payload={
+                "tool": "buffer_geometry",
+                "args": {"geojson": "@wb_test", "distance_meters": 500},
+                "save_as": "wb_buf",
+            },
+        )
+        assert status == 200
+        assert buffered["ok"] is True
+        assert buffered["layer_handle"] == "@wb_buf"
+        assert buffered["geojson"]["features"][0]["geometry"]["type"] == "Polygon"
+
+        status, fetched = _http_json(f"{base_url}/api/layers/wb_buf")
+        assert status == 200
+        assert fetched["type"] == "FeatureCollection"
+        assert fetched["features"][0]["geometry"]["type"] == "Polygon"
+
+        status, missing_err = _http_json(
+            f"{base_url}/api/invoke",
+            method="POST",
+            payload={"tool": "not_a_real_tool", "args": {}},
+        )
+        assert status == 404
+        assert "Unknown tool" in missing_err["error"]
+
+        status, cleared = _http_json(f"{base_url}/api/layers", method="DELETE")
+        assert status == 200
+        assert cleared["cleared"] >= 2
+        assert cleared["layers"] == []
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_workbench_html_structure_and_navigation_links():
+    wb = (REPO_ROOT / "workbench.html").read_text(encoding="utf-8")
+    assert '<html lang="en"' in wb
+    assert ":focus-visible" in wb
+    assert 'src="assets/tools-catalog.js"' in wb
+    assert "\u2014" not in wb
+    assert "\u2013" not in wb
+    for required_id in (
+        'id="map"',
+        'id="layers-panel"',
+        'id="copilot-panel"',
+        'id="bottom-drawer"',
+        'id="layer-stack-list"',
+        'id="agent-prompt"',
+        'id="runner-tool-list"',
+        'id="file-import-input"',
+    ):
+        assert required_id in wb
+
+    idx = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+    assert 'href="workbench.html"' in idx
+
+    ref = (REPO_ROOT / "reference.html").read_text(encoding="utf-8")
+    assert 'href="workbench.html"' in ref

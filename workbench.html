@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spatial Workbench | Humboldt GeoAI</title>
+    <meta name="description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 120 Humboldt Python tools.">
+    <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+    <style>
+        :root {
+            --bg-canvas: #F8FAFC;
+            --bg-surface: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --bg-glass: rgba(255, 255, 255, 0.94);
+            --border-color: rgba(15, 23, 42, 0.11);
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #64748B;
+            --brand-primary: #0284C7;
+            --brand-secondary: #6366F1;
+            --brand-accent: #EA580C;
+            --brand-emerald: #059669;
+            --brand-danger: #DC2626;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+            --topbar-h: 50px;
+            --left-w: 290px;
+            --right-w: 380px;
+            --drawer-h: 220px;
+        }
+
+        [data-theme="dark"] {
+            --bg-canvas: #090D16;
+            --bg-surface: #0F1626;
+            --bg-subtle: #162036;
+            --bg-glass: rgba(15, 22, 38, 0.94);
+            --border-color: rgba(255, 255, 255, 0.10);
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --brand-primary: #38BDF8;
+            --brand-secondary: #818CF8;
+            --brand-accent: #F97316;
+            --brand-emerald: #10B981;
+            --brand-danger: #F87171;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: var(--font-sans);
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        button, input, select, textarea, a {
+            font-family: inherit;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--brand-primary);
+            outline-offset: 2px;
+        }
+
+        /* Top App Bar */
+        .app-topbar {
+            height: var(--topbar-h);
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            gap: 10px;
+            z-index: 1100;
+            position: relative;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 0.96rem;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        .badge-pill {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: rgba(2, 132, 199, 0.12);
+            color: var(--brand-primary);
+            border: 1px solid rgba(2, 132, 199, 0.25);
+            white-space: nowrap;
+        }
+
+        .mode-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-subtle);
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .mode-pill {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .mode-pill.active {
+            background: var(--bg-surface);
+            color: var(--brand-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .bridge-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .bridge-dot.connected {
+            border-color: rgba(5, 150, 105, 0.4);
+            color: var(--brand-emerald);
+            background: rgba(5, 150, 105, 0.12);
+        }
+
+        .dot-indicator {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .topbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ctrl-btn, .ctrl-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .ctrl-btn.active {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+            background: rgba(2, 132, 199, 0.1);
+        }
+
+        .ctrl-select {
+            padding: 5px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Main Workbench Grid */
+        .workbench-shell {
+            display: flex;
+            width: 100vw;
+            height: calc(100vh - var(--topbar-h));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .side-panel {
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            z-index: 950;
+            transition: width 0.2s ease, min-width 0.2s ease;
+        }
+
+        .side-panel.left {
+            width: var(--left-w);
+            min-width: var(--left-w);
+        }
+
+        .side-panel.right {
+            width: var(--right-w);
+            min-width: var(--right-w);
+            border-right: none;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .side-panel.collapsed {
+            width: 0 !important;
+            min-width: 0 !important;
+            border: none !important;
+        }
+
+        .panel-header {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--bg-surface);
+        }
+
+        .panel-title {
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+        }
+
+        .mini-btn {
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border-radius: 5px;
+            padding: 3px 7px;
+            font-size: 0.71rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mini-btn:hover {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
+        .mini-btn.danger:hover {
+            border-color: var(--brand-danger);
+            color: var(--brand-danger);
+        }
+
+        /* Layer Stack */
+        .layer-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .layer-card {
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            background: var(--bg-canvas);
+            padding: 8px 9px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .layer-card.active {
+            border-color: var(--brand-primary);
+            background: rgba(2, 132, 199, 0.06);
+        }
+
+        .layer-row-top {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .layer-swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .layer-name {
+            flex: 1;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .layer-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .layer-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .quick-ops-box {
+            border-top: 1px solid var(--border-color);
+            padding: 9px 10px;
+            background: var(--bg-subtle);
+        }
+
+        .quick-ops-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quick-ops-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+
+        /* Center Map + Bottom Drawer */
+        .center-column {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .map-stage {
+            flex: 1;
+            min-height: 160px;
+            position: relative;
+            background: var(--bg-subtle);
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-toolbar {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 800;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 6px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            max-width: calc(100% - 96px);
+            overflow-x: auto;
+        }
+
+        .tool-btn {
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-primary);
+            padding: 5px 8px;
+            border-radius: 7px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tool-btn:hover {
+            background: var(--bg-subtle);
+        }
+
+        .tool-btn.active {
+            background: rgba(2, 132, 199, 0.14);
+            color: var(--brand-primary);
+            border-color: rgba(2, 132, 199, 0.35);
+        }
+
+        .draw-banner {
+            position: absolute;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 800;
+            background: var(--bg-glass);
+            border: 1px solid var(--brand-primary);
+            border-radius: 999px;
+            padding: 5px 12px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-md);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .draw-banner.visible {
+            display: flex;
+        }
+
+        .cursor-hud {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            z-index: 800;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            color: var(--text-secondary);
+            box-shadow: var(--shadow-sm);
+            pointer-events: none;
+        }
+
+        .drop-overlay {
+            position: absolute;
+            inset: 14px;
+            z-index: 900;
+            border: 2px dashed var(--brand-primary);
+            border-radius: 14px;
+            background: rgba(2, 132, 199, 0.14);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            pointer-events: none;
+        }
+
+        .drop-overlay.visible {
+            display: flex;
+        }
+
+        /* Bottom Drawer */
+        .bottom-drawer {
+            height: var(--drawer-h);
+            min-height: var(--drawer-h);
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 850;
+            transition: height 0.2s ease, min-height 0.2s ease;
+        }
+
+        .bottom-drawer.collapsed {
+            height: 0 !important;
+            min-height: 0 !important;
+            border-top: none !important;
+        }
+
+        .drawer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 10px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            gap: 8px;
+        }
+
+        .drawer-tabs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .drawer-tab {
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .drawer-tab.active {
+            background: var(--bg-surface);
+            color: var(--brand-primary);
+            border-color: var(--border-color);
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow: auto;
+            padding: 8px 10px;
+        }
+
+        .attr-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.74rem;
+        }
+
+        .attr-table th, .attr-table td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 5px 8px;
+            text-align: left;
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .attr-table th {
+            position: sticky;
+            top: 0;
+            background: var(--bg-surface);
+            font-weight: 700;
+            color: var(--text-secondary);
+            z-index: 2;
+        }
+
+        .attr-table tbody tr {
+            cursor: pointer;
+        }
+
+        .attr-table tbody tr:hover {
+            background: rgba(2, 132, 199, 0.08);
+        }
+
+        .json-pre {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: var(--text-primary);
+        }
+
+        /* Right Panel: Copilot + 120-Tool Runner */
+        .right-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            padding: 4px 8px;
+            gap: 4px;
+        }
+
+        .right-tab {
+            flex: 1;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .right-tab.active {
+            background: var(--bg-surface);
+            color: var(--brand-primary);
+            border-color: var(--border-color);
+        }
+
+        .right-pane {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .right-pane.active {
+            display: flex;
+        }
+
+        .settings-card {
+            margin: 8px 10px 0;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-subtle);
+            font-size: 0.73rem;
+        }
+
+        .preset-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .preset-chip {
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border-radius: 999px;
+            padding: 3px 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .preset-chip:hover {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
+        .stream-log {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .log-item {
+            font-size: 0.74rem;
+            line-height: 1.4;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        .log-badge {
+            display: inline-block;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            font-weight: 700;
+            margin-right: 5px;
+        }
+
+        .b-ready, .b-success { background: rgba(5, 150, 105, 0.14); color: var(--brand-emerald); }
+        .b-tool { background: rgba(2, 132, 199, 0.14); color: var(--brand-primary); }
+        .b-thought { background: rgba(99, 102, 241, 0.14); color: var(--brand-secondary); }
+        .b-error { background: rgba(220, 38, 38, 0.14); color: var(--brand-danger); }
+
+        .prompt-composer {
+            padding: 8px 10px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .prompt-box {
+            width: 100%;
+            min-height: 54px;
+            max-height: 110px;
+            resize: vertical;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+            padding: 7px 9px;
+            font-size: 0.78rem;
+        }
+
+        .primary-btn {
+            border: none;
+            border-radius: 7px;
+            background: var(--brand-primary);
+            color: #FFFFFF;
+            padding: 6px 12px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .primary-btn:hover {
+            filter: brightness(1.06);
+        }
+
+        /* Tool Catalog Runner */
+        .runner-controls {
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+            font-size: 0.75rem;
+        }
+
+        .tool-catalog-list {
+            max-height: 185px;
+            overflow-y: auto;
+            border-bottom: 1px solid var(--border-color);
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .catalog-item {
+            padding: 6px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            background: var(--bg-canvas);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .catalog-item.active {
+            border-color: var(--brand-primary);
+            background: rgba(2, 132, 199, 0.08);
+        }
+
+        .runner-detail {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .args-editor {
+            width: 100%;
+            min-height: 115px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            padding: 7px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+            resize: vertical;
+        }
+
+        .cli-snippet {
+            font-family: var(--font-mono);
+            font-size: 0.69rem;
+            background: var(--bg-subtle);
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .hide-mobile { display: inline-flex; }
+
+        @media (max-width: 980px) {
+            :root { --left-w: 245px; --right-w: 310px; }
+            .hide-mobile { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-topbar">
+        <div class="brand-group">
+            <a href="index.html" class="brand-link" title="Back to Humboldt GeoAI Home">
+                <img src="assets/humboldt-icon.svg" alt="" width="28" height="28" style="display:block; border-radius:6px;">
+                <span>Humboldt Workbench</span>
+            </a>
+            <span class="badge-pill" id="tool-count-pill">120 Tools</span>
+        </div>
+
+        <div class="mode-bar" role="group" aria-label="Execution Mode">
+            <button id="mode-browser" class="mode-pill active" onclick="setMode('browser')">Browser Engine</button>
+            <button id="mode-llm" class="mode-pill" onclick="setMode('llm')">BYO LLM</button>
+            <button id="mode-local" class="mode-pill" onclick="setMode('local')">Local Python (120)</button>
+        </div>
+
+        <button id="bridge-status-pill" class="bridge-dot" onclick="pingLocalBridge(true)" title="Check connection to local geoai serve HTTP bridge">
+            <span class="dot-indicator"></span>
+            <span id="bridge-status-text">Local Bridge: Offline</span>
+        </button>
+
+        <div class="topbar-controls">
+            <label for="basemap-select" class="sr-only" style="position:absolute;left:-9999px;">Basemap</label>
+            <select id="basemap-select" class="ctrl-select" aria-label="Basemap layer" onchange="switchBaseLayer(this.value)">
+                <option value="light">Esri Light Gray</option>
+                <option value="dark">Esri Dark Gray</option>
+                <option value="satellite">Esri Satellite</option>
+                <option value="osm">OpenStreetMap</option>
+                <option value="topo">OpenTopoMap</option>
+            </select>
+            <button id="toggle-left-btn" class="ctrl-btn active" onclick="togglePanel('layers-panel', this)" title="Toggle Layers Panel">Layers</button>
+            <button id="toggle-bottom-btn" class="ctrl-btn active" onclick="togglePanel('bottom-drawer', this)" title="Toggle Table and GeoJSON Drawer">Inspector</button>
+            <button id="toggle-right-btn" class="ctrl-btn active" onclick="togglePanel('copilot-panel', this)" title="Toggle Copilot Panel">Copilot</button>
+            <a href="reference.html" class="ctrl-link hide-mobile">API Docs</a>
+            <a href="index.html" class="ctrl-link hide-mobile">Home</a>
+            <button id="theme-toggle" class="ctrl-btn" aria-label="Toggle Light or Dark Theme">🌓</button>
+        </div>
+    </header>
+
+    <div class="workbench-shell">
+        <!-- Left Layer Stack Panel -->
+        <aside id="layers-panel" class="side-panel left" aria-label="Spatial Layer Stack">
+            <div class="panel-header">
+                <span class="panel-title">Layers (<span id="layer-count">0</span>)</span>
+                <div style="display:flex; gap:5px;">
+                    <button class="mini-btn" onclick="triggerFileImport()">+ Import</button>
+                    <button class="mini-btn danger" onclick="clearAllLayers()">Clear</button>
+                </div>
+            </div>
+
+            <div id="layer-stack-list" class="layer-list">
+                <div style="padding:14px; text-align:center; color:var(--text-muted); font-size:0.76rem;">
+                    Run a preset, draw geometry, or drop GeoJSON/KML/CSV files onto the map to build your @layer stack.
+                </div>
+            </div>
+
+            <div class="quick-ops-box">
+                <div class="quick-ops-title">
+                    <span>Active Layer Ops</span>
+                    <span id="active-layer-badge" style="font-family:var(--font-mono); color:var(--brand-primary);">none</span>
+                </div>
+                <div class="quick-ops-grid">
+                    <button class="mini-btn" onclick="runQuickOp('centroid')">Centroids</button>
+                    <button class="mini-btn" onclick="runQuickOp('bbox')">Bounding Box</button>
+                    <button class="mini-btn" onclick="runQuickOp('hull')">Convex Hull</button>
+                    <button class="mini-btn" onclick="runQuickOp('buffer')">Buffer 10 km</button>
+                    <button class="mini-btn" onclick="runQuickOp('validate')">Validate 7946</button>
+                    <button class="mini-btn" onclick="runQuickOp('sync')">Push to Local</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Map + Bottom Drawer -->
+        <main class="center-column">
+            <div class="map-stage" id="map-stage">
+                <div id="map"></div>
+                <div id="drop-overlay" class="drop-overlay">Drop GeoJSON, KML, or CSV file to add @layer</div>
+
+                <div class="map-toolbar" role="toolbar" aria-label="Map Drawing and File Tools">
+                    <button id="tool-pan" class="tool-btn active" onclick="setDrawMode('pan')">✋ Pan</button>
+                    <button id="tool-point" class="tool-btn" onclick="setDrawMode('point')">📍 Point</button>
+                    <button id="tool-line" class="tool-btn" onclick="setDrawMode('line')">📏 Line</button>
+                    <button id="tool-polygon" class="tool-btn" onclick="setDrawMode('polygon')">⬠ Polygon</button>
+                    <button id="tool-measure" class="tool-btn" onclick="setDrawMode('measure')">🧭 Measure</button>
+                    <button class="tool-btn" onclick="triggerFileImport()">📂 Import</button>
+                    <button class="tool-btn" onclick="fitAllVisibleLayers()">🎯 Fit All</button>
+                </div>
+
+                <div id="draw-banner" class="draw-banner">
+                    <span id="draw-banner-text">Click map to add vertices</span>
+                    <button class="mini-btn" onclick="finishActiveDrawing()">Finish</button>
+                    <button class="mini-btn danger" onclick="cancelActiveDrawing()">Cancel</button>
+                </div>
+
+                <div id="cursor-hud" class="cursor-hud">Lat: 48.5234° | Lon: 7.7381° | Zoom: 4</div>
+                <input id="file-import-input" type="file" accept=".geojson,.json,.csv,.kml" multiple style="display:none;" onchange="handleFileInputChange(event)">
+            </div>
+
+            <section id="bottom-drawer" class="bottom-drawer" aria-label="Layer Inspector">
+                <div class="drawer-bar">
+                    <div class="drawer-tabs">
+                        <button class="drawer-tab active" onclick="switchDrawerTab('pane-table', this)">Attribute Table</button>
+                        <button class="drawer-tab" onclick="switchDrawerTab('pane-geojson', this)">GeoJSON</button>
+                        <button class="drawer-tab" onclick="switchDrawerTab('pane-summary', this)">Stats Summary</button>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <input id="table-filter-input" class="field-input" type="search" placeholder="Filter rows..." style="width:160px; padding:3px 7px;" oninput="renderInspector()">
+                        <button class="mini-btn" onclick="exportActiveLayer('geojson')">Export GeoJSON</button>
+                        <button class="mini-btn" onclick="exportActiveLayer('csv')">CSV</button>
+                        <button class="mini-btn" onclick="exportActiveLayer('kml')">KML</button>
+                    </div>
+                </div>
+                <div class="drawer-body">
+                    <div id="pane-table"></div>
+                    <div id="pane-geojson" style="display:none;">
+                        <pre id="geojson-code" class="json-pre">{}</pre>
+                    </div>
+                    <div id="pane-summary" style="display:none;"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Right Panel: Copilot & 120-Tool Runner -->
+        <aside id="copilot-panel" class="side-panel right" aria-label="Humboldt Copilot and Tool Runner">
+            <div class="right-tabs">
+                <button id="rtab-copilot" class="right-tab active" onclick="switchRightTab('pane-copilot', this)">Copilot &amp; Feeds</button>
+                <button id="rtab-runner" class="right-tab" onclick="switchRightTab('pane-runner', this)">All 120 Tools</button>
+            </div>
+
+            <!-- Copilot Tab -->
+            <div id="pane-copilot" class="right-pane active">
+                <div id="llm-config-box" class="settings-card" style="display:none;">
+                    <div style="font-weight:700; margin-bottom:5px;">BYO OpenAI / OpenRouter Credentials</div>
+                    <input id="llm-api-key" class="field-input" type="password" placeholder="sk-... or sk-or-..." style="margin-bottom:5px;">
+                    <select id="llm-model" class="field-input">
+                        <option value="gpt-4o-mini">gpt-4o-mini (OpenAI)</option>
+                        <option value="gpt-4o">gpt-4o (OpenAI)</option>
+                        <option value="anthropic/claude-3.5-sonnet">claude-3.5-sonnet (OpenRouter)</option>
+                        <option value="google/gemini-2.0-flash-001">gemini-2.0-flash-001 (OpenRouter)</option>
+                    </select>
+                </div>
+
+                <div id="local-config-box" class="settings-card" style="display:none;">
+                    <div style="font-weight:700; margin-bottom:4px;">Local Python Harness Bridge (All 120 Tools)</div>
+                    <div style="display:flex; gap:5px; margin-bottom:5px;">
+                        <input id="local-bridge-url" class="field-input" type="text" aria-label="Local bridge URL">
+                        <button class="mini-btn" onclick="pingLocalBridge(true)">Connect</button>
+                    </div>
+                    <div class="cli-snippet">pip install -e . &amp;&amp; geoai serve</div>
+                </div>
+
+                <div class="preset-strip" aria-label="Quick Geospatial Presets">
+                    <button class="preset-chip" onclick="runPreset('Track live ISS position')">🛰️ Live ISS</button>
+                    <button class="preset-chip" onclick="runPreset('Map live USGS M4.5+ earthquakes')">🌋 USGS Quakes</button>
+                    <button class="preset-chip" onclick="runPreset('Fetch NASA EONET active natural events')">🔥 NASA EONET</button>
+                    <button class="preset-chip" onclick="runPreset('Query GBIF biodiversity near map center')">🦜 GBIF Species</button>
+                    <button class="preset-chip" onclick="runPreset('Find Wikipedia places near map center')">📚 Wikipedia</button>
+                    <button class="preset-chip" onclick="runPreset('Air quality forecast near map center')">💨 Air Quality</button>
+                    <button class="preset-chip" onclick="runPreset('River flood discharge near map center')">🌊 Flood Discharge</button>
+                    <button class="preset-chip" onclick="runPreset('Weather forecast near map center')">🌤️ Weather</button>
+                    <button class="preset-chip" onclick="runPreset('Fetch political boundaries for FRA and MAR')">🌐 Boundaries</button>
+                    <button class="preset-chip" onclick="runPreset('Geocode Tokyo, Paris, and Cairo')">🗺️ Geocode</button>
+                    <button class="preset-chip" onclick="runPreset('Distance between Kennedy Space Center and ISU Strasbourg')">🚀 Distance</button>
+                    <button class="preset-chip" onclick="runPreset('Detect UTM zone at map center')">🧭 UTM Zone</button>
+                </div>
+
+                <div id="agent-stream-log" class="stream-log">
+                    <div class="log-item">
+                        <span class="log-badge b-ready">READY</span>
+                        <span>Humboldt Spatial Workbench initialized. Outputs stack as @layers. Drop GeoJSON/KML/CSV files or click any preset to start.</span>
+                    </div>
+                </div>
+
+                <div class="prompt-composer">
+                    <textarea id="agent-prompt" class="prompt-box" placeholder="Ask Humboldt: e.g. Map NASA EONET wildfires, query GBIF near map center, geocode places, or fetch FRA boundaries..." aria-label="Geospatial prompt"></textarea>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.7rem; color:var(--text-muted);">Press Enter to run (Shift+Enter newline)</span>
+                        <button class="primary-btn" onclick="executePrompt()">Run ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 120-Tool Catalog & Runner Tab -->
+            <div id="pane-runner" class="right-pane">
+                <div class="runner-controls">
+                    <input id="runner-search" class="field-input" type="search" placeholder="Search all 120 tools..." oninput="filterCatalogTools()">
+                    <select id="runner-category" class="field-input" onchange="filterCatalogTools()">
+                        <option value="">All 14 Toolboxes (120)</option>
+                    </select>
+                </div>
+                <div id="runner-tool-list" class="tool-catalog-list"></div>
+                <div id="runner-detail" class="runner-detail">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <strong id="runner-title" style="font-family:var(--font-mono); font-size:0.82rem;">Select a tool</strong>
+                        <span id="runner-runtime-badge" class="badge-pill">Python / MCP</span>
+                    </div>
+                    <div id="runner-desc" style="font-size:0.75rem; color:var(--text-secondary);"></div>
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                        <span style="font-size:0.71rem; font-weight:700; color:var(--text-secondary);">JSON Arguments</span>
+                        <button class="mini-btn" onclick="injectActiveLayerHandle()">Use Active @layer</button>
+                    </div>
+                    <textarea id="runner-args" class="args-editor" spellcheck="false" aria-label="Tool JSON arguments"></textarea>
+                    <div style="display:flex; gap:6px;">
+                        <button class="primary-btn" style="flex:1;" onclick="executeSelectedCatalogTool()">Execute Tool ▶</button>
+                        <button class="mini-btn" onclick="copySelectedCli()">Copy CLI</button>
+                    </div>
+                    <div id="runner-cli" class="cli-snippet"></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="assets/tools-catalog.js"></script>
+    <script>
+        const LAYER_COLORS = ['#0284C7', '#EA580C', '#059669', '#7C3AED', '#DC2626', '#0D9488', '#D97706', '#4F46E5'];
+        const TILE_PROVIDERS = {
+            light: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+                referenceUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+                attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap contributors',
+                maxZoom: 16
+            },
+            dark: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+                referenceUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+                attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap contributors',
+                maxZoom: 16
+            },
+            satellite: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                attribution: '&copy; Esri, Earthstar Geographics, GIS User Community',
+                maxZoom: 19
+            },
+            osm: {
+                url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            },
+            topo: {
+                url: 'https://tile.opentopomap.org/{z}/{x}/{y}.png',
+                attribution: 'Map data: &copy; OSM contributors, SRTM | OpenTopoMap',
+                maxZoom: 17
+            }
+        };
+
+        const BROWSER_TOOLS = new Set([
+            'geocode_locations', 'calculate_distance', 'convert_dd_to_dms', 'fetch_geo_boundaries',
+            'detect_optimal_utm', 'query_climate_weather_grid', 'elevation_transect_profile',
+            'query_iss_position_and_passes', 'query_earthquakes', 'query_natural_events',
+            'query_air_quality', 'query_watershed_flood_discharge', 'query_gbif_occurrences',
+            'query_wikipedia_nearby', 'convex_hull_and_bbox', 'buffer_geometry'
+        ]);
+
+        const state = {
+            mode: 'browser',
+            theme: localStorage.getItem('humboldt-theme') || 'light',
+            bridgeUrl: ['http:', '//127.0.0.1:8765'].join(''),
+            bridgeConnected: false,
+            layers: [],
+            activeLayerHandle: null,
+            layerSeq: 0,
+            drawMode: 'pan',
+            drawPoints: [],
+            drawPreviewLayer: null,
+            selectedToolName: 'geocode_locations',
+            drawerTab: 'pane-table'
+        };
+
+        let map;
+        let baseTileLayer;
+        let drawGuideGroup;
+        const leafletGroupsByHandle = new Map();
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function appendLog(kind, msg) {
+            const box = document.getElementById('agent-stream-log');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = 'log-item';
+            const cls = kind === 'TOOL' ? 'b-tool' : (kind === 'THOUGHT' ? 'b-thought' : (kind === 'ERROR' ? 'b-error' : 'b-success'));
+            el.innerHTML = `<span class="log-badge ${cls}">${escapeHtml(kind)}</span><span>${escapeHtml(msg)}</span>`;
+            box.appendChild(el);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // Theme & Basemap
+        function applyTheme(theme) {
+            state.theme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('humboldt-theme', theme);
+        }
+
+        function createBaseTileLayer(key) {
+            const cfg = TILE_PROVIDERS[key] || TILE_PROVIDERS.light;
+            const base = L.tileLayer(cfg.url, { attribution: cfg.attribution, maxZoom: cfg.maxZoom || 19 });
+            if (cfg.referenceUrl) {
+                return L.layerGroup([base, L.tileLayer(cfg.referenceUrl, { maxZoom: cfg.maxZoom || 16 })]);
+            }
+            return base;
+        }
+
+        function switchBaseLayer(key) {
+            if (!map) return;
+            if (baseTileLayer) map.removeLayer(baseTileLayer);
+            baseTileLayer = createBaseTileLayer(key).addTo(map);
+            const sel = document.getElementById('basemap-select');
+            if (sel) sel.value = key;
+        }
+
+        function togglePanel(id, btn) {
+            const panel = document.getElementById(id);
+            if (!panel) return;
+            const collapsed = panel.classList.toggle('collapsed');
+            if (btn) btn.classList.toggle('active', !collapsed);
+            setTimeout(() => { if (map) map.invalidateSize(); }, 220);
+        }
+
+        // Layer Store UI
+        function normalizeHandle(raw) {
+            const clean = String(raw || '').trim().replace(/^@+/, '').replace(/[^A-Za-z0-9_-]/g, '_');
+            return '@' + (clean || 'layer');
+        }
+
+        function flattenFeatures(fc) {
+            if (!fc || typeof fc !== 'object') return [];
+            if (fc.type === 'FeatureCollection' && Array.isArray(fc.features)) return fc.features.filter(f => f && f.geometry);
+            if (fc.type === 'Feature' && fc.geometry) return [fc];
+            if (fc.type && fc.coordinates) return [{ type: 'Feature', geometry: fc, properties: {} }];
+            return [];
+        }
+
+        function addOrUpdateLayer(rawName, geojson, sourceTool, options = {}) {
+            const fc = {
+                type: 'FeatureCollection',
+                features: flattenFeatures(geojson),
+                properties: (geojson && geojson.properties) || { source_tool: sourceTool }
+            };
+            if (!fc.features.length) {
+                appendLog('ERROR', `Layer "${rawName}" has 0 mappable GeoJSON features.`);
+                return null;
+            }
+            let handle = normalizeHandle(rawName);
+            const existingIdx = state.layers.findIndex(l => l.handle === handle);
+            let color;
+            if (existingIdx >= 0) {
+                color = state.layers[existingIdx].color;
+                removeLeafletGroup(handle);
+                state.layers.splice(existingIdx, 1);
+            } else {
+                color = LAYER_COLORS[state.layerSeq % LAYER_COLORS.length];
+                state.layerSeq += 1;
+            }
+
+            const geomTypes = [...new Set(fc.features.map(f => f.geometry?.type).filter(Boolean))];
+            const layerObj = {
+                handle,
+                sourceTool: sourceTool || 'workbench',
+                color,
+                visible: true,
+                geojson: fc,
+                geomTypes,
+                featureCount: fc.features.length
+            };
+            state.layers.push(layerObj);
+            state.activeLayerHandle = handle;
+            renderLayerOnMap(layerObj);
+            renderLayerStack();
+            renderInspector();
+
+            if (options.fit !== false) {
+                zoomToLayer(handle);
+            }
+            return layerObj;
+        }
+
+        function removeLeafletGroup(handle) {
+            const grp = leafletGroupsByHandle.get(handle);
+            if (grp && map) {
+                map.removeLayer(grp);
+            }
+            leafletGroupsByHandle.delete(handle);
+        }
+
+        function renderLayerOnMap(layerObj) {
+            removeLeafletGroup(layerObj.handle);
+            if (!layerObj.visible) return;
+            const featureSublayers = [];
+            const geoLayer = L.geoJSON(layerObj.geojson, {
+                pointToLayer: (feat, latlng) => {
+                    const mag = Number(feat?.properties?.magnitude ?? feat?.properties?.mag);
+                    const rad = Number.isFinite(mag) && mag > 0 ? Math.max(4, mag * 2.0) : 6.5;
+                    return L.circleMarker(latlng, {
+                        radius: rad,
+                        color: '#FFFFFF',
+                        weight: 1.5,
+                        fillColor: layerObj.color,
+                        fillOpacity: 0.85
+                    });
+                },
+                style: () => ({
+                    color: layerObj.color,
+                    weight: 2.2,
+                    fillColor: layerObj.color,
+                    fillOpacity: 0.22
+                }),
+                onEachFeature: (feat, lyr) => {
+                    const idx = featureSublayers.length;
+                    featureSublayers.push(lyr);
+                    const props = feat.properties || {};
+                    const rows = Object.entries(props).slice(0, 8).map(
+                        ([k, v]) => `<tr><td style="font-weight:600;padding:2px 6px 2px 0;">${escapeHtml(k)}</td><td>${escapeHtml(typeof v === 'object' ? JSON.stringify(v) : v)}</td></tr>`
+                    ).join('');
+                    lyr.bindPopup(
+                        `<div style="max-width:260px;font-size:12px;"><div style="font-weight:700;margin-bottom:4px;color:${layerObj.color};">${escapeHtml(layerObj.handle)} #${idx + 1}</div><table>${rows || '<tr><td>No properties</td></tr>'}</table></div>`
+                    );
+                }
+            }).addTo(map);
+            geoLayer._humboldtSublayers = featureSublayers;
+            leafletGroupsByHandle.set(layerObj.handle, geoLayer);
+        }
+
+        function renderLayerStack() {
+            const list = document.getElementById('layer-stack-list');
+            document.getElementById('layer-count').innerText = String(state.layers.length);
+            document.getElementById('active-layer-badge').innerText = state.activeLayerHandle || 'none';
+            if (!state.layers.length) {
+                list.innerHTML = '<div style="padding:14px; text-align:center; color:var(--text-muted); font-size:0.76rem;">Run a preset, draw geometry, or drop GeoJSON/KML/CSV files onto the map to build your @layer stack.</div>';
+                return;
+            }
+            list.innerHTML = state.layers.slice().reverse().map(layer => {
+                const isActive = layer.handle === state.activeLayerHandle;
+                return `
+                    <div class="layer-card ${isActive ? 'active' : ''}" onclick="selectActiveLayer('${escapeHtml(layer.handle)}')">
+                        <div class="layer-row-top">
+                            <input type="checkbox" ${layer.visible ? 'checked' : ''} aria-label="Toggle visibility ${escapeHtml(layer.handle)}" onclick="event.stopPropagation(); toggleLayerVisibility('${escapeHtml(layer.handle)}')">
+                            <span class="layer-swatch" style="background:${layer.color};"></span>
+                            <span class="layer-name" title="${escapeHtml(layer.handle)}">${escapeHtml(layer.handle)}</span>
+                        </div>
+                        <div class="layer-meta">
+                            <span>${layer.featureCount} ${escapeHtml(layer.geomTypes.join('/'))}</span>
+                            <span>${escapeHtml(layer.sourceTool)}</span>
+                        </div>
+                        <div class="layer-actions" onclick="event.stopPropagation()">
+                            <button class="mini-btn" onclick="zoomToLayer('${escapeHtml(layer.handle)}')">Zoom</button>
+                            <button class="mini-btn" onclick="selectActiveLayer('${escapeHtml(layer.handle)}')">Inspect</button>
+                            <button class="mini-btn" onclick="exportLayerObject('${escapeHtml(layer.handle)}', 'geojson')">GeoJSON</button>
+                            <button class="mini-btn danger" onclick="removeLayerByHandle('${escapeHtml(layer.handle)}')">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getActiveLayer() {
+            return state.layers.find(l => l.handle === state.activeLayerHandle) || null;
+        }
+
+        function selectActiveLayer(handle) {
+            state.activeLayerHandle = handle;
+            renderLayerStack();
+            renderInspector();
+        }
+
+        function toggleLayerVisibility(handle) {
+            const layer = state.layers.find(l => l.handle === handle);
+            if (!layer) return;
+            layer.visible = !layer.visible;
+            renderLayerOnMap(layer);
+            renderLayerStack();
+        }
+
+        function zoomToLayer(handle) {
+            const grp = leafletGroupsByHandle.get(handle);
+            if (!grp) return;
+            try {
+                const bounds = grp.getBounds();
+                if (bounds && bounds.isValid()) {
+                    map.fitBounds(bounds.pad(0.18), { maxZoom: 15 });
+                }
+            } catch (e) { /* single invalid bounds */ }
+        }
+
+        function fitAllVisibleLayers() {
+            const groups = [];
+            leafletGroupsByHandle.forEach(g => groups.push(g));
+            if (!groups.length) return;
+            const combined = L.featureGroup(groups);
+            const bounds = combined.getBounds();
+            if (bounds && bounds.isValid()) map.fitBounds(bounds.pad(0.15), { maxZoom: 15 });
+        }
+
+        function removeLayerByHandle(handle) {
+            removeLeafletGroup(handle);
+            state.layers = state.layers.filter(l => l.handle !== handle);
+            if (state.activeLayerHandle === handle) {
+                state.activeLayerHandle = state.layers.length ? state.layers[state.layers.length - 1].handle : null;
+            }
+            renderLayerStack();
+            renderInspector();
+        }
+
+        async function clearAllLayers() {
+            state.layers.forEach(l => removeLeafletGroup(l.handle));
+            state.layers = [];
+            state.activeLayerHandle = null;
+            renderLayerStack();
+            renderInspector();
+            if (state.bridgeConnected) {
+                try { await fetch(`${state.bridgeUrl}/api/layers`, { method: 'DELETE' }); } catch (e) {}
+            }
+            appendLog('SUCCESS', 'Cleared all spatial layers.');
+        }
+
+        // Inspector Drawer
+        function switchDrawerTab(paneId, btn) {
+            state.drawerTab = paneId;
+            document.querySelectorAll('.drawer-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            ['pane-table', 'pane-geojson', 'pane-summary'].forEach(id => {
+                document.getElementById(id).style.display = id === paneId ? 'block' : 'none';
+            });
+            renderInspector();
+        }
+
+        function focusFeatureOnMap(handle, index) {
+            const grp = leafletGroupsByHandle.get(handle);
+            if (!grp || !grp._humboldtSublayers) return;
+            const sub = grp._humboldtSublayers[index];
+            if (!sub) return;
+            if (typeof sub.getLatLng === 'function') {
+                map.setView(sub.getLatLng(), Math.max(map.getZoom(), 9));
+            } else if (typeof sub.getBounds === 'function') {
+                map.fitBounds(sub.getBounds().pad(0.25), { maxZoom: 14 });
+            }
+            if (typeof sub.openPopup === 'function') sub.openPopup();
+        }
+
+        function renderInspector() {
+            const active = getActiveLayer();
+            const tableBox = document.getElementById('pane-table');
+            const jsonBox = document.getElementById('geojson-code');
+            const sumBox = document.getElementById('pane-summary');
+            if (!active) {
+                tableBox.innerHTML = '<div style="color:var(--text-muted); padding:8px;">No active @layer selected.</div>';
+                jsonBox.innerText = '{}';
+                sumBox.innerHTML = '<div style="color:var(--text-muted); padding:8px;">Select a layer to inspect geometry bounds and property distributions.</div>';
+                return;
+            }
+
+            jsonBox.innerText = JSON.stringify(active.geojson, null, 2);
+
+            const filterQ = (document.getElementById('table-filter-input')?.value || '').trim().toLowerCase();
+            const keys = [];
+            active.geojson.features.forEach(f => {
+                Object.keys(f.properties || {}).forEach(k => {
+                    if (!keys.includes(k) && keys.length < 14) keys.push(k);
+                });
+            });
+
+            const rows = active.geojson.features.map((f, idx) => ({ f, idx })).filter(({ f }) => {
+                if (!filterQ) return true;
+                return JSON.stringify(f.properties || {}).toLowerCase().includes(filterQ)
+                    || String(f.geometry?.type || '').toLowerCase().includes(filterQ);
+            });
+
+            tableBox.innerHTML = `
+                <table class="attr-table">
+                    <thead><tr><th>#</th><th>Geom</th>${keys.map(k => `<th>${escapeHtml(k)}</th>`).join('')}</tr></thead>
+                    <tbody>
+                        ${rows.slice(0, 150).map(({ f, idx }) => `
+                            <tr onclick="focusFeatureOnMap('${escapeHtml(active.handle)}', ${idx})">
+                                <td>${idx + 1}</td>
+                                <td>${escapeHtml(f.geometry?.type || '')}</td>
+                                ${keys.map(k => `<td>${escapeHtml(typeof (f.properties || {})[k] === 'object' ? JSON.stringify((f.properties || {})[k]) : ((f.properties || {})[k] ?? ''))}</td>`).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            const coords = extractAllCoords(active.geojson);
+            let bboxText = 'N/A';
+            if (coords.length) {
+                const lons = coords.map(c => c[0]);
+                const lats = coords.map(c => c[1]);
+                bboxText = `[${Math.min(...lons).toFixed(4)}, ${Math.min(...lats).toFixed(4)}, ${Math.max(...lons).toFixed(4)}, ${Math.max(...lats).toFixed(4)}]`;
+            }
+            const numStats = keys.map(k => {
+                const vals = active.geojson.features.map(f => Number((f.properties || {})[k])).filter(v => Number.isFinite(v));
+                if (!vals.length) return null;
+                const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+                return `<tr><td><b>${escapeHtml(k)}</b></td><td>${vals.length}</td><td>${Math.min(...vals).toFixed(3)}</td><td>${mean.toFixed(3)}</td><td>${Math.max(...vals).toFixed(3)}</td></tr>`;
+            }).filter(Boolean).join('');
+
+            sumBox.innerHTML = `
+                <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:8px; font-size:0.76rem;">
+                    <span><b>Layer:</b> <code>${escapeHtml(active.handle)}</code></span>
+                    <span><b>Features:</b> ${active.featureCount}</span>
+                    <span><b>Geometries:</b> ${escapeHtml(active.geomTypes.join(', '))}</span>
+                    <span><b>WGS84 BBox:</b> <code>${escapeHtml(bboxText)}</code></span>
+                </div>
+                ${numStats ? `<table class="attr-table"><thead><tr><th>Numeric Field</th><th>Count</th><th>Min</th><th>Mean</th><th>Max</th></tr></thead><tbody>${numStats}</tbody></table>` : '<div style="color:var(--text-muted);">No numeric attribute columns detected.</div>'}
+            `;
+        }
+
+        // Geometry Helpers + Quick Client Analysis
+        function extractAllCoords(obj) {
+            const out = [];
+            function walk(node) {
+                if (!node) return;
+                if (Array.isArray(node)) {
+                    if (node.length >= 2 && typeof node[0] === 'number' && typeof node[1] === 'number') {
+                        out.push([node[0], node[1]]);
+                    } else {
+                        node.forEach(walk);
+                    }
+                } else if (typeof node === 'object') {
+                    if (Array.isArray(node.features)) node.features.forEach(walk);
+                    if (node.geometry) walk(node.geometry);
+                    if (Array.isArray(node.geometries)) node.geometries.forEach(walk);
+                    if (node.coordinates) walk(node.coordinates);
+                }
+            }
+            walk(obj);
+            return out;
+        }
+
+        function haversineDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371.0088;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            const km = R * c;
+            return { km, miles: km * 0.621371, nm: km * 0.539957 };
+        }
+
+        function computeBearing(lat1, lon1, lat2, lon2) {
+            const p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
+            const dl = (lon2 - lon1) * Math.PI / 180;
+            const y = Math.sin(dl) * Math.cos(p2);
+            const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+            return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+        }
+
+        function geodesicDestination(lat, lon, distKm, bearingDeg) {
+            const R = 6371.0088;
+            const ang = distKm / R;
+            const br = bearingDeg * Math.PI / 180;
+            const p1 = lat * Math.PI / 180;
+            const l1 = lon * Math.PI / 180;
+            const p2 = Math.asin(Math.sin(p1) * Math.cos(ang) + Math.cos(p1) * Math.sin(ang) * Math.cos(br));
+            const l2 = l1 + Math.atan2(Math.sin(br) * Math.sin(ang) * Math.cos(p1), Math.cos(ang) - Math.sin(p1) * Math.sin(p2));
+            return [((l2 * 180 / Math.PI) + 540) % 360 - 180, p2 * 180 / Math.PI];
+        }
+
+        function convexHullCoords(pts) {
+            const uniq = Array.from(new Map(pts.map(p => [`${p[0].toFixed(6)},${p[1].toFixed(6)}`, p])).values());
+            uniq.sort((a, b) => a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]);
+            if (uniq.length < 3) return uniq;
+            const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+            const lower = [];
+            for (const p of uniq) {
+                while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+                lower.push(p);
+            }
+            const upper = [];
+            for (let i = uniq.length - 1; i >= 0; i--) {
+                const p = uniq[i];
+                while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+                upper.push(p);
+            }
+            upper.pop();
+            lower.pop();
+            const hull = lower.concat(upper);
+            if (hull.length) hull.push(hull[0]);
+            return hull;
+        }
+
+        async function runQuickOp(op) {
+            const active = getActiveLayer();
+            if (!active) {
+                appendLog('ERROR', 'Select or load a @layer before running an operation.');
+                return;
+            }
+            if (op === 'sync') {
+                await pushLayerToBridge(active);
+                return;
+            }
+            if (state.bridgeConnected && op === 'buffer') {
+                await pushLayerToBridge(active);
+                await invokeLocalBridgeTool('buffer_geometry', { geojson: active.handle, distance_meters: 10000 }, `buf_${active.handle.slice(1)}`);
+                return;
+            }
+            if (state.bridgeConnected && op === 'validate') {
+                await pushLayerToBridge(active);
+                await invokeLocalBridgeTool('validate_geojson_schema', { geojson: active.handle, check_wgs84_bounds: true, check_winding_order: true });
+                return;
+            }
+            if (op === 'centroid') {
+                const feats = active.geojson.features.map((f, i) => {
+                    const cs = extractAllCoords(f);
+                    if (!cs.length) return null;
+                    const lon = cs.reduce((s, c) => s + c[0], 0) / cs.length;
+                    const lat = cs.reduce((s, c) => s + c[1], 0) / cs.length;
+                    return { type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { ...(f.properties || {}), source_index: i + 1 } };
+                }).filter(Boolean);
+                addOrUpdateLayer(`centroid_${active.handle.slice(1)}`, { type: 'FeatureCollection', features: feats }, 'client_centroid');
+                appendLog('SUCCESS', `Computed ${feats.length} centroid(s) for ${active.handle}.`);
+                return;
+            }
+            const coords = extractAllCoords(active.geojson);
+            if (!coords.length) return;
+            if (op === 'bbox') {
+                const lons = coords.map(c => c[0]), lats = coords.map(c => c[1]);
+                const x1 = Math.min(...lons), y1 = Math.min(...lats), x2 = Math.max(...lons), y2 = Math.max(...lats);
+                const ring = [[x1, y1], [x2, y1], [x2, y2], [x1, y2], [x1, y1]];
+                addOrUpdateLayer(`bbox_${active.handle.slice(1)}`, {
+                    type: 'FeatureCollection',
+                    features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { source: active.handle, min_lon: x1, min_lat: y1, max_lon: x2, max_lat: y2 } }]
+                }, 'client_bbox');
+                appendLog('SUCCESS', `Generated WGS84 bounding box for ${active.handle}.`);
+                return;
+            }
+            if (op === 'hull') {
+                const hull = convexHullCoords(coords);
+                if (hull.length < 4) {
+                    appendLog('ERROR', 'Need at least 3 distinct non-collinear coordinates for Convex Hull.');
+                    return;
+                }
+                addOrUpdateLayer(`hull_${active.handle.slice(1)}`, {
+                    type: 'FeatureCollection',
+                    features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [hull] }, properties: { source: active.handle, vertex_count: hull.length - 1 } }]
+                }, 'client_convex_hull');
+                appendLog('SUCCESS', `Generated monotone-chain convex hull for ${active.handle}.`);
+                return;
+            }
+            if (op === 'buffer') {
+                const feats = active.geojson.features.map((f, i) => {
+                    const cs = extractAllCoords(f);
+                    if (!cs.length) return null;
+                    const clat = cs.reduce((s, c) => s + c[1], 0) / cs.length;
+                    const clon = cs.reduce((s, c) => s + c[0], 0) / cs.length;
+                    const ring = [];
+                    for (let deg = 0; deg <= 360; deg += 15) ring.push(geodesicDestination(clat, clon, 10, deg));
+                    ring[ring.length - 1] = ring[0];
+                    return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { ...(f.properties || {}), buffer_km: 10, source_feature: i + 1 } };
+                }).filter(Boolean);
+                addOrUpdateLayer(`buf10km_${active.handle.slice(1)}`, { type: 'FeatureCollection', features: feats }, 'client_buffer');
+                appendLog('SUCCESS', `Generated 10 km spherical geodesic buffers for ${active.handle}.`);
+                return;
+            }
+            if (op === 'validate') {
+                let boundsIssues = 0;
+                active.geojson.features.forEach(f => {
+                    extractAllCoords(f).forEach(([lon, lat]) => {
+                        if (lon < -180 || lon > 180 || lat < -90 || lat > 90) boundsIssues += 1;
+                    });
+                });
+                appendLog(boundsIssues ? 'ERROR' : 'SUCCESS', `RFC 7946 Check (${active.handle}): ${active.featureCount} features, ${boundsIssues} coordinate bound issue(s).`);
+            }
+        }
+
+        // Interactive Drawing & File Drop Import
+        function setDrawMode(mode) {
+            state.drawMode = mode;
+            state.drawPoints = [];
+            if (drawGuideGroup) drawGuideGroup.clearLayers();
+            document.querySelectorAll('.tool-btn[id^="tool-"]').forEach(b => b.classList.remove('active'));
+            const activeBtn = document.getElementById(`tool-${mode}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            const banner = document.getElementById('draw-banner');
+            const txt = document.getElementById('draw-banner-text');
+            if (mode === 'pan') {
+                banner.classList.remove('visible');
+                map.getContainer().style.cursor = '';
+            } else {
+                map.getContainer().style.cursor = 'crosshair';
+                banner.classList.add('visible');
+                txt.innerText = mode === 'point'
+                    ? 'Click anywhere on map to place a Point'
+                    : `Click vertices for ${mode}, then click Finish`;
+            }
+        }
+
+        function handleMapDrawClick(latlng) {
+            const pt = [latlng.lat, latlng.lng];
+            if (state.drawMode === 'point') {
+                state.layerSeq += 1;
+                addOrUpdateLayer(`drawn_pt_${state.layerSeq}`, {
+                    type: 'FeatureCollection',
+                    features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [pt[1], pt[0]] }, properties: { lat: Number(pt[0].toFixed(6)), lon: Number(pt[1].toFixed(6)), created: new Date().toISOString() } }]
+                }, 'draw_point', { fit: false });
+                appendLog('SUCCESS', `Added Point [${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}].`);
+                setDrawMode('pan');
+                return;
+            }
+            state.drawPoints.push(pt);
+            drawGuideGroup.clearLayers();
+            state.drawPoints.forEach(p => L.circleMarker(p, { radius: 4.5, color: '#0284C7', fillColor: '#FFFFFF', fillOpacity: 1, weight: 2 }).addTo(drawGuideGroup));
+            if (state.drawPoints.length >= 2) {
+                if (state.drawMode === 'polygon' && state.drawPoints.length >= 3) {
+                    L.polygon(state.drawPoints, { color: '#0284C7', weight: 2, dashArray: '5, 5' }).addTo(drawGuideGroup);
+                } else {
+                    L.polyline(state.drawPoints, { color: '#0284C7', weight: 2.5, dashArray: '5, 5' }).addTo(drawGuideGroup);
+                }
+            }
+            if (state.drawMode === 'measure' && state.drawPoints.length >= 2) {
+                let totalKm = 0;
+                for (let i = 1; i < state.drawPoints.length; i++) {
+                    totalKm += haversineDistance(state.drawPoints[i - 1][0], state.drawPoints[i - 1][1], state.drawPoints[i][0], state.drawPoints[i][1]).km;
+                }
+                document.getElementById('draw-banner-text').innerText = `Measured: ${totalKm.toFixed(2)} km (${(totalKm * 0.621371).toFixed(2)} mi) across ${state.drawPoints.length} vertices`;
+            }
+        }
+
+        function finishActiveDrawing() {
+            const pts = state.drawPoints.slice();
+            if (state.drawMode === 'polygon' && pts.length >= 3) {
+                const ring = pts.map(([lat, lon]) => [lon, lat]);
+                ring.push(ring[0]);
+                addOrUpdateLayer(`aoi_polygon_${state.layerSeq + 1}`, {
+                    type: 'FeatureCollection',
+                    features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { vertices: pts.length, created: new Date().toISOString() } }]
+                }, 'draw_polygon', { fit: false });
+                appendLog('SUCCESS', `Saved AOI polygon with ${pts.length} vertices.`);
+            } else if ((state.drawMode === 'line' || state.drawMode === 'measure') && pts.length >= 2) {
+                let totalKm = 0;
+                for (let i = 1; i < pts.length; i++) totalKm += haversineDistance(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]).km;
+                const lineCoords = pts.map(([lat, lon]) => [lon, lat]);
+                addOrUpdateLayer(`drawn_line_${state.layerSeq + 1}`, {
+                    type: 'FeatureCollection',
+                    features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: lineCoords }, properties: { length_km: Number(totalKm.toFixed(3)), vertices: pts.length } }]
+                }, 'draw_line', { fit: false });
+                appendLog('SUCCESS', `Saved line (${totalKm.toFixed(2)} km, ${pts.length} vertices).`);
+            }
+            setDrawMode('pan');
+        }
+
+        function cancelActiveDrawing() {
+            setDrawMode('pan');
+        }
+
+        function triggerFileImport() {
+            document.getElementById('file-import-input').click();
+        }
+
+        async function handleFileInputChange(ev) {
+            const files = Array.from(ev.target.files || []);
+            for (const f of files) await importSingleFile(f);
+            ev.target.value = '';
+        }
+
+        function parseCsvToGeoJson(text) {
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            if (lines.length < 2) return null;
+            const splitRow = line => line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+            const headers = splitRow(lines[0]);
+            const lower = headers.map(h => h.toLowerCase());
+            const latIdx = lower.findIndex(h => ['lat', 'latitude', 'y'].includes(h));
+            const lonIdx = lower.findIndex(h => ['lon', 'lng', 'longitude', 'x'].includes(h));
+            if (latIdx < 0 || lonIdx < 0) return null;
+            const features = [];
+            for (let i = 1; i < lines.length; i++) {
+                const cols = splitRow(lines[i]);
+                const lat = Number(cols[latIdx]), lon = Number(cols[lonIdx]);
+                if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+                const props = {};
+                headers.forEach((h, j) => { if (j !== latIdx && j !== lonIdx) props[h] = cols[j]; });
+                features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: props });
+            }
+            return { type: 'FeatureCollection', features };
+        }
+
+        function parseKmlToGeoJson(text) {
+            const doc = new DOMParser().parseFromString(text, 'application/xml');
+            const placemarks = Array.from(doc.getElementsByTagName('Placemark'));
+            const features = [];
+            placemarks.forEach(pm => {
+                const name = pm.getElementsByTagName('name')[0]?.textContent?.trim() || 'Placemark';
+                const coordText = pm.getElementsByTagName('coordinates')[0]?.textContent?.trim();
+                if (!coordText) return;
+                const tuples = coordText.split(/\s+/).map(t => t.split(',').map(Number)).filter(c => c.length >= 2 && Number.isFinite(c[0]) && Number.isFinite(c[1]));
+                if (!tuples.length) return;
+                const ptTag = pm.getElementsByTagName('Point')[0];
+                const polyTag = pm.getElementsByTagName('Polygon')[0];
+                let geometry;
+                if (ptTag || tuples.length === 1) {
+                    geometry = { type: 'Point', coordinates: [tuples[0][0], tuples[0][1]] };
+                } else if (polyTag) {
+                    const ring = tuples.map(c => [c[0], c[1]]);
+                    geometry = { type: 'Polygon', coordinates: [ring] };
+                } else {
+                    geometry = { type: 'LineString', coordinates: tuples.map(c => [c[0], c[1]]) };
+                }
+                features.push({ type: 'Feature', geometry, properties: { name } });
+            });
+            return { type: 'FeatureCollection', features };
+        }
+
+        async function importSingleFile(file) {
+            const text = await file.text();
+            const ext = file.name.split('.').pop().toLowerCase();
+            const stem = file.name.replace(/\.[^.]+$/, '');
+            try {
+                let geojson = null;
+                if (ext === 'geojson' || ext === 'json') {
+                    geojson = JSON.parse(text);
+                } else if (ext === 'csv') {
+                    geojson = parseCsvToGeoJson(text);
+                } else if (ext === 'kml') {
+                    geojson = parseKmlToGeoJson(text);
+                }
+                if (!geojson || !flattenFeatures(geojson).length) {
+                    appendLog('ERROR', `Could not parse valid spatial features from "${file.name}".`);
+                    return;
+                }
+                addOrUpdateLayer(stem, geojson, `import_${ext}`);
+                appendLog('SUCCESS', `Imported "${file.name}" as @${stem.replace(/[^A-Za-z0-9_-]/g, '_')}.`);
+            } catch (err) {
+                appendLog('ERROR', `Import failed for "${file.name}": ${err.message}`);
+            }
+        }
+
+        function exportActiveLayer(fmt) {
+            const active = getActiveLayer();
+            if (!active) {
+                appendLog('ERROR', 'No active @layer to export.');
+                return;
+            }
+            exportLayerObject(active.handle, fmt);
+        }
+
+        function exportLayerObject(handle, fmt) {
+            const layer = state.layers.find(l => l.handle === handle);
+            if (!layer) return;
+            let content = '';
+            let mime = 'application/json';
+            let ext = 'geojson';
+            if (fmt === 'csv') {
+                mime = 'text/csv';
+                ext = 'csv';
+                const keys = [];
+                layer.geojson.features.forEach(f => Object.keys(f.properties || {}).forEach(k => { if (!keys.includes(k)) keys.push(k); }));
+                const lines = [['geometry_type', 'lon', 'lat', ...keys].join(',')];
+                layer.geojson.features.forEach(f => {
+                    const cs = extractAllCoords(f)[0] || ['', ''];
+                    const vals = [f.geometry?.type || '', cs[0], cs[1], ...keys.map(k => `"${String((f.properties || {})[k] ?? '').replace(/"/g, '""')}"`)];
+                    lines.push(vals.join(','));
+                });
+                content = lines.join('\n');
+            } else if (fmt === 'kml') {
+                mime = 'application/vnd.google-earth.kml+xml';
+                ext = 'kml';
+                const escXml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const placemarks = layer.geojson.features.map((f, idx) => {
+                    const g = f.geometry || {};
+                    const name = escXml((f.properties || {}).name || (f.properties || {}).title || `Feature ${idx + 1}`);
+                    let geomXml = '';
+                    if (g.type === 'Point' && Array.isArray(g.coordinates)) {
+                        geomXml = `<Point><coordinates>${g.coordinates[0]},${g.coordinates[1]},0</coordinates></Point>`;
+                    } else if (g.type === 'LineString' && Array.isArray(g.coordinates)) {
+                        geomXml = `<LineString><coordinates>${g.coordinates.map(c => `${c[0]},${c[1]},0`).join(' ')}</coordinates></LineString>`;
+                    } else if (g.type === 'Polygon' && Array.isArray(g.coordinates?.[0])) {
+                        geomXml = `<Polygon><outerBoundaryIs><LinearRing><coordinates>${g.coordinates[0].map(c => `${c[0]},${c[1]},0`).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon>`;
+                    }
+                    return geomXml ? `<Placemark><name>${name}</name>${geomXml}</Placemark>` : '';
+                }).filter(Boolean).join('');
+                content = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${escXml(layer.handle)}</name>${placemarks}</Document></kml>`;
+            } else {
+                content = JSON.stringify(layer.geojson, null, 2);
+            }
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${layer.handle.slice(1)}.${ext}`;
+            a.click();
+            URL.revokeObjectURL(url);
+            appendLog('SUCCESS', `Exported ${layer.handle} as .${ext}.`);
+        }
+
+        // Local Python Bridge Client
+        async function pingLocalBridge(verbose = false) {
+            const urlInput = document.getElementById('local-bridge-url');
+            if (urlInput && urlInput.value.trim()) state.bridgeUrl = urlInput.value.trim().replace(/\/+$/, '');
+            const pill = document.getElementById('bridge-status-pill');
+            const textEl = document.getElementById('bridge-status-text');
+            try {
+                const resp = await fetch(`${state.bridgeUrl}/api/health`);
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const data = await resp.json();
+                state.bridgeConnected = true;
+                pill.classList.add('connected');
+                textEl.innerText = `Local Bridge: ${data.tool_count} Tools`;
+                if (verbose) appendLog('SUCCESS', `Connected to local Python bridge (${data.tool_count} tools, v${data.version}).`);
+                renderCatalogList();
+                return true;
+            } catch (err) {
+                state.bridgeConnected = false;
+                pill.classList.remove('connected');
+                textEl.innerText = 'Local Bridge: Offline';
+                if (verbose) appendLog('ERROR', `Local bridge unreachable at ${state.bridgeUrl}. Start it locally with: geoai serve`);
+                renderCatalogList();
+                return false;
+            }
+        }
+
+        async function pushLayerToBridge(layer) {
+            if (!state.bridgeConnected) {
+                appendLog('ERROR', 'Local bridge is offline. Run "geoai serve" locally to push layers.');
+                return false;
+            }
+            const resp = await fetch(`${state.bridgeUrl}/api/layers/upload`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: layer.handle.slice(1), geojson: layer.geojson })
+            });
+            const data = await resp.json();
+            if (!resp.ok || data.error) {
+                appendLog('ERROR', data.error || `Upload failed HTTP ${resp.status}`);
+                return false;
+            }
+            appendLog('SUCCESS', `Synced ${data.layer_handle} to local Python LayerStore.`);
+            return true;
+        }
+
+        async function invokeLocalBridgeTool(toolName, args, saveAs = null) {
+            appendLog('TOOL', `Local Python -> ${toolName}(${JSON.stringify(args).slice(0, 140)})`);
+            const resp = await fetch(`${state.bridgeUrl}/api/invoke`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tool: toolName, args, save_as: saveAs })
+            });
+            const data = await resp.json();
+            if (!resp.ok || data.error) {
+                appendLog('ERROR', data.error || `Tool error HTTP ${resp.status}`);
+                return data;
+            }
+            if (data.geojson) {
+                const name = data.layer_handle || saveAs || `${toolName}_${state.layerSeq + 1}`;
+                addOrUpdateLayer(name, data.geojson, toolName);
+            } else {
+                const preview = typeof data.result === 'string' ? data.result.slice(0, 260) : JSON.stringify(data.result).slice(0, 260);
+                appendLog(data.ok ? 'SUCCESS' : 'ERROR', `${toolName}: ${preview}`);
+            }
+            return data;
+        }
+
+        // Browser-Native Live Feeds & GIS Tools
+        async function fetchGeocodeOne(place) {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(place)}`);
+            if (!resp.ok) return null;
+            const arr = await resp.json();
+            if (!arr.length) return null;
+            return { name: arr[0].display_name.split(',')[0], full_name: arr[0].display_name, lat: Number(arr[0].lat), lon: Number(arr[0].lon) };
+        }
+
+        async function runBrowserTool(name, args = {}) {
+            if (name === 'query_iss_position_and_passes') {
+                const r = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
+                if (!r.ok) throw new Error(`WhereTheISS HTTP ${r.status}`);
+                const d = await r.json();
+                const radKm = (Number(d.footprint) || 4500) / 2;
+                const ring = [];
+                for (let deg = 0; deg <= 360; deg += 12) ring.push(geodesicDestination(d.latitude, d.longitude, radKm, deg));
+                ring[ring.length - 1] = ring[0];
+                const fc = {
+                    type: 'FeatureCollection',
+                    features: [
+                        { type: 'Feature', geometry: { type: 'Point', coordinates: [d.longitude, d.latitude] }, properties: { satellite: 'ISS (25544)', altitude_km: Number(d.altitude.toFixed(2)), velocity_kmh: Math.round(d.velocity), visibility: d.visibility, footprint_km: Math.round(d.footprint) } },
+                        { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { type: 'horizon_footprint', radius_km: Math.round(radKm) } }
+                    ]
+                };
+                addOrUpdateLayer(`iss_live_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'query_earthquakes') {
+                const mag = args.min_magnitude ?? 4.5, lim = args.limit ?? 30;
+                const r = await fetch(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude=${encodeURIComponent(mag)}&limit=${encodeURIComponent(lim)}&orderby=time`);
+                if (!r.ok) throw new Error(`USGS HTTP ${r.status}`);
+                const fc = await r.json();
+                fc.features = (fc.features || []).map(f => ({
+                    type: 'Feature',
+                    geometry: { type: 'Point', coordinates: f.geometry.coordinates.slice(0, 2) },
+                    properties: { magnitude: f.properties.mag, place: f.properties.place, depth_km: f.geometry.coordinates[2], time_utc: new Date(f.properties.time).toISOString() }
+                }));
+                addOrUpdateLayer(`usgs_quakes_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'query_natural_events') {
+                const lim = args.limit ?? 25;
+                const r = await fetch(`https://eonet.gsfc.nasa.gov/api/v3/events?limit=${encodeURIComponent(lim)}&status=open`);
+                if (!r.ok) throw new Error(`NASA EONET HTTP ${r.status}`);
+                const data = await r.json();
+                const feats = [];
+                (data.events || []).forEach(ev => {
+                    const g = ev.geometry?.[ev.geometry.length - 1];
+                    if (g && g.type === 'Point' && Array.isArray(g.coordinates)) {
+                        feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: g.coordinates.slice(0, 2) }, properties: { id: ev.id, title: ev.title, category: ev.categories?.[0]?.title || '', date: g.date } });
+                    }
+                });
+                const fc = { type: 'FeatureCollection', features: feats };
+                addOrUpdateLayer(`nasa_eonet_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'query_gbif_occurrences') {
+                const lat = args.lat ?? map.getCenter().lat, lon = args.lon ?? map.getCenter().lng;
+                const decLat = `${(lat - 0.3).toFixed(3)},${(lat + 0.3).toFixed(3)}`;
+                const decLon = `${(lon - 0.3).toFixed(3)},${(lon + 0.3).toFixed(3)}`;
+                const r = await fetch(`https://api.gbif.org/v1/occurrence/search?hasCoordinate=true&decimalLatitude=${decLat}&decimalLongitude=${decLon}&limit=25`);
+                if (!r.ok) throw new Error(`GBIF HTTP ${r.status}`);
+                const data = await r.json();
+                const feats = (data.results || []).filter(o => Number.isFinite(o.decimalLatitude) && Number.isFinite(o.decimalLongitude)).map(o => ({
+                    type: 'Feature',
+                    geometry: { type: 'Point', coordinates: [o.decimalLongitude, o.decimalLatitude] },
+                    properties: { species: o.species || o.scientificName || 'Unknown', kingdom: o.kingdom || '', year: o.year || '', basis: o.basisOfRecord || '' }
+                }));
+                const fc = { type: 'FeatureCollection', features: feats };
+                addOrUpdateLayer(`gbif_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'query_wikipedia_nearby') {
+                const lat = args.lat ?? map.getCenter().lat, lon = args.lon ?? map.getCenter().lng;
+                const r = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${lat.toFixed(4)}|${lon.toFixed(4)}&gsradius=10000&gslimit=20&format=json&origin=*`);
+                if (!r.ok) throw new Error(`Wikipedia HTTP ${r.status}`);
+                const data = await r.json();
+                const feats = (data.query?.geosearch || []).map(item => ({
+                    type: 'Feature',
+                    geometry: { type: 'Point', coordinates: [item.lon, item.lat] },
+                    properties: { title: item.title, dist_m: Math.round(item.dist), pageid: item.pageid }
+                }));
+                const fc = { type: 'FeatureCollection', features: feats };
+                addOrUpdateLayer(`wiki_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'query_air_quality') {
+                const lat = args.lat ?? map.getCenter().lat, lon = args.lon ?? map.getCenter().lng;
+                const r = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone`);
+                if (!r.ok) throw new Error(`CAMS HTTP ${r.status}`);
+                const data = await r.json();
+                const cur = data.current || {};
+                const fc = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: cur }] };
+                addOrUpdateLayer(`cams_aqi_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'query_watershed_flood_discharge') {
+                const lat = args.lat ?? map.getCenter().lat, lon = args.lon ?? map.getCenter().lng;
+                const r = await fetch(`https://flood-api.open-meteo.com/v1/flood?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&daily=river_discharge&forecast_days=7`);
+                if (!r.ok) throw new Error(`GloFAS HTTP ${r.status}`);
+                const data = await r.json();
+                const times = data.daily?.time || [], vals = data.daily?.river_discharge || [];
+                const fc = { type: 'FeatureCollection', features: times.map((t, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { date: t, river_discharge_m3s: vals[i] } })) };
+                addOrUpdateLayer(`glofas_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'query_climate_weather_grid') {
+                const lat = args.lat ?? map.getCenter().lat, lon = args.lon ?? map.getCenter().lng;
+                const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`);
+                if (!r.ok) throw new Error(`Open-Meteo HTTP ${r.status}`);
+                const data = await r.json();
+                const d = data.daily || {};
+                const fc = { type: 'FeatureCollection', features: (d.time || []).map((t, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { date: t, t_max_c: d.temperature_2m_max?.[i], t_min_c: d.temperature_2m_min?.[i], precip_mm: d.precipitation_sum?.[i] } })) };
+                addOrUpdateLayer(`weather_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'fetch_geo_boundaries') {
+                const iso = String(args.iso || 'FRA').trim().toUpperCase();
+                const adm = String(args.adm || 'ADM0').toUpperCase();
+                const r = await fetch(`https://www.geoboundaries.org/api/current/gbOpen/${iso}/${adm}/`);
+                if (!r.ok) throw new Error(`geoBoundaries HTTP ${r.status}`);
+                const meta = await r.json();
+                const gUrl = meta.simplifiedGeometryGeoJSON || meta.gjDownloadURL;
+                const gr = await fetch(gUrl);
+                if (!gr.ok) throw new Error(`GeoJSON HTTP ${gr.status}`);
+                const fc = await gr.json();
+                addOrUpdateLayer(`boundary_${iso}_${adm}`, fc, name);
+                return { iso, adm, features: flattenFeatures(fc).length };
+            }
+            if (name === 'geocode_locations') {
+                const parts = String(args.locations || 'Strasbourg').split(/[;\n,]+/).map(s => s.trim()).filter(Boolean);
+                const feats = [];
+                for (const p of parts) {
+                    const g = await fetchGeocodeOne(p);
+                    if (g) feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [g.lon, g.lat] }, properties: { name: g.name, display_name: g.full_name } });
+                }
+                const fc = { type: 'FeatureCollection', features: feats };
+                if (feats.length) addOrUpdateLayer(`geocode_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'calculate_distance') {
+                const dist = haversineDistance(args.lat1, args.lon1, args.lat2, args.lon2);
+                const brg = computeBearing(args.lat1, args.lon1, args.lat2, args.lon2);
+                const fc = {
+                    type: 'FeatureCollection',
+                    features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: [[args.lon1, args.lat1], [args.lon2, args.lat2]] }, properties: { distance_km: Number(dist.km.toFixed(3)), distance_miles: Number(dist.miles.toFixed(3)), bearing_deg: Number(brg.toFixed(2)) } }]
+                };
+                addOrUpdateLayer(`geodesic_line_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'detect_optimal_utm') {
+                const lat = Number(args.latitude ?? map.getCenter().lat), lon = Number(args.longitude ?? map.getCenter().lng);
+                const zone = Math.min(60, Math.max(1, Math.floor((lon + 180) / 6) + 1));
+                const epsg = (lat >= 0 ? 'EPSG:326' : 'EPSG:327') + String(zone).padStart(2, '0');
+                const fc = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { epsg, utm_zone: `${zone}${lat >= 0 ? 'N' : 'S'}`, lat: Number(lat.toFixed(5)), lon: Number(lon.toFixed(5)) } }] };
+                addOrUpdateLayer(`utm_${zone}`, fc, name);
+                return fc;
+            }
+            if (name === 'convert_dd_to_dms') {
+                const toDms = (val, isLat) => {
+                    const hemi = isLat ? (val >= 0 ? 'N' : 'S') : (val >= 0 ? 'E' : 'W');
+                    const abs = Math.abs(val);
+                    const d = Math.floor(abs), mFloat = (abs - d) * 60, m = Math.floor(mFloat), s = ((mFloat - m) * 60).toFixed(2);
+                    return `${d}°${m}'${s}"${hemi}`;
+                };
+                const pairs = String(args.coordinates || `${map.getCenter().lat},${map.getCenter().lng}`).split(';').map(p => p.trim()).filter(Boolean);
+                const feats = pairs.map(p => {
+                    const [lat, lon] = p.split(',').map(Number);
+                    return Number.isFinite(lat) && Number.isFinite(lon)
+                        ? { type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { lat_dd: lat, lon_dd: lon, dms: `${toDms(lat, true)}, ${toDms(lon, false)}` } }
+                        : null;
+                }).filter(Boolean);
+                const fc = { type: 'FeatureCollection', features: feats };
+                if (feats.length) addOrUpdateLayer(`dms_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'elevation_transect_profile') {
+                const lat1 = Number(args.lat1 ?? 48.4375), lon1 = Number(args.lon1 ?? 7.4045);
+                const lat2 = Number(args.lat2 ?? 48.5819), lon2 = Number(args.lon2 ?? 7.7511);
+                const samples = Math.min(30, Math.max(2, Number(args.samples ?? 10)));
+                const lats = [], lons = [], pts = [];
+                for (let i = 0; i < samples; i++) {
+                    const t = i / (samples - 1);
+                    const la = lat1 + t * (lat2 - lat1), lo = lon1 + t * (lon2 - lon1);
+                    lats.push(la.toFixed(5));
+                    lons.push(lo.toFixed(5));
+                    pts.push([lo, la]);
+                }
+                const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lats.join(',')}&longitude=${lons.join(',')}`);
+                if (!r.ok) throw new Error(`Elevation HTTP ${r.status}`);
+                const data = await r.json();
+                const elevs = data.elevation || [];
+                const fc = {
+                    type: 'FeatureCollection',
+                    features: pts.map((c, idx) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c }, properties: { sample: idx + 1, elevation_m: elevs[idx] } }))
+                };
+                addOrUpdateLayer(`elevation_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            if (name === 'convex_hull_and_bbox' || name === 'buffer_geometry') {
+                const rawSrc = args.geojson;
+                let srcObj = null;
+                if (typeof rawSrc === 'string' && rawSrc.startsWith('@')) {
+                    const found = state.layers.find(l => l.handle === normalizeHandle(rawSrc));
+                    srcObj = found ? found.geojson : null;
+                } else if (rawSrc && typeof rawSrc === 'object') {
+                    srcObj = rawSrc;
+                } else {
+                    srcObj = getActiveLayer()?.geojson || null;
+                }
+                if (!srcObj) throw new Error('Load or select an active @layer (or pass GeoJSON) first.');
+                const cs = extractAllCoords(srcObj);
+                if (!cs.length) throw new Error('Source geometry contains no coordinates.');
+                if (name === 'convex_hull_and_bbox') {
+                    const hull = convexHullCoords(cs);
+                    const fc = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [hull] }, properties: { operation: 'convex_hull', vertices: hull.length } }] };
+                    addOrUpdateLayer(`hull_${state.layerSeq + 1}`, fc, name);
+                    return fc;
+                }
+                const distKm = Number(args.distance_meters ?? 1000) / 1000;
+                const feats = flattenFeatures(srcObj).map((f, idx) => {
+                    const pts = extractAllCoords(f);
+                    const cLat = pts.reduce((s, c) => s + c[1], 0) / pts.length;
+                    const cLon = pts.reduce((s, c) => s + c[0], 0) / pts.length;
+                    const ring = [];
+                    for (let deg = 0; deg <= 360; deg += 15) ring.push(geodesicDestination(cLat, cLon, distKm, deg));
+                    ring[ring.length - 1] = ring[0];
+                    return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { ...(f.properties || {}), buffer_km: distKm, idx: idx + 1 } };
+                });
+                const fc = { type: 'FeatureCollection', features: feats };
+                addOrUpdateLayer(`buf_${state.layerSeq + 1}`, fc, name);
+                return fc;
+            }
+            throw new Error(`Tool "${name}" requires the Local Python Bridge (geoai serve).`);
+        }
+
+        // Prompt Execution
+        function setMode(m) {
+            state.mode = m;
+            document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`mode-${m}`);
+            if (btn) btn.classList.add('active');
+            document.getElementById('llm-config-box').style.display = m === 'llm' ? 'block' : 'none';
+            document.getElementById('local-config-box').style.display = m === 'local' ? 'block' : 'none';
+            if (m === 'local') pingLocalBridge(true);
+        }
+
+        function runPreset(text) {
+            document.getElementById('agent-prompt').value = text;
+            executePrompt();
+        }
+
+        async function executePrompt() {
+            const promptText = document.getElementById('agent-prompt').value.trim();
+            if (!promptText) return;
+            appendLog('THOUGHT', promptText);
+
+            if (state.mode === 'llm') {
+                await executeByoLlm(promptText);
+                return;
+            }
+            const lower = promptText.toLowerCase();
+            try {
+                if (lower.includes('iss') || lower.includes('space station')) {
+                    appendLog('TOOL', 'Running query_iss_position_and_passes()');
+                    await runBrowserTool('query_iss_position_and_passes', {});
+                    appendLog('SUCCESS', 'Added live ISS position and horizon footprint layer.');
+                    return;
+                }
+                if (lower.includes('earthquake') || lower.includes('quake') || lower.includes('usgs')) {
+                    appendLog('TOOL', 'Running query_earthquakes()');
+                    const res = await runBrowserTool('query_earthquakes', { min_magnitude: 4.5, limit: 30 });
+                    appendLog('SUCCESS', `Mapped ${res.features.length} live USGS earthquakes.`);
+                    return;
+                }
+                if (lower.includes('eonet') || lower.includes('natural event') || lower.includes('wildfire')) {
+                    appendLog('TOOL', 'Running query_natural_events()');
+                    const res = await runBrowserTool('query_natural_events', { limit: 25 });
+                    appendLog('SUCCESS', `Mapped ${res.features.length} NASA EONET live events.`);
+                    return;
+                }
+                if (lower.includes('gbif') || lower.includes('species') || lower.includes('biodiversity')) {
+                    appendLog('TOOL', 'Running query_gbif_occurrences() around map center');
+                    const res = await runBrowserTool('query_gbif_occurrences', {});
+                    appendLog('SUCCESS', `Mapped ${res.features.length} GBIF biodiversity occurrences.`);
+                    return;
+                }
+                if (lower.includes('wikipedia')) {
+                    appendLog('TOOL', 'Running query_wikipedia_nearby() around map center');
+                    const res = await runBrowserTool('query_wikipedia_nearby', {});
+                    appendLog('SUCCESS', `Mapped ${res.features.length} nearby Wikipedia articles.`);
+                    return;
+                }
+                if (lower.includes('air quality') || lower.includes('aqi') || lower.includes('cams')) {
+                    appendLog('TOOL', 'Running query_air_quality()');
+                    await runBrowserTool('query_air_quality', {});
+                    appendLog('SUCCESS', 'Added Open-Meteo Copernicus CAMS air quality layer.');
+                    return;
+                }
+                if (lower.includes('flood') || lower.includes('river') || lower.includes('glofas')) {
+                    appendLog('TOOL', 'Running query_watershed_flood_discharge()');
+                    await runBrowserTool('query_watershed_flood_discharge', {});
+                    appendLog('SUCCESS', 'Added GloFAS river flood discharge layer.');
+                    return;
+                }
+                if (lower.includes('weather') || lower.includes('climate') || lower.includes('forecast')) {
+                    appendLog('TOOL', 'Running query_climate_weather_grid()');
+                    await runBrowserTool('query_climate_weather_grid', {});
+                    appendLog('SUCCESS', 'Added 7-day Open-Meteo forecast layer.');
+                    return;
+                }
+                if (lower.includes('utm')) {
+                    const res = await runBrowserTool('detect_optimal_utm', {});
+                    const p = res.features[0].properties;
+                    appendLog('SUCCESS', `Optimal UTM: ${p.epsg} (${p.utm_zone}) at [${p.lat}, ${p.lon}].`);
+                    return;
+                }
+                if (lower.includes('boundar')) {
+                    const isos = (promptText.match(/\b[A-Z]{3}\b/g) || ['FRA']);
+                    for (const iso of isos) {
+                        appendLog('TOOL', `Running fetch_geo_boundaries(${iso})`);
+                        await runBrowserTool('fetch_geo_boundaries', { iso, adm: 'ADM0' });
+                    }
+                    appendLog('SUCCESS', `Added boundary layer(s): ${isos.join(', ')}.`);
+                    return;
+                }
+                if (lower.includes('distance') || lower.includes('between')) {
+                    const cleaned = promptText.replace(/calculate|distance|between/gi, '').trim();
+                    const [pA, pB] = cleaned.split(/\s+and\s+/i);
+                    const gA = await fetchGeocodeOne(pA || 'Kennedy Space Center');
+                    const gB = await fetchGeocodeOne(pB || 'Strasbourg');
+                    if (!gA || !gB) {
+                        appendLog('ERROR', 'Could not geocode both endpoints.');
+                        return;
+                    }
+                    const res = await runBrowserTool('calculate_distance', { lat1: gA.lat, lon1: gA.lon, lat2: gB.lat, lon2: gB.lon });
+                    const p = res.features[0].properties;
+                    appendLog('SUCCESS', `Distance ${gA.name} to ${gB.name}: ${p.distance_km} km (${p.bearing_deg}°).`);
+                    return;
+                }
+                const placeText = promptText.replace(/geocode|locations|find|map/gi, '').trim();
+                appendLog('TOOL', `Running geocode_locations(${placeText})`);
+                const out = await runBrowserTool('geocode_locations', { locations: placeText });
+                appendLog('SUCCESS', `Geocoded ${out.features.length} feature(s).`);
+            } catch (err) {
+                appendLog('ERROR', err.message);
+            }
+        }
+
+        async function executeByoLlm(promptText) {
+            const key = document.getElementById('llm-api-key').value.trim();
+            const model = document.getElementById('llm-model').value;
+            if (!key) {
+                appendLog('ERROR', 'Enter an OpenAI or OpenRouter API key above.');
+                return;
+            }
+            const isOR = key.startsWith('sk-or-') || model.includes('/');
+            const endpoint = isOR ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
+            const tools = [
+                { type: 'function', function: { name: 'geocode_locations', description: 'Geocode semicolon-separated place names', parameters: { type: 'object', properties: { locations: { type: 'string' } }, required: ['locations'] } } },
+                { type: 'function', function: { name: 'query_iss_position_and_passes', description: 'Live ISS coordinates and footprint', parameters: { type: 'object', properties: {} } } },
+                { type: 'function', function: { name: 'query_earthquakes', description: 'Live USGS M4.5+ earthquakes', parameters: { type: 'object', properties: { min_magnitude: { type: 'number' }, limit: { type: 'integer' } } } } },
+                { type: 'function', function: { name: 'query_natural_events', description: 'Live NASA EONET natural events', parameters: { type: 'object', properties: { limit: { type: 'integer' } } } } },
+                { type: 'function', function: { name: 'fetch_geo_boundaries', description: 'Live ADM0 country GeoJSON', parameters: { type: 'object', properties: { iso: { type: 'string' }, adm: { type: 'string' } }, required: ['iso'] } } },
+                { type: 'function', function: { name: 'query_gbif_occurrences', description: 'Live GBIF biodiversity near lat/lon', parameters: { type: 'object', properties: { lat: { type: 'number' }, lon: { type: 'number' } } } } },
+                { type: 'function', function: { name: 'query_wikipedia_nearby', description: 'Nearby Wikipedia articles', parameters: { type: 'object', properties: { lat: { type: 'number' }, lon: { type: 'number' } } } } }
+            ];
+            const messages = [
+                { role: 'system', content: 'You are Humboldt Spatial Copilot. Use the provided GIS tools and report concise factual outputs.' },
+                { role: 'user', content: promptText }
+            ];
+            for (let step = 0; step < 3; step++) {
+                const resp = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+                    body: JSON.stringify({ model, messages, tools, tool_choice: 'auto' })
+                });
+                if (!resp.ok) {
+                    appendLog('ERROR', `LLM HTTP ${resp.status}`);
+                    return;
+                }
+                const data = await resp.json();
+                const msg = data.choices?.[0]?.message;
+                if (!msg) return;
+                messages.push(msg);
+                if (msg.tool_calls?.length) {
+                    for (const tc of msg.tool_calls) {
+                        const fn = tc.function.name;
+                        let args = {};
+                        try { args = JSON.parse(tc.function.arguments || '{}'); } catch (e) {}
+                        appendLog('TOOL', `LLM called ${fn}(${JSON.stringify(args)})`);
+                        const out = await runBrowserTool(fn, args);
+                        messages.push({ role: 'tool', tool_call_id: tc.id, name: fn, content: JSON.stringify(out).slice(0, 4000) });
+                    }
+                    continue;
+                }
+                if (msg.content) appendLog('SUCCESS', msg.content);
+                return;
+            }
+        }
+
+        // Right Panel 120-Tool Catalog Runner
+        function switchRightTab(paneId, btn) {
+            document.querySelectorAll('.right-tab').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.right-pane').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const target = document.getElementById(paneId);
+            if (target) target.classList.add('active');
+        }
+
+        function initCatalogRunner() {
+            const cat = window.HUMBOLDT_TOOLS_CATALOG;
+            if (!cat) return;
+            document.getElementById('tool-count-pill').innerText = `${cat.tool_count} Tools`;
+            const sel = document.getElementById('runner-category');
+            (cat.categories || []).forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.slug;
+                opt.textContent = `${c.name} (${c.count})`;
+                sel.appendChild(opt);
+            });
+            renderCatalogList();
+            selectCatalogTool(cat.tools[0]?.name);
+        }
+
+        function filterCatalogTools() {
+            renderCatalogList();
+        }
+
+        function renderCatalogList() {
+            const cat = window.HUMBOLDT_TOOLS_CATALOG;
+            if (!cat) return;
+            const q = (document.getElementById('runner-search').value || '').trim().toLowerCase();
+            const cSlug = document.getElementById('runner-category').value;
+            const filtered = cat.tools.filter(t => {
+                if (cSlug && t.category_slug !== cSlug) return false;
+                if (!q) return true;
+                return t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q);
+            });
+            const list = document.getElementById('runner-tool-list');
+            list.innerHTML = filtered.slice(0, 120).map(t => {
+                const runnable = state.bridgeConnected || BROWSER_TOOLS.has(t.name);
+                const badge = BROWSER_TOOLS.has(t.name) ? 'Browser' : (state.bridgeConnected ? 'Python' : 'CLI/Local');
+                return `
+                    <div class="catalog-item ${t.name === state.selectedToolName ? 'active' : ''}" onclick="selectCatalogTool('${escapeHtml(t.name)}')">
+                        <span style="font-family:var(--font-mono); font-size:0.74rem; font-weight:600; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(t.name)}</span>
+                        <span class="badge-pill" style="${runnable ? '' : 'opacity:0.65;'}">${badge}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectCatalogTool(name) {
+            const cat = window.HUMBOLDT_TOOLS_CATALOG;
+            const tool = cat?.tools?.find(t => t.name === name);
+            if (!tool) return;
+            state.selectedToolName = name;
+            document.getElementById('runner-title').innerText = tool.name;
+            document.getElementById('runner-desc').innerText = tool.description;
+            const badge = document.getElementById('runner-runtime-badge');
+            badge.innerText = BROWSER_TOOLS.has(name) ? 'Browser Ready' : (state.bridgeConnected ? 'Local Python Ready' : 'Requires geoai serve');
+            document.getElementById('runner-args').value = JSON.stringify(tool.example_args || {}, null, 2);
+            document.getElementById('runner-cli').innerText = tool.snippets?.cli || `geoai run-tool ${name}`;
+            renderCatalogList();
+        }
+
+        function injectActiveLayerHandle() {
+            const active = getActiveLayer();
+            if (!active) {
+                appendLog('ERROR', 'No active @layer to inject.');
+                return;
+            }
+            const ta = document.getElementById('runner-args');
+            try {
+                const obj = JSON.parse(ta.value || '{}');
+                const key = ['geojson', 'layer_a', 'input_geojson', 'demand_geojson', 'geojson_data'].find(k => k in obj) || 'geojson';
+                obj[key] = active.handle;
+                ta.value = JSON.stringify(obj, null, 2);
+            } catch (e) {
+                appendLog('ERROR', 'JSON arguments box must be valid JSON.');
+            }
+        }
+
+        async function executeSelectedCatalogTool() {
+            const name = state.selectedToolName;
+            let args = {};
+            try {
+                args = JSON.parse(document.getElementById('runner-args').value || '{}');
+            } catch (err) {
+                appendLog('ERROR', `Invalid JSON arguments: ${err.message}`);
+                return;
+            }
+            if (state.bridgeConnected) {
+                await invokeLocalBridgeTool(name, args);
+                switchRightTab('pane-copilot', document.getElementById('rtab-copilot'));
+                return;
+            }
+            if (BROWSER_TOOLS.has(name)) {
+                try {
+                    await runBrowserTool(name, args);
+                    appendLog('SUCCESS', `Executed ${name} in browser.`);
+                    switchRightTab('pane-copilot', document.getElementById('rtab-copilot'));
+                } catch (err) {
+                    appendLog('ERROR', `${name}: ${err.message}`);
+                }
+                return;
+            }
+            appendLog('ERROR', `"${name}" runs on Python. Start local bridge with: geoai serve`);
+            switchRightTab('pane-copilot', document.getElementById('rtab-copilot'));
+        }
+
+        function copySelectedCli() {
+            const txt = document.getElementById('runner-cli').innerText;
+            if (txt) navigator.clipboard.writeText(txt);
+            appendLog('SUCCESS', 'Copied CLI command to clipboard.');
+        }
+
+        // Boot Map, Drag-Drop, Keyboard & Events
+        window.addEventListener('DOMContentLoaded', () => {
+            applyTheme(state.theme);
+            document.getElementById('local-bridge-url').value = state.bridgeUrl;
+
+            map = L.map('map', { center: [48.5234, 7.7381], zoom: 4, zoomControl: true });
+            baseTileLayer = createBaseTileLayer(state.theme === 'dark' ? 'dark' : 'light').addTo(map);
+            document.getElementById('basemap-select').value = state.theme === 'dark' ? 'dark' : 'light';
+            drawGuideGroup = L.layerGroup().addTo(map);
+
+            map.on('mousemove', e => {
+                document.getElementById('cursor-hud').innerText =
+                    `Lat: ${e.latlng.lat.toFixed(4)}° | Lon: ${e.latlng.lng.toFixed(4)}° | Zoom: ${map.getZoom()}`;
+            });
+            map.on('zoomend', () => {
+                const c = map.getCenter();
+                document.getElementById('cursor-hud').innerText =
+                    `Lat: ${c.lat.toFixed(4)}° | Lon: ${c.lng.toFixed(4)}° | Zoom: ${map.getZoom()}`;
+            });
+            map.on('click', e => {
+                if (state.drawMode !== 'pan') handleMapDrawClick(e.latlng);
+            });
+
+            const stage = document.getElementById('map-stage');
+            const dropOverlay = document.getElementById('drop-overlay');
+            stage.addEventListener('dragover', e => { e.preventDefault(); dropOverlay.classList.add('visible'); });
+            stage.addEventListener('dragleave', () => { dropOverlay.classList.remove('visible'); });
+            stage.addEventListener('drop', async e => {
+                e.preventDefault();
+                dropOverlay.classList.remove('visible');
+                const files = Array.from(e.dataTransfer?.files || []);
+                for (const f of files) await importSingleFile(f);
+            });
+
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                const next = state.theme === 'light' ? 'dark' : 'light';
+                applyTheme(next);
+                switchBaseLayer(next);
+            });
+
+            document.getElementById('agent-prompt').addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    executePrompt();
+                }
+            });
+
+            initCatalogRunner();
+            pingLocalBridge(false);
+            renderInspector();
+        });
+    </script>
+</body>
+</html>

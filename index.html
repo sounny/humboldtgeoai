@@ -1192,6 +1192,7 @@
                 <div class="brand-text">Humboldt <span class="accent">GeoAI</span></div>
             </a>
             <ul class="nav-links">
+                <li><a href="workbench.html">Workbench</a></li>
                 <li><a href="#playground">Agent Playground</a></li>
                 <li><a href="#tools">Top 6 Tools</a></li>
                 <li><a href="reference.html">API Reference</a></li>
@@ -1226,8 +1227,11 @@
                 Named after Alexander von Humboldt, father of modern physical geography. Humboldt orchestrates natural language reasoning, spatial tool registries, geodesic geodesy, and Earth Observation data into autonomous cartographic workflows.
             </p>
             <div class="hero-cta">
-                <a href="#playground" class="btn-primary">
-                    <span>⚡ Launch Web Playground</span>
+                <a href="workbench.html" class="btn-primary">
+                    <span>🖥️ Launch Full-Screen Workbench</span>
+                </a>
+                <a href="#playground" class="btn-outline">
+                    <span>⚡ Inline Playground</span>
                 </a>
                 <a href="reference.html" class="btn-outline">
                     <span>📘 API Reference (120 Tools)</span>
@@ -1258,9 +1262,12 @@
                             <span style="color: var(--brand-primary)">🤖</span>
                             <span>Humboldt Engine</span>
                         </div>
-                        <div class="mode-toggle-group">
-                            <button id="mode-client" class="mode-btn active" title="Instant offline execution using Nominatim and client-side geometry">Fast Client</button>
-                            <button id="mode-llm" class="mode-btn" title="Connect your own OpenAI or Gemini API key">BYO Key</button>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <a href="workbench.html" style="font-size:0.75rem; font-weight:700; color:var(--brand-primary); text-decoration:none; border:1px solid var(--border-color); padding:4px 8px; border-radius:6px;">Full-Screen →</a>
+                            <div class="mode-toggle-group">
+                                <button id="mode-client" class="mode-btn active" title="Instant offline execution using Nominatim and client-side geometry">Fast Client</button>
+                                <button id="mode-llm" class="mode-btn" title="Connect your own OpenAI or Gemini API key">BYO Key</button>
+                            </div>
                         </div>
                     </div>
 
