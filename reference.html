@@ -253,6 +253,26 @@
             text-decoration: none;
         }
 
+        .top-nav-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: var(--brand-primary);
+            color: #FFFFFF;
+            padding: 6px 12px;
+            border-radius: 8px;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: filter 0.15s ease;
+        }
+        .top-nav-cta:hover {
+            filter: brightness(1.08);
+            text-decoration: none;
+            color: #FFFFFF;
+        }
+
         .icon-btn {
             height: 36px;
             padding: 0 11px;
@@ -1037,8 +1057,7 @@
         </div>
 
         <nav class="topbar-right" aria-label="Secondary Navigation">
-            <a href="workbench.html" class="top-nav-link hide-mobile">Workbench</a>
-            <a href="index.html#playground" class="top-nav-link hide-mobile">Playground</a>
+            <a href="workbench.html" class="top-nav-cta">🖥️ Workbench</a>
             <a href="assets/tools-catalog.json" class="top-nav-link hide-mobile" target="_blank" rel="noopener">JSON Schema</a>
             <a href="https://github.com/sounny/humboldtgeoai" class="top-nav-link" target="_blank" rel="noopener">GitHub</a>
             <button id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">🌓 Theme</button>
