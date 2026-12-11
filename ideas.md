@@ -37,7 +37,7 @@ A living list of improvements for a provider-agnostic GeoAI agent with a webchat
 
 ## Reliability, performance, and ops
 
-- Caching geocoding and reverse geocoding results (disk or sqlite) with TTL. Status: Planned
+- Caching geocoding, reverse geocoding, and deterministic GIS results (`geo_cache.py`, SQLite + LRU with TTL). Status: Achieved
 - Rate limiting and retry/backoff for Nominatim and provider APIs. Status: Planned
 - Structured logging for tool calls and errors; debug flag surfaces internals. Status: Partial (debug logging and messages enabled)
 - Telemetry hooks (JSONL trace logging + `/api/eval` + step callbacks) to feed UI and logs concurrently. Status: Achieved

@@ -3741,7 +3741,7 @@
           "has_default": true,
           "default": "EPSG:4326",
           "enum": null,
-          "description": "Source coordinate reference system EPSG code (e.g. 4326)"
+          "description": "Source EPSG CRS integer code"
         },
         {
           "name": "dst_epsg",
@@ -3751,7 +3751,7 @@
           "has_default": true,
           "default": "EPSG:3857",
           "enum": null,
-          "description": "Target coordinate reference system EPSG code (e.g. 3857)"
+          "description": "Target EPSG CRS integer code"
         }
       ],
       "input_schema": {
@@ -3764,12 +3764,12 @@
           "src_epsg": {
             "type": "string",
             "default": "EPSG:4326",
-            "description": "Source coordinate reference system EPSG code (e.g. 4326)"
+            "description": "Source EPSG CRS integer code"
           },
           "dst_epsg": {
             "type": "string",
             "default": "EPSG:3857",
-            "description": "Target coordinate reference system EPSG code (e.g. 3857)"
+            "description": "Target EPSG CRS integer code"
           }
         },
         "required": [
@@ -4901,7 +4901,7 @@
           "has_default": true,
           "default": 0.68,
           "enum": null,
-          "description": "Statistical confidence level (e.g. '1sd', '2sd', '3sd')"
+          "description": "Statistical confidence level ('1sd', '2sd', or '3sd')"
         }
       ],
       "input_schema": {
@@ -4914,7 +4914,7 @@
           "confidence_level": {
             "type": "number",
             "default": 0.68,
-            "description": "Statistical confidence level (e.g. '1sd', '2sd', '3sd')"
+            "description": "Statistical confidence level ('1sd', '2sd', or '3sd')"
           }
         },
         "required": [
@@ -4963,7 +4963,7 @@
           "has_default": true,
           "default": 10.0,
           "enum": null,
-          "description": "Kernel smoothing or regression bandwidth in kilometers"
+          "description": "Kernel or regression bandwidth in km"
         },
         {
           "name": "grid_size",
@@ -4973,7 +4973,7 @@
           "has_default": true,
           "default": 40,
           "enum": null,
-          "description": "Output interpolation/density grid resolution along longest axis"
+          "description": "Grid resolution along longest axis"
         }
       ],
       "input_schema": {
@@ -4986,12 +4986,12 @@
           "bandwidth_km": {
             "type": "number",
             "default": 10.0,
-            "description": "Kernel smoothing or regression bandwidth in kilometers"
+            "description": "Kernel or regression bandwidth in km"
           },
           "grid_size": {
             "type": "integer",
             "default": 40,
-            "description": "Output interpolation/density grid resolution along longest axis"
+            "description": "Grid resolution along longest axis"
           }
         },
         "required": [
@@ -5051,7 +5051,7 @@
           "has_default": true,
           "default": 3,
           "enum": null,
-          "description": "Minimum neighbors required to form a dense core cluster"
+          "description": "Minimum neighbors for core cluster"
         }
       ],
       "input_schema": {
@@ -5069,7 +5069,7 @@
           "min_samples": {
             "type": "integer",
             "default": 3,
-            "description": "Minimum neighbors required to form a dense core cluster"
+            "description": "Minimum neighbors for core cluster"
           }
         },
         "required": [
@@ -5237,7 +5237,7 @@
           "has_default": true,
           "default": 15,
           "enum": null,
-          "description": "Output interpolation/density grid resolution along longest axis"
+          "description": "Grid resolution along longest axis"
         },
         {
           "name": "k_neighbors",
@@ -5269,7 +5269,7 @@
           "grid_size": {
             "type": "integer",
             "default": 15,
-            "description": "Output interpolation/density grid resolution along longest axis"
+            "description": "Grid resolution along longest axis"
           },
           "k_neighbors": {
             "type": "integer",
@@ -5423,7 +5423,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "Numeric attribute property name on input features"
+          "description": "Numeric feature property name"
         },
         {
           "name": "distance_threshold_km",
@@ -5485,7 +5485,7 @@
           },
           "value_field": {
             "type": "string",
-            "description": "Numeric attribute property name on input features"
+            "description": "Numeric feature property name"
           },
           "distance_threshold_km": {
             "type": "number",
@@ -5560,7 +5560,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "Numeric attribute property name on input features"
+          "description": "Numeric feature property name"
         },
         {
           "name": "method",
@@ -5599,7 +5599,7 @@
           },
           "value_field": {
             "type": "string",
-            "description": "Numeric attribute property name on input features"
+            "description": "Numeric feature property name"
           },
           "method": {
             "type": "string",
@@ -6175,7 +6175,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "Numeric attribute property name on input features"
+          "description": "Numeric feature property name"
         },
         {
           "name": "variogram_model",
@@ -6242,7 +6242,7 @@
           },
           "value_field": {
             "type": "string",
-            "description": "Numeric attribute property name on input features"
+            "description": "Numeric feature property name"
           },
           "variogram_model": {
             "type": "string",
@@ -7547,7 +7547,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "Numeric attribute property name on input features"
+          "description": "Numeric feature property name"
         },
         {
           "name": "weights",
@@ -7614,7 +7614,7 @@
           },
           "value_field": {
             "type": "string",
-            "description": "Numeric attribute property name on input features"
+            "description": "Numeric feature property name"
           },
           "weights": {
             "type": "string",
@@ -9569,7 +9569,7 @@
           "has_default": true,
           "default": 30.0,
           "enum": null,
-          "description": "Raster grid cell spacing in meters"
+          "description": "Raster cell spacing in meters"
         },
         {
           "name": "sun_azimuth_deg",
@@ -9618,7 +9618,7 @@
           "cell_size_meters": {
             "type": "number",
             "default": 30.0,
-            "description": "Raster grid cell spacing in meters"
+            "description": "Raster cell spacing in meters"
           },
           "sun_azimuth_deg": {
             "type": "number",
@@ -9865,7 +9865,7 @@
           "has_default": true,
           "default": 30.0,
           "enum": null,
-          "description": "Raster grid cell spacing in meters"
+          "description": "Raster cell spacing in meters"
         },
         {
           "name": "stream_threshold",
@@ -9894,7 +9894,7 @@
           "cell_size_meters": {
             "type": "number",
             "default": 30.0,
-            "description": "Raster grid cell spacing in meters"
+            "description": "Raster cell spacing in meters"
           },
           "stream_threshold": {
             "type": "integer",
@@ -10148,7 +10148,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "Raster grid cell spacing in meters"
+          "description": "Raster cell spacing in meters"
         },
         {
           "name": "pour_points",
@@ -10186,7 +10186,7 @@
           },
           "cell_size_meters": {
             "type": "number",
-            "description": "Raster grid cell spacing in meters"
+            "description": "Raster cell spacing in meters"
           },
           "pour_points": {
             "type": "array",
@@ -10455,7 +10455,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "Raster grid cell spacing in meters"
+          "description": "Raster cell spacing in meters"
         },
         {
           "name": "observer_row",
@@ -10523,7 +10523,7 @@
           },
           "cell_size_meters": {
             "type": "number",
-            "description": "Raster grid cell spacing in meters"
+            "description": "Raster cell spacing in meters"
           },
           "observer_row": {
             "type": "integer",
@@ -10670,7 +10670,7 @@
           "has_default": true,
           "default": 1.0,
           "enum": null,
-          "description": "Raster grid cell spacing in meters"
+          "description": "Raster cell spacing in meters"
         },
         {
           "name": "allow_diagonal",
@@ -10745,7 +10745,7 @@
           "cell_size_meters": {
             "type": "number",
             "default": 1.0,
-            "description": "Raster grid cell spacing in meters"
+            "description": "Raster cell spacing in meters"
           },
           "allow_diagonal": {
             "type": "boolean",
@@ -13074,7 +13074,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "Raster grid cell spacing in meters"
+          "description": "Raster cell spacing in meters"
         },
         {
           "name": "nodata",
@@ -13138,7 +13138,7 @@
           },
           "cell_size_meters": {
             "type": "number",
-            "description": "Raster grid cell spacing in meters"
+            "description": "Raster cell spacing in meters"
           },
           "nodata": {
             "type": "number",

@@ -10,7 +10,9 @@ import sys
 from typing import Any, Dict
 
 from agent_harness import HumboldtAgent, OpenAICompatibleClient
+from geo_cache import ToolResponseCache
 from harness_eval import format_eval_summary, run_harness_eval
+from harness_optimizer import run_self_improvement_loop
 from layer_store import LayerStore, get_default_store, set_default_store
 from llm_config import PROVIDER_PRESETS, resolve_llm_config
 from mcp_server import run_mcp_server
@@ -158,6 +160,14 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     eval_cmd.add_argument("--json", action="store_true", help="Print full JSON report.")
     eval_cmd.add_argument("--top-k", type=int, default=12, help="Top-K tools for dynamic router audit (default: 12).")
+
+    opt_cmd = subparsers.add_parser(
+        "optimize",
+        help="Run regression-gated closed-loop optimization over harness_knowledge.json.",
+    )
+    opt_cmd.add_argument("--apply", action="store_true", help="Persist improved knowledge to harness_knowledge.json.")
+    opt_cmd.add_argument("--max-rounds", type=int, default=5, help="Maximum optimization rounds (default: 5).")
+    opt_cmd.add_argument("--json", action="store_true", help="Print full optimizer JSON report.")
 
     chat = subparsers.add_parser(
         "chat",
@@ -361,8 +371,8 @@ def _run_chat_mode(args: argparse.Namespace, registry) -> int:
         client=client,
         model=cfg.model,
         layer_store=get_default_store(),
+        cache=ToolResponseCache(),
         system_prompt=SYSTEM_PROMPT,
-        max_steps=args.max_steps,
     )
     history: list[Dict[str, Any]] = []
 
@@ -398,7 +408,7 @@ def _run_chat_mode(args: argparse.Namespace, registry) -> int:
                 print(f"[TRACE] {step['tool']} ok={step['ok']} repairs={step.get('repairs')} ({step['ms']} ms)")
 
         try:
-            turn = agent.run_turn(user_input, history=history, step_callback=_on_step)
+            turn = agent.run_turn(user_input, history=history, step_callback=_on_step, max_steps=args.max_steps)
         except Exception as exc:
             print(f"[ERROR] LLM request failed ({cfg.provider} @ {cfg.base_url}): {exc}", file=sys.stderr)
             continue
@@ -470,6 +480,27 @@ def main() -> int:
     if args.command == "eval":
         report = run_harness_eval(top_k=args.top_k, registry=registry)
         print(json.dumps(report, indent=2) if args.json else format_eval_summary(report))
+        return 0
+
+    if args.command == "optimize":
+        store = get_default_store()
+        trace_path = (store.workspace_dir / "traces.jsonl") if store.workspace_dir else None
+        opt_rep = run_self_improvement_loop(
+            registry=registry,
+            trace_path=trace_path,
+            max_rounds=args.max_rounds,
+            apply=bool(args.apply),
+        )
+        if args.json:
+            print(json.dumps(opt_rep, indent=2))
+        else:
+            b = opt_rep["baseline"]
+            f = opt_rep["final"]
+            print(
+                f"Benchmark: {opt_rep['benchmark_size']} tools | Improved: {opt_rep['improved']} | Persisted: {opt_rep['persisted']}\n"
+                f"Baseline -> Recall@12={b['recall_at_k']:.4f}, Recall@5={b['recall_at_5']:.4f}, Top1={b['top1_accuracy']:.4f}, MRR={b['mrr']:.4f}\n"
+                f"Final    -> Recall@12={f['recall_at_k']:.4f}, Recall@5={f['recall_at_5']:.4f}, Top1={f['top1_accuracy']:.4f}, MRR={f['mrr']:.4f}"
+            )
         return 0
 
     if args.command in {"geocode", "reverse", "dms", "distance", "boundaries", "run-tool"}:

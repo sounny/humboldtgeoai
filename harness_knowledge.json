@@ -1,0 +1,446 @@
+{
+  "version": 1,
+  "synonyms": {
+    "reverse": [
+      "address",
+      "what",
+      "city",
+      "coordinates",
+      "lookup"
+    ],
+    "fetch": [
+      "download",
+      "get",
+      "retrieve",
+      "country",
+      "adm0",
+      "adm1",
+      "polygon"
+    ],
+    "boundaries": [
+      "boundary",
+      "country",
+      "admin",
+      "adm0",
+      "adm1",
+      "border",
+      "france"
+    ],
+    "join": [
+      "spatially",
+      "within",
+      "intersects",
+      "attributes",
+      "points",
+      "polygons"
+    ],
+    "buffer": [
+      "proximity",
+      "zone",
+      "radius",
+      "corridor"
+    ],
+    "overlay": [
+      "intersect",
+      "union",
+      "difference",
+      "clip"
+    ],
+    "validate": [
+      "rfc",
+      "7946",
+      "winding",
+      "schema",
+      "bounds",
+      "check"
+    ],
+    "repair": [
+      "fix",
+      "self",
+      "intersecting",
+      "invalid",
+      "ogc",
+      "topology"
+    ],
+    "utm": [
+      "epsg",
+      "zone",
+      "optimal",
+      "326",
+      "327"
+    ],
+    "great": [
+      "flight",
+      "antimeridian",
+      "arc",
+      "geodesic"
+    ],
+    "ecef": [
+      "enu",
+      "tangent",
+      "cartesian"
+    ],
+    "grid": [
+      "mgrs",
+      "maidenhead",
+      "reference",
+      "military"
+    ],
+    "planetary": [
+      "mars",
+      "moon",
+      "mercury",
+      "venus",
+      "pluto",
+      "titan",
+      "iau"
+    ],
+    "lisa": [
+      "local",
+      "moran",
+      "hotspot",
+      "cluster",
+      "hh",
+      "ll",
+      "hl",
+      "lh",
+      "pysal"
+    ],
+    "getis": [
+      "hotspot",
+      "hot",
+      "spot",
+      "gi",
+      "zscore"
+    ],
+    "jenks": [
+      "fisher",
+      "choropleth",
+      "natural",
+      "breaks",
+      "classify"
+    ],
+    "kriging": [
+      "variogram",
+      "interpolate",
+      "elevation",
+      "ordinary"
+    ],
+    "gwr": [
+      "geographically",
+      "weighted",
+      "regression",
+      "local"
+    ],
+    "segregation": [
+      "duncan",
+      "dissimilarity",
+      "entropy",
+      "isolation"
+    ],
+    "huff": [
+      "gravity",
+      "retail",
+      "patronage",
+      "market",
+      "share"
+    ],
+    "2sfca": [
+      "fca",
+      "floating",
+      "catchment",
+      "accessibility",
+      "transit"
+    ],
+    "slope": [
+      "aspect",
+      "hillshade",
+      "dem",
+      "horn",
+      "terrain"
+    ],
+    "watershed": [
+      "depressions",
+      "priority",
+      "flood",
+      "strahler",
+      "dem",
+      "fill"
+    ],
+    "viewshed": [
+      "visibility",
+      "observer",
+      "summit",
+      "binary",
+      "curvature"
+    ],
+    "route": [
+      "driving",
+      "osrm",
+      "turn",
+      "street",
+      "directions"
+    ],
+    "spectral": [
+      "ndvi",
+      "ndwi",
+      "ndbi",
+      "dnbr",
+      "burn",
+      "severity",
+      "indices"
+    ],
+    "pca": [
+      "principal",
+      "component",
+      "dimensionality",
+      "bands"
+    ],
+    "kmeans": [
+      "unsupervised",
+      "landcover",
+      "clustering",
+      "raster"
+    ],
+    "phenology": [
+      "ndvi",
+      "sos",
+      "pos",
+      "eos",
+      "season",
+      "mann",
+      "kendall"
+    ],
+    "earthquakes": [
+      "usgs",
+      "quake",
+      "seismic",
+      "magnitude",
+      "comcat"
+    ],
+    "iss": [
+      "space",
+      "station",
+      "orbit",
+      "satellite",
+      "visibility"
+    ],
+    "ephemeris": [
+      "sunrise",
+      "sunset",
+      "golden",
+      "hour",
+      "moon",
+      "lunar"
+    ],
+    "pipeline": [
+      "chain",
+      "workflow",
+      "multi",
+      "step",
+      "@layer"
+    ],
+    "gbif": [
+      "biodiversity",
+      "species",
+      "wildlife",
+      "observations",
+      "taxa"
+    ],
+    "air": [
+      "aqi",
+      "pm2",
+      "pm10",
+      "no2",
+      "cams",
+      "pollution"
+    ],
+    "flood": [
+      "glofas",
+      "river",
+      "discharge",
+      "streamflow"
+    ],
+    "wikipedia": [
+      "articles",
+      "nearby",
+      "wiki",
+      "landmarks"
+    ],
+    "overpass": [
+      "landuse",
+      "morphology",
+      "buildings",
+      "amenities",
+      "osm"
+    ],
+    "stac": [
+      "sentinel",
+      "landsat",
+      "earth",
+      "search",
+      "imagery",
+      "cog"
+    ]
+  },
+  "tool_keywords": {
+    "geocode_locations": [
+      "geocode",
+      "strasbourg",
+      "cathedral",
+      "gare",
+      "coordinates"
+    ],
+    "load_geojson": [
+      "parse",
+      "raw",
+      "geojson",
+      "feature",
+      "collection",
+      "string",
+      "coordinate",
+      "table"
+    ],
+    "load_kml": [
+      "import",
+      "google",
+      "earth",
+      "kml",
+      "placemark",
+      "xml",
+      "string",
+      "features"
+    ],
+    "filter_features": [
+      "filter",
+      "features",
+      "magnitude",
+      "greater",
+      "than",
+      "bounding",
+      "box"
+    ],
+    "aggregate_points_in_polygons": [
+      "count",
+      "many",
+      "points",
+      "fall",
+      "neighborhood",
+      "polygon",
+      "per",
+      "km2"
+    ],
+    "calculate_geodesic_destination": [
+      "project",
+      "geodesic",
+      "destination",
+      "coordinate",
+      "bearing",
+      "degrees"
+    ],
+    "query_live_aircraft": [
+      "airplanes",
+      "flying",
+      "overhead",
+      "ads"
+    ],
+    "unsupervised_kmeans_raster": [
+      "classify",
+      "multi",
+      "band",
+      "raster",
+      "pixels",
+      "clusters",
+      "unsupervised",
+      "means"
+    ]
+  },
+  "boost_rules": [
+    {
+      "tool": "reverse_geocode_coordinates",
+      "pattern": "-?\\d+\\.\\d+\\s*,\\s*-?\\d+\\.\\d+",
+      "weight": 6.0,
+      "exclude": null
+    },
+    {
+      "tool": "fetch_geo_boundaries",
+      "pattern": "\\badm[0-2]\\b|\\bboundar(?:y|ies)\\b|\\bcountry\\b",
+      "weight": 4.5,
+      "exclude": null
+    },
+    {
+      "tool": "spatial_join",
+      "pattern": "\\bjoin\\b.*\\b(?:polygon|spatial|spatially)\\b|\\bspatially\\b.*\\bjoin\\b",
+      "weight": 5.0,
+      "exclude": null
+    },
+    {
+      "tool": "planetary_geodesy",
+      "pattern": "\\b(?:mars|moon|mercury|venus|pluto|titan|europa|ganymede|iau)\\b",
+      "weight": 9.0,
+      "exclude": null
+    },
+    {
+      "tool": "calculate_route",
+      "pattern": "\\b(?:driving|route|directions|turn)\\b",
+      "weight": 3.5,
+      "exclude": "\\bmatrix\\b"
+    }
+  ],
+  "param_aliases": {
+    "latitude": [
+      "lat",
+      "y"
+    ],
+    "longitude": [
+      "lon",
+      "lng",
+      "x"
+    ],
+    "lat": [
+      "latitude"
+    ],
+    "lon": [
+      "longitude",
+      "lng"
+    ],
+    "distance_meters": [
+      "distance",
+      "radius_meters",
+      "radius_m",
+      "dist_m",
+      "buffer_m"
+    ],
+    "geojson": [
+      "geojson_data",
+      "layer",
+      "input_layer",
+      "input_geojson",
+      "data",
+      "file"
+    ],
+    "locations": [
+      "places",
+      "queries",
+      "points"
+    ],
+    "min_magnitude": [
+      "min_mag",
+      "magnitude"
+    ],
+    "required_properties": [
+      "required_fields",
+      "required_props"
+    ],
+    "n_clusters": [
+      "clusters",
+      "k"
+    ],
+    "n_components": [
+      "components"
+    ],
+    "threshold_ratio": [
+      "threshold"
+    ]
+  }
+}

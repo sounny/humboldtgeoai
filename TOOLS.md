@@ -607,8 +607,8 @@ Transform vector coordinates across any EPSG CRS (e.g. EPSG:4326 to EPSG:3857 or
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Input GeoJSON features |
-| `src_epsg` | `string` | no | `EPSG:4326` | Source coordinate reference system EPSG code (e.g. 4326) |
-| `dst_epsg` | `string` | no | `EPSG:3857` | Target coordinate reference system EPSG code (e.g. 3857) |
+| `src_epsg` | `string` | no | `EPSG:4326` | Source EPSG CRS integer code |
+| `dst_epsg` | `string` | no | `EPSG:3857` | Target EPSG CRS integer code |
 
 ```bash
 geoai run-tool reproject_geometry --arg "geojson=examples/strasbourg_cathedral_1km.geojson" --arg "src_epsg=EPSG:4326" --arg "dst_epsg=EPSG:32632"
@@ -811,7 +811,7 @@ Calculate Mean Center, Median Center, and Standard Deviational Ellipse for point
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Point features GeoJSON |
-| `confidence_level` | `number` | no | `0.68` | Statistical confidence level (e.g. '1sd', '2sd', '3sd') |
+| `confidence_level` | `number` | no | `0.68` | Statistical confidence level ('1sd', '2sd', or '3sd') |
 
 ```bash
 geoai run-tool directional_distribution_ellipse --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "confidence_level=0.68"
@@ -827,8 +827,8 @@ Metric 2D Gaussian Kernel Density Estimation (KDE) surface and peak hotspot iden
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Point features GeoJSON |
-| `bandwidth_km` | `number` | no | `10.0` | Kernel smoothing or regression bandwidth in kilometers |
-| `grid_size` | `integer` | no | `40` | Output interpolation/density grid resolution along longest axis |
+| `bandwidth_km` | `number` | no | `10.0` | Kernel or regression bandwidth in km |
+| `grid_size` | `integer` | no | `40` | Grid resolution along longest axis |
 
 ```bash
 geoai run-tool kernel_density_estimation --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "bandwidth_km=1.0" --arg "grid_size=30"
@@ -845,7 +845,7 @@ Density-based clustering of point events with noise isolation (DBSCAN)
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Point features GeoJSON |
 | `eps_km` | `number` | no | `25.0` | Neighborhood distance in km |
-| `min_samples` | `integer` | no | `3` | Minimum neighbors required to form a dense core cluster |
+| `min_samples` | `integer` | no | `3` | Minimum neighbors for core cluster |
 
 ```bash
 geoai run-tool spatial_clustering_dbscan --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "eps_km=0.5" --arg "min_samples=3"
@@ -881,7 +881,7 @@ Inverse Distance Weighted (IDW) spatial surface interpolation grid with Leave-On
 | `geojson` | `string` | yes | - | Sample observation features, file path, or @layer |
 | `value_field` | `string` | yes | - | Numeric attribute field to interpolate |
 | `power` | `number` | no | `2.0` | Power for idw_spatial_interpolation (default: 2.0) |
-| `grid_size` | `integer` | no | `15` | Output interpolation/density grid resolution along longest axis |
+| `grid_size` | `integer` | no | `15` | Grid resolution along longest axis |
 | `k_neighbors` | `integer` | no | `12` | K neighbors for idw_spatial_interpolation (default: 12) |
 
 ```bash
@@ -917,7 +917,7 @@ Compute Anselin Local Moran's I (LISA) HH/LL hot-cold clusters and HL/LH outlier
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | GeoJSON FeatureCollection or @layer handle |
-| `value_field` | `string` | yes | - | Numeric attribute property name on input features |
+| `value_field` | `string` | yes | - | Numeric feature property name |
 | `distance_threshold_km` | `number` | no | - | Distance threshold km for local_morans_i_lisa |
 | `k_neighbors` | `integer` | no | - | K neighbors for local_morans_i_lisa |
 | `permutations` | `integer` | no | `999` | Permutations for local_morans_i_lisa (default: 999) |
@@ -938,7 +938,7 @@ Classify values via Fisher-Jenks natural breaks, Quantile, Equal Interval, Std, 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | GeoJSON FeatureCollection or @layer handle |
-| `value_field` | `string` | yes | - | Numeric attribute property name on input features |
+| `value_field` | `string` | yes | - | Numeric feature property name |
 | `method` | `string (fisher_jenks, jenks, quantile, equal_interval, std_mean, head_tail)` | no | `fisher_jenks` | Method option for classify_choropleth_breaks (fisher_jenks, jenks, quantile, equal_interval, std_mean, head_tail) |
 | `num_classes` | `integer` | no | `5` | Num classes for classify_choropleth_breaks (default: 5) |
 
@@ -1035,7 +1035,7 @@ Ordinary kriging with automatic semivariogram fitting (spherical/exponential/Gau
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Sample GeoJSON (features with numeric value_field), path, or @layer |
-| `value_field` | `string` | yes | - | Numeric attribute property name on input features |
+| `value_field` | `string` | yes | - | Numeric feature property name |
 | `variogram_model` | `string (auto, spherical, exponential, gaussian)` | no | `auto` | Variogram model option for ordinary_kriging_interpolation (auto, spherical, exponential, gaussian) |
 | `grid_size` | `integer` | no | `20` | Cells per side (3-40) |
 | `max_neighbors` | `integer` | no | `16` | Max neighbors for ordinary_kriging_interpolation (default: 16) |
@@ -1076,7 +1076,7 @@ Global Geary's C spatial autocorrelation with KNN/distance-band/Queen/Rook weigh
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | GeoJSON features, path, or @layer handle |
-| `value_field` | `string` | yes | - | Numeric attribute property name on input features |
+| `value_field` | `string` | yes | - | Numeric feature property name |
 | `weights` | `string (knn, distance_band, queen, rook)` | no | `knn` | Weights option for spatial_autocorrelation_gearys_c (knn, distance_band, queen, rook) |
 | `k_neighbors` | `integer` | no | `8` | K neighbors for spatial_autocorrelation_gearys_c (default: 8) |
 | `distance_threshold_km` | `number` | no | - | Required for distance_band weights |
@@ -1135,7 +1135,7 @@ Horn 1981 3x3 finite-difference algorithm for Slope (degrees/percent), Aspect (0
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `elevation_grid` | `array` | yes | - | 2D matrix of elevation values (>=3x3) |
-| `cell_size_meters` | `number` | no | `30.0` | Raster grid cell spacing in meters |
+| `cell_size_meters` | `number` | no | `30.0` | Raster cell spacing in meters |
 | `sun_azimuth_deg` | `number` | no | `315.0` | Sun azimuth deg for calculate_slope_aspect_hillshade (default: 315.0) |
 | `sun_altitude_deg` | `number` | no | `45.0` | Sun altitude deg for calculate_slope_aspect_hillshade (default: 45.0) |
 | `z_factor` | `number` | no | `1.0` | Z factor for calculate_slope_aspect_hillshade (default: 1.0) |
@@ -1186,7 +1186,7 @@ D8 flow direction/accumulation, Topographic Wetness Index (TWI), TRI, TPI, and Z
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `elevation_grid` | `array` | yes | - | 2D matrix of elevation values (>=3x3) |
-| `cell_size_meters` | `number` | no | `30.0` | Raster grid cell spacing in meters |
+| `cell_size_meters` | `number` | no | `30.0` | Raster cell spacing in meters |
 | `stream_threshold` | `integer` | no | - | Optional minimum contributing cell threshold |
 
 ```bash
@@ -1225,7 +1225,7 @@ Fill DEM sinks via Barnes 2014 Priority-Flood, compute Strahler order, and delin
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `elevation_grid` | `array` | yes | - | Elevation grid for fill_depressions_and_delineate_watersheds |
-| `cell_size_meters` | `number` | yes | - | Raster grid cell spacing in meters |
+| `cell_size_meters` | `number` | yes | - | Raster cell spacing in meters |
 | `pour_points` | `array` | no | - | Pour points for fill_depressions_and_delineate_watersheds |
 | `stream_threshold` | `integer` | no | `5` | Stream threshold for fill_depressions_and_delineate_watersheds (default: 5) |
 
@@ -1263,7 +1263,7 @@ Compute GRASS-style binary DEM viewshed visibility mask with Earth curvature and
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `elevation_grid` | `array` | yes | - | Elevation grid for calculate_viewshed_grid |
-| `cell_size_meters` | `number` | yes | - | Raster grid cell spacing in meters |
+| `cell_size_meters` | `number` | yes | - | Raster cell spacing in meters |
 | `observer_row` | `integer` | yes | - | Observer row for calculate_viewshed_grid |
 | `observer_col` | `integer` | yes | - | Observer col for calculate_viewshed_grid |
 | `observer_height_m` | `number` | no | `1.7` | Observer height m for calculate_viewshed_grid (default: 1.7) |
@@ -1287,7 +1287,7 @@ Dijkstra least-cost path across a friction surface or Tobler hiking-time DEM bet
 | `start` | `array` | yes | - | [row, col] |
 | `end` | `array` | yes | - | [row, col] |
 | `mode` | `string (friction, tobler)` | no | `friction` | Mode option for calculate_least_cost_path (friction, tobler) |
-| `cell_size_meters` | `number` | no | `1.0` | Raster grid cell spacing in meters |
+| `cell_size_meters` | `number` | no | `1.0` | Raster cell spacing in meters |
 | `allow_diagonal` | `boolean` | no | `True` | Allow diagonal for calculate_least_cost_path (default: True) |
 | `nodata` | `number` | no | - | Nodata for calculate_least_cost_path |
 | `georeference` | `array` | no | - | [origin_lon, origin_lat, cell_size_deg] (top-left) to also return a LineString |
@@ -1627,7 +1627,7 @@ FRAGSTATS-style patch, edge, diversity (Shannon/Simpson), and contagion metrics 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `grid` | `array` | yes | - | Grid for calculate_landscape_metrics |
-| `cell_size_meters` | `number` | yes | - | Raster grid cell spacing in meters |
+| `cell_size_meters` | `number` | yes | - | Raster cell spacing in meters |
 | `nodata` | `number` | no | - | Nodata for calculate_landscape_metrics |
 | `connectivity` | `integer (4, 8)` | no | `8` | Connectivity option for calculate_landscape_metrics (4, 8) |
 | `count_boundary_edges` | `boolean` | no | `False` | Count boundary edges for calculate_landscape_metrics (default: False) |

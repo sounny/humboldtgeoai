@@ -1,4 +1,4 @@
-"""Self-improving GeoAI agent harness: schema normalization, BM25 routing, arg repair, and HTTP client."""
+"""Self-improving GeoAI agent harness: schema normalization, knowledge-backed routing, coercion/repair, and cache."""
 
 from __future__ import annotations
 
@@ -14,8 +14,10 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set,
 
 import requests
 
+from geo_cache import ToolResponseCache, is_cacheable_tool
 from layer_store import LayerStore, get_default_store, is_geojson_layer_payload
 
+DEFAULT_KNOWLEDGE_PATH = Path(__file__).resolve().parent / "harness_knowledge.json"
 _DEFAULT_TOP_K = 12
 _DEFAULT_MAX_STEPS = 6
 _DISCOVER_LIMIT_DEFAULT = 8
@@ -31,6 +33,7 @@ _BM25_B = 0.55
 _COOLDOWN_STATUSES = {429, 500, 502, 503, 504}
 _HTTP_CLIENT_ERROR = 400
 _MIN_QUERY_TOKEN_LEN = 2
+_MAX_LAYER_CONTEXT_ITEMS = 8
 
 _TYPE_HINTS: Dict[str, str] = {
     "geojson": "string", "geojson_data": "string", "layer_a": "string", "layer_b": "string",
@@ -41,14 +44,6 @@ _TYPE_HINTS: Dict[str, str] = {
     "steps": "array", "values": "array", "dates": "array", "records": "array",
     "initial_layers": "object", "weights": "object", "options": "object",
 }
-
-_BOOST_RULES: Tuple[Tuple[str, str, float, Optional[str]], ...] = (
-    ("reverse_geocode_coordinates", r"-?\d+\.\d+\s*,\s*-?\d+\.\d+", 6.0, None),
-    ("fetch_geo_boundaries", r"\badm[0-2]\b|\bboundar(?:y|ies)\b|\bcountry\b", 4.5, None),
-    ("spatial_join", r"\bjoin\b.*\b(?:polygon|spatial|spatially)\b|\bspatially\b.*\bjoin\b", 5.0, None),
-    ("planetary_geodesy", r"\b(?:mars|moon|mercury|venus|pluto|titan|europa|ganymede|iau)\b", 9.0, None),
-    ("calculate_route", r"\b(?:driving|route|directions|turn)\b", 3.5, r"\bmatrix\b"),
-)
 
 _PARAM_DESCRIPTIONS: Dict[str, str] = {
     "geojson": "GeoJSON FeatureCollection/Feature string, file path, or @layer handle",
@@ -61,81 +56,37 @@ _PARAM_DESCRIPTIONS: Dict[str, str] = {
     "operation": "Spatial or coordinate operation mode to execute",
     "predicate": "OGC spatial predicate (intersects, within, contains, overlaps)",
     "shape_type": "Tessellation cell geometry shape ('hexagon', 'square', or 'triangle')",
-    "src_epsg": "Source coordinate reference system EPSG code (e.g. 4326)",
-    "dst_epsg": "Target coordinate reference system EPSG code (e.g. 3857)",
-    "lat": "Latitude in WGS84 decimal degrees",
-    "lon": "Longitude in WGS84 decimal degrees",
-    "latitude": "Latitude in WGS84 decimal degrees",
-    "longitude": "Longitude in WGS84 decimal degrees",
-    "lat1": "Origin latitude in decimal degrees",
-    "lon1": "Origin longitude in decimal degrees",
-    "lat2": "Destination latitude in decimal degrees",
-    "lon2": "Destination longitude in decimal degrees",
-    "confidence_level": "Statistical confidence level (e.g. '1sd', '2sd', '3sd')",
-    "bandwidth_km": "Kernel smoothing or regression bandwidth in kilometers",
-    "grid_size": "Output interpolation/density grid resolution along longest axis",
-    "min_samples": "Minimum neighbors required to form a dense core cluster",
-    "cell_size_meters": "Raster grid cell spacing in meters",
-    "distance_meters": "Distance threshold or buffer radius in meters",
-    "value_field": "Numeric attribute property name on input features",
-    "group_field": "Attribute column name used to group or dissolve features",
-    "locations": "List of coordinates or location inputs",
-    "value": "Filter comparison value matched against the target attribute field",
+    "src_epsg": "Source EPSG CRS integer code", "dst_epsg": "Target EPSG CRS integer code",
+    "lat": "Latitude in WGS84 decimal degrees", "lon": "Longitude in WGS84 decimal degrees",
+    "latitude": "Latitude in WGS84 decimal degrees", "longitude": "Longitude in WGS84 decimal degrees",
+    "lat1": "Origin latitude in decimal degrees", "lon1": "Origin longitude in decimal degrees",
+    "lat2": "Destination latitude in decimal degrees", "lon2": "Destination longitude in decimal degrees",
+    "confidence_level": "Statistical confidence level ('1sd', '2sd', or '3sd')",
+    "bandwidth_km": "Kernel or regression bandwidth in km", "grid_size": "Grid resolution along longest axis",
+    "min_samples": "Minimum neighbors for core cluster", "cell_size_meters": "Raster cell spacing in meters",
+    "distance_meters": "Distance or radius in meters", "value_field": "Numeric feature property name",
+    "group_field": "Grouping attribute field name", "locations": "List of coordinates or location inputs",
+    "value": "Filter comparison value matched against target field",
 }
 
-_PARAM_ALIASES: Dict[str, Tuple[str, ...]] = {
-    "latitude": ("lat", "y"), "longitude": ("lon", "lng", "x"),
-    "lat": ("latitude",), "lon": ("longitude", "lng"),
-    "distance_meters": ("distance", "radius_meters", "radius_m", "dist_m", "buffer_m"),
-    "geojson": ("geojson_data", "layer", "input_layer", "input_geojson", "data", "file"),
-    "locations": ("places", "queries", "points"), "min_magnitude": ("min_mag", "magnitude"),
-    "required_properties": ("required_fields", "required_props"), "n_clusters": ("clusters", "k"),
-    "n_components": ("components",), "threshold_ratio": ("threshold",),
-}
 
-_SYNONYMS: Dict[str, Tuple[str, ...]] = {
-    "reverse": ("address", "what", "city", "coordinates", "lookup"),
-    "fetch": ("download", "get", "retrieve", "country", "adm0", "adm1", "polygon"),
-    "boundaries": ("boundary", "country", "admin", "adm0", "adm1", "border", "france"),
-    "join": ("spatially", "within", "intersects", "attributes", "points", "polygons"),
-    "buffer": ("proximity", "zone", "radius", "corridor"),
-    "overlay": ("intersect", "union", "difference", "clip"),
-    "validate": ("rfc", "7946", "winding", "schema", "bounds", "check"),
-    "repair": ("fix", "self", "intersecting", "invalid", "ogc", "topology"),
-    "utm": ("epsg", "zone", "optimal", "326", "327"),
-    "great": ("flight", "antimeridian", "arc", "geodesic"),
-    "ecef": ("enu", "tangent", "cartesian"),
-    "grid": ("mgrs", "maidenhead", "reference", "military"),
-    "planetary": ("mars", "moon", "mercury", "venus", "pluto", "titan", "iau"),
-    "lisa": ("local", "moran", "hotspot", "cluster", "hh", "ll", "hl", "lh", "pysal"),
-    "getis": ("hotspot", "hot", "spot", "gi", "zscore"),
-    "jenks": ("fisher", "choropleth", "natural", "breaks", "classify"),
-    "kriging": ("variogram", "interpolate", "elevation", "ordinary"),
-    "gwr": ("geographically", "weighted", "regression", "local"),
-    "segregation": ("duncan", "dissimilarity", "entropy", "isolation"),
-    "huff": ("gravity", "retail", "patronage", "market", "share"),
-    "2sfca": ("fca", "floating", "catchment", "accessibility", "transit"),
-    "slope": ("aspect", "hillshade", "dem", "horn", "terrain"),
-    "watershed": ("depressions", "priority", "flood", "strahler", "dem", "fill"),
-    "viewshed": ("visibility", "observer", "summit", "binary", "curvature"),
-    "route": ("driving", "osrm", "turn", "street", "directions"),
-    "spectral": ("ndvi", "ndwi", "ndbi", "dnbr", "burn", "severity", "indices"),
-    "pca": ("principal", "component", "dimensionality", "bands"),
-    "kmeans": ("unsupervised", "landcover", "clustering", "raster"),
-    "phenology": ("ndvi", "sos", "pos", "eos", "season", "mann", "kendall"),
-    "earthquakes": ("usgs", "quake", "seismic", "magnitude", "comcat"),
-    "iss": ("space", "station", "orbit", "satellite", "visibility"),
-    "ephemeris": ("sunrise", "sunset", "golden", "hour", "moon", "lunar"),
-    "pipeline": ("chain", "workflow", "multi", "step", "@layer"),
-    "gbif": ("biodiversity", "species", "wildlife", "observations", "taxa"),
-    "air": ("aqi", "pm2", "pm10", "no2", "cams", "pollution"),
-    "flood": ("glofas", "river", "discharge", "streamflow"),
-    "wikipedia": ("articles", "nearby", "wiki", "landmarks"),
-    "overpass": ("landuse", "morphology", "buildings", "amenities", "osm"),
-    "stac": ("sentinel", "landsat", "earth", "search", "imagery", "cog"),
-}
-
-_PINNED_TOOLS = ("list_layers", "inspect_layer")
+def load_harness_knowledge(path: Optional[Path] = None) -> Dict[str, Any]:
+    """Load persisted synonyms, learned per-tool keywords, boost rules, and parameter aliases."""
+    target = Path(path) if path else DEFAULT_KNOWLEDGE_PATH
+    empty: Dict[str, Any] = {"version": 1, "synonyms": {}, "tool_keywords": {}, "boost_rules": [], "param_aliases": {}}
+    if not target.is_file():
+        return empty
+    try:
+        loaded = json.loads(target.read_text(encoding="utf-8"))
+        if not isinstance(loaded, dict):
+            return empty
+        for key, default_val in empty.items():
+            if key not in loaded:
+                loaded[key] = default_val
+        return loaded
+    except (OSError, json.JSONDecodeError) as exc:
+        logging.debug("Unable to read harness knowledge %s: %s", target, exc)
+        return empty
 
 
 def _json_type_of_value(val: Any) -> Optional[str]:
@@ -210,7 +161,11 @@ def _tokenize(text: str) -> List[str]:
     return [tok for tok in re.split(r"[^a-z0-9@*]+", text.lower()) if len(tok) >= _MIN_QUERY_TOKEN_LEN]
 
 
-def _expand_tool_tokens(tool: Any) -> List[str]:
+def _expand_tool_tokens(
+    tool: Any,
+    synonyms: Dict[str, Sequence[str]],
+    learned_keywords: Sequence[str],
+) -> List[str]:
     name_parts = _tokenize(tool.name.replace("_", " "))
     desc_parts = _tokenize(tool.description)
     props = (tool.parameters or {}).get("properties") or {}
@@ -219,17 +174,24 @@ def _expand_tool_tokens(tool: Any) -> List[str]:
         param_parts.extend(_tokenize(pname.replace("_", " ")))
         param_parts.extend(_tokenize(str(spec.get("description") or "")))
     syn_parts: List[str] = []
-    for key, extras in _SYNONYMS.items():
+    for key, extras in synonyms.items():
         if key in name_parts or key in desc_parts:
             syn_parts.extend(extras)
-    return name_parts * 3 + syn_parts * 2 + desc_parts + param_parts
+    learned_parts: List[str] = []
+    for kw in learned_keywords:
+        learned_parts.extend(_tokenize(str(kw)))
+    return name_parts * 3 + learned_parts * 4 + syn_parts * 2 + desc_parts + param_parts
 
 
 class ToolRouter:
-    """BM25 + geospatial-synonym tool selector reducing LLM context schema bloat."""
+    """BM25 + learned-keyword + domain-synonym tool selector reducing schema bloat."""
 
-    def __init__(self, registry: Any) -> None:
+    def __init__(self, registry: Any, knowledge: Optional[Dict[str, Any]] = None) -> None:
         self._registry = registry
+        self._knowledge = knowledge if knowledge is not None else load_harness_knowledge()
+        self._synonyms: Dict[str, Sequence[str]] = self._knowledge.get("synonyms") or {}
+        self._tool_keywords: Dict[str, Sequence[str]] = self._knowledge.get("tool_keywords") or {}
+        self._boost_rules: List[Dict[str, Any]] = list(self._knowledge.get("boost_rules") or [])
         self._docs: Dict[str, List[str]] = {}
         self._df: Dict[str, int] = {}
         self._avg_len = 1.0
@@ -241,7 +203,7 @@ class ToolRouter:
             tool = self._registry.get_tool(name)
             if not tool:
                 continue
-            tokens = _expand_tool_tokens(tool)
+            tokens = _expand_tool_tokens(tool, self._synonyms, self._tool_keywords.get(name) or ())
             self._docs[name] = tokens
             total_len += len(tokens)
             for tok in set(tokens):
@@ -251,10 +213,14 @@ class ToolRouter:
 
     def _domain_boost(self, name: str, q_lower: str) -> float:
         boost = 8.0 if name in q_lower else 0.0
-        for target, pos_pat, weight, neg_pat in _BOOST_RULES:
-            if name == target and re.search(pos_pat, q_lower):
-                if neg_pat is None or not re.search(neg_pat, q_lower):
-                    boost += weight
+        for rule in self._boost_rules:
+            if rule.get("tool") != name:
+                continue
+            pos_pat = rule.get("pattern")
+            neg_pat = rule.get("exclude")
+            if pos_pat and re.search(pos_pat, q_lower):
+                if not neg_pat or not re.search(neg_pat, q_lower):
+                    boost += float(rule.get("weight", 0.0))
         return boost
 
     def _score_tool(self, name: str, q_tokens: Sequence[str], query_lower: str) -> float:
@@ -312,9 +278,14 @@ class ToolRouter:
         return selected
 
 
-def route_tools(query: str, registry: Any, top_k: int = _DEFAULT_TOP_K) -> List[Any]:
+def route_tools(
+    query: str,
+    registry: Any,
+    top_k: int = _DEFAULT_TOP_K,
+    knowledge: Optional[Dict[str, Any]] = None,
+) -> List[Any]:
     """Stateless wrapper selecting top-K tools for a prompt using ToolRouter."""
-    return ToolRouter(registry).select_tools(query, top_k=top_k)
+    return ToolRouter(registry, knowledge=knowledge).select_tools(query, top_k=top_k)
 
 
 def _matches_expected_type(value: Any, expected: str) -> bool:
@@ -335,13 +306,49 @@ def _matches_expected_type(value: Any, expected: str) -> bool:
     return True
 
 
-def _apply_param_aliases(args: Dict[str, Any], props: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
+def _coerce_arg_value(pname: str, val: Any, expected: str) -> Tuple[Any, Optional[str]]:
+    if not isinstance(val, str):
+        return val, None
+    trimmed = val.strip()
+    if expected == "integer":
+        try:
+            if re.fullmatch(r"-?\d+", trimmed):
+                return int(trimmed), f"Coerced '{pname}' str -> integer"
+        except ValueError:
+            return val, None
+    if expected == "number":
+        try:
+            if re.fullmatch(r"-?\d+(?:\.\d+)?", trimmed):
+                num_val = float(trimmed)
+                return num_val, f"Coerced '{pname}' str -> number"
+        except ValueError:
+            return val, None
+    if expected == "boolean" and trimmed.lower() in {"true", "false"}:
+        return trimmed.lower() == "true", f"Coerced '{pname}' str -> boolean"
+    return val, None
+
+
+def _repair_enum_value(pname: str, val: Any, allowed: Sequence[Any]) -> Tuple[Any, Optional[str]]:
+    if val in allowed or not isinstance(val, str):
+        return val, None
+    lower_map = {str(opt).lower(): opt for opt in allowed}
+    matched = lower_map.get(val.strip().lower())
+    if matched is not None:
+        return matched, f"Normalized '{pname}' enum {val!r} -> {matched!r}"
+    return val, None
+
+
+def _apply_param_aliases(
+    args: Dict[str, Any],
+    props: Dict[str, Any],
+    aliases: Dict[str, Sequence[str]],
+) -> Tuple[Dict[str, Any], List[str]]:
     repaired = dict(args)
     repairs: List[str] = []
-    for target_key, aliases in _PARAM_ALIASES.items():
+    for target_key, alias_list in aliases.items():
         if target_key not in props or target_key in repaired:
             continue
-        for alias in aliases:
+        for alias in alias_list:
             if alias in repaired:
                 repaired[target_key] = repaired.pop(alias)
                 repairs.append(f"Remapped parameter '{alias}' -> '{target_key}'")
@@ -365,10 +372,11 @@ def _parse_raw_args_dict(raw_args: Any) -> Tuple[Optional[Dict[str, Any]], Optio
     return None, f"Unsupported argument payload type: {type(raw_args).__name__}"
 
 
-def _suggest_tools(registry: Any, tool_name: str) -> List[str]:
+def _suggest_tools(registry: Any, tool_name: str, knowledge: Dict[str, Any]) -> List[str]:
     names = registry.list_tool_names()
     close = difflib.get_close_matches(tool_name, names, n=3, cutoff=_SUGGESTION_CUTOFF)
-    routed = [t.name for t in ToolRouter(registry).select_tools(tool_name.replace("_", " "), top_k=3)]
+    router = ToolRouter(registry, knowledge=knowledge)
+    routed = [t.name for t in router.select_tools(tool_name.replace("_", " "), top_k=3)]
     merged: List[str] = []
     for item in close + routed:
         if item not in merged:
@@ -382,26 +390,36 @@ def _validate_param_values(
     store: LayerStore,
     repairs: List[str],
 ) -> Optional[Dict[str, Any]]:
-    for pname, val in repaired.items():
+    for pname in list(repaired.keys()):
         if pname not in props:
             continue
         spec = props[pname]
         expected_type = str(spec.get("type") or "string")
-        if not _matches_expected_type(val, expected_type):
+        coerced, coerce_msg = _coerce_arg_value(pname, repaired[pname], expected_type)
+        if coerce_msg:
+            repaired[pname] = coerced
+            repairs.append(coerce_msg)
+        if not _matches_expected_type(repaired[pname], expected_type):
             return {
                 "valid": False,
-                "error": f"Parameter '{pname}' expects type '{expected_type}', got {type(val).__name__}.",
+                "error": f"Parameter '{pname}' expects type '{expected_type}', got {type(repaired[pname]).__name__}.",
                 "repair_hint": f"Convert '{pname}' to {expected_type}.",
                 "repairs": repairs,
             }
         allowed = spec.get("enum")
-        if isinstance(allowed, list) and allowed and val not in allowed:
-            return {
-                "valid": False,
-                "error": f"Invalid value {val!r} for '{pname}'. Allowed: {allowed}.",
-                "repair_hint": f"Pick '{pname}' from {allowed}.",
-                "repairs": repairs,
-            }
+        if isinstance(allowed, list) and allowed:
+            enum_val, enum_msg = _repair_enum_value(pname, repaired[pname], allowed)
+            if enum_msg:
+                repaired[pname] = enum_val
+                repairs.append(enum_msg)
+            if repaired[pname] not in allowed:
+                return {
+                    "valid": False,
+                    "error": f"Invalid value {repaired[pname]!r} for '{pname}'. Allowed: {allowed}.",
+                    "repair_hint": f"Pick '{pname}' from {allowed}.",
+                    "repairs": repairs,
+                }
+        val = repaired[pname]
         if isinstance(val, str) and val.startswith("@") and not store.has_layer(val):
             avail = [m.get("layer_handle") for m in store.list_layers()]
             return {
@@ -419,11 +437,13 @@ def validate_and_repair_call(
     store: LayerStore,
     tool_name: str,
     raw_args: Any,
+    knowledge: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Validate tool name, repair common parameter aliases, and surface actionable hints."""
+    """Validate tool name, repair aliases/types/enums, and surface actionable hints."""
+    know = knowledge if knowledge is not None else load_harness_knowledge()
     tool = registry.get_tool(tool_name)
     if not tool:
-        suggestions = _suggest_tools(registry, tool_name)
+        suggestions = _suggest_tools(registry, tool_name, know)
         return {
             "valid": False,
             "error": f"Unknown tool '{tool_name}'.",
@@ -438,7 +458,8 @@ def validate_and_repair_call(
 
     params = normalize_parameters_schema(tool_name, tool.parameters)
     props = params.get("properties") or {}
-    repaired, repairs = _apply_param_aliases(parsed, props)
+    aliases = know.get("param_aliases") or {}
+    repaired, repairs = _apply_param_aliases(parsed, props, aliases)
 
     missing_req = [req for req in params.get("required") or [] if req not in repaired or repaired.get(req) is None]
     if missing_req:
@@ -466,23 +487,18 @@ DISCOVER_TOOLS_SCHEMA: Dict[str, Any] = {
             "type": "object",
             "properties": {
                 "query": {"type": "string", "description": "Geospatial task or capability keywords"},
-                "limit": {"type": "integer", "description": "Maximum number of matching tools to load", "default": 8},
+                "limit": {"type": "integer", "description": "Maximum matching tools to load", "default": 8},
             },
             "required": ["query"],
         },
     },
 }
+_PINNED_TOOLS = ("list_layers", "inspect_layer")
 
 
 def _to_openai_tool_schema(tool: Any) -> Dict[str, Any]:
-    return {
-        "type": "function",
-        "function": {
-            "name": tool.name,
-            "description": tool.description,
-            "parameters": normalize_parameters_schema(tool.name, tool.parameters),
-        },
-    }
+    params = normalize_parameters_schema(tool.name, tool.parameters)
+    return {"type": "function", "function": {"name": tool.name, "description": tool.description, "parameters": params}}
 
 
 def _extract_choice_message(data: Dict[str, Any]) -> Dict[str, Any]:
@@ -504,24 +520,12 @@ class OpenAICompatibleClient:
         self.timeout = timeout
 
     def create_completion(
-        self,
-        *,
-        model: str,
-        messages: List[Dict[str, Any]],
-        tools: List[Dict[str, Any]],
+        self, *, model: str, messages: List[Dict[str, Any]], tools: List[Dict[str, Any]]
     ) -> Dict[str, Any]:
         """POST /chat/completions with retry backoff and tools->functions fallback."""
         endpoint = f"{self.base_url}/chat/completions"
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.api_key}",
-        }
-        payload: Dict[str, Any] = {
-            "model": model,
-            "messages": messages,
-            "tools": tools,
-            "tool_choice": "auto",
-        }
+        headers = {"Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}"}
+        payload: Dict[str, Any] = {"model": model, "messages": messages, "tools": tools, "tool_choice": "auto"}
         last_exc: Optional[Exception] = None
         for attempt in range(_RETRY_LIMIT):
             try:
@@ -558,7 +562,7 @@ class AgentTurnResult:
 
 
 class HumboldtAgent:
-    """Unified multi-step GeoAI harness with dynamic routing, validation/repair, and trace telemetry."""
+    """Unified multi-step GeoAI harness with dynamic routing, validation/repair, cache, and telemetry."""
 
     def __init__(
         self,
@@ -567,17 +571,19 @@ class HumboldtAgent:
         client: Any,
         model: str,
         layer_store: Optional[LayerStore] = None,
+        cache: Optional[ToolResponseCache] = None,
         system_prompt: Optional[str] = None,
         top_k: int = _DEFAULT_TOP_K,
-        max_steps: int = _DEFAULT_MAX_STEPS,
     ) -> None:
         self.registry = registry
         self.client = client
         self.model = model
         self.layer_store = layer_store or get_default_store()
-        self.router = ToolRouter(registry)
+        self.knowledge = load_harness_knowledge()
+        self.router = ToolRouter(registry, knowledge=self.knowledge)
+        self.cache = cache
         self.top_k = max(1, int(top_k))
-        self.max_steps = max(1, int(max_steps))
+        self.max_steps = _DEFAULT_MAX_STEPS
         self.system_prompt = system_prompt or (
             "You are Humboldt, an expert GIS, Remote Sensing, and GeoAI Agent. "
             "Always call tools rather than guessing coordinates, statistics, or layers. "
@@ -585,17 +591,23 @@ class HumboldtAgent:
             "If the tool you need is missing from your active schema list, call discover_tools(query)."
         )
 
-    def _run_discover_tools(
-        self,
-        raw_args: Any,
-        active_map: Dict[str, Any],
-    ) -> Dict[str, Any]:
+    def _active_layer_context(self) -> str:
+        layers = self.layer_store.list_layers()
+        if not layers:
+            return ""
+        summaries = []
+        for meta in layers[-_MAX_LAYER_CONTEXT_ITEMS:]:
+            geoms = ",".join(meta.get("geometry_types") or [])
+            fields = ",".join((meta.get("property_keys") or [])[:6])
+            summaries.append(f"{meta.get('layer_handle')} ({meta.get('feature_count')} {geoms}; fields: {fields})")
+        return "\nActive workspace layers ready for @layer chaining: " + "; ".join(summaries)
+
+    def _run_discover_tools(self, raw_args: Any, active_map: Dict[str, Any]) -> Dict[str, Any]:
         parsed, err = _parse_raw_args_dict(raw_args)
         if err or parsed is None:
             return {"error": err or "Invalid arguments", "loaded": []}
         query = str(parsed.get("query") or "").strip()
-        raw_lim = parsed.get("limit") or _DISCOVER_LIMIT_DEFAULT
-        limit = min(_MAX_DISCOVER_LIMIT, max(1, int(raw_lim)))
+        limit = min(_MAX_DISCOVER_LIMIT, max(1, int(parsed.get("limit") or _DISCOVER_LIMIT_DEFAULT)))
         found = self.router.select_tools(query, top_k=limit)
         loaded: List[Dict[str, str]] = []
         for tool in found:
@@ -603,54 +615,47 @@ class HumboldtAgent:
             loaded.append({"name": tool.name, "description": tool.description})
         return {"discovered_count": len(loaded), "loaded_tools": loaded}
 
+    def _invoke_with_cache(self, tool_name: str, repaired_args: Dict[str, Any]) -> Tuple[str, bool]:
+        if self.cache is not None and is_cacheable_tool(tool_name, repaired_args):
+            cached = self.cache.get(tool_name, repaired_args)
+            if cached is not None:
+                return cached, True
+        t0 = time.perf_counter()
+        output = self.registry.invoke(tool_name, repaired_args, compact_layers=True, layer_store=self.layer_store) or ""
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        if self.cache is not None and is_cacheable_tool(tool_name, repaired_args):
+            if output and not output.startswith(f"Error running {tool_name}:"):
+                self.cache.put(tool_name, repaired_args, output, elapsed_ms=elapsed_ms)
+        return output, False
+
     def _execute_tool_call(
-        self,
-        tool_name: str,
-        raw_args: Any,
-        active_map: Dict[str, Any],
-        created_layers: List[str],
+        self, tool_name: str, raw_args: Any, active_map: Dict[str, Any], created_layers: List[str]
     ) -> Tuple[str, Dict[str, Any]]:
         t0 = time.perf_counter()
         if tool_name == "discover_tools":
             disc = self._run_discover_tools(raw_args, active_map)
             entry = {
-                "tool": "discover_tools",
-                "args": raw_args,
-                "repairs": [],
-                "ok": "error" not in disc,
-                "layer_handle": None,
+                "tool": "discover_tools", "args": raw_args, "repairs": [], "cached": False,
+                "ok": "error" not in disc, "layer_handle": None,
                 "ms": round((time.perf_counter() - t0) * 1000.0, 2),
             }
             return json.dumps(disc, ensure_ascii=False), entry
 
-        check = validate_and_repair_call(self.registry, self.layer_store, tool_name, raw_args)
+        check = validate_and_repair_call(self.registry, self.layer_store, tool_name, raw_args, self.knowledge)
         if not check["valid"]:
             err_payload = {
-                "error": check["error"],
-                "repair_hint": check.get("repair_hint", ""),
+                "error": check["error"], "repair_hint": check.get("repair_hint", ""),
                 "suggestions": check.get("suggestions", []),
             }
             entry = {
-                "tool": tool_name,
-                "args": raw_args,
-                "repairs": check.get("repairs", []),
-                "ok": False,
-                "layer_handle": None,
-                "ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "tool": tool_name, "args": raw_args, "repairs": check.get("repairs", []), "cached": False,
+                "ok": False, "layer_handle": None, "ms": round((time.perf_counter() - t0) * 1000.0, 2),
             }
             return json.dumps(err_payload, ensure_ascii=False), entry
 
         before_handles = {m.get("layer_handle") for m in self.layer_store.list_layers()}
         repaired_args = check["args"]
-        output = (
-            self.registry.invoke(
-                tool_name,
-                repaired_args,
-                compact_layers=True,
-                layer_store=self.layer_store,
-            )
-            or ""
-        )
+        output, was_cached = self._invoke_with_cache(tool_name, repaired_args)
         new_handle = None
         for meta in self.layer_store.list_layers():
             h = meta.get("layer_handle")
@@ -667,11 +672,8 @@ class HumboldtAgent:
             logging.debug("Tool output for %s is plain text (%s)", tool_name, exc)
 
         entry = {
-            "tool": tool_name,
-            "args": repaired_args,
-            "repairs": check.get("repairs", []),
-            "ok": is_ok,
-            "layer_handle": new_handle,
+            "tool": tool_name, "args": repaired_args, "repairs": check.get("repairs", []),
+            "cached": was_cached, "ok": is_ok, "layer_handle": new_handle,
             "ms": round((time.perf_counter() - t0) * 1000.0, 2),
         }
         return output[:_TOOL_MSG_CHAR_LIMIT], entry
@@ -693,28 +695,19 @@ class HumboldtAgent:
             return
         try:
             trace_path = Path(ws_dir) / "traces.jsonl"
-            line = json.dumps(
-                {
-                    "model": self.model,
-                    "active_tools_count": turn_result.active_tools_count,
-                    "schema_tokens_saved_pct": turn_result.schema_tokens_saved_pct,
-                    "created_layers": turn_result.created_layers,
-                    "trace": turn_result.trace,
-                },
-                ensure_ascii=False,
-            )
+            rec = {
+                "model": self.model, "active_tools_count": turn_result.active_tools_count,
+                "schema_tokens_saved_pct": turn_result.schema_tokens_saved_pct,
+                "created_layers": turn_result.created_layers, "trace": turn_result.trace,
+            }
             with trace_path.open("a", encoding="utf-8") as fh:
-                fh.write(line + "\n")
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
         except OSError as exc:
             logging.debug("Unable to append harness trace: %s", exc)
 
     def _dispatch_step(
-        self,
-        msg: Dict[str, Any],
-        messages: List[Dict[str, Any]],
-        active_map: Dict[str, Any],
-        trace: List[Dict[str, Any]],
-        created_layers: List[str],
+        self, msg: Dict[str, Any], messages: List[Dict[str, Any]], active_map: Dict[str, Any],
+        trace: List[Dict[str, Any]], created_layers: List[str],
         step_callback: Optional[Callable[[Dict[str, Any]], None]],
     ) -> Optional[str]:
         tool_calls = msg.get("tool_calls") or []
@@ -723,9 +716,8 @@ class HumboldtAgent:
             for tc in tool_calls:
                 fn_obj = tc.get("function") or {}
                 t_name = str(fn_obj.get("name") or "")
-                out_text, entry = self._execute_tool_call(
-                    t_name, fn_obj.get("arguments") or "{}", active_map, created_layers
-                )
+                tc_args = fn_obj.get("arguments") or "{}"
+                out_text, entry = self._execute_tool_call(t_name, tc_args, active_map, created_layers)
                 trace.append(entry)
                 if step_callback:
                     step_callback(entry)
@@ -736,9 +728,8 @@ class HumboldtAgent:
         legacy_call = msg.get("function_call")
         if isinstance(legacy_call, dict) and legacy_call.get("name"):
             t_name = str(legacy_call["name"])
-            out_text, entry = self._execute_tool_call(
-                t_name, legacy_call.get("arguments") or "{}", active_map, created_layers
-            )
+            lg_args = legacy_call.get("arguments") or "{}"
+            out_text, entry = self._execute_tool_call(t_name, lg_args, active_map, created_layers)
             trace.append(entry)
             if step_callback:
                 step_callback(entry)
@@ -757,6 +748,7 @@ class HumboldtAgent:
         *,
         history: Optional[List[Dict[str, Any]]] = None,
         step_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
+        max_steps: Optional[int] = None,
     ) -> AgentTurnResult:
         """Execute a full routed multi-step agent turn and return reply + trace + created layers."""
         routed = self.router.select_tools(user_message, top_k=self.top_k, pinned=_PINNED_TOOLS)
@@ -766,7 +758,8 @@ class HumboldtAgent:
         routed_bytes = len(json.dumps(routed_schemas, ensure_ascii=False).encode("utf-8"))
         saved_pct = round(100.0 * (1.0 - (routed_bytes / full_bytes)), 2) if full_bytes else 0.0
 
-        messages: List[Dict[str, Any]] = [{"role": "system", "content": self.system_prompt}]
+        sys_text = self.system_prompt + self._active_layer_context()
+        messages: List[Dict[str, Any]] = [{"role": "system", "content": sys_text}]
         for item in history or []:
             if isinstance(item, dict) and item.get("role") in {"user", "assistant"} and item.get("content"):
                 messages.append({"role": item["role"], "content": str(item["content"])})
@@ -776,7 +769,8 @@ class HumboldtAgent:
         created_layers: List[str] = []
         final_reply = ""
 
-        for _step in range(self.max_steps):
+        step_limit = max(1, int(max_steps)) if max_steps is not None else self.max_steps
+        for _step in range(step_limit):
             schemas = [_to_openai_tool_schema(t) for t in active_map.values()] + [DISCOVER_TOOLS_SCHEMA]
             completion = self.client.create_completion(model=self.model, messages=messages, tools=schemas)
             msg = _extract_choice_message(completion)

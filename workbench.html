@@ -980,10 +980,12 @@
 
                 <div id="local-config-box" class="settings-card" style="display:none;">
                     <div style="font-weight:700; margin-bottom:4px;">Local Python Harness Bridge (All 120 Tools)</div>
-                    <div style="display:flex; gap:5px; margin-bottom:5px;">
-                        <input id="local-bridge-url" class="field-input" type="text" aria-label="Local bridge URL">
+                    <div style="display:flex; gap:5px; margin-bottom:5px; flex-wrap:wrap;">
+                        <input id="local-bridge-url" class="field-input" style="flex:1; min-width:130px;" type="text" aria-label="Local bridge URL">
                         <button class="mini-btn" onclick="pingLocalBridge(true)">Connect</button>
-                        <button class="mini-btn" onclick="runLocalHarnessEval()" title="Audit schemas, BM25 routing, and self-repair">Audit</button>
+                        <button class="mini-btn" onclick="runLocalHarnessEval()" title="Audit schemas, BM25 routing, and cache">Audit</button>
+                        <button class="mini-btn" onclick="previewLocalRoute()" title="Preview Top-12 routed tools for current prompt">Route</button>
+                        <button class="mini-btn" onclick="runLocalOptimize()" title="Run regression-gated closed-loop optimizer">Optimize</button>
                     </div>
                     <div class="cli-snippet">pip install -e . &amp;&amp; geoai serve</div>
                 </div>
@@ -1103,7 +1105,8 @@
             drawPoints: [],
             drawPreviewLayer: null,
             selectedToolName: 'geocode_locations',
-            drawerTab: 'pane-table'
+            drawerTab: 'pane-table',
+            chatHistory: []
         };
 
         let map;
@@ -1204,7 +1207,8 @@
                 visible: true,
                 geojson: fc,
                 geomTypes,
-                featureCount: fc.features.length
+                featureCount: fc.features.length,
+                syncedToBridge: Boolean(options.syncedToBridge)
             };
             state.layers.push(layerObj);
             state.activeLayerHandle = handle;
@@ -2246,6 +2250,14 @@
             }
         }
 
+        async function syncUnsyncedLayersToBridge() {
+            for (const layer of state.layers) {
+                if (layer.syncedToBridge) continue;
+                const ok = await pushLayerToBridge(layer);
+                if (ok) layer.syncedToBridge = true;
+            }
+        }
+
         async function executeLocalHarnessChat(promptText) {
             if (!state.bridgeConnected) {
                 const ok = await pingLocalBridge(false);
@@ -2254,12 +2266,17 @@
                     return;
                 }
             }
+            await syncUnsyncedLayersToBridge();
             appendLog('TOOL', 'Routing top-12 tools via Local Python HumboldtAgent (/api/chat)...');
             try {
                 const resp = await fetch(`${state.bridgeUrl}/api/chat`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: promptText, top_k: 12 })
+                    body: JSON.stringify({
+                        message: promptText,
+                        history: state.chatHistory.slice(-10),
+                        top_k: 12
+                    })
                 });
                 const data = await resp.json();
                 if (!resp.ok || data.error) {
@@ -2269,12 +2286,16 @@
                 appendLog('THOUGHT', `Harness (${data.provider}/${data.model}): routed ${data.active_tools_count} tools (-${data.schema_tokens_saved_pct}% schema tokens).`);
                 (data.trace || []).forEach(step => {
                     const repTxt = step.repairs?.length ? ` | repaired: ${step.repairs.join('; ')}` : '';
-                    appendLog(step.ok ? 'TOOL' : 'ERROR', `${step.tool} (${step.ms} ms)${repTxt}`);
+                    const cacheTxt = step.cached ? ' | cached' : '';
+                    appendLog(step.ok ? 'TOOL' : 'ERROR', `${step.tool} (${step.ms} ms${cacheTxt})${repTxt}`);
                 });
                 Object.entries(data.geojsons || {}).forEach(([handle, fc]) => {
-                    addOrUpdateLayer(handle, fc, 'local_agent');
+                    addOrUpdateLayer(handle, fc, 'local_agent', { syncedToBridge: true });
                 });
-                appendLog('SUCCESS', data.reply || 'Completed.');
+                const replyText = data.reply || 'Completed.';
+                state.chatHistory.push({ role: 'user', content: promptText }, { role: 'assistant', content: replyText });
+                if (state.chatHistory.length > 20) state.chatHistory = state.chatHistory.slice(-20);
+                appendLog('SUCCESS', replyText);
             } catch (err) {
                 appendLog('ERROR', `Local harness chat failed: ${err.message}`);
             }
@@ -2286,18 +2307,80 @@
                 appendLog('ERROR', 'Local bridge offline. Start it with: geoai serve');
                 return;
             }
-            appendLog('TOOL', 'Running live harness self-improvement audit (/api/eval)...');
+            appendLog('TOOL', 'Running live harness 120-tool audit (/api/eval)...');
             try {
                 const resp = await fetch(`${state.bridgeUrl}/api/eval`);
                 const rep = await resp.json();
-                const sa = rep.schema_audit, rt = rep.routing_eval, ar = rep.arg_repair_eval, wf = rep.e2e_workflows;
+                const sa = rep.schema_audit, rt = rep.routing_eval, ar = rep.arg_repair_eval, wf = rep.e2e_workflows, ce = rep.cache_eval || {};
                 appendLog(
                     'SUCCESS',
-                    `Audit: ${sa.tool_count} tools | gaps=${sa.missing_param_types}/${sa.missing_param_descriptions} | Top-${rt.top_k} Recall=${rt.recall_at_k}, MRR=${rt.mrr} (-${rt.token_reduction_pct}% tokens) | Repair=${ar.passed}/${ar.case_count} | Workflows=${wf.passed}/${wf.workflow_count}`
+                    `Audit: ${sa.tool_count} tools | gaps=${sa.missing_param_types}/${sa.missing_param_descriptions} | Top-${rt.top_k} Recall=${rt.recall_at_k}, Top1=${rt.top1_accuracy}, MRR=${rt.mrr} (-${rt.token_reduction_pct}% tokens) | Repair=${ar.passed}/${ar.case_count} | Workflows=${wf.passed}/${wf.workflow_count} | Cache=${ce.speedup_factor || 0}x`
                 );
             } catch (err) {
                 appendLog('ERROR', `Audit failed: ${err.message}`);
             }
+        }
+
+        async function previewLocalRoute() {
+            const ok = await pingLocalBridge(false);
+            if (!ok) {
+                appendLog('ERROR', 'Local bridge offline. Start it with: geoai serve');
+                return;
+            }
+            const q = document.getElementById('agent-prompt').value.trim() || 'Analyze flood risk and earthquakes near Strasbourg';
+            appendLog('TOOL', `Previewing BM25 Top-12 routing for: "${q}"`);
+            try {
+                const resp = await fetch(`${state.bridgeUrl}/api/route?q=${encodeURIComponent(q)}&top_k=12`);
+                const data = await resp.json();
+                appendLog('SUCCESS', `Top-12 routed tools: ${(data.tools || []).map(t => t.name).join(', ')}`);
+            } catch (err) {
+                appendLog('ERROR', `Route preview failed: ${err.message}`);
+            }
+        }
+
+        async function runLocalOptimize() {
+            const ok = await pingLocalBridge(false);
+            if (!ok) {
+                appendLog('ERROR', 'Local bridge offline. Start it with: geoai serve');
+                return;
+            }
+            appendLog('TOOL', 'Running regression-gated closed-loop optimizer (/api/optimize)...');
+            try {
+                const resp = await fetch(`${state.bridgeUrl}/api/optimize`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ apply: true, max_rounds: 3 })
+                });
+                const rep = await resp.json();
+                const b = rep.baseline, f = rep.final;
+                appendLog(
+                    'SUCCESS',
+                    `Optimizer (${rep.benchmark_size} tools): Recall@12=${b.recall_at_k}->${f.recall_at_k}, Top1=${b.top1_accuracy}->${f.top1_accuracy}, MRR=${b.mrr}->${f.mrr}, persisted=${rep.persisted}`
+                );
+            } catch (err) {
+                appendLog('ERROR', `Optimizer failed: ${err.message}`);
+            }
+        }
+
+        function buildBrowserLlmTools() {
+            const cat = window.HUMBOLDT_TOOLS_CATALOG;
+            if (cat && Array.isArray(cat.tools)) {
+                return cat.tools
+                    .filter(t => BROWSER_TOOLS.has(t.name))
+                    .map(t => ({
+                        type: 'function',
+                        function: {
+                            name: t.name,
+                            description: t.description,
+                            parameters: t.input_schema
+                        }
+                    }));
+            }
+            return [
+                { type: 'function', function: { name: 'geocode_locations', description: 'Geocode place names', parameters: { type: 'object', properties: { locations: { type: 'string' } }, required: ['locations'] } } },
+                { type: 'function', function: { name: 'query_iss_position_and_passes', description: 'Live ISS coordinates', parameters: { type: 'object', properties: {} } } },
+                { type: 'function', function: { name: 'query_earthquakes', description: 'Live USGS earthquakes', parameters: { type: 'object', properties: { min_magnitude: { type: 'number' }, limit: { type: 'integer' } } } } }
+            ];
         }
 
         async function executeByoLlm(promptText) {
@@ -2309,20 +2392,16 @@
             }
             const isOR = key.startsWith('sk-or-') || model.includes('/');
             const endpoint = isOR ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
-            const tools = [
-                { type: 'function', function: { name: 'geocode_locations', description: 'Geocode semicolon-separated place names', parameters: { type: 'object', properties: { locations: { type: 'string' } }, required: ['locations'] } } },
-                { type: 'function', function: { name: 'query_iss_position_and_passes', description: 'Live ISS coordinates and footprint', parameters: { type: 'object', properties: {} } } },
-                { type: 'function', function: { name: 'query_earthquakes', description: 'Live USGS M4.5+ earthquakes', parameters: { type: 'object', properties: { min_magnitude: { type: 'number' }, limit: { type: 'integer' } } } } },
-                { type: 'function', function: { name: 'query_natural_events', description: 'Live NASA EONET natural events', parameters: { type: 'object', properties: { limit: { type: 'integer' } } } } },
-                { type: 'function', function: { name: 'fetch_geo_boundaries', description: 'Live ADM0 country GeoJSON', parameters: { type: 'object', properties: { iso: { type: 'string' }, adm: { type: 'string' } }, required: ['iso'] } } },
-                { type: 'function', function: { name: 'query_gbif_occurrences', description: 'Live GBIF biodiversity near lat/lon', parameters: { type: 'object', properties: { lat: { type: 'number' }, lon: { type: 'number' } } } } },
-                { type: 'function', function: { name: 'query_wikipedia_nearby', description: 'Nearby Wikipedia articles', parameters: { type: 'object', properties: { lat: { type: 'number' }, lon: { type: 'number' } } } } }
-            ];
+            const tools = buildBrowserLlmTools();
+            const layerSummary = state.layers.length
+                ? `\nActive browser @layers: ${state.layers.map(l => `${l.handle} (${l.featureCount} ${l.geomTypes.join('/')})`).join('; ')}`
+                : '';
             const messages = [
-                { role: 'system', content: 'You are Humboldt Spatial Copilot. Use the provided GIS tools and report concise factual outputs.' },
+                { role: 'system', content: `You are Humboldt Spatial Copilot. Use the 16 provided GIS tools and report concise factual outputs.${layerSummary}` },
+                ...state.chatHistory.slice(-8),
                 { role: 'user', content: promptText }
             ];
-            for (let step = 0; step < 3; step++) {
+            for (let step = 0; step < 5; step++) {
                 const resp = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
@@ -2342,12 +2421,20 @@
                         let args = {};
                         try { args = JSON.parse(tc.function.arguments || '{}'); } catch (e) {}
                         appendLog('TOOL', `LLM called ${fn}(${JSON.stringify(args)})`);
-                        const out = await runBrowserTool(fn, args);
-                        messages.push({ role: 'tool', tool_call_id: tc.id, name: fn, content: JSON.stringify(out).slice(0, 4000) });
+                        try {
+                            const out = await runBrowserTool(fn, args);
+                            messages.push({ role: 'tool', tool_call_id: tc.id, name: fn, content: JSON.stringify(out).slice(0, 4000) });
+                        } catch (toolErr) {
+                            messages.push({ role: 'tool', tool_call_id: tc.id, name: fn, content: JSON.stringify({ error: toolErr.message }) });
+                        }
                     }
                     continue;
                 }
-                if (msg.content) appendLog('SUCCESS', msg.content);
+                if (msg.content) {
+                    state.chatHistory.push({ role: 'user', content: promptText }, { role: 'assistant', content: msg.content });
+                    if (state.chatHistory.length > 20) state.chatHistory = state.chatHistory.slice(-20);
+                    appendLog('SUCCESS', msg.content);
+                }
                 return;
             }
         }

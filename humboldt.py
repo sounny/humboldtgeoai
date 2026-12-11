@@ -201,7 +201,6 @@ def main() -> None:
         model=cfg.model,
         layer_store=get_default_store(),
         system_prompt=system_prompt,
-        max_steps=args.max_steps,
     )
 
     print(
@@ -249,7 +248,7 @@ def main() -> None:
             continue
 
         try:
-            turn = agent.run_turn(user_input, history=history)
+            turn = agent.run_turn(user_input, history=history, max_steps=args.max_steps)
         except Exception as exc:
             print(f"[ERROR] LLM request failed ({cfg.provider} @ {cfg.base_url}): {exc}")
             continue

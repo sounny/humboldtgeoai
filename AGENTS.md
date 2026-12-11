@@ -224,6 +224,13 @@ Keep entries concise but informative. Include the date and a brief description o
 - Unified `HumboldtAgent` across `geoai_cli.py` (added `geoai eval`), `humboldt.py`, and `workbench_server.py` (`GET /api/eval`, `GET /api/route`, `POST /api/chat`), and wired Local Python agent chat + Harness Audit UI into `workbench.html`.
 - Regenerated `TOOLS.md` and `assets/tools-catalog.{json,js}`, updated `ideas.md`, `README.md`, `pyproject.toml`, and added `tests/test_agent_harness.py`.
 
+### 2026-12-11 - Closed-Loop Self-Improvement (`harness_optimizer.py`, `geo_cache.py`) & Full Workbench Sync
+- Externalized routing knowledge into `harness_knowledge.json` (`synonyms`, `tool_keywords`, `boost_rules`, `param_aliases`) and expanded `harness_eval.py` + `harness_benchmark_prompts.json` to **100% 120-tool coverage** plus **15 arg repair/coercion cases** and TTL cache benchmarking.
+- Added `geo_cache.py` (`ToolResponseCache` with SQLite + in-memory LRU/TTL and volatile real-time feed exclusion, verified 72x-99x speedup on repeat calls).
+- Upgraded `agent_harness.py` with string-to-number/boolean coercion, case-insensitive enum normalization, live `@layer` system prompt context injection, and `ToolResponseCache` integration while passing AST checks (`OK`).
+- Added `harness_optimizer.py` (regression-gated hill climbing over `harness_knowledge.json` + `traces.jsonl` mining) and `geoai optimize`, lifting the 120-tool benchmark from `Top1=0.9333 / MRR=0.9604` to `Recall@12=1.0000 / Recall@5=1.0000 / Top1=1.0000 / MRR=1.0000` in 1 round with 0 regressions.
+- Wired `POST /api/optimize` + shared `ToolResponseCache` into `workbench_server.py`, and upgraded `workbench.html` with auto `@layer` bridge sync, multi-turn `chatHistory`, all 16 browser tools in `BYO LLM`, and **Route** / **Optimize** / **Audit** buttons.
+
 
 
 

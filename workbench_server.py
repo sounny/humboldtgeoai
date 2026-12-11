@@ -14,7 +14,9 @@ from agent_harness import (
     ToolRouter,
     validate_and_repair_call,
 )
+from geo_cache import ToolResponseCache
 from harness_eval import run_harness_eval
+from harness_optimizer import run_self_improvement_loop
 from layer_store import (
     LayerStore,
     get_default_store,
@@ -138,6 +140,7 @@ def _build_chat_payload(
     store: LayerStore,
     payload: Dict[str, Any],
     chat_client: Optional[Any] = None,
+    cache: Optional[ToolResponseCache] = None,
 ) -> Tuple[int, Dict[str, Any]]:
     """Execute a routed HumboldtAgent multi-step chat turn via the local bridge."""
     message = str(payload.get("message") or "").strip()
@@ -158,6 +161,7 @@ def _build_chat_payload(
         client=client,
         model=cfg.model,
         layer_store=store,
+        cache=cache,
         top_k=top_k,
     )
     try:
@@ -178,6 +182,7 @@ def _build_chat_payload(
         "layers": store.list_layers(),
         "schema_tokens_saved_pct": turn.schema_tokens_saved_pct,
         "active_tools_count": turn.active_tools_count,
+        "cache_stats": cache.stats() if cache is not None else None,
         "provider": cfg.provider,
         "model": cfg.model,
     }
@@ -203,8 +208,9 @@ def _handle_get_request(
     registry: ToolRegistry,
     store: LayerStore,
     raw_path: str,
+    cache: Optional[ToolResponseCache] = None,
 ) -> Tuple[int, Dict[str, Any]]:
-    """Route GET endpoints for health, tool catalog, and layers."""
+    """Route GET endpoints for health, tool catalog, eval, routing, and layers."""
     path = urllib.parse.urlparse(raw_path).path
     if path == "/api/health":
         return _HTTP_OK, {
@@ -213,6 +219,7 @@ def _handle_get_request(
             "version": SERVER_VERSION,
             "tool_count": len(registry.list_tool_names()),
             "layers": store.list_layers(),
+            "cache_stats": cache.stats() if cache is not None else None,
         }
     if path == "/api/tools":
         tools = [
@@ -250,15 +257,25 @@ def _handle_post_request(
     raw_path: str,
     payload: Dict[str, Any],
     chat_client: Optional[Any] = None,
+    cache: Optional[ToolResponseCache] = None,
 ) -> Tuple[int, Dict[str, Any]]:
-    """Route POST endpoints for tool execution, chat harness, and layer upload."""
+    """Route POST endpoints for tool execution, chat harness, optimizer, and layer upload."""
     path = urllib.parse.urlparse(raw_path).path
     if path == "/api/invoke":
         return _build_invoke_payload(registry, store, payload)
     if path == "/api/layers/upload":
         return _build_upload_payload(store, payload)
     if path == "/api/chat":
-        return _build_chat_payload(registry, store, payload, chat_client=chat_client)
+        return _build_chat_payload(registry, store, payload, chat_client=chat_client, cache=cache)
+    if path == "/api/optimize":
+        trace_path = (store.workspace_dir / "traces.jsonl") if store.workspace_dir else None
+        report = run_self_improvement_loop(
+            registry=registry,
+            trace_path=trace_path,
+            max_rounds=int(payload.get("max_rounds") or 3),
+            apply=bool(payload.get("apply", False)),
+        )
+        return _HTTP_OK, report
     return _HTTP_NOT_FOUND, {"error": f"Unknown endpoint: {path}"}
 
 
@@ -333,7 +350,10 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         if self.command == "GET":
-            status, body = _handle_get_request(self.server.workbench_registry, self.server.workbench_store, self.path)
+            cache = self.server.workbench_cache if hasattr(self.server, "workbench_cache") else None
+            status, body = _handle_get_request(
+                self.server.workbench_registry, self.server.workbench_store, self.path, cache=cache
+            )
             self._write_json(status, body)
             return
         if self.command == "POST":
@@ -346,12 +366,14 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
                 if hasattr(self.server, "workbench_chat_client")
                 else None
             )
+            cache = self.server.workbench_cache if hasattr(self.server, "workbench_cache") else None
             status, resp = _handle_post_request(
                 self.server.workbench_registry,
                 self.server.workbench_store,
                 self.path,
                 body or {},
                 chat_client=chat_client,
+                cache=cache,
             )
             self._write_json(status, resp)
             return
@@ -386,9 +408,11 @@ def create_workbench_server(
             active_store = get_default_store()
     set_default_store(active_store)
 
+    db_path = str(active_store.workspace_dir / "tool_cache.sqlite3") if active_store.workspace_dir else None
     server = ThreadingHTTPServer((host, int(port)), WorkbenchRequestHandler)
     server.workbench_registry = registry or create_registry()
     server.workbench_store = active_store
+    server.workbench_cache = ToolResponseCache(db_path=db_path)
     server.workbench_chat_client = None
     return server
 
