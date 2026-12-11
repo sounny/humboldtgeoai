@@ -8,12 +8,20 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional, Tuple
 
+from agent_harness import (
+    HumboldtAgent,
+    OpenAICompatibleClient,
+    ToolRouter,
+    validate_and_repair_call,
+)
+from harness_eval import run_harness_eval
 from layer_store import (
     LayerStore,
     get_default_store,
     is_geojson_layer_payload,
     set_default_store,
 )
+from llm_config import resolve_llm_config
 from mcp_server import SERVER_VERSION
 from tool_registry import ToolRegistry, create_registry
 
@@ -25,6 +33,8 @@ _HTTP_NO_CONTENT = 204
 _HTTP_BAD_REQUEST = 400
 _HTTP_NOT_FOUND = 404
 _HTTP_TOO_LARGE = 413
+_HTTP_BAD_GATEWAY = 502
+_DEFAULT_ROUTE_K = 12
 
 _MAX_BODY_BYTES = 10_485_760
 _MIN_PORT = 0
@@ -84,11 +94,21 @@ def _build_invoke_payload(
     if not isinstance(args, dict):
         return _HTTP_BAD_REQUEST, {"error": "'args' must be a JSON object."}
 
-    save_as = payload.get("save_as")
     set_default_store(store)
+    check = validate_and_repair_call(registry, store, tool_name, args)
+    if not check["valid"]:
+        return _HTTP_BAD_REQUEST, {
+            "tool": tool_name,
+            "ok": False,
+            "error": check["error"],
+            "repair_hint": check.get("repair_hint", ""),
+            "repairs": check.get("repairs", []),
+        }
+
+    save_as = payload.get("save_as")
     raw_output = registry.invoke(
         tool_name,
-        args,
+        check["args"],
         compact_layers=False,
         layer_store=store,
         save_as=str(save_as) if save_as else None,
@@ -108,7 +128,58 @@ def _build_invoke_payload(
         "raw_text": raw_output,
         "geojson": geojson,
         "layer_handle": layer_handle,
+        "repairs": check.get("repairs", []),
         "layers": layers,
+    }
+
+
+def _build_chat_payload(
+    registry: ToolRegistry,
+    store: LayerStore,
+    payload: Dict[str, Any],
+    chat_client: Optional[Any] = None,
+) -> Tuple[int, Dict[str, Any]]:
+    """Execute a routed HumboldtAgent multi-step chat turn via the local bridge."""
+    message = str(payload.get("message") or "").strip()
+    if not message:
+        return _HTTP_BAD_REQUEST, {"error": "Missing required 'message' field."}
+
+    set_default_store(store)
+    cfg = resolve_llm_config(
+        provider=payload.get("provider"),
+        base_url=payload.get("base_url"),
+        api_key=payload.get("api_key"),
+        model=payload.get("model"),
+    )
+    client = chat_client or OpenAICompatibleClient(base_url=cfg.base_url, api_key=cfg.api_key)
+    top_k = int(payload.get("top_k") or _DEFAULT_ROUTE_K)
+    agent = HumboldtAgent(
+        registry=registry,
+        client=client,
+        model=cfg.model,
+        layer_store=store,
+        top_k=top_k,
+    )
+    try:
+        turn = agent.run_turn(message, history=payload.get("history"))
+    except (RuntimeError, ValueError) as exc:
+        return _HTTP_BAD_GATEWAY, {
+            "ok": False,
+            "error": str(exc),
+            "provider": cfg.provider,
+            "model": cfg.model,
+        }
+    return _HTTP_OK, {
+        "ok": True,
+        "reply": turn.reply,
+        "trace": turn.trace,
+        "created_layers": turn.created_layers,
+        "geojsons": turn.geojsons,
+        "layers": store.list_layers(),
+        "schema_tokens_saved_pct": turn.schema_tokens_saved_pct,
+        "active_tools_count": turn.active_tools_count,
+        "provider": cfg.provider,
+        "model": cfg.model,
     }
 
 
@@ -151,6 +222,19 @@ def _handle_get_request(
         return _HTTP_OK, {"version": SERVER_VERSION, "tool_count": len(tools), "tools": tools}
     if path == "/api/layers":
         return _HTTP_OK, {"layers": store.list_layers()}
+    if path == "/api/eval":
+        return _HTTP_OK, run_harness_eval(registry=registry)
+    if path == "/api/route":
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(raw_path).query)
+        query = (qs.get("q") or [""])[0]
+        raw_k = (qs.get("top_k") or [str(_DEFAULT_ROUTE_K)])[0]
+        top_k = max(1, int(raw_k))
+        selected = ToolRouter(registry).select_tools(query, top_k=top_k)
+        return _HTTP_OK, {
+            "query": query,
+            "top_k": top_k,
+            "tools": [{"name": t.name, "description": t.description} for t in selected],
+        }
     if path.startswith(_LAYER_PREFIX):
         layer_key = urllib.parse.unquote(path[len(_LAYER_PREFIX) :]).strip()
         try:
@@ -165,13 +249,16 @@ def _handle_post_request(
     store: LayerStore,
     raw_path: str,
     payload: Dict[str, Any],
+    chat_client: Optional[Any] = None,
 ) -> Tuple[int, Dict[str, Any]]:
-    """Route POST endpoints for tool execution and layer upload."""
+    """Route POST endpoints for tool execution, chat harness, and layer upload."""
     path = urllib.parse.urlparse(raw_path).path
     if path == "/api/invoke":
         return _build_invoke_payload(registry, store, payload)
     if path == "/api/layers/upload":
         return _build_upload_payload(store, payload)
+    if path == "/api/chat":
+        return _build_chat_payload(registry, store, payload, chat_client=chat_client)
     return _HTTP_NOT_FOUND, {"error": f"Unknown endpoint: {path}"}
 
 
@@ -254,11 +341,17 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
             if err is not None:
                 self._write_json(err[0], {"error": err[1]})
                 return
+            chat_client = (
+                self.server.workbench_chat_client
+                if hasattr(self.server, "workbench_chat_client")
+                else None
+            )
             status, resp = _handle_post_request(
                 self.server.workbench_registry,
                 self.server.workbench_store,
                 self.path,
                 body or {},
+                chat_client=chat_client,
             )
             self._write_json(status, resp)
             return
@@ -296,6 +389,7 @@ def create_workbench_server(
     server = ThreadingHTTPServer((host, int(port)), WorkbenchRequestHandler)
     server.workbench_registry = registry or create_registry()
     server.workbench_store = active_store
+    server.workbench_chat_client = None
     return server
 
 

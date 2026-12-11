@@ -153,11 +153,11 @@ Audit GeoJSON for RFC 7946 ring winding order, OGC geometry validity, WGS84 boun
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON features, file path, or @layer handle |
-| `required_properties` | `array` | no | - | - |
-| `expected_geometry_types` | `array` | no | - | - |
-| `check_wgs84_bounds` | `boolean` | no | `True` | - |
-| `check_winding_order` | `boolean` | no | `True` | - |
+| `geojson` | `string` | yes | - | GeoJSON features, file path, or @layer handle |
+| `required_properties` | `array` | no | - | Required properties for validate_geojson_schema |
+| `expected_geometry_types` | `array` | no | - | Expected geometry types for validate_geojson_schema |
+| `check_wgs84_bounds` | `boolean` | no | `True` | Check wgs84 bounds for validate_geojson_schema (default: True) |
+| `check_winding_order` | `boolean` | no | `True` | Check winding order for validate_geojson_schema (default: True) |
 
 ```bash
 # Pass JSON via a file when values contain double quotes:
@@ -177,7 +177,7 @@ Buffer vector geometries by distance in meters with automatic UTM projection
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | GeoJSON features or file path to buffer |
 | `distance_meters` | `number` | yes | - | Buffer distance in meters |
-| `cap_style` | `string (round, flat, square)` | no | `round` | - |
+| `cap_style` | `string (round, flat, square)` | no | `round` | Buffer end-cap geometry style ('round', 'flat', or 'square') |
 | `quad_segs` | `integer` | no | `16` | Number of segments per quarter circle |
 
 ```bash
@@ -195,7 +195,7 @@ Perform spatial overlay boolean set operations (intersection, union, difference,
 |---|---|---|---|---|
 | `layer_a` | `string` | yes | - | GeoJSON features or file path for Layer A |
 | `layer_b` | `string` | yes | - | GeoJSON features or file path for Layer B |
-| `operation` | `string (intersection, union, difference, sym_difference)` | no | `intersection` | - |
+| `operation` | `string (intersection, union, difference, sym_difference)` | no | `intersection` | Spatial or coordinate operation mode to execute |
 
 ```bash
 geoai run-tool spatial_overlay --arg "layer_a=examples/strasbourg_cathedral_1km.geojson" --arg "layer_b=examples/strasbourg_station_to_cathedral_route.geojson" --arg "operation=intersection"
@@ -212,7 +212,7 @@ Spatial join features based on relationship (intersects, contains, within, neare
 |---|---|---|---|---|
 | `target_geojson` | `string` | yes | - | Target features GeoJSON or file path |
 | `join_geojson` | `string` | yes | - | Join features GeoJSON or file path |
-| `predicate` | `string (intersects, contains, within, nearest)` | no | `intersects` | - |
+| `predicate` | `string (intersects, contains, within, nearest)` | no | `intersects` | OGC spatial predicate (intersects, within, contains, overlaps) |
 
 ```bash
 geoai run-tool spatial_join --arg "target_geojson=examples/strasbourg_tram_stops.geojson" --arg "join_geojson=examples/strasbourg_cathedral_1km.geojson" --arg "predicate=within"
@@ -275,7 +275,7 @@ Generate regular hexagonal binning or square fishnet polygons across a bounding 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `bbox` | `array` | yes | - | [min_lon, min_lat, max_lon, max_lat] |
-| `shape_type` | `string (hexagon, square)` | no | `hexagon` | - |
+| `shape_type` | `string (hexagon, square)` | no | `hexagon` | Tessellation cell geometry shape ('hexagon', 'square', or 'triangle') |
 | `cell_size_km` | `number` | no | `5.0` | Cell size in kilometers |
 
 ```bash
@@ -293,8 +293,8 @@ Filter vector features by attribute predicate (eq, ne, gt, gte, lt, lte, contain
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | GeoJSON features, file path, or @layer |
 | `field` | `string` | no | - | Optional attribute property name to test |
-| `operator` | `string (eq, ne, gt, gte, lt, lte, contains, in, exists, not_exists)` | no | `eq` | - |
-| `value` | `any` | no | - | Comparison value (number, string, boolean, or array for 'in') |
+| `operator` | `string (eq, ne, gt, gte, lt, lte, contains, in, exists, not_exists)` | no | `eq` | Operator option for filter_features (eq, ne, gt, gte, lt, lte, contains, in, exists, not_exists) |
+| `value` | `string` | no | - | Comparison value (number, string, boolean, or array for 'in') |
 | `geometry_type` | `string` | no | - | Optional Shapely geometry type (Point, LineString, Polygon, etc.) |
 | `bbox` | `array` | no | - | [min_lon, min_lat, max_lon, max_lat] |
 
@@ -312,8 +312,8 @@ Inspect OGC topology validity (is_valid_reason) and repair self-intersections/ri
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | GeoJSON features, file path, or @layer |
-| `repair` | `boolean` | no | `True` | - |
-| `explode_collections` | `boolean` | no | `False` | - |
+| `repair` | `boolean` | no | `True` | Repair for validate_and_repair_geometries (default: True) |
+| `explode_collections` | `boolean` | no | `False` | Explode collections for validate_and_repair_geometries (default: False) |
 
 ```bash
 geoai run-tool validate_and_repair_geometries --arg "geojson=examples/strasbourg_cathedral_1km.geojson" --arg "repair=true"
@@ -331,7 +331,7 @@ Summarize point counts, WGS84 area density (points/km²), and optional numeric s
 | `polygons_geojson` | `string` | yes | - | Polygon/MultiPolygon features, file path, or @layer |
 | `points_geojson` | `string` | yes | - | Point features, file path, or @layer |
 | `value_field` | `string` | no | - | Optional numeric point attribute field to aggregate |
-| `keep_empty` | `boolean` | no | `True` | - |
+| `keep_empty` | `boolean` | no | `True` | Keep empty for aggregate_points_in_polygons (default: True) |
 
 ```bash
 geoai run-tool aggregate_points_in_polygons --arg "polygons_geojson=examples/strasbourg_cathedral_1km.geojson" --arg "points_geojson=examples/strasbourg_tram_stops.geojson"
@@ -348,10 +348,10 @@ WGS84 ellipsoidal k-nearest origin-destination distance matrix, bearings, and co
 |---|---|---|---|---|
 | `origins_geojson` | `string` | yes | - | Origin GeoJSON features, file path, or @layer |
 | `destinations_geojson` | `string` | no | - | Optional destination features (omit for self-distance matrix) |
-| `k_nearest` | `integer` | no | `1` | - |
+| `k_nearest` | `integer` | no | `1` | K nearest for compute_distance_matrix (default: 1) |
 | `max_distance_km` | `number` | no | - | Optional maximum distance filter in km |
-| `origin_id_field` | `string` | no | - | - |
-| `destination_id_field` | `string` | no | - | - |
+| `origin_id_field` | `string` | no | - | Origin id field for compute_distance_matrix |
+| `destination_id_field` | `string` | no | - | Destination id field for compute_distance_matrix |
 
 ```bash
 geoai run-tool compute_distance_matrix --arg "origins_geojson=examples/strasbourg_tram_stops.geojson" --arg "k_nearest=1"
@@ -367,7 +367,7 @@ Compute UTM concave hull polygons, Delaunay TIN triangles, or polygon Pole of In
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | GeoJSON features, file path, or @layer |
-| `mode` | `string (concave_hull, delaunay_tin, pole_of_inaccessibility)` | no | `concave_hull` | - |
+| `mode` | `string (concave_hull, delaunay_tin, pole_of_inaccessibility)` | no | `concave_hull` | Mode option for generate_concave_hull_and_tin (concave_hull, delaunay_tin, pole_of_inaccessibility) |
 | `ratio` | `number` | no | `0.3` | Concave hull detail ratio (0=tightest, 1=convex hull) |
 | `tolerance_meters` | `number` | no | `10.0` | Precision tolerance for Pole of Inaccessibility |
 
@@ -384,9 +384,9 @@ Create concentric non-overlapping multi-ring proximity buffers around geometries
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON or @layer handle |
-| `distances_km` | `array` | yes | - | - |
-| `dissolve` | `boolean` | no | `True` | - |
+| `geojson` | `string` | yes | - | GeoJSON or @layer handle |
+| `distances_km` | `array` | yes | - | Distances km for generate_multi_ring_buffer |
+| `dissolve` | `boolean` | no | `True` | Dissolve for generate_multi_ring_buffer (default: True) |
 
 ```bash
 geoai run-tool generate_multi_ring_buffer --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "distances_km=[0.5,1.0]" --arg "dissolve=true"
@@ -401,10 +401,10 @@ Apply Chaikin corner-cutting spline smoothing or metric ST_Segmentize densificat
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | Line/Polygon GeoJSON or @layer handle |
-| `operation` | `string (chaikin, densify, both)` | no | `chaikin` | - |
-| `iterations` | `integer` | no | `2` | - |
-| `max_segment_km` | `number` | no | `1.0` | - |
+| `geojson` | `string` | yes | - | Line/Polygon GeoJSON or @layer handle |
+| `operation` | `string (chaikin, densify, both)` | no | `chaikin` | Spatial or coordinate operation mode to execute |
+| `iterations` | `integer` | no | `2` | Iterations for smooth_and_densify_geometry (default: 2) |
+| `max_segment_km` | `number` | no | `1.0` | Max segment km for smooth_and_densify_geometry (default: 1.0) |
 
 ```bash
 geoai run-tool smooth_and_densify_geometry --arg "geojson=examples/strasbourg_station_to_cathedral_route.geojson" --arg "operation=chaikin" --arg "iterations=2"
@@ -419,10 +419,10 @@ Slice LineStrings by geodesic distance or split into fixed-length chunks along W
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | Line/Polygon GeoJSON or @layer handle |
-| `start_km` | `number` | no | `0.0` | - |
-| `stop_km` | `number` | no | - | - |
-| `chunk_length_km` | `number` | no | - | - |
+| `geojson` | `string` | yes | - | Line/Polygon GeoJSON or @layer handle |
+| `start_km` | `number` | no | `0.0` | Start km for slice_and_chunk_line (default: 0.0) |
+| `stop_km` | `number` | no | - | Stop km for slice_and_chunk_line |
+| `chunk_length_km` | `number` | no | - | Chunk length km for slice_and_chunk_line |
 
 ```bash
 geoai run-tool slice_and_chunk_line --arg "geojson=examples/strasbourg_station_to_cathedral_route.geojson" --arg "chunk_length_km=0.5"
@@ -437,8 +437,8 @@ Run Turf/PostGIS topology operations: explode vertices, detect self-kinks, polyg
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON or @layer handle |
-| `operation` | `string (explode, kinks, polygonize, line_merge)` | no | `explode` | - |
+| `geojson` | `string` | yes | - | GeoJSON or @layer handle |
+| `operation` | `string (explode, kinks, polygonize, line_merge)` | no | `explode` | Spatial or coordinate operation mode to execute |
 
 ```bash
 geoai run-tool topology_ops_explode_and_polygonize --arg "geojson=examples/strasbourg_station_to_cathedral_route.geojson" --arg "operation=explode"
@@ -453,12 +453,12 @@ Group-by summary statistics or frequency table of feature attributes (count, sum
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON features, file path, or @layer handle |
-| `fields` | `any` | no | - | Numeric attribute field(s): array or comma-separated string |
+| `geojson` | `string` | yes | - | GeoJSON features, file path, or @layer handle |
+| `fields` | `string` | no | - | Numeric attribute field(s): array or comma-separated string |
 | `group_by` | `string` | no | - | Attribute field to group by (omit for overall stats) |
-| `statistics` | `any` | no | - | Statistics to compute (default count,sum,mean,median,min,max,std) |
-| `sort_groups_by` | `string (key, count)` | no | `key` | - |
-| `include_overall` | `boolean` | no | `True` | - |
+| `statistics` | `string` | no | - | Statistics to compute (default count,sum,mean,median,min,max,std) |
+| `sort_groups_by` | `string (key, count)` | no | `key` | Sort groups by option for summarize_attributes (key, count) |
+| `include_overall` | `boolean` | no | `True` | Include overall for summarize_attributes (default: True) |
 
 ```bash
 # Pass JSON via a file when values contain double quotes:
@@ -474,10 +474,10 @@ Compute a new attribute from a safe arithmetic expression over numeric fields an
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON features, file path, or @layer handle |
+| `geojson` | `string` | yes | - | GeoJSON features, file path, or @layer handle |
 | `expression` | `string` | yes | - | e.g. 'population / _area_km2' or 'sqrt(a*a + b*b)' |
 | `output_field` | `string` | yes | - | Name of the attribute to create or overwrite |
-| `skip_invalid` | `boolean` | no | `True` | - |
+| `skip_invalid` | `boolean` | no | `True` | Skip invalid for calculate_field (default: True) |
 
 ```bash
 geoai run-tool calculate_field --arg "geojson=examples/strasbourg_hex_grid_1km.geojson" --arg "expression=point_count / _area_km2" --arg "output_field=stops_per_km2"
@@ -492,14 +492,14 @@ Join tabular records (list, JSON rows, CSV text, or file) onto features by key w
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON features, file path, or @layer handle |
-| `table` | `any` | yes | - | Records: array of objects, {rows:[...]}, CSV text, or file path |
+| `geojson` | `string` | yes | - | GeoJSON features, file path, or @layer handle |
+| `table` | `string` | yes | - | Records: array of objects, {rows:[...]}, CSV text, or file path |
 | `features_key` | `string` | yes | - | Feature attribute holding the join key |
 | `table_key` | `string` | yes | - | Table column holding the join key |
-| `join_type` | `string (left, inner)` | no | `left` | - |
-| `table_fields` | `any` | no | - | Table columns to bring over (default all) |
-| `on_duplicate` | `string (error, first, last)` | no | `error` | - |
-| `prefix` | `string` | no | `` | - |
+| `join_type` | `string (left, inner)` | no | `left` | Join type option for attribute_join (left, inner) |
+| `table_fields` | `string` | no | - | Table columns to bring over (default all) |
+| `on_duplicate` | `string (error, first, last)` | no | `error` | On duplicate option for attribute_join (error, first, last) |
+| `prefix` | `string` | no | `` | Prefix for attribute_join (default: ) |
 
 ```bash
 geoai run-tool attribute_join --args-file examples/args/attribute_join_strasbourg.json
@@ -514,7 +514,7 @@ Geodesic area/perimeter/length plus compactness indices (Polsby-Popper, Schwartz
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON polygons/lines, file path, or @layer handle |
+| `geojson` | `string` | yes | - | GeoJSON polygons/lines, file path, or @layer handle |
 
 ```bash
 geoai run-tool calculate_shape_metrics --arg "geojson=examples/strasbourg_hex_grid_1km.geojson"
@@ -529,9 +529,9 @@ Generate reproducible survey sample points inside polygons (random with optional
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | Polygon GeoJSON, file path, or @layer handle |
+| `geojson` | `string` | yes | - | Polygon GeoJSON, file path, or @layer handle |
 | `n_points` | `integer` | yes | - | Number of sample points (max 10000) |
-| `method` | `string (random, systematic, stratified)` | no | `random` | - |
+| `method` | `string (random, systematic, stratified)` | no | `random` | Method option for generate_sampling_locations (random, systematic, stratified) |
 | `seed` | `integer` | no | `42` | Random seed for reproducibility |
 | `min_distance_m` | `number` | no | - | Minimum spacing between random points (meters) |
 | `per_feature` | `boolean` | no | `False` | Apply n_points to each polygon |
@@ -549,11 +549,11 @@ Generate Near Table: k nearest features in a second layer with geodesic distance
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `input_geojson` | `any` | yes | - | Input features, path, or @layer handle |
-| `near_geojson` | `any` | yes | - | Candidate near features, path, or @layer handle |
+| `input_geojson` | `string` | yes | - | Input features, path, or @layer handle |
+| `near_geojson` | `string` | yes | - | Candidate near features, path, or @layer handle |
 | `k_nearest` | `integer` | no | `1` | Matches per input feature (1-20) |
 | `max_distance_km` | `number` | no | - | Drop matches farther than this |
-| `include_attributes` | `boolean` | no | `True` | - |
+| `include_attributes` | `boolean` | no | `True` | Include attributes for find_nearest_features (default: True) |
 
 ```bash
 geoai run-tool find_nearest_features --arg "input_geojson=examples/strasbourg_cathedral_1km.geojson" --arg "near_geojson=examples/strasbourg_tram_stops.geojson" --arg "k_nearest=3"
@@ -568,12 +568,12 @@ Two-Step Floating Catchment Area (2SFCA/E2SFCA) spatial accessibility with binar
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `demand_geojson` | `any` | yes | - | Demand centroids/polygons GeoJSON, path, or @layer |
-| `supply_geojson` | `any` | yes | - | Supply facility GeoJSON, path, or @layer |
+| `demand_geojson` | `string` | yes | - | Demand centroids/polygons GeoJSON, path, or @layer |
+| `supply_geojson` | `string` | yes | - | Supply facility GeoJSON, path, or @layer |
 | `demand_weight_field` | `string` | yes | - | Population/demand field on demand features |
 | `supply_capacity_field` | `string` | yes | - | Capacity field on supply features |
-| `catchment_km` | `number` | no | `5.0` | - |
-| `decay_function` | `string (binary, gaussian, inverse)` | no | `gaussian` | - |
+| `catchment_km` | `number` | no | `5.0` | Catchment km for calculate_two_step_fca_accessibility (default: 5.0) |
+| `decay_function` | `string (binary, gaussian, inverse)` | no | `gaussian` | Decay function option for calculate_two_step_fca_accessibility (binary, gaussian, inverse) |
 
 ```bash
 geoai run-tool calculate_two_step_fca_accessibility --args-file examples/args/urban_2sfca_strasbourg.json
@@ -607,8 +607,8 @@ Transform vector coordinates across any EPSG CRS (e.g. EPSG:4326 to EPSG:3857 or
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Input GeoJSON features |
-| `src_epsg` | `string` | no | `EPSG:4326` | - |
-| `dst_epsg` | `string` | no | `EPSG:3857` | - |
+| `src_epsg` | `string` | no | `EPSG:4326` | Source coordinate reference system EPSG code (e.g. 4326) |
+| `dst_epsg` | `string` | no | `EPSG:3857` | Target coordinate reference system EPSG code (e.g. 3857) |
 
 ```bash
 geoai run-tool reproject_geometry --arg "geojson=examples/strasbourg_cathedral_1km.geojson" --arg "src_epsg=EPSG:4326" --arg "dst_epsg=EPSG:32632"
@@ -638,10 +638,10 @@ Calculate forward/reverse azimuth and compass bearing between two coordinate poi
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `lat1` | `number` | yes | - | - |
-| `lon1` | `number` | yes | - | - |
-| `lat2` | `number` | yes | - | - |
-| `lon2` | `number` | yes | - | - |
+| `lat1` | `number` | yes | - | Origin latitude in decimal degrees |
+| `lon1` | `number` | yes | - | Origin longitude in decimal degrees |
+| `lat2` | `number` | yes | - | Destination latitude in decimal degrees |
+| `lon2` | `number` | yes | - | Destination longitude in decimal degrees |
 
 ```bash
 geoai run-tool calculate_azimuth_bearing --arg "lat1=48.5852933" --arg "lon1=7.7339249" --arg "lat2=48.5818885" --arg "lon2=7.7510521"
@@ -656,11 +656,11 @@ Direct geodesic problem on WGS84: origin + forward azimuth + distance (m) -> des
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `lat` | `number` | yes | - | - |
-| `lon` | `number` | yes | - | - |
+| `lat` | `number` | yes | - | Latitude in WGS84 decimal degrees |
+| `lon` | `number` | yes | - | Longitude in WGS84 decimal degrees |
 | `azimuth_deg` | `number` | yes | - | Forward azimuth in degrees clockwise from North |
 | `distance_meters` | `number` | yes | - | Distance along ellipsoid in meters |
-| `num_arc_points` | `integer` | no | `24` | - |
+| `num_arc_points` | `integer` | no | `24` | Num arc points for calculate_geodesic_destination (default: 24) |
 
 ```bash
 geoai run-tool calculate_geodesic_destination --arg "lat=48.5818885" --arg "lon=7.7510521" --arg "azimuth_deg=90.0" --arg "distance_meters=5000.0"
@@ -675,12 +675,12 @@ Convert between WGS84 lat/lon, Web Mercator Slippy XYZ tiles, Bing Quadkeys, and
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `lat` | `number` | no | - | - |
-| `lon` | `number` | no | - | - |
-| `zoom` | `integer` | no | `14` | - |
-| `x` | `integer` | no | - | - |
-| `y` | `integer` | no | - | - |
-| `quadkey` | `string` | no | - | - |
+| `lat` | `number` | no | - | Latitude in WGS84 decimal degrees |
+| `lon` | `number` | no | - | Longitude in WGS84 decimal degrees |
+| `zoom` | `integer` | no | `14` | Zoom for slippy_tile_convert (default: 14) |
+| `x` | `integer` | no | - | X for slippy_tile_convert |
+| `y` | `integer` | no | - | Y for slippy_tile_convert |
+| `quadkey` | `string` | no | - | Quadkey for slippy_tile_convert |
 | `bbox` | `array` | no | - | [min_lon, min_lat, max_lon, max_lat] |
 
 ```bash
@@ -696,11 +696,11 @@ Encode lat/lon into Google Open Location Code (Plus Code) or decode a Plus Code 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `operation` | `string (encode, decode)` | no | `encode` | - |
-| `latitude` | `number` | no | - | - |
-| `longitude` | `number` | no | - | - |
-| `code` | `string` | no | - | - |
-| `code_length` | `integer` | no | `10` | - |
+| `operation` | `string (encode, decode)` | no | `encode` | Spatial or coordinate operation mode to execute |
+| `latitude` | `number` | no | - | Latitude in WGS84 decimal degrees |
+| `longitude` | `number` | no | - | Longitude in WGS84 decimal degrees |
+| `code` | `string` | no | - | Code for plus_code_convert |
+| `code_length` | `integer` | no | `10` | Code length for plus_code_convert (default: 10) |
 
 ```bash
 geoai run-tool plus_code_convert --arg "operation=encode" --arg "latitude=48.5818885" --arg "longitude=7.7510521" --arg "code_length=10"
@@ -715,11 +715,11 @@ Transform 3D coordinates between WGS84 Geodetic, ECEF (EPSG:4978), and Local Tan
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `operation` | `string (geodetic_to_ecef, ecef_to_geodetic, geodetic_to_enu, enu_to_geodetic)` | no | `geodetic_to_ecef` | - |
-| `points` | `array` | yes | - | - |
-| `ref_lat` | `number` | no | - | - |
-| `ref_lon` | `number` | no | - | - |
-| `ref_alt_m` | `number` | no | `0.0` | - |
+| `operation` | `string (geodetic_to_ecef, ecef_to_geodetic, geodetic_to_enu, enu_to_geodetic)` | no | `geodetic_to_ecef` | Spatial or coordinate operation mode to execute |
+| `points` | `array` | yes | - | Points for convert_ecef_and_enu |
+| `ref_lat` | `number` | no | - | Ref lat for convert_ecef_and_enu |
+| `ref_lon` | `number` | no | - | Ref lon for convert_ecef_and_enu |
+| `ref_alt_m` | `number` | no | `0.0` | Ref alt m for convert_ecef_and_enu (default: 0.0) |
 
 ```bash
 geoai run-tool convert_ecef_and_enu --arg "operation=geodetic_to_enu" --arg "points=[[7.7510521,48.5818885,144.0]]" --arg "ref_lat=48.5852933" --arg "ref_lon=7.7339249" --arg "ref_alt_m=143.0"
@@ -735,9 +735,9 @@ Geodesic distance, azimuth, destination, and area/length on Earth, Moon, Mars, M
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `body` | `string (callisto, charon, earth, europa, ganymede, io, mars, mercury, moon, pluto, titan, venus)` | yes | - | Solar-system body |
-| `operation` | `string (body_info, distance, destination, area_length)` | no | `distance` | - |
-| `coordinates` | `any` | no | - | distance: rows of [lat1, lon1, lat2, lon2]; destination: [lat, lon] (text or array) |
-| `geojson` | `any` | no | - | area_length: GeoJSON polygons/lines, path, or @layer handle |
+| `operation` | `string (body_info, distance, destination, area_length)` | no | `distance` | Spatial or coordinate operation mode to execute |
+| `coordinates` | `array` | no | - | distance: rows of [lat1, lon1, lat2, lon2]; destination: [lat, lon] (text or array) |
+| `geojson` | `string` | no | - | area_length: GeoJSON polygons/lines, path, or @layer handle |
 | `azimuth_deg` | `number` | no | - | destination: bearing clockwise from north |
 | `distance_km` | `number` | no | - | destination: distance along the surface |
 
@@ -754,10 +754,10 @@ Encode/decode MGRS, UTM, and Maidenhead grid references with Norway/Svalbard zon
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `system` | `string (mgrs, utm, maidenhead)` | yes | - | - |
-| `operation` | `string (encode, decode)` | no | `encode` | - |
-| `latitude` | `number` | no | - | - |
-| `longitude` | `number` | no | - | - |
+| `system` | `string (mgrs, utm, maidenhead)` | yes | - | System option for grid_reference_convert (mgrs, utm, maidenhead) |
+| `operation` | `string (encode, decode)` | no | `encode` | Spatial or coordinate operation mode to execute |
+| `latitude` | `number` | no | - | Latitude in WGS84 decimal degrees |
+| `longitude` | `number` | no | - | Longitude in WGS84 decimal degrees |
 | `code` | `string` | no | - | Reference to decode, e.g. '31UDQ4825111932' |
 | `precision` | `integer` | no | - | MGRS digits per axis (0-5) or Maidenhead chars (2-10) |
 
@@ -775,7 +775,7 @@ Generate smooth WGS84 great-circle geodesic arcs with automatic antimeridian spl
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `pairs` | `array` | yes | - | List of {from_lat, from_lon, to_lat, to_lon, name?} objects |
-| `num_points` | `integer` | no | `32` | - |
+| `num_points` | `integer` | no | `32` | Num points for generate_great_circle_arcs (default: 32) |
 
 ```bash
 # Pass JSON via a file when values contain double quotes:
@@ -811,7 +811,7 @@ Calculate Mean Center, Median Center, and Standard Deviational Ellipse for point
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Point features GeoJSON |
-| `confidence_level` | `number` | no | `0.68` | - |
+| `confidence_level` | `number` | no | `0.68` | Statistical confidence level (e.g. '1sd', '2sd', '3sd') |
 
 ```bash
 geoai run-tool directional_distribution_ellipse --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "confidence_level=0.68"
@@ -827,8 +827,8 @@ Metric 2D Gaussian Kernel Density Estimation (KDE) surface and peak hotspot iden
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Point features GeoJSON |
-| `bandwidth_km` | `number` | no | `10.0` | - |
-| `grid_size` | `integer` | no | `40` | - |
+| `bandwidth_km` | `number` | no | `10.0` | Kernel smoothing or regression bandwidth in kilometers |
+| `grid_size` | `integer` | no | `40` | Output interpolation/density grid resolution along longest axis |
 
 ```bash
 geoai run-tool kernel_density_estimation --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "bandwidth_km=1.0" --arg "grid_size=30"
@@ -845,7 +845,7 @@ Density-based clustering of point events with noise isolation (DBSCAN)
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Point features GeoJSON |
 | `eps_km` | `number` | no | `25.0` | Neighborhood distance in km |
-| `min_samples` | `integer` | no | `3` | - |
+| `min_samples` | `integer` | no | `3` | Minimum neighbors required to form a dense core cluster |
 
 ```bash
 geoai run-tool spatial_clustering_dbscan --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "eps_km=0.5" --arg "min_samples=3"
@@ -863,7 +863,7 @@ Ord & Getis (1995) Gi* local hot spot and cold spot statistical cluster mapping 
 | `geojson` | `string` | yes | - | Features with numerical values, file path, or @layer |
 | `value_field` | `string` | yes | - | Numeric attribute field to evaluate |
 | `distance_threshold_km` | `number` | no | - | Optional neighborhood radius in km |
-| `weight_type` | `string (fixed, inverse_distance)` | no | `fixed` | - |
+| `weight_type` | `string (fixed, inverse_distance)` | no | `fixed` | Weight type option for hot_spot_analysis_getis_ord (fixed, inverse_distance) |
 
 ```bash
 geoai run-tool hot_spot_analysis_getis_ord --arg "geojson=examples/usgs_earthquakes_m45_30d.geojson" --arg "value_field=magnitude"
@@ -880,9 +880,9 @@ Inverse Distance Weighted (IDW) spatial surface interpolation grid with Leave-On
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Sample observation features, file path, or @layer |
 | `value_field` | `string` | yes | - | Numeric attribute field to interpolate |
-| `power` | `number` | no | `2.0` | - |
-| `grid_size` | `integer` | no | `15` | - |
-| `k_neighbors` | `integer` | no | `12` | - |
+| `power` | `number` | no | `2.0` | Power for idw_spatial_interpolation (default: 2.0) |
+| `grid_size` | `integer` | no | `15` | Output interpolation/density grid resolution along longest axis |
+| `k_neighbors` | `integer` | no | `12` | K neighbors for idw_spatial_interpolation (default: 12) |
 
 ```bash
 geoai run-tool idw_spatial_interpolation --arg "geojson=examples/usgs_earthquakes_m45_30d.geojson" --arg "value_field=magnitude" --arg "grid_size=10"
@@ -898,7 +898,7 @@ Ordinary Least Squares (OLS) regression with t-tests, VIF multicollinearity, Jar
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Features with dependent & independent fields, file path, or @layer |
-| `dependent_field` | `string` | yes | - | - |
+| `dependent_field` | `string` | yes | - | Dependent field for spatial_regression_ols |
 | `independent_fields` | `array` | yes | - | List of numeric predictor attribute names |
 | `distance_threshold_km` | `number` | no | - | Optional distance threshold for residual Moran's I |
 
@@ -916,13 +916,13 @@ Compute Anselin Local Moran's I (LISA) HH/LL hot-cold clusters and HL/LH outlier
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON FeatureCollection or @layer handle |
-| `value_field` | `string` | yes | - | - |
-| `distance_threshold_km` | `number` | no | - | - |
-| `k_neighbors` | `integer` | no | - | - |
-| `permutations` | `integer` | no | `999` | - |
-| `significance_level` | `number` | no | `0.05` | - |
-| `random_seed` | `integer` | no | `42` | - |
+| `geojson` | `string` | yes | - | GeoJSON FeatureCollection or @layer handle |
+| `value_field` | `string` | yes | - | Numeric attribute property name on input features |
+| `distance_threshold_km` | `number` | no | - | Distance threshold km for local_morans_i_lisa |
+| `k_neighbors` | `integer` | no | - | K neighbors for local_morans_i_lisa |
+| `permutations` | `integer` | no | `999` | Permutations for local_morans_i_lisa (default: 999) |
+| `significance_level` | `number` | no | `0.05` | Significance level for local_morans_i_lisa (default: 0.05) |
+| `random_seed` | `integer` | no | `42` | Random seed for local_morans_i_lisa (default: 42) |
 
 ```bash
 geoai run-tool local_morans_i_lisa --arg "geojson=examples/strasbourg_hex_grid_1km.geojson" --arg "value_field=point_count" --arg "k_neighbors=6" --arg "permutations=199"
@@ -937,10 +937,10 @@ Classify values via Fisher-Jenks natural breaks, Quantile, Equal Interval, Std, 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON FeatureCollection or @layer handle |
-| `value_field` | `string` | yes | - | - |
-| `method` | `string (fisher_jenks, jenks, quantile, equal_interval, std_mean, head_tail)` | no | `fisher_jenks` | - |
-| `num_classes` | `integer` | no | `5` | - |
+| `geojson` | `string` | yes | - | GeoJSON FeatureCollection or @layer handle |
+| `value_field` | `string` | yes | - | Numeric attribute property name on input features |
+| `method` | `string (fisher_jenks, jenks, quantile, equal_interval, std_mean, head_tail)` | no | `fisher_jenks` | Method option for classify_choropleth_breaks (fisher_jenks, jenks, quantile, equal_interval, std_mean, head_tail) |
+| `num_classes` | `integer` | no | `5` | Num classes for classify_choropleth_breaks (default: 5) |
 
 ```bash
 geoai run-tool classify_choropleth_breaks --arg "geojson=examples/strasbourg_hex_grid_1km.geojson" --arg "value_field=point_count" --arg "method=fisher_jenks" --arg "num_classes=4"
@@ -955,13 +955,13 @@ Compute Ripley's K(d), Besag L(d)-d, and CSR simulation envelopes for point patt
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | Point GeoJSON or @layer handle |
-| `distances_km` | `array` | no | - | - |
-| `num_steps` | `integer` | no | `10` | - |
-| `max_distance_km` | `number` | no | - | - |
-| `study_area_sq_km` | `number` | no | - | - |
-| `permutations` | `integer` | no | `99` | - |
-| `random_seed` | `integer` | no | `42` | - |
+| `geojson` | `string` | yes | - | Point GeoJSON or @layer handle |
+| `distances_km` | `array` | no | - | Distances km for ripleys_k_function |
+| `num_steps` | `integer` | no | `10` | Num steps for ripleys_k_function (default: 10) |
+| `max_distance_km` | `number` | no | - | Max distance km for ripleys_k_function |
+| `study_area_sq_km` | `number` | no | - | Study area sq km for ripleys_k_function |
+| `permutations` | `integer` | no | `99` | Permutations for ripleys_k_function (default: 99) |
+| `random_seed` | `integer` | no | `42` | Random seed for ripleys_k_function (default: 42) |
 
 ```bash
 geoai run-tool ripleys_k_function --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "num_steps=6" --arg "permutations=19"
@@ -976,11 +976,11 @@ Build libpysal-style spatial weights (Queen, Rook, KNN, DistanceBand) and connec
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON FeatureCollection or @layer handle |
-| `criterion` | `string (queen, rook, knn, distance_band)` | no | `queen` | - |
-| `k_neighbors` | `integer` | no | - | - |
-| `distance_threshold_km` | `number` | no | - | - |
-| `tolerance_km` | `number` | no | `0.05` | - |
+| `geojson` | `string` | yes | - | GeoJSON FeatureCollection or @layer handle |
+| `criterion` | `string (queen, rook, knn, distance_band)` | no | `queen` | Criterion option for build_spatial_weights_contiguity (queen, rook, knn, distance_band) |
+| `k_neighbors` | `integer` | no | - | K neighbors for build_spatial_weights_contiguity |
+| `distance_threshold_km` | `number` | no | - | Distance threshold km for build_spatial_weights_contiguity |
+| `tolerance_km` | `number` | no | `0.05` | Tolerance km for build_spatial_weights_contiguity (default: 0.05) |
 
 ```bash
 geoai run-tool build_spatial_weights_contiguity --arg "geojson=examples/strasbourg_hex_grid_1km.geojson" --arg "criterion=queen"
@@ -995,12 +995,12 @@ Partition spatial features into k spatially coherent clusters via weighted k-mea
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON FeatureCollection or @layer handle |
-| `n_clusters` | `integer` | no | `5` | - |
-| `value_fields` | `array` | no | - | - |
-| `spatial_weight` | `number` | no | `1.0` | - |
-| `random_seed` | `integer` | no | `42` | - |
-| `max_iter` | `integer` | no | `100` | - |
+| `geojson` | `string` | yes | - | GeoJSON FeatureCollection or @layer handle |
+| `n_clusters` | `integer` | no | `5` | N clusters for spatial_clustering_kmeans (default: 5) |
+| `value_fields` | `array` | no | - | Value fields for spatial_clustering_kmeans |
+| `spatial_weight` | `number` | no | `1.0` | Spatial weight for spatial_clustering_kmeans (default: 1.0) |
+| `random_seed` | `integer` | no | `42` | Random seed for spatial_clustering_kmeans (default: 42) |
+| `max_iter` | `integer` | no | `100` | Max iter for spatial_clustering_kmeans (default: 100) |
 
 ```bash
 geoai run-tool spatial_clustering_kmeans --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "n_clusters=4"
@@ -1015,11 +1015,11 @@ Rank spatial sites using Weighted Linear Combination Multi-Criteria Decision Ana
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON FeatureCollection or @layer handle |
-| `criteria` | `array` | yes | - | - |
-| `weights` | `array` | no | - | - |
-| `benefit_flags` | `array` | no | - | - |
-| `top_k` | `integer` | no | - | - |
+| `geojson` | `string` | yes | - | GeoJSON FeatureCollection or @layer handle |
+| `criteria` | `array` | yes | - | Criteria for spatial_suitability_mcda |
+| `weights` | `array` | no | - | Weights for spatial_suitability_mcda |
+| `benefit_flags` | `array` | no | - | Benefit flags for spatial_suitability_mcda |
+| `top_k` | `integer` | no | - | Top k for spatial_suitability_mcda |
 
 ```bash
 geoai run-tool spatial_suitability_mcda --args-file examples/args/mcda_usgs_hazard.json
@@ -1034,13 +1034,13 @@ Ordinary kriging with automatic semivariogram fitting (spherical/exponential/Gau
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | Sample GeoJSON (features with numeric value_field), path, or @layer |
-| `value_field` | `string` | yes | - | - |
-| `variogram_model` | `string (auto, spherical, exponential, gaussian)` | no | `auto` | - |
+| `geojson` | `string` | yes | - | Sample GeoJSON (features with numeric value_field), path, or @layer |
+| `value_field` | `string` | yes | - | Numeric attribute property name on input features |
+| `variogram_model` | `string (auto, spherical, exponential, gaussian)` | no | `auto` | Variogram model option for ordinary_kriging_interpolation (auto, spherical, exponential, gaussian) |
 | `grid_size` | `integer` | no | `20` | Cells per side (3-40) |
-| `max_neighbors` | `integer` | no | `16` | - |
-| `n_lags` | `integer` | no | `12` | - |
-| `target_geojson` | `any` | no | - | Optional Point GeoJSON to predict at instead of a grid |
+| `max_neighbors` | `integer` | no | `16` | Max neighbors for ordinary_kriging_interpolation (default: 16) |
+| `n_lags` | `integer` | no | `12` | N lags for ordinary_kriging_interpolation (default: 12) |
+| `target_geojson` | `string` | no | - | Optional Point GeoJSON to predict at instead of a grid |
 
 ```bash
 geoai run-tool ordinary_kriging_interpolation --args-file examples/args/kriging_kilimanjaro_samples.json
@@ -1055,10 +1055,10 @@ GWR: local regression coefficients, t-values, and local R2 with AICc-selected ad
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON features, path, or @layer handle |
-| `dependent_field` | `string` | yes | - | - |
-| `independent_fields` | `any` | yes | - | Explanatory field(s): array or comma-separated string |
-| `kernel` | `string (bisquare, gaussian)` | no | `bisquare` | - |
+| `geojson` | `string` | yes | - | GeoJSON features, path, or @layer handle |
+| `dependent_field` | `string` | yes | - | Dependent field for geographically_weighted_regression |
+| `independent_fields` | `string` | yes | - | Explanatory field(s): array or comma-separated string |
+| `kernel` | `string (bisquare, gaussian)` | no | `bisquare` | Kernel option for geographically_weighted_regression (bisquare, gaussian) |
 | `bandwidth_neighbors` | `integer` | no | - | Adaptive bandwidth (omit for AICc search) |
 | `fixed_bandwidth_km` | `number` | no | - | Use a fixed bandwidth in km instead |
 
@@ -1075,13 +1075,13 @@ Global Geary's C spatial autocorrelation with KNN/distance-band/Queen/Rook weigh
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | GeoJSON features, path, or @layer handle |
-| `value_field` | `string` | yes | - | - |
-| `weights` | `string (knn, distance_band, queen, rook)` | no | `knn` | - |
-| `k_neighbors` | `integer` | no | `8` | - |
+| `geojson` | `string` | yes | - | GeoJSON features, path, or @layer handle |
+| `value_field` | `string` | yes | - | Numeric attribute property name on input features |
+| `weights` | `string (knn, distance_band, queen, rook)` | no | `knn` | Weights option for spatial_autocorrelation_gearys_c (knn, distance_band, queen, rook) |
+| `k_neighbors` | `integer` | no | `8` | K neighbors for spatial_autocorrelation_gearys_c (default: 8) |
 | `distance_threshold_km` | `number` | no | - | Required for distance_band weights |
 | `permutations` | `integer` | no | `0` | 0-999 seeded permutations |
-| `seed` | `integer` | no | `42` | - |
+| `seed` | `integer` | no | `42` | Seed for spatial_autocorrelation_gearys_c (default: 42) |
 
 ```bash
 geoai run-tool spatial_autocorrelation_gearys_c --arg "geojson=examples/strasbourg_hex_grid_1km.geojson" --arg "value_field=point_count" --arg "weights=queen" --arg "permutations=99" --arg "seed=42"
@@ -1096,10 +1096,10 @@ Huff spatial interaction gravity model computing facility patronage probabilitie
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `demand_geojson` | `any` | yes | - | Demand locations GeoJSON, path, or @layer |
-| `centers_geojson` | `any` | yes | - | Competing centers GeoJSON, path, or @layer |
-| `attractiveness_field` | `string` | yes | - | - |
-| `distance_decay_beta` | `number` | no | `2.0` | - |
+| `demand_geojson` | `string` | yes | - | Demand locations GeoJSON, path, or @layer |
+| `centers_geojson` | `string` | yes | - | Competing centers GeoJSON, path, or @layer |
+| `attractiveness_field` | `string` | yes | - | Attractiveness field for compute_huff_gravity_model |
+| `distance_decay_beta` | `number` | no | `2.0` | Distance decay beta for compute_huff_gravity_model (default: 2.0) |
 | `demand_field` | `string` | no | - | Optional demand weight field |
 
 ```bash
@@ -1115,9 +1115,9 @@ Duncan Dissimilarity (D), Interaction, Isolation, Shannon Entropy, and Location 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | Areal units GeoJSON, path, or @layer handle |
-| `group_a_field` | `string` | yes | - | - |
-| `group_b_field` | `string` | yes | - | - |
+| `geojson` | `string` | yes | - | Areal units GeoJSON, path, or @layer handle |
+| `group_a_field` | `string` | yes | - | Group a field for calculate_spatial_segregation_indices |
+| `group_b_field` | `string` | yes | - | Group b field for calculate_spatial_segregation_indices |
 
 ```bash
 geoai run-tool calculate_spatial_segregation_indices --args-file examples/args/segregation_strasbourg_hex.json
@@ -1135,10 +1135,10 @@ Horn 1981 3x3 finite-difference algorithm for Slope (degrees/percent), Aspect (0
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `elevation_grid` | `array` | yes | - | 2D matrix of elevation values (>=3x3) |
-| `cell_size_meters` | `number` | no | `30.0` | - |
-| `sun_azimuth_deg` | `number` | no | `315.0` | - |
-| `sun_altitude_deg` | `number` | no | `45.0` | - |
-| `z_factor` | `number` | no | `1.0` | - |
+| `cell_size_meters` | `number` | no | `30.0` | Raster grid cell spacing in meters |
+| `sun_azimuth_deg` | `number` | no | `315.0` | Sun azimuth deg for calculate_slope_aspect_hillshade (default: 315.0) |
+| `sun_altitude_deg` | `number` | no | `45.0` | Sun altitude deg for calculate_slope_aspect_hillshade (default: 45.0) |
+| `z_factor` | `number` | no | `1.0` | Z factor for calculate_slope_aspect_hillshade (default: 1.0) |
 
 ```bash
 geoai run-tool calculate_slope_aspect_hillshade --args-file examples/args/slope_vosges_grid.json
@@ -1186,7 +1186,7 @@ D8 flow direction/accumulation, Topographic Wetness Index (TWI), TRI, TPI, and Z
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `elevation_grid` | `array` | yes | - | 2D matrix of elevation values (>=3x3) |
-| `cell_size_meters` | `number` | no | `30.0` | - |
+| `cell_size_meters` | `number` | no | `30.0` | Raster grid cell spacing in meters |
 | `stream_threshold` | `integer` | no | - | Optional minimum contributing cell threshold |
 
 ```bash
@@ -1202,13 +1202,13 @@ Curvature- & refraction-corrected terrain Line of Sight visibility analysis alon
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `start_lat` | `number` | yes | - | - |
-| `start_lon` | `number` | yes | - | - |
-| `end_lat` | `number` | yes | - | - |
-| `end_lon` | `number` | yes | - | - |
-| `observer_height_m` | `number` | no | `2.0` | - |
-| `target_height_m` | `number` | no | `2.0` | - |
-| `sample_points` | `integer` | no | `25` | - |
+| `start_lat` | `number` | yes | - | Start lat for calculate_line_of_sight |
+| `start_lon` | `number` | yes | - | Start lon for calculate_line_of_sight |
+| `end_lat` | `number` | yes | - | End lat for calculate_line_of_sight |
+| `end_lon` | `number` | yes | - | End lon for calculate_line_of_sight |
+| `observer_height_m` | `number` | no | `2.0` | Observer height m for calculate_line_of_sight (default: 2.0) |
+| `target_height_m` | `number` | no | `2.0` | Target height m for calculate_line_of_sight (default: 2.0) |
+| `sample_points` | `integer` | no | `25` | Sample points for calculate_line_of_sight (default: 25) |
 | `elevations_m` | `array` | no | - | Optional pre-sampled elevation profile (runs offline when supplied) |
 
 ```bash
@@ -1224,10 +1224,10 @@ Fill DEM sinks via Barnes 2014 Priority-Flood, compute Strahler order, and delin
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `elevation_grid` | `array` | yes | - | - |
-| `cell_size_meters` | `number` | yes | - | - |
-| `pour_points` | `array` | no | - | - |
-| `stream_threshold` | `integer` | no | `5` | - |
+| `elevation_grid` | `array` | yes | - | Elevation grid for fill_depressions_and_delineate_watersheds |
+| `cell_size_meters` | `number` | yes | - | Raster grid cell spacing in meters |
+| `pour_points` | `array` | no | - | Pour points for fill_depressions_and_delineate_watersheds |
+| `stream_threshold` | `integer` | no | `5` | Stream threshold for fill_depressions_and_delineate_watersheds (default: 5) |
 
 ```bash
 geoai run-tool fill_depressions_and_delineate_watersheds --args-file examples/args/slope_vosges_grid.json
@@ -1242,12 +1242,12 @@ Extract GeoJSON contour isolines from a georeferenced 2D grid via Marching Squar
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `grid_values` | `array` | yes | - | - |
-| `origin_lon` | `number` | yes | - | - |
-| `origin_lat` | `number` | yes | - | - |
-| `cell_size_deg` | `number` | yes | - | - |
-| `interval` | `number` | yes | - | - |
-| `base_level` | `number` | no | `0.0` | - |
+| `grid_values` | `array` | yes | - | Grid values for generate_contour_isolines |
+| `origin_lon` | `number` | yes | - | Origin lon for generate_contour_isolines |
+| `origin_lat` | `number` | yes | - | Origin lat for generate_contour_isolines |
+| `cell_size_deg` | `number` | yes | - | Cell size deg for generate_contour_isolines |
+| `interval` | `number` | yes | - | Interval for generate_contour_isolines |
+| `base_level` | `number` | no | `0.0` | Base level for generate_contour_isolines (default: 0.0) |
 
 ```bash
 geoai run-tool generate_contour_isolines --args-file examples/args/contours_vosges_grid.json
@@ -1262,13 +1262,13 @@ Compute GRASS-style binary DEM viewshed visibility mask with Earth curvature and
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `elevation_grid` | `array` | yes | - | - |
-| `cell_size_meters` | `number` | yes | - | - |
-| `observer_row` | `integer` | yes | - | - |
-| `observer_col` | `integer` | yes | - | - |
-| `observer_height_m` | `number` | no | `1.7` | - |
-| `target_height_m` | `number` | no | `0.0` | - |
-| `radius_cells` | `integer` | no | - | - |
+| `elevation_grid` | `array` | yes | - | Elevation grid for calculate_viewshed_grid |
+| `cell_size_meters` | `number` | yes | - | Raster grid cell spacing in meters |
+| `observer_row` | `integer` | yes | - | Observer row for calculate_viewshed_grid |
+| `observer_col` | `integer` | yes | - | Observer col for calculate_viewshed_grid |
+| `observer_height_m` | `number` | no | `1.7` | Observer height m for calculate_viewshed_grid (default: 1.7) |
+| `target_height_m` | `number` | no | `0.0` | Target height m for calculate_viewshed_grid (default: 0.0) |
+| `radius_cells` | `integer` | no | - | Radius cells for calculate_viewshed_grid |
 
 ```bash
 geoai run-tool calculate_viewshed_grid --args-file examples/args/viewshed_vosges_grid.json
@@ -1283,13 +1283,13 @@ Dijkstra least-cost path across a friction surface or Tobler hiking-time DEM bet
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `cost_grid` | `array` | yes | - | - |
+| `cost_grid` | `array` | yes | - | Cost grid for calculate_least_cost_path |
 | `start` | `array` | yes | - | [row, col] |
 | `end` | `array` | yes | - | [row, col] |
-| `mode` | `string (friction, tobler)` | no | `friction` | - |
-| `cell_size_meters` | `number` | no | `1.0` | - |
-| `allow_diagonal` | `boolean` | no | `True` | - |
-| `nodata` | `number` | no | - | - |
+| `mode` | `string (friction, tobler)` | no | `friction` | Mode option for calculate_least_cost_path (friction, tobler) |
+| `cell_size_meters` | `number` | no | `1.0` | Raster grid cell spacing in meters |
+| `allow_diagonal` | `boolean` | no | `True` | Allow diagonal for calculate_least_cost_path (default: True) |
+| `nodata` | `number` | no | - | Nodata for calculate_least_cost_path |
 | `georeference` | `array` | no | - | [origin_lon, origin_lat, cell_size_deg] (top-left) to also return a LineString |
 
 ```bash
@@ -1307,11 +1307,11 @@ Shortest/fastest path routing (driving, walking, cycling) with turn-by-turn mane
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `start_lat` | `number` | yes | - | - |
-| `start_lon` | `number` | yes | - | - |
-| `end_lat` | `number` | yes | - | - |
-| `end_lon` | `number` | yes | - | - |
-| `profile` | `string (driving, walking, cycling)` | no | `driving` | - |
+| `start_lat` | `number` | yes | - | Start lat for calculate_route |
+| `start_lon` | `number` | yes | - | Start lon for calculate_route |
+| `end_lat` | `number` | yes | - | End lat for calculate_route |
+| `end_lon` | `number` | yes | - | End lon for calculate_route |
+| `profile` | `string (driving, walking, cycling)` | no | `driving` | Profile option for calculate_route (driving, walking, cycling) |
 
 ```bash
 geoai run-tool calculate_route --arg "start_lat=48.5852933" --arg "start_lon=7.7339249" --arg "end_lat=48.5818885" --arg "end_lon=7.7510521" --arg "profile=walking"
@@ -1326,10 +1326,10 @@ Generate travel-time catchment polygons (5, 10, 15 min circular walkshed/drivesh
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `lat` | `number` | yes | - | - |
-| `lon` | `number` | yes | - | - |
-| `intervals_minutes` | `array` | no | `[5, 10, 15]` | - |
-| `profile` | `string (walking, driving, cycling)` | no | `walking` | - |
+| `lat` | `number` | yes | - | Latitude in WGS84 decimal degrees |
+| `lon` | `number` | yes | - | Longitude in WGS84 decimal degrees |
+| `intervals_minutes` | `array` | no | `[5, 10, 15]` | Intervals minutes for generate_isochrone (default: [5, 10, 15]) |
+| `profile` | `string (walking, driving, cycling)` | no | `walking` | Profile option for generate_isochrone (walking, driving, cycling) |
 
 ```bash
 geoai run-tool generate_isochrone --arg "lat=48.5818885" --arg "lon=7.7510521" --arg "intervals_minutes=[5,10,15]" --arg "profile=walking"
@@ -1344,10 +1344,10 @@ Origin-Destination street network travel time (minutes) and distance (km) matrix
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `locations` | `any` | yes | - | List of [lat, lon] waypoints (2-25) or GeoJSON/@layer string |
-| `profile` | `string (driving, walking, cycling)` | no | `driving` | - |
-| `source_indices` | `array` | no | - | - |
-| `destination_indices` | `array` | no | - | - |
+| `locations` | `array` | yes | - | List of [lat, lon] waypoints (2-25) or GeoJSON/@layer string |
+| `profile` | `string (driving, walking, cycling)` | no | `driving` | Profile option for calculate_route_matrix (driving, walking, cycling) |
+| `source_indices` | `array` | no | - | Source indices for calculate_route_matrix |
+| `destination_indices` | `array` | no | - | Destination indices for calculate_route_matrix |
 
 ```bash
 geoai run-tool calculate_route_matrix --arg "locations=[[48.5852933,7.7339249],[48.5818885,7.7510521],[48.5734,7.7521]]" --arg "profile=walking"
@@ -1362,10 +1362,10 @@ Compute MovingPandas-style GPS speed, bearing, sinuosity, and dwell stop detecti
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | Timestamped Point collection or LineString GeoJSON / @layer |
-| `timestamp_field` | `string` | no | `timestamp` | - |
-| `stop_radius_m` | `number` | no | `50.0` | - |
-| `min_stop_duration_sec` | `number` | no | `120.0` | - |
+| `geojson` | `string` | yes | - | Timestamped Point collection or LineString GeoJSON / @layer |
+| `timestamp_field` | `string` | no | `timestamp` | Timestamp field for analyze_gps_trajectory (default: timestamp) |
+| `stop_radius_m` | `number` | no | `50.0` | Stop radius m for analyze_gps_trajectory (default: 50.0) |
+| `min_stop_duration_sec` | `number` | no | `120.0` | Min stop duration sec for analyze_gps_trajectory (default: 120.0) |
 
 ```bash
 geoai run-tool analyze_gps_trajectory --arg "geojson=examples/usgs_earthquakes_m45_30d.geojson" --arg "timestamp_field=time_utc" --arg "stop_radius_m=50000.0" --arg "min_stop_duration_sec=60.0"
@@ -1380,11 +1380,11 @@ Compute OSMnx-style street graph topology, circuity, Brandes centrality, and sho
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | LineString street/network GeoJSON or @layer handle |
+| `geojson` | `string` | yes | - | LineString street/network GeoJSON or @layer handle |
 | `origin` | `array` | no | - | Optional [lon, lat] |
 | `destination` | `array` | no | - | Optional [lon, lat] |
-| `weight_field` | `string` | no | - | - |
-| `snap_tolerance_m` | `number` | no | `5.0` | - |
+| `weight_field` | `string` | no | - | Weight field for analyze_spatial_network_graph |
+| `snap_tolerance_m` | `number` | no | `5.0` | Snap tolerance m for analyze_spatial_network_graph (default: 5.0) |
 
 ```bash
 geoai run-tool analyze_spatial_network_graph --arg "geojson=examples/strasbourg_station_to_cathedral_route.geojson" --arg "origin=[7.7339249,48.5852933]" --arg "destination=[7.7510521,48.5818885]"
@@ -1401,12 +1401,12 @@ Harvest real-world OpenStreetMap features (hospitals, schools, parks, water, roa
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `amenity_or_tag` | `string` | yes | `hospital` | - |
-| `lat` | `number` | no | - | - |
-| `lon` | `number` | no | - | - |
-| `radius_meters` | `number` | no | `3000.0` | - |
+| `amenity_or_tag` | `string` | yes | `hospital` | Amenity or tag for query_osm_features (default: hospital) |
+| `lat` | `number` | no | - | Latitude in WGS84 decimal degrees |
+| `lon` | `number` | no | - | Longitude in WGS84 decimal degrees |
+| `radius_meters` | `number` | no | `3000.0` | Radius meters for query_osm_features (default: 3000.0) |
 | `bbox` | `array` | no | - | [min_lon, min_lat, max_lon, max_lat] |
-| `limit` | `integer` | no | `50` | - |
+| `limit` | `integer` | no | `50` | Limit for query_osm_features (default: 50) |
 
 ```bash
 geoai run-tool query_osm_features --arg "amenity_or_tag=railway=tram_stop" --arg "lat=48.5818885" --arg "lon=7.7510521" --arg "radius_meters=3000" --arg "limit=25"
@@ -1421,11 +1421,11 @@ Query live Open-Meteo spatial climate and weather grids (forecast or historical 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `lat` | `number` | yes | - | - |
-| `lon` | `number` | yes | - | - |
+| `lat` | `number` | yes | - | Latitude in WGS84 decimal degrees |
+| `lon` | `number` | yes | - | Longitude in WGS84 decimal degrees |
 | `start_date` | `string` | no | - | Optional YYYY-MM-DD archive start date |
 | `end_date` | `string` | no | - | Optional YYYY-MM-DD archive end date |
-| `forecast_days` | `integer` | no | `7` | - |
+| `forecast_days` | `integer` | no | `7` | Forecast days for query_climate_weather_grid (default: 7) |
 
 ```bash
 geoai run-tool query_climate_weather_grid --arg "lat=48.5818885" --arg "lon=7.7510521" --arg "forecast_days=7"
@@ -1440,9 +1440,9 @@ Query live Copernicus CAMS air quality (PM2.5, PM10, NO2, O3, SO2, CO, UV, Europ
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `lat` | `number` | yes | - | - |
-| `lon` | `number` | yes | - | - |
-| `forecast_days` | `integer` | no | `3` | - |
+| `lat` | `number` | yes | - | Latitude in WGS84 decimal degrees |
+| `lon` | `number` | yes | - | Longitude in WGS84 decimal degrees |
+| `forecast_days` | `integer` | no | `3` | Forecast days for query_air_quality (default: 3) |
 
 ```bash
 geoai run-tool query_air_quality --arg "lat=48.5818885" --arg "lon=7.7510521" --arg "forecast_days=3"
@@ -1457,10 +1457,10 @@ Query live Open-Meteo GloFAS v4 watershed river discharge observations and flood
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `lat` | `number` | yes | - | - |
-| `lon` | `number` | yes | - | - |
-| `past_days` | `integer` | no | `7` | - |
-| `forecast_days` | `integer` | no | `7` | - |
+| `lat` | `number` | yes | - | Latitude in WGS84 decimal degrees |
+| `lon` | `number` | yes | - | Longitude in WGS84 decimal degrees |
+| `past_days` | `integer` | no | `7` | Past days for query_watershed_flood_discharge (default: 7) |
+| `forecast_days` | `integer` | no | `7` | Forecast days for query_watershed_flood_discharge (default: 7) |
 
 ```bash
 geoai run-tool query_watershed_flood_discharge --arg "lat=48.5818885" --arg "lon=7.7510521" --arg "past_days=7" --arg "forecast_days=7"
@@ -1494,12 +1494,12 @@ Calculate NDVI, NDWI, NBR, EVI, SAVI, NDBI, MNDWI, or NDSI spectral indices from
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `red_band` | `array` | no | - | - |
-| `nir_band` | `array` | no | - | - |
-| `green_band` | `array` | no | - | - |
-| `blue_band` | `array` | no | - | - |
-| `swir_band` | `array` | no | - | - |
-| `index_type` | `string (ndvi, ndwi, nbr, evi, savi, ndbi, mndwi, ndsi)` | no | `ndvi` | - |
+| `red_band` | `array` | no | - | Red band for calculate_spectral_indices |
+| `nir_band` | `array` | no | - | Nir band for calculate_spectral_indices |
+| `green_band` | `array` | no | - | Green band for calculate_spectral_indices |
+| `blue_band` | `array` | no | - | Blue band for calculate_spectral_indices |
+| `swir_band` | `array` | no | - | Swir band for calculate_spectral_indices |
+| `index_type` | `string (ndvi, ndwi, nbr, evi, savi, ndbi, mndwi, ndsi)` | no | `ndvi` | Index type option for calculate_spectral_indices (ndvi, ndwi, nbr, evi, savi, ndbi, mndwi, ndsi) |
 
 **Usage note:** Requires your own 2D numeric reflectance arrays (`red_band`, `nir_band`, plus optional `green_band`/`blue_band`/`swir_band`). Pass them via `--args-file my_bands.json` with `{"red_band": [[...]], "nir_band": [[...]], "index_type": "ndvi"}`.
 
@@ -1512,10 +1512,10 @@ Bi-temporal 2D raster change detection (difference, percent_change, USGS dNBR bu
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `pre_grid` | `array` | yes | - | - |
-| `post_grid` | `array` | yes | - | - |
-| `mode` | `string (difference, percent_change, dnbr, dndvi)` | no | `difference` | - |
-| `anomaly_z_threshold` | `number` | no | `2.0` | - |
+| `pre_grid` | `array` | yes | - | Pre grid for calculate_change_detection |
+| `post_grid` | `array` | yes | - | Post grid for calculate_change_detection |
+| `mode` | `string (difference, percent_change, dnbr, dndvi)` | no | `difference` | Mode option for calculate_change_detection (difference, percent_change, dnbr, dndvi) |
+| `anomaly_z_threshold` | `number` | no | `2.0` | Anomaly z threshold for calculate_change_detection (default: 2.0) |
 
 **Usage note:** Requires two identically shaped 2D numeric matrices (`pre_grid`, `post_grid`). Pass them via `--args-file change.json` with `{"pre_grid": [[...]], "post_grid": [[...]], "mode": "dnbr"}`.
 
@@ -1529,11 +1529,11 @@ Search open Cloud-Optimized GeoTIFF imagery (Sentinel-2, Landsat-8/9) via live E
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `bbox` | `array` | yes | - | [min_lon, min_lat, max_lon, max_lat] |
-| `collections` | `array` | no | `['sentinel-2-l2a']` | - |
+| `collections` | `array` | no | `['sentinel-2-l2a']` | Collections for search_stac_imagery (default: ['sentinel-2-l2a']) |
 | `start_date` | `string` | no | - | Start date YYYY-MM-DD (default: 60 days ago) |
 | `end_date` | `string` | no | - | End date YYYY-MM-DD (default: today UTC) |
-| `max_cloud_cover` | `number` | no | `20.0` | - |
-| `limit` | `integer` | no | `5` | - |
+| `max_cloud_cover` | `number` | no | `20.0` | Max cloud cover for search_stac_imagery (default: 20.0) |
+| `limit` | `integer` | no | `5` | Limit for search_stac_imagery (default: 5) |
 
 ```bash
 geoai run-tool search_stac_imagery --arg "bbox=[7.72,48.56,7.78,48.6]" --arg "max_cloud_cover=20.0" --arg "limit=5"
@@ -1548,12 +1548,12 @@ Compute zonal statistics (count, min, max, mean, median, std, sum) inside polygo
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `geojson` | `any` | yes | - | Polygon GeoJSON or @layer handle |
-| `raster_grid` | `array` | yes | - | - |
-| `origin_lon` | `number` | yes | - | - |
-| `origin_lat` | `number` | yes | - | - |
-| `cell_size_deg` | `number` | yes | - | - |
-| `nodata` | `number` | no | - | - |
+| `geojson` | `string` | yes | - | Polygon GeoJSON or @layer handle |
+| `raster_grid` | `array` | yes | - | Raster grid for calculate_raster_zonal_stats |
+| `origin_lon` | `number` | yes | - | Origin lon for calculate_raster_zonal_stats |
+| `origin_lat` | `number` | yes | - | Origin lat for calculate_raster_zonal_stats |
+| `cell_size_deg` | `number` | yes | - | Cell size deg for calculate_raster_zonal_stats |
+| `nodata` | `number` | no | - | Nodata for calculate_raster_zonal_stats |
 
 ```bash
 geoai run-tool calculate_raster_zonal_stats --args-file examples/args/zonal_vosges_stats.json
@@ -1568,10 +1568,10 @@ Moving-window (circle/rectangle) focal statistics: mean, median, min, max, sum, 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `grid` | `array` | yes | - | - |
-| `statistic` | `string (mean, median, min, max, sum, std, range, variety, majority, count)` | no | `mean` | - |
+| `grid` | `array` | yes | - | Grid for raster_focal_statistics |
+| `statistic` | `string (mean, median, min, max, sum, std, range, variety, majority, count)` | no | `mean` | Statistic option for raster_focal_statistics (mean, median, min, max, sum, std, range, variety, majority, count) |
 | `radius_cells` | `integer` | no | `1` | Neighborhood radius in cells (1-12) |
-| `neighborhood` | `string (circle, rectangle)` | no | `circle` | - |
+| `neighborhood` | `string (circle, rectangle)` | no | `circle` | Neighborhood option for raster_focal_statistics (circle, rectangle) |
 | `nodata` | `number` | no | - | Value to treat as missing |
 
 ```bash
@@ -1587,13 +1587,13 @@ Reclassify a raster by explicit breaks, equal interval, quantiles, value ranges,
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `grid` | `array` | yes | - | - |
-| `method` | `string (breaks, equal_interval, quantile, ranges, lookup)` | no | `equal_interval` | - |
+| `grid` | `array` | yes | - | Grid for raster_reclassify |
+| `method` | `string (breaks, equal_interval, quantile, ranges, lookup)` | no | `equal_interval` | Method option for raster_reclassify (breaks, equal_interval, quantile, ranges, lookup) |
 | `breaks` | `array` | no | - | Upper class edges |
-| `n_classes` | `integer` | no | `5` | - |
+| `n_classes` | `integer` | no | `5` | N classes for raster_reclassify (default: 5) |
 | `ranges` | `array` | no | - | [[low, high, new_value], ...] (low inclusive, high exclusive) |
 | `lookup` | `object` | no | - | {"old_value": new_value} |
-| `nodata` | `number` | no | - | - |
+| `nodata` | `number` | no | - | Nodata for raster_reclassify |
 | `cell_size_meters` | `number` | no | - | Optional cell size to report class areas |
 
 ```bash
@@ -1611,7 +1611,7 @@ Raster Calculator: evaluate a safe arithmetic expression cell-by-cell across nam
 |---|---|---|---|---|
 | `expression` | `string` | yes | - | e.g. '(nir - red) / (nir + red)' |
 | `grids` | `object` | yes | - | Map of variable name to 2D grid (identical shapes) |
-| `nodata` | `number` | no | - | - |
+| `nodata` | `number` | no | - | Nodata for raster_map_algebra |
 
 ```bash
 geoai run-tool raster_map_algebra --args-file examples/args/algebra_vosges_grid.json
@@ -1626,12 +1626,12 @@ FRAGSTATS-style patch, edge, diversity (Shannon/Simpson), and contagion metrics 
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `grid` | `array` | yes | - | - |
-| `cell_size_meters` | `number` | yes | - | - |
-| `nodata` | `number` | no | - | - |
-| `connectivity` | `integer (4, 8)` | no | `8` | - |
-| `count_boundary_edges` | `boolean` | no | `False` | - |
-| `return_patch_labels` | `boolean` | no | `False` | - |
+| `grid` | `array` | yes | - | Grid for calculate_landscape_metrics |
+| `cell_size_meters` | `number` | yes | - | Raster grid cell spacing in meters |
+| `nodata` | `number` | no | - | Nodata for calculate_landscape_metrics |
+| `connectivity` | `integer (4, 8)` | no | `8` | Connectivity option for calculate_landscape_metrics (4, 8) |
+| `count_boundary_edges` | `boolean` | no | `False` | Count boundary edges for calculate_landscape_metrics (default: False) |
+| `return_patch_labels` | `boolean` | no | `False` | Return patch labels for calculate_landscape_metrics (default: False) |
 
 ```bash
 geoai run-tool calculate_landscape_metrics --args-file examples/args/landscape_kilimanjaro_classes.json
@@ -1648,8 +1648,8 @@ SVD Principal Component Analysis across named 2D spectral bands (variance explai
 |---|---|---|---|---|
 | `bands` | `object` | yes | - | Mapping of band name -> 2D numeric grid (identical shapes across all bands) |
 | `n_components` | `integer` | no | - | Number of PCs to return (default all) |
-| `standardize` | `boolean` | no | `True` | - |
-| `nodata` | `number` | no | - | - |
+| `standardize` | `boolean` | no | `True` | Standardize for calculate_pca_spectral_bands (default: True) |
+| `nodata` | `number` | no | - | Nodata for calculate_pca_spectral_bands |
 
 ```bash
 geoai run-tool calculate_pca_spectral_bands --args-file examples/args/pca_vosges_terrain.json
@@ -1665,10 +1665,10 @@ Unsupervised k-means++ multispectral raster classification returning class grid 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `bands` | `object` | yes | - | Mapping of band name -> 2D numeric grid (identical shapes across all bands) |
-| `n_clusters` | `integer` | no | `4` | - |
-| `max_iter` | `integer` | no | `50` | - |
-| `seed` | `integer` | no | `42` | - |
-| `nodata` | `number` | no | - | - |
+| `n_clusters` | `integer` | no | `4` | N clusters for unsupervised_kmeans_raster (default: 4) |
+| `max_iter` | `integer` | no | `50` | Max iter for unsupervised_kmeans_raster (default: 50) |
+| `seed` | `integer` | no | `42` | Seed for unsupervised_kmeans_raster (default: 42) |
+| `nodata` | `number` | no | - | Nodata for unsupervised_kmeans_raster |
 
 ```bash
 geoai run-tool unsupervised_kmeans_raster --args-file examples/args/kmeans_vosges_terrain.json
@@ -1685,7 +1685,7 @@ Satellite vegetation phenology (SOS/POS/EOS/LOS/AUC) with Theil-Sen slope & Mann
 |---|---|---|---|---|
 | `dates` | `array` | yes | - | ISO YYYY-MM-DD dates |
 | `values` | `array` | yes | - | Index values (e.g. NDVI) |
-| `threshold_ratio` | `number` | no | `0.2` | - |
+| `threshold_ratio` | `number` | no | `0.2` | Threshold ratio for analyze_ndvi_phenology_timeseries (default: 0.2) |
 
 ```bash
 geoai run-tool analyze_ndvi_phenology_timeseries --args-file examples/args/phenology_austin_solar.json
@@ -1703,7 +1703,7 @@ Convert GeoJSON to CSV (with WKT/coordinates), KML, or plain WKT
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | GeoJSON features or file path |
-| `target_format` | `string (csv, kml, wkt)` | no | `csv` | - |
+| `target_format` | `string (csv, kml, wkt)` | no | `csv` | Target format option for convert_spatial_format (csv, kml, wkt) |
 
 ```bash
 geoai run-tool convert_spatial_format --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "target_format=csv"
@@ -1719,8 +1719,8 @@ Produce a standalone, interactive HTML Leaflet map embedding the spatial feature
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | GeoJSON features or file path |
-| `title` | `string` | no | `OpenArcGIS Spatial Map` | - |
-| `basemap` | `string (positron, dark, osm)` | no | `positron` | - |
+| `title` | `string` | no | `OpenArcGIS Spatial Map` | Title for generate_leaflet_html (default: OpenArcGIS Spatial Map) |
+| `basemap` | `string (positron, dark, osm)` | no | `positron` | Basemap option for generate_leaflet_html (positron, dark, osm) |
 
 ```bash
 geoai run-tool generate_leaflet_html --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "title=Strasbourg Tram Stops" --arg "basemap=positron"
@@ -1737,13 +1737,13 @@ Query the live USGS earthquake catalog (ComCat) by magnitude, time window, radiu
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `min_magnitude` | `number` | no | `4.5` | - |
+| `min_magnitude` | `number` | no | `4.5` | Min magnitude for query_earthquakes (default: 4.5) |
 | `days` | `integer` | no | `7` | Trailing window in days (1-365) |
-| `lat` | `number` | no | - | - |
-| `lon` | `number` | no | - | - |
+| `lat` | `number` | no | - | Latitude in WGS84 decimal degrees |
+| `lon` | `number` | no | - | Longitude in WGS84 decimal degrees |
 | `radius_km` | `number` | no | - | Search radius around lat/lon (default 500) |
 | `bbox` | `array` | no | - | [min_lon, min_lat, max_lon, max_lat] |
-| `limit` | `integer` | no | `100` | - |
+| `limit` | `integer` | no | `100` | Limit for query_earthquakes (default: 100) |
 
 ```bash
 geoai run-tool query_earthquakes --arg "min_magnitude=4.5" --arg "days=7" --arg "limit=50"
@@ -1758,11 +1758,11 @@ Query live NASA EONET natural events (wildfires, severeStorms, volcanoes, floods
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `category` | `string (drought, dustHaze, earthquakes, floods, landslides, manmade, seaLakeIce, severeStorms, snow, tempExtremes, volcanoes, waterColor, wildfires)` | no | - | - |
-| `days` | `integer` | no | `30` | - |
-| `status` | `string (open, closed, all)` | no | `open` | - |
+| `category` | `string (drought, dustHaze, earthquakes, floods, landslides, manmade, seaLakeIce, severeStorms, snow, tempExtremes, volcanoes, waterColor, wildfires)` | no | - | Category option for query_natural_events (drought, dustHaze, earthquakes, floods, landslides, manmade, seaLakeIce, severeStorms, snow, tempExtremes, volcanoes, waterColor, wildfires) |
+| `days` | `integer` | no | `30` | Days for query_natural_events (default: 30) |
+| `status` | `string (open, closed, all)` | no | `open` | Status option for query_natural_events (open, closed, all) |
 | `bbox` | `array` | no | - | [min_lon, min_lat, max_lon, max_lat] |
-| `limit` | `integer` | no | `100` | - |
+| `limit` | `integer` | no | `100` | Limit for query_natural_events (default: 100) |
 
 ```bash
 geoai run-tool query_natural_events --arg "category=wildfires" --arg "days=30" --arg "status=open" --arg "limit=25"
@@ -2016,8 +2016,8 @@ NOAA solar geometry: sun elevation, azimuth, sunrise, solar noon, sunset, and da
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `lat` | `number` | yes | - | - |
-| `lon` | `number` | yes | - | - |
+| `lat` | `number` | yes | - | Latitude in WGS84 decimal degrees |
+| `lon` | `number` | yes | - | Longitude in WGS84 decimal degrees |
 | `datetime_utc` | `string` | no | - | ISO 8601 UTC time (default: now) |
 
 ```bash
@@ -2034,7 +2034,7 @@ Create Thiessen/Voronoi proximity polygons for point features (metric UTM, attri
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Point features GeoJSON, file path, or @layer |
-| `clip_buffer_km` | `number` | no | `5.0` | - |
+| `clip_buffer_km` | `number` | no | `5.0` | Clip buffer km for generate_voronoi_polygons (default: 5.0) |
 
 ```bash
 geoai run-tool generate_voronoi_polygons --arg "geojson=examples/strasbourg_tram_stops.geojson" --arg "clip_buffer_km=2.0"
@@ -2066,8 +2066,8 @@ Douglas-Peucker line/polygon generalization with a metric tolerance (reports ver
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | Line/polygon GeoJSON, file path, or @layer |
-| `tolerance_meters` | `number` | no | `50.0` | - |
-| `preserve_topology` | `boolean` | no | `True` | - |
+| `tolerance_meters` | `number` | no | `50.0` | Tolerance meters for simplify_geometry (default: 50.0) |
+| `preserve_topology` | `boolean` | no | `True` | Preserve topology for simplify_geometry (default: True) |
 
 ```bash
 geoai run-tool simplify_geometry --arg "geojson=examples/strasbourg_station_to_cathedral_route.geojson" --arg "tolerance_meters=25.0"
@@ -2083,8 +2083,8 @@ Generate regularly spaced points every N meters along a line (feeds elevation pr
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `geojson` | `string` | yes | - | LineString GeoJSON, file path, or @layer |
-| `interval_meters` | `number` | no | `100.0` | - |
-| `max_points` | `integer` | no | `2000` | - |
+| `interval_meters` | `number` | no | `100.0` | Interval meters for interpolate_points_along_line (default: 100.0) |
+| `max_points` | `integer` | no | `2000` | Max points for interpolate_points_along_line (default: 2000) |
 
 ```bash
 geoai run-tool interpolate_points_along_line --arg "geojson=examples/strasbourg_station_to_cathedral_route.geojson" --arg "interval_meters=200.0"
@@ -2099,10 +2099,10 @@ Encode lat/lon to a Geohash with cell bbox, or decode a Geohash to its center an
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `lat` | `number` | no | - | - |
-| `lon` | `number` | no | - | - |
-| `geohash` | `string` | no | - | - |
-| `precision` | `integer` | no | `9` | - |
+| `lat` | `number` | no | - | Latitude in WGS84 decimal degrees |
+| `lon` | `number` | no | - | Longitude in WGS84 decimal degrees |
+| `geohash` | `string` | no | - | Geohash for geohash_convert |
+| `precision` | `integer` | no | `9` | Precision for geohash_convert (default: 9) |
 
 ```bash
 geoai run-tool geohash_convert --arg "lat=48.5818885" --arg "lon=7.7510521" --arg "precision=9"
@@ -2148,7 +2148,7 @@ Inspect metadata, bounding box, and sample features of a stored @layer handle
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `layer` | `string` | no | `@last` | Layer handle such as '@last' or '@buffer_geometry_1' |
-| `max_features` | `integer` | no | `5` | - |
+| `max_features` | `integer` | no | `5` | Max features for inspect_layer (default: 5) |
 
 **Usage note:** Harness workspace command (inspects an existing `@layer` or `@last` saved via `--workspace` / `--save-as`): `geoai --workspace ./.geoai_layers run-tool inspect_layer --arg "layer=@last"`
 
@@ -2163,9 +2163,9 @@ Export a stored @layer to disk as GeoJSON, KML, CSV, WKT, or standalone Leaflet 
 |---|---|---|---|---|
 | `layer` | `string` | no | `@last` | Layer handle to export |
 | `output_path` | `string` | yes | - | Destination file path |
-| `format` | `string (geojson, kml, csv, wkt, html)` | no | - | - |
-| `title` | `string` | no | `Humboldt Spatial Map` | - |
-| `basemap` | `string (positron, dark, osm)` | no | `positron` | - |
+| `format` | `string (geojson, kml, csv, wkt, html)` | no | - | Format option for export_layer (geojson, kml, csv, wkt, html) |
+| `title` | `string` | no | `Humboldt Spatial Map` | Title for export_layer (default: Humboldt Spatial Map) |
+| `basemap` | `string (positron, dark, osm)` | no | `positron` | Basemap option for export_layer (positron, dark, osm) |
 
 **Usage note:** Harness workspace command (writes a previously stored `@layer` or `@last` to disk): `geoai --workspace ./.geoai_layers run-tool export_layer --arg "layer=@last" --arg "output_path=map.html"`
 
@@ -2193,7 +2193,7 @@ Execute an ordered multi-step GeoAI tool pipeline ({tool, args, save_as}) with a
 |---|---|---|---|---|
 | `steps` | `array` | yes | - | Ordered list of {tool, args, save_as} objects (max 25 steps) |
 | `initial_layers` | `object` | no | - | Optional mapping of initial layer names to GeoJSON payloads |
-| `stop_on_error` | `boolean` | no | `True` | - |
+| `stop_on_error` | `boolean` | no | `True` | Stop on error for run_spatial_pipeline (default: True) |
 
 ```bash
 geoai run-tool run_spatial_pipeline --args-file examples/args/pipeline_strasbourg_stops.json

@@ -215,6 +215,15 @@ Keep entries concise but informative. Include the date and a brief description o
 - Built `workbench.html` (`100vw x 100vh` full-screen GIS workspace): multi-layer `@layer` stack with visibility/zoom/quick-ops/GeoJSON-CSV-KML export, interactive draw tools (Point, Line, Polygon, Measure), drag-and-drop GeoJSON/KML/CSV import, collapsible Attribute Table / GeoJSON / Stats Summary drawer, live CORS feeds (ISS, USGS Quakes, NASA EONET, GBIF, Wikipedia, Open-Meteo CAMS/GloFAS/Forecast, geoBoundaries, Nominatim), BYO LLM mode, and a searchable 120-tool runner powered by `assets/tools-catalog.js`.
 - Wired `workbench.html` links into `index.html`, `reference.html`, and `README.md`, and added `tests/test_workbench.py`.
 
+### 2026-12-11 - Recursive Self-Improvement of Agent Harness (`agent_harness.py` & `harness_eval.py`)
+- Conducted quantitative baseline audit (Iteration 0: 120 tools = 68,501 B / ~17,125 tokens, 39 typeless parameters, 249 undocumented parameters, naive routing Recall@12=0.9167 / MRR=0.8634, arg validation/repair 10%, duplicated `openai`-dependent chat loops).
+- Built `agent_harness.py` and `harness_eval.py`, then iterated twice against the 42-prompt routing + 10-case arg repair + 6-workflow E2E benchmark:
+  - Wired `normalize_parameters_schema` into `ToolRegistry.register_tool` (eliminating all 39 missing types and 249 missing descriptions).
+  - Built BM25 + geospatial synonym `ToolRouter` with domain boosts (reaching Recall@12=1.0000, MRR=1.0000, -89.7% routed schema tokens).
+  - Added pre-execution `validate_and_repair_call` (auto-aliasing + `@layer`/enum/type/required hints, 10/10 pass rate), mid-loop `discover_tools`, JSONL trace logging, and zero-dependency `OpenAICompatibleClient`.
+- Unified `HumboldtAgent` across `geoai_cli.py` (added `geoai eval`), `humboldt.py`, and `workbench_server.py` (`GET /api/eval`, `GET /api/route`, `POST /api/chat`), and wired Local Python agent chat + Harness Audit UI into `workbench.html`.
+- Regenerated `TOOLS.md` and `assets/tools-catalog.{json,js}`, updated `ideas.md`, `README.md`, `pyproject.toml`, and added `tests/test_agent_harness.py`.
+
 
 
 

@@ -10,8 +10,10 @@ import subprocess
 import sys
 from typing import Any, Dict
 
-from layer_store import LayerStore, set_default_store
+from agent_harness import HumboldtAgent, OpenAICompatibleClient
+from layer_store import LayerStore, get_default_store, set_default_store
 from llm_config import PROVIDER_PRESETS, resolve_llm_config
+from tool_registry import create_registry
 
 
 def check_and_install_dependencies() -> None:
@@ -167,14 +169,6 @@ def main() -> None:
     if args.auto_install and not args.skip_deps:
         check_and_install_dependencies()
 
-    try:
-        from openai import OpenAI
-        from tool_registry import create_registry
-    except ImportError as e:
-        print(f"Error importing required modules: {e}")
-        print('Install LLM dependencies with: pip install "geoaiagents[llm]" (or pip install -r requirements.txt)')
-        sys.exit(1)
-
     if args.workspace:
         set_default_store(LayerStore(workspace_dir=args.workspace))
 
@@ -184,7 +178,7 @@ def main() -> None:
         api_key=args.api_key,
         model=args.model,
     )
-    client = OpenAI(base_url=cfg.base_url, api_key=cfg.api_key)
+    client = OpenAICompatibleClient(base_url=cfg.base_url, api_key=cfg.api_key)
 
     logging.basicConfig(
         level=logging.DEBUG if args.debug else logging.INFO,
@@ -199,16 +193,16 @@ def main() -> None:
         "Chain downstream tools by passing those @layer handles instead of copying raw coordinates."
     )
 
-    messages: list[Dict[str, Any]] = [{"role": "system", "content": system_prompt}]
+    history: list[Dict[str, Any]] = []
     tool_registry = create_registry()
-
-    def run_tool_call(tool_name: str, raw_args: Any) -> str:
-        if args.debug:
-            print(f"[DEBUG] Requested tool: {tool_name} with args: {raw_args}")
-        if not tool_registry.has_tool(tool_name):
-            print(f"[WARN] Unknown tool requested: {tool_name}")
-            return f"Unknown tool: {tool_name}"
-        return tool_registry.invoke(tool_name, raw_args, compact_layers=True) or ""
+    agent = HumboldtAgent(
+        registry=tool_registry,
+        client=client,
+        model=cfg.model,
+        layer_store=get_default_store(),
+        system_prompt=system_prompt,
+        max_steps=args.max_steps,
+    )
 
     print(
         f"Hi, I'm Humboldt ({len(tool_registry.list_tool_names())} tools | provider={cfg.provider} | model={cfg.model}).\n"
@@ -254,85 +248,16 @@ def main() -> None:
             print(tool_registry.invoke("calculate_distance", {"coordinates": payload}))
             continue
 
-        messages.append({"role": "user", "content": user_input})
-        if args.debug:
-            print("[DEBUG] Sending to LLM (last 2 msgs):", messages[-2:])
+        try:
+            turn = agent.run_turn(user_input, history=history)
+        except Exception as exc:
+            print(f"[ERROR] LLM request failed ({cfg.provider} @ {cfg.base_url}): {exc}")
+            continue
 
-        steps = 0
-        last_content_printed = False
-        while steps <= args.max_steps:
-            try:
-                response = _request_completion(client, cfg.model, messages, tool_registry)
-            except Exception as exc:
-                print(f"[ERROR] LLM request failed ({cfg.provider} @ {cfg.base_url}): {exc}")
-                break
-
-            message = response.choices[0].message
-            if args.debug:
-                print("[DEBUG] LLM message:", message)
-
-            tool_calls = getattr(message, "tool_calls", None)
-            if tool_calls:
-                messages.append(
-                    {
-                        "role": "assistant",
-                        "content": message.content,
-                        "tool_calls": [
-                            {
-                                "id": tc.id,
-                                "type": "function",
-                                "function": {
-                                    "name": tc.function.name,
-                                    "arguments": tc.function.arguments,
-                                },
-                            }
-                            for tc in tool_calls
-                        ],
-                    }
-                )
-                for tc in tool_calls:
-                    tool_output = run_tool_call(tc.function.name, tc.function.arguments)
-                    messages.append(
-                        {
-                            "role": "tool",
-                            "tool_call_id": tc.id,
-                            "name": tc.function.name,
-                            "content": tool_output,
-                        }
-                    )
-                steps += 1
-                continue
-
-            legacy_call = getattr(message, "function_call", None)
-            if legacy_call:
-                tool_output = run_tool_call(legacy_call.name, legacy_call.arguments)
-                messages.append(
-                    {
-                        "role": "assistant",
-                        "content": None,
-                        "function_call": {
-                            "name": legacy_call.name,
-                            "arguments": legacy_call.arguments,
-                        },
-                    }
-                )
-                messages.append({"role": "function", "name": legacy_call.name, "content": tool_output})
-                steps += 1
-                continue
-
-            if message.content:
-                print(message.content)
-                messages.append({"role": "assistant", "content": message.content})
-                last_content_printed = True
-                break
-
-            break
-
-        if steps > args.max_steps and not last_content_printed:
-            print("[INFO] Reached maximum tool-call steps. Stopping.")
-
-        if len(messages) > 24:
-            messages = [messages[0]] + messages[-23:]
+        print(turn.reply)
+        history.extend([{"role": "user", "content": user_input}, {"role": "assistant", "content": turn.reply}])
+        if len(history) > 20:
+            history = history[-20:]
 
 
 if __name__ == "__main__":

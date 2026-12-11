@@ -32,6 +32,7 @@ from geostatistics_tools import register_tools as register_geostatistics_tools
 from hazard_tools import query_earthquakes, query_natural_events
 from landscape_metrics_tools import register_tools as register_landscape_metrics_tools
 from layer_store import LayerStore, get_default_store, is_geojson_layer_payload
+from agent_harness import normalize_parameters_schema
 from live_context_tools import register_tools as register_live_context_tools
 from live_environment_tools import register_tools as register_live_environment_tools
 from live_space_geo_tools import register_tools as register_live_space_geo_tools
@@ -150,7 +151,7 @@ class ToolRegistry:
         self._tools[name] = ToolDefinition(
             name=name,
             description=description,
-            parameters=parameters,
+            parameters=normalize_parameters_schema(name, parameters),
             handler=handler,
         )
 

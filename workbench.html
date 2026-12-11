@@ -983,6 +983,7 @@
                     <div style="display:flex; gap:5px; margin-bottom:5px;">
                         <input id="local-bridge-url" class="field-input" type="text" aria-label="Local bridge URL">
                         <button class="mini-btn" onclick="pingLocalBridge(true)">Connect</button>
+                        <button class="mini-btn" onclick="runLocalHarnessEval()" title="Audit schemas, BM25 routing, and self-repair">Audit</button>
                     </div>
                     <div class="cli-snippet">pip install -e . &amp;&amp; geoai serve</div>
                 </div>
@@ -2153,6 +2154,10 @@
                 await executeByoLlm(promptText);
                 return;
             }
+            if (state.mode === 'local') {
+                await executeLocalHarnessChat(promptText);
+                return;
+            }
             const lower = promptText.toLowerCase();
             try {
                 if (lower.includes('iss') || lower.includes('space station')) {
@@ -2238,6 +2243,60 @@
                 appendLog('SUCCESS', `Geocoded ${out.features.length} feature(s).`);
             } catch (err) {
                 appendLog('ERROR', err.message);
+            }
+        }
+
+        async function executeLocalHarnessChat(promptText) {
+            if (!state.bridgeConnected) {
+                const ok = await pingLocalBridge(false);
+                if (!ok) {
+                    appendLog('ERROR', 'Local bridge offline. Run "geoai serve" locally to enable the 120-tool Python agent harness.');
+                    return;
+                }
+            }
+            appendLog('TOOL', 'Routing top-12 tools via Local Python HumboldtAgent (/api/chat)...');
+            try {
+                const resp = await fetch(`${state.bridgeUrl}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: promptText, top_k: 12 })
+                });
+                const data = await resp.json();
+                if (!resp.ok || data.error) {
+                    appendLog('ERROR', data.error || `Local chat HTTP ${resp.status}`);
+                    return;
+                }
+                appendLog('THOUGHT', `Harness (${data.provider}/${data.model}): routed ${data.active_tools_count} tools (-${data.schema_tokens_saved_pct}% schema tokens).`);
+                (data.trace || []).forEach(step => {
+                    const repTxt = step.repairs?.length ? ` | repaired: ${step.repairs.join('; ')}` : '';
+                    appendLog(step.ok ? 'TOOL' : 'ERROR', `${step.tool} (${step.ms} ms)${repTxt}`);
+                });
+                Object.entries(data.geojsons || {}).forEach(([handle, fc]) => {
+                    addOrUpdateLayer(handle, fc, 'local_agent');
+                });
+                appendLog('SUCCESS', data.reply || 'Completed.');
+            } catch (err) {
+                appendLog('ERROR', `Local harness chat failed: ${err.message}`);
+            }
+        }
+
+        async function runLocalHarnessEval() {
+            const ok = await pingLocalBridge(false);
+            if (!ok) {
+                appendLog('ERROR', 'Local bridge offline. Start it with: geoai serve');
+                return;
+            }
+            appendLog('TOOL', 'Running live harness self-improvement audit (/api/eval)...');
+            try {
+                const resp = await fetch(`${state.bridgeUrl}/api/eval`);
+                const rep = await resp.json();
+                const sa = rep.schema_audit, rt = rep.routing_eval, ar = rep.arg_repair_eval, wf = rep.e2e_workflows;
+                appendLog(
+                    'SUCCESS',
+                    `Audit: ${sa.tool_count} tools | gaps=${sa.missing_param_types}/${sa.missing_param_descriptions} | Top-${rt.top_k} Recall=${rt.recall_at_k}, MRR=${rt.mrr} (-${rt.token_reduction_pct}% tokens) | Repair=${ar.passed}/${ar.case_count} | Workflows=${wf.passed}/${wf.workflow_count}`
+                );
+            } catch (err) {
+                appendLog('ERROR', `Audit failed: ${err.message}`);
             }
         }
 

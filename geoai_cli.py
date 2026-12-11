@@ -9,6 +9,8 @@ import os
 import sys
 from typing import Any, Dict
 
+from agent_harness import HumboldtAgent, OpenAICompatibleClient
+from harness_eval import format_eval_summary, run_harness_eval
 from layer_store import LayerStore, get_default_store, set_default_store
 from llm_config import PROVIDER_PRESETS, resolve_llm_config
 from mcp_server import run_mcp_server
@@ -149,6 +151,13 @@ def _build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_PORT,
         help=f"Port for the local workbench bridge (default: {DEFAULT_PORT}).",
     )
+
+    eval_cmd = subparsers.add_parser(
+        "eval",
+        help="Run the Humboldt GeoAI harness self-improvement audit and benchmarks.",
+    )
+    eval_cmd.add_argument("--json", action="store_true", help="Print full JSON report.")
+    eval_cmd.add_argument("--top-k", type=int, default=12, help="Top-K tools for dynamic router audit (default: 12).")
 
     chat = subparsers.add_parser(
         "chat",
@@ -340,27 +349,26 @@ def _request_completion(client, model: str, messages: list, registry):
 
 
 def _run_chat_mode(args: argparse.Namespace, registry) -> int:
-    try:
-        from openai import OpenAI
-    except ImportError:
-        print(
-            'Error: `openai` package is required for chat mode. Install with `pip install "geoaiagents[llm]"`.',
-            file=sys.stderr,
-        )
-        return 1
-
     cfg = resolve_llm_config(
         provider=args.provider,
         base_url=args.base_url,
         api_key=args.api_key,
         model=args.model,
     )
-    client = OpenAI(base_url=cfg.base_url, api_key=cfg.api_key)
-    messages: list[Dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+    client = OpenAICompatibleClient(base_url=cfg.base_url, api_key=cfg.api_key)
+    agent = HumboldtAgent(
+        registry=registry,
+        client=client,
+        model=cfg.model,
+        layer_store=get_default_store(),
+        system_prompt=SYSTEM_PROMPT,
+        max_steps=args.max_steps,
+    )
+    history: list[Dict[str, Any]] = []
 
     print(
         f"Hi, I'm Humboldt CLI ({len(registry.list_tool_names())} tools | provider={cfg.provider} | model={cfg.model}). "
-        "Type '/layers', '/tools', or 'exit'."
+        "Dynamic routing + self-repair active. Type '/layers', '/tools', '/eval', or 'exit'."
     )
     while True:
         try:
@@ -381,95 +389,24 @@ def _run_chat_mode(args: argparse.Namespace, registry) -> int:
             for tool in registry.openai_functions():
                 print(f"- {tool['name']}: {tool['description']}")
             continue
+        if user_input == "/eval":
+            print(format_eval_summary(run_harness_eval(registry=registry)))
+            continue
 
-        messages.append({"role": "user", "content": user_input})
-        steps = 0
+        def _on_step(step: Dict[str, Any]) -> None:
+            if args.debug or step.get("repairs") or not step.get("ok"):
+                print(f"[TRACE] {step['tool']} ok={step['ok']} repairs={step.get('repairs')} ({step['ms']} ms)")
 
-        while steps <= args.max_steps:
-            try:
-                response = _request_completion(client, cfg.model, messages, registry)
-            except Exception as exc:
-                print(f"[ERROR] LLM request failed ({cfg.provider} @ {cfg.base_url}): {exc}", file=sys.stderr)
-                break
+        try:
+            turn = agent.run_turn(user_input, history=history, step_callback=_on_step)
+        except Exception as exc:
+            print(f"[ERROR] LLM request failed ({cfg.provider} @ {cfg.base_url}): {exc}", file=sys.stderr)
+            continue
 
-            message = response.choices[0].message
-            tool_calls = getattr(message, "tool_calls", None)
-            if tool_calls:
-                messages.append(
-                    {
-                        "role": "assistant",
-                        "content": message.content,
-                        "tool_calls": [
-                            {
-                                "id": tc.id,
-                                "type": "function",
-                                "function": {
-                                    "name": tc.function.name,
-                                    "arguments": tc.function.arguments,
-                                },
-                            }
-                            for tc in tool_calls
-                        ],
-                    }
-                )
-                for tc in tool_calls:
-                    if args.debug:
-                        print(f"[DEBUG] Tool requested: {tc.function.name} {tc.function.arguments}")
-                    tool_output = (
-                        registry.invoke(
-                            tc.function.name,
-                            tc.function.arguments,
-                            compact_layers=True,
-                        )
-                        or ""
-                    )
-                    messages.append(
-                        {
-                            "role": "tool",
-                            "tool_call_id": tc.id,
-                            "name": tc.function.name,
-                            "content": tool_output,
-                        }
-                    )
-                steps += 1
-                continue
-
-            legacy_call = getattr(message, "function_call", None)
-            if legacy_call:
-                if args.debug:
-                    print(f"[DEBUG] Tool requested: {legacy_call.name} {legacy_call.arguments}")
-                tool_output = (
-                    registry.invoke(
-                        legacy_call.name,
-                        legacy_call.arguments,
-                        compact_layers=True,
-                    )
-                    or ""
-                )
-                messages.append(
-                    {
-                        "role": "assistant",
-                        "content": None,
-                        "function_call": {
-                            "name": legacy_call.name,
-                            "arguments": legacy_call.arguments,
-                        },
-                    }
-                )
-                messages.append({"role": "function", "name": legacy_call.name, "content": tool_output})
-                steps += 1
-                continue
-
-            if message.content:
-                print(message.content)
-                messages.append({"role": "assistant", "content": message.content})
-            break
-
-        if steps > args.max_steps:
-            print("[INFO] Reached max tool-call steps for this turn.")
-
-        if len(messages) > 30:
-            messages = [messages[0]] + messages[-29:]
+        print(turn.reply)
+        history.extend([{"role": "user", "content": user_input}, {"role": "assistant", "content": turn.reply}])
+        if len(history) > 20:
+            history = history[-20:]
 
 
 def main() -> int:
@@ -529,6 +466,11 @@ def main() -> int:
 
     if args.command == "chat":
         return _run_chat_mode(args, registry)
+
+    if args.command == "eval":
+        report = run_harness_eval(top_k=args.top_k, registry=registry)
+        print(json.dumps(report, indent=2) if args.json else format_eval_summary(report))
+        return 0
 
     if args.command in {"geocode", "reverse", "dms", "distance", "boundaries", "run-tool"}:
         return _run_tool_command(args, registry)

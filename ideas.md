@@ -4,8 +4,10 @@ A living list of improvements for a provider-agnostic GeoAI agent with a webchat
 
 ## Core scaffolding
 
-- Provider-agnostic LLM adapter (LLMClient interface) with methods: chat, function_call, stream. Status: Partial (OpenAI client only; CLI flags for model/base-url exist)
-- Support multiple providers via adapters: OpenAI-compatible, Hugging Face Inference API, local runtimes. Status: Planned
+- Provider-agnostic LLM adapter (`OpenAICompatibleClient` in `agent_harness.py` + `llm_config.py`) supporting OpenAI, Gemini, OpenRouter, Ollama, and Foundry Local. Status: Achieved
+- Dynamic BM25 + geospatial synonym tool router (`ToolRouter`) cutting per-turn prompt schema tokens by ~89.7% plus mid-loop `discover_tools`. Status: Achieved
+- Pre-execution parameter normalizer, alias self-repair, and `@layer` / enum validation (`validate_and_repair_call`). Status: Achieved
+- Quantitative harness evaluator (`harness_eval.py` + `geoai eval`) tracking schema completeness, Recall@12, MRR, arg repair rate, and E2E offline workflows. Status: Achieved
 - Pluggable tool registry (easy to add/replace tools without touching agent loop). Status: Achieved (tool_registry pattern in humboldt.py)
 - Multi-step tool loop with max-steps guard and safe JSON arg parsing. Status: Achieved
 - Direct slash commands to call tools without the LLM (/geocode, /reverse, /dms). Status: Achieved
@@ -15,17 +17,17 @@ A living list of improvements for a provider-agnostic GeoAI agent with a webchat
 
 - Geocoding tools (forward, reverse) with Nominatim (geopy). Status: Achieved
 - DD → DMS converter for coordinate formatting. Status: Achieved
-- File loader tools (GeoJSON, KML, CSV) to extract coordinates for mapping. Status: Partial (API scaffolding referenced; not yet in main)
+- File loader tools (GeoJSON, KML, CSV) to extract coordinates for mapping. Status: Achieved (`file_loaders.py` + `workbench.html` drag-and-drop)
 - Geocoding provider abstraction (Nominatim, Mapbox, Google) behind a common interface. Status: Planned
-- Result export helpers (CSV, GeoJSON) for downstream apps. Status: Planned
-- Validation utilities for coordinates and feature collections. Status: Planned
+- Result export helpers (CSV, GeoJSON, KML, Leaflet HTML) for downstream apps. Status: Achieved (`conversion_tools.py`, `layer_store.py`, `workbench.html`)
+- Validation utilities for coordinates, GeoJSON RFC 7946, and tool call arguments. Status: Achieved (`validation.py`, `workflow_tools.py`, `agent_harness.py`)
 
 ## Webchat-first experience
 
-- Webchat UI as primary interface; agent emits tool-call status and structured outputs. Status: Partial (present in other branch; not wired in this workspace)
-- Map preview component (Leaflet) that reacts to geocode results and selection. Status: Planned
+- Full-screen Spatial Workbench UI (`workbench.html`) + Gradio webchat (`webchat.py`); agent emits tool-call trace, repairs, and stacked `@layer` GeoJSON outputs. Status: Achieved
+- Map preview component (Leaflet) that reacts to geocode, live feeds, drawing, and selection. Status: Achieved (`workbench.html` + `index.html`)
 - Streaming responses in webchat (token-by-token + tool-call events). Status: Planned
-- Upload support in webchat for GeoJSON/KML/CSV; pass file text to loader tools. Status: Planned
+- Upload support in webchat for GeoJSON/KML/CSV; pass file text to loader tools or `/api/layers/upload`. Status: Achieved
 
 ## Providers and runtimes
 
@@ -38,8 +40,8 @@ A living list of improvements for a provider-agnostic GeoAI agent with a webchat
 - Caching geocoding and reverse geocoding results (disk or sqlite) with TTL. Status: Planned
 - Rate limiting and retry/backoff for Nominatim and provider APIs. Status: Planned
 - Structured logging for tool calls and errors; debug flag surfaces internals. Status: Partial (debug logging and messages enabled)
-- Telemetry hooks (simple event bus) to feed UI and logs concurrently. Status: Planned
-- Robust error handling and user-facing recovery prompts. Status: Partial (safe arg parsing; needs richer guidance)
+- Telemetry hooks (JSONL trace logging + `/api/eval` + step callbacks) to feed UI and logs concurrently. Status: Achieved
+- Robust error handling and user-facing recovery prompts (`validate_and_repair_call` hints + auto-aliasing). Status: Achieved
 
 ## Packaging and developer experience
 
@@ -52,9 +54,9 @@ A living list of improvements for a provider-agnostic GeoAI agent with a webchat
 ## Nice-to-haves
 
 - RAG over geospatial docs (CRS guides, OSM tags) to augment answers. Status: Planned
-- CRS transformers and datum conversions (pyproj integration). Status: Planned
+- CRS transformers and datum conversions (`pyproj` integration + WGS84 ECEF/ENU + MGRS + planetary bodies). Status: Achieved (`geodesy_tools.py`, `raster_hydro_grid_tools.py`, `planetary_grid_tools.py`)
 - Batch geocoding with progress updates and resumable jobs. Status: Planned
-- Offline mode for basic conversions and local models. Status: Planned
+- Offline mode for basic conversions, spatial analysis, and local Ollama/Foundry models. Status: Achieved (`OpenAICompatibleClient` + `spatial_analysis_tools.py`)
 
 ---
 

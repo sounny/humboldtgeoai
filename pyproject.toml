@@ -74,6 +74,7 @@ geoai-mcp = "mcp_server:main"
 
 [tool.setuptools]
 py-modules = [
+    "agent_harness",
     "attribute_tools",
     "conversion_tools",
     "dd2dms",
@@ -84,6 +85,7 @@ py-modules = [
     "geodesy_tools",
     "geometry_design_tools",
     "geostatistics_tools",
+    "harness_eval",
     "hazard_tools",
     "humboldt",
     "landscape_metrics_tools",

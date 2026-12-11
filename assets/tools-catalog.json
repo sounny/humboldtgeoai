@@ -645,8 +645,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -661,7 +661,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Required properties for validate_geojson_schema"
         },
         {
           "name": "expected_geometry_types",
@@ -671,7 +671,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Expected geometry types for validate_geojson_schema"
         },
         {
           "name": "check_wgs84_bounds",
@@ -681,7 +681,7 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Check wgs84 bounds for validate_geojson_schema (default: True)"
         },
         {
           "name": "check_winding_order",
@@ -691,34 +691,39 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Check winding order for validate_geojson_schema (default: True)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON features, file path, or @layer handle"
+            "description": "GeoJSON features, file path, or @layer handle",
+            "type": "string"
           },
           "required_properties": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Required properties for validate_geojson_schema"
           },
           "expected_geometry_types": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Expected geometry types for validate_geojson_schema"
           },
           "check_wgs84_bounds": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Check wgs84 bounds for validate_geojson_schema (default: True)"
           },
           "check_winding_order": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Check winding order for validate_geojson_schema (default: True)"
           }
         },
         "required": [
@@ -788,7 +793,7 @@
             "flat",
             "square"
           ],
-          "description": "-"
+          "description": "Buffer end-cap geometry style ('round', 'flat', or 'square')"
         },
         {
           "name": "quad_segs",
@@ -819,7 +824,8 @@
               "flat",
               "square"
             ],
-            "default": "round"
+            "default": "round",
+            "description": "Buffer end-cap geometry style ('round', 'flat', or 'square')"
           },
           "quad_segs": {
             "type": "integer",
@@ -889,7 +895,7 @@
             "difference",
             "sym_difference"
           ],
-          "description": "-"
+          "description": "Spatial or coordinate operation mode to execute"
         }
       ],
       "input_schema": {
@@ -911,7 +917,8 @@
               "difference",
               "sym_difference"
             ],
-            "default": "intersection"
+            "default": "intersection",
+            "description": "Spatial or coordinate operation mode to execute"
           }
         },
         "required": [
@@ -977,7 +984,7 @@
             "within",
             "nearest"
           ],
-          "description": "-"
+          "description": "OGC spatial predicate (intersects, within, contains, overlaps)"
         }
       ],
       "input_schema": {
@@ -999,7 +1006,8 @@
               "within",
               "nearest"
             ],
-            "default": "intersects"
+            "default": "intersects",
+            "description": "OGC spatial predicate (intersects, within, contains, overlaps)"
           }
         },
         "required": [
@@ -1222,7 +1230,7 @@
             "hexagon",
             "square"
           ],
-          "description": "-"
+          "description": "Tessellation cell geometry shape ('hexagon', 'square', or 'triangle')"
         },
         {
           "name": "cell_size_km",
@@ -1251,7 +1259,8 @@
               "hexagon",
               "square"
             ],
-            "default": "hexagon"
+            "default": "hexagon",
+            "description": "Tessellation cell geometry shape ('hexagon', 'square', or 'triangle')"
           },
           "cell_size_km": {
             "type": "number",
@@ -1332,12 +1341,12 @@
             "exists",
             "not_exists"
           ],
-          "description": "-"
+          "description": "Operator option for filter_features (eq, ne, gt, gte, lt, lte, contains, in, exists, not_exists)"
         },
         {
           "name": "value",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": false,
           "has_default": false,
           "default": null,
@@ -1390,10 +1399,12 @@
               "exists",
               "not_exists"
             ],
-            "default": "eq"
+            "default": "eq",
+            "description": "Operator option for filter_features (eq, ne, gt, gte, lt, lte, contains, in, exists, not_exists)"
           },
           "value": {
-            "description": "Comparison value (number, string, boolean, or array for 'in')"
+            "description": "Comparison value (number, string, boolean, or array for 'in')",
+            "type": "string"
           },
           "geometry_type": {
             "type": "string",
@@ -1455,7 +1466,7 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Repair for validate_and_repair_geometries (default: True)"
         },
         {
           "name": "explode_collections",
@@ -1465,7 +1476,7 @@
           "has_default": true,
           "default": false,
           "enum": null,
-          "description": "-"
+          "description": "Explode collections for validate_and_repair_geometries (default: False)"
         }
       ],
       "input_schema": {
@@ -1477,11 +1488,13 @@
           },
           "repair": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Repair for validate_and_repair_geometries (default: True)"
           },
           "explode_collections": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Explode collections for validate_and_repair_geometries (default: False)"
           }
         },
         "required": [
@@ -1550,7 +1563,7 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Keep empty for aggregate_points_in_polygons (default: True)"
         }
       ],
       "input_schema": {
@@ -1570,7 +1583,8 @@
           },
           "keep_empty": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Keep empty for aggregate_points_in_polygons (default: True)"
           }
         },
         "required": [
@@ -1630,7 +1644,7 @@
           "has_default": true,
           "default": 1,
           "enum": null,
-          "description": "-"
+          "description": "K nearest for compute_distance_matrix (default: 1)"
         },
         {
           "name": "max_distance_km",
@@ -1650,7 +1664,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Origin id field for compute_distance_matrix"
         },
         {
           "name": "destination_id_field",
@@ -1660,7 +1674,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Destination id field for compute_distance_matrix"
         }
       ],
       "input_schema": {
@@ -1676,17 +1690,20 @@
           },
           "k_nearest": {
             "type": "integer",
-            "default": 1
+            "default": 1,
+            "description": "K nearest for compute_distance_matrix (default: 1)"
           },
           "max_distance_km": {
             "type": "number",
             "description": "Optional maximum distance filter in km"
           },
           "origin_id_field": {
-            "type": "string"
+            "type": "string",
+            "description": "Origin id field for compute_distance_matrix"
           },
           "destination_id_field": {
-            "type": "string"
+            "type": "string",
+            "description": "Destination id field for compute_distance_matrix"
           }
         },
         "required": [
@@ -1739,7 +1756,7 @@
             "delaunay_tin",
             "pole_of_inaccessibility"
           ],
-          "description": "-"
+          "description": "Mode option for generate_concave_hull_and_tin (concave_hull, delaunay_tin, pole_of_inaccessibility)"
         },
         {
           "name": "ratio",
@@ -1776,7 +1793,8 @@
               "delaunay_tin",
               "pole_of_inaccessibility"
             ],
-            "default": "concave_hull"
+            "default": "concave_hull",
+            "description": "Mode option for generate_concave_hull_and_tin (concave_hull, delaunay_tin, pole_of_inaccessibility)"
           },
           "ratio": {
             "type": "number",
@@ -1820,8 +1838,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -1836,7 +1854,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Distances km for generate_multi_ring_buffer"
         },
         {
           "name": "dissolve",
@@ -1846,24 +1864,27 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Dissolve for generate_multi_ring_buffer (default: True)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON or @layer handle"
+            "description": "GeoJSON or @layer handle",
+            "type": "string"
           },
           "distances_km": {
             "type": "array",
             "items": {
               "type": "number"
-            }
+            },
+            "description": "Distances km for generate_multi_ring_buffer"
           },
           "dissolve": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Dissolve for generate_multi_ring_buffer (default: True)"
           }
         },
         "required": [
@@ -1901,8 +1922,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -1921,7 +1942,7 @@
             "densify",
             "both"
           ],
-          "description": "-"
+          "description": "Spatial or coordinate operation mode to execute"
         },
         {
           "name": "iterations",
@@ -1931,7 +1952,7 @@
           "has_default": true,
           "default": 2,
           "enum": null,
-          "description": "-"
+          "description": "Iterations for smooth_and_densify_geometry (default: 2)"
         },
         {
           "name": "max_segment_km",
@@ -1941,14 +1962,15 @@
           "has_default": true,
           "default": 1.0,
           "enum": null,
-          "description": "-"
+          "description": "Max segment km for smooth_and_densify_geometry (default: 1.0)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "Line/Polygon GeoJSON or @layer handle"
+            "description": "Line/Polygon GeoJSON or @layer handle",
+            "type": "string"
           },
           "operation": {
             "type": "string",
@@ -1957,15 +1979,18 @@
               "densify",
               "both"
             ],
-            "default": "chaikin"
+            "default": "chaikin",
+            "description": "Spatial or coordinate operation mode to execute"
           },
           "iterations": {
             "type": "integer",
-            "default": 2
+            "default": 2,
+            "description": "Iterations for smooth_and_densify_geometry (default: 2)"
           },
           "max_segment_km": {
             "type": "number",
-            "default": 1.0
+            "default": 1.0,
+            "description": "Max segment km for smooth_and_densify_geometry (default: 1.0)"
           }
         },
         "required": [
@@ -1999,8 +2024,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2015,7 +2040,7 @@
           "has_default": true,
           "default": 0.0,
           "enum": null,
-          "description": "-"
+          "description": "Start km for slice_and_chunk_line (default: 0.0)"
         },
         {
           "name": "stop_km",
@@ -2025,7 +2050,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Stop km for slice_and_chunk_line"
         },
         {
           "name": "chunk_length_km",
@@ -2035,24 +2060,28 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Chunk length km for slice_and_chunk_line"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "Line/Polygon GeoJSON or @layer handle"
+            "description": "Line/Polygon GeoJSON or @layer handle",
+            "type": "string"
           },
           "start_km": {
             "type": "number",
-            "default": 0.0
+            "default": 0.0,
+            "description": "Start km for slice_and_chunk_line (default: 0.0)"
           },
           "stop_km": {
-            "type": "number"
+            "type": "number",
+            "description": "Stop km for slice_and_chunk_line"
           },
           "chunk_length_km": {
-            "type": "number"
+            "type": "number",
+            "description": "Chunk length km for slice_and_chunk_line"
           }
         },
         "required": [
@@ -2085,8 +2114,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2106,14 +2135,15 @@
             "polygonize",
             "line_merge"
           ],
-          "description": "-"
+          "description": "Spatial or coordinate operation mode to execute"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON or @layer handle"
+            "description": "GeoJSON or @layer handle",
+            "type": "string"
           },
           "operation": {
             "type": "string",
@@ -2123,7 +2153,8 @@
               "polygonize",
               "line_merge"
             ],
-            "default": "explode"
+            "default": "explode",
+            "description": "Spatial or coordinate operation mode to execute"
           }
         },
         "required": [
@@ -2156,8 +2187,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2166,8 +2197,8 @@
         },
         {
           "name": "fields",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": false,
           "has_default": false,
           "default": null,
@@ -2186,8 +2217,8 @@
         },
         {
           "name": "statistics",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": false,
           "has_default": false,
           "default": null,
@@ -2205,7 +2236,7 @@
             "key",
             "count"
           ],
-          "description": "-"
+          "description": "Sort groups by option for summarize_attributes (key, count)"
         },
         {
           "name": "include_overall",
@@ -2215,24 +2246,27 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Include overall for summarize_attributes (default: True)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON features, file path, or @layer handle"
+            "description": "GeoJSON features, file path, or @layer handle",
+            "type": "string"
           },
           "fields": {
-            "description": "Numeric attribute field(s): array or comma-separated string"
+            "description": "Numeric attribute field(s): array or comma-separated string",
+            "type": "string"
           },
           "group_by": {
             "type": "string",
             "description": "Attribute field to group by (omit for overall stats)"
           },
           "statistics": {
-            "description": "Statistics to compute (default count,sum,mean,median,min,max,std)"
+            "description": "Statistics to compute (default count,sum,mean,median,min,max,std)",
+            "type": "string"
           },
           "sort_groups_by": {
             "type": "string",
@@ -2240,11 +2274,13 @@
               "key",
               "count"
             ],
-            "default": "key"
+            "default": "key",
+            "description": "Sort groups by option for summarize_attributes (key, count)"
           },
           "include_overall": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Include overall for summarize_attributes (default: True)"
           }
         },
         "required": [
@@ -2282,8 +2318,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2318,14 +2354,15 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Skip invalid for calculate_field (default: True)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON features, file path, or @layer handle"
+            "description": "GeoJSON features, file path, or @layer handle",
+            "type": "string"
           },
           "expression": {
             "type": "string",
@@ -2337,7 +2374,8 @@
           },
           "skip_invalid": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Skip invalid for calculate_field (default: True)"
           }
         },
         "required": [
@@ -2373,8 +2411,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2383,8 +2421,8 @@
         },
         {
           "name": "table",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2422,12 +2460,12 @@
             "left",
             "inner"
           ],
-          "description": "-"
+          "description": "Join type option for attribute_join (left, inner)"
         },
         {
           "name": "table_fields",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": false,
           "has_default": false,
           "default": null,
@@ -2446,7 +2484,7 @@
             "first",
             "last"
           ],
-          "description": "-"
+          "description": "On duplicate option for attribute_join (error, first, last)"
         },
         {
           "name": "prefix",
@@ -2456,17 +2494,19 @@
           "has_default": true,
           "default": "",
           "enum": null,
-          "description": "-"
+          "description": "Prefix for attribute_join (default: )"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON features, file path, or @layer handle"
+            "description": "GeoJSON features, file path, or @layer handle",
+            "type": "string"
           },
           "table": {
-            "description": "Records: array of objects, {rows:[...]}, CSV text, or file path"
+            "description": "Records: array of objects, {rows:[...]}, CSV text, or file path",
+            "type": "string"
           },
           "features_key": {
             "type": "string",
@@ -2482,10 +2522,12 @@
               "left",
               "inner"
             ],
-            "default": "left"
+            "default": "left",
+            "description": "Join type option for attribute_join (left, inner)"
           },
           "table_fields": {
-            "description": "Table columns to bring over (default all)"
+            "description": "Table columns to bring over (default all)",
+            "type": "string"
           },
           "on_duplicate": {
             "type": "string",
@@ -2494,11 +2536,13 @@
               "first",
               "last"
             ],
-            "default": "error"
+            "default": "error",
+            "description": "On duplicate option for attribute_join (error, first, last)"
           },
           "prefix": {
             "type": "string",
-            "default": ""
+            "default": "",
+            "description": "Prefix for attribute_join (default: )"
           }
         },
         "required": [
@@ -2550,8 +2594,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2563,7 +2607,8 @@
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON polygons/lines, file path, or @layer handle"
+            "description": "GeoJSON polygons/lines, file path, or @layer handle",
+            "type": "string"
           }
         },
         "required": [
@@ -2595,8 +2640,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2625,7 +2670,7 @@
             "systematic",
             "stratified"
           ],
-          "description": "-"
+          "description": "Method option for generate_sampling_locations (random, systematic, stratified)"
         },
         {
           "name": "seed",
@@ -2662,7 +2707,8 @@
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "Polygon GeoJSON, file path, or @layer handle"
+            "description": "Polygon GeoJSON, file path, or @layer handle",
+            "type": "string"
           },
           "n_points": {
             "type": "integer",
@@ -2675,7 +2721,8 @@
               "systematic",
               "stratified"
             ],
-            "default": "random"
+            "default": "random",
+            "description": "Method option for generate_sampling_locations (random, systematic, stratified)"
           },
           "seed": {
             "type": "integer",
@@ -2725,8 +2772,8 @@
       "parameters": [
         {
           "name": "input_geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2735,8 +2782,8 @@
         },
         {
           "name": "near_geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2771,17 +2818,19 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Include attributes for find_nearest_features (default: True)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "input_geojson": {
-            "description": "Input features, path, or @layer handle"
+            "description": "Input features, path, or @layer handle",
+            "type": "string"
           },
           "near_geojson": {
-            "description": "Candidate near features, path, or @layer handle"
+            "description": "Candidate near features, path, or @layer handle",
+            "type": "string"
           },
           "k_nearest": {
             "type": "integer",
@@ -2794,7 +2843,8 @@
           },
           "include_attributes": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Include attributes for find_nearest_features (default: True)"
           }
         },
         "required": [
@@ -2829,8 +2879,8 @@
       "parameters": [
         {
           "name": "demand_geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2839,8 +2889,8 @@
         },
         {
           "name": "supply_geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -2875,7 +2925,7 @@
           "has_default": true,
           "default": 5.0,
           "enum": null,
-          "description": "-"
+          "description": "Catchment km for calculate_two_step_fca_accessibility (default: 5.0)"
         },
         {
           "name": "decay_function",
@@ -2889,17 +2939,19 @@
             "gaussian",
             "inverse"
           ],
-          "description": "-"
+          "description": "Decay function option for calculate_two_step_fca_accessibility (binary, gaussian, inverse)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "demand_geojson": {
-            "description": "Demand centroids/polygons GeoJSON, path, or @layer"
+            "description": "Demand centroids/polygons GeoJSON, path, or @layer",
+            "type": "string"
           },
           "supply_geojson": {
-            "description": "Supply facility GeoJSON, path, or @layer"
+            "description": "Supply facility GeoJSON, path, or @layer",
+            "type": "string"
           },
           "demand_weight_field": {
             "type": "string",
@@ -2911,7 +2963,8 @@
           },
           "catchment_km": {
             "type": "number",
-            "default": 5.0
+            "default": 5.0,
+            "description": "Catchment km for calculate_two_step_fca_accessibility (default: 5.0)"
           },
           "decay_function": {
             "type": "string",
@@ -2920,7 +2973,8 @@
               "gaussian",
               "inverse"
             ],
-            "default": "gaussian"
+            "default": "gaussian",
+            "description": "Decay function option for calculate_two_step_fca_accessibility (binary, gaussian, inverse)"
           }
         },
         "required": [
@@ -3687,7 +3741,7 @@
           "has_default": true,
           "default": "EPSG:4326",
           "enum": null,
-          "description": "-"
+          "description": "Source coordinate reference system EPSG code (e.g. 4326)"
         },
         {
           "name": "dst_epsg",
@@ -3697,7 +3751,7 @@
           "has_default": true,
           "default": "EPSG:3857",
           "enum": null,
-          "description": "-"
+          "description": "Target coordinate reference system EPSG code (e.g. 3857)"
         }
       ],
       "input_schema": {
@@ -3709,11 +3763,13 @@
           },
           "src_epsg": {
             "type": "string",
-            "default": "EPSG:4326"
+            "default": "EPSG:4326",
+            "description": "Source coordinate reference system EPSG code (e.g. 4326)"
           },
           "dst_epsg": {
             "type": "string",
-            "default": "EPSG:3857"
+            "default": "EPSG:3857",
+            "description": "Target coordinate reference system EPSG code (e.g. 3857)"
           }
         },
         "required": [
@@ -3799,7 +3855,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Origin latitude in decimal degrees"
         },
         {
           "name": "lon1",
@@ -3809,7 +3865,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Origin longitude in decimal degrees"
         },
         {
           "name": "lat2",
@@ -3819,7 +3875,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Destination latitude in decimal degrees"
         },
         {
           "name": "lon2",
@@ -3829,23 +3885,27 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Destination longitude in decimal degrees"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "lat1": {
-            "type": "number"
+            "type": "number",
+            "description": "Origin latitude in decimal degrees"
           },
           "lon1": {
-            "type": "number"
+            "type": "number",
+            "description": "Origin longitude in decimal degrees"
           },
           "lat2": {
-            "type": "number"
+            "type": "number",
+            "description": "Destination latitude in decimal degrees"
           },
           "lon2": {
-            "type": "number"
+            "type": "number",
+            "description": "Destination longitude in decimal degrees"
           }
         },
         "required": [
@@ -3889,7 +3949,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "lon",
@@ -3899,7 +3959,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "azimuth_deg",
@@ -3929,17 +3989,19 @@
           "has_default": true,
           "default": 24,
           "enum": null,
-          "description": "-"
+          "description": "Num arc points for calculate_geodesic_destination (default: 24)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "azimuth_deg": {
             "type": "number",
@@ -3951,7 +4013,8 @@
           },
           "num_arc_points": {
             "type": "integer",
-            "default": 24
+            "default": 24,
+            "description": "Num arc points for calculate_geodesic_destination (default: 24)"
           }
         },
         "required": [
@@ -3995,7 +4058,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "lon",
@@ -4005,7 +4068,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "zoom",
@@ -4015,7 +4078,7 @@
           "has_default": true,
           "default": 14,
           "enum": null,
-          "description": "-"
+          "description": "Zoom for slippy_tile_convert (default: 14)"
         },
         {
           "name": "x",
@@ -4025,7 +4088,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "X for slippy_tile_convert"
         },
         {
           "name": "y",
@@ -4035,7 +4098,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Y for slippy_tile_convert"
         },
         {
           "name": "quadkey",
@@ -4045,7 +4108,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Quadkey for slippy_tile_convert"
         },
         {
           "name": "bbox",
@@ -4062,23 +4125,29 @@
         "type": "object",
         "properties": {
           "lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "zoom": {
             "type": "integer",
-            "default": 14
+            "default": 14,
+            "description": "Zoom for slippy_tile_convert (default: 14)"
           },
           "x": {
-            "type": "integer"
+            "type": "integer",
+            "description": "X for slippy_tile_convert"
           },
           "y": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Y for slippy_tile_convert"
           },
           "quadkey": {
-            "type": "string"
+            "type": "string",
+            "description": "Quadkey for slippy_tile_convert"
           },
           "bbox": {
             "type": "array",
@@ -4125,7 +4194,7 @@
             "encode",
             "decode"
           ],
-          "description": "-"
+          "description": "Spatial or coordinate operation mode to execute"
         },
         {
           "name": "latitude",
@@ -4135,7 +4204,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "longitude",
@@ -4145,7 +4214,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "code",
@@ -4155,7 +4224,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Code for plus_code_convert"
         },
         {
           "name": "code_length",
@@ -4165,7 +4234,7 @@
           "has_default": true,
           "default": 10,
           "enum": null,
-          "description": "-"
+          "description": "Code length for plus_code_convert (default: 10)"
         }
       ],
       "input_schema": {
@@ -4177,20 +4246,25 @@
               "encode",
               "decode"
             ],
-            "default": "encode"
+            "default": "encode",
+            "description": "Spatial or coordinate operation mode to execute"
           },
           "latitude": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "longitude": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "code": {
-            "type": "string"
+            "type": "string",
+            "description": "Code for plus_code_convert"
           },
           "code_length": {
             "type": "integer",
-            "default": 10
+            "default": 10,
+            "description": "Code length for plus_code_convert (default: 10)"
           }
         },
         "required": []
@@ -4234,7 +4308,7 @@
             "geodetic_to_enu",
             "enu_to_geodetic"
           ],
-          "description": "-"
+          "description": "Spatial or coordinate operation mode to execute"
         },
         {
           "name": "points",
@@ -4244,7 +4318,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Points for convert_ecef_and_enu"
         },
         {
           "name": "ref_lat",
@@ -4254,7 +4328,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Ref lat for convert_ecef_and_enu"
         },
         {
           "name": "ref_lon",
@@ -4264,7 +4338,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Ref lon for convert_ecef_and_enu"
         },
         {
           "name": "ref_alt_m",
@@ -4274,7 +4348,7 @@
           "has_default": true,
           "default": 0.0,
           "enum": null,
-          "description": "-"
+          "description": "Ref alt m for convert_ecef_and_enu (default: 0.0)"
         }
       ],
       "input_schema": {
@@ -4288,7 +4362,8 @@
               "geodetic_to_enu",
               "enu_to_geodetic"
             ],
-            "default": "geodetic_to_ecef"
+            "default": "geodetic_to_ecef",
+            "description": "Spatial or coordinate operation mode to execute"
           },
           "points": {
             "type": "array",
@@ -4297,17 +4372,21 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Points for convert_ecef_and_enu"
           },
           "ref_lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Ref lat for convert_ecef_and_enu"
           },
           "ref_lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Ref lon for convert_ecef_and_enu"
           },
           "ref_alt_m": {
             "type": "number",
-            "default": 0.0
+            "default": 0.0,
+            "description": "Ref alt m for convert_ecef_and_enu (default: 0.0)"
           }
         },
         "required": [
@@ -4383,12 +4462,12 @@
             "destination",
             "area_length"
           ],
-          "description": "-"
+          "description": "Spatial or coordinate operation mode to execute"
         },
         {
           "name": "coordinates",
-          "type": "any",
-          "raw_type": "any",
+          "type": "array",
+          "raw_type": "array",
           "required": false,
           "has_default": false,
           "default": null,
@@ -4397,8 +4476,8 @@
         },
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": false,
           "has_default": false,
           "default": null,
@@ -4455,13 +4534,16 @@
               "destination",
               "area_length"
             ],
-            "default": "distance"
+            "default": "distance",
+            "description": "Spatial or coordinate operation mode to execute"
           },
           "coordinates": {
-            "description": "distance: rows of [lat1, lon1, lat2, lon2]; destination: [lat, lon] (text or array)"
+            "description": "distance: rows of [lat1, lon1, lat2, lon2]; destination: [lat, lon] (text or array)",
+            "type": "array"
           },
           "geojson": {
-            "description": "area_length: GeoJSON polygons/lines, path, or @layer handle"
+            "description": "area_length: GeoJSON polygons/lines, path, or @layer handle",
+            "type": "string"
           },
           "azimuth_deg": {
             "type": "number",
@@ -4520,7 +4602,7 @@
             "utm",
             "maidenhead"
           ],
-          "description": "-"
+          "description": "System option for grid_reference_convert (mgrs, utm, maidenhead)"
         },
         {
           "name": "operation",
@@ -4533,7 +4615,7 @@
             "encode",
             "decode"
           ],
-          "description": "-"
+          "description": "Spatial or coordinate operation mode to execute"
         },
         {
           "name": "latitude",
@@ -4543,7 +4625,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "longitude",
@@ -4553,7 +4635,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "code",
@@ -4585,7 +4667,8 @@
               "mgrs",
               "utm",
               "maidenhead"
-            ]
+            ],
+            "description": "System option for grid_reference_convert (mgrs, utm, maidenhead)"
           },
           "operation": {
             "type": "string",
@@ -4593,13 +4676,16 @@
               "encode",
               "decode"
             ],
-            "default": "encode"
+            "default": "encode",
+            "description": "Spatial or coordinate operation mode to execute"
           },
           "latitude": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "longitude": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "code": {
             "type": "string",
@@ -4659,7 +4745,7 @@
           "has_default": true,
           "default": 32,
           "enum": null,
-          "description": "-"
+          "description": "Num points for generate_great_circle_arcs (default: 32)"
         }
       ],
       "input_schema": {
@@ -4674,7 +4760,8 @@
           },
           "num_points": {
             "type": "integer",
-            "default": 32
+            "default": 32,
+            "description": "Num points for generate_great_circle_arcs (default: 32)"
           }
         },
         "required": [
@@ -4814,7 +4901,7 @@
           "has_default": true,
           "default": 0.68,
           "enum": null,
-          "description": "-"
+          "description": "Statistical confidence level (e.g. '1sd', '2sd', '3sd')"
         }
       ],
       "input_schema": {
@@ -4826,7 +4913,8 @@
           },
           "confidence_level": {
             "type": "number",
-            "default": 0.68
+            "default": 0.68,
+            "description": "Statistical confidence level (e.g. '1sd', '2sd', '3sd')"
           }
         },
         "required": [
@@ -4875,7 +4963,7 @@
           "has_default": true,
           "default": 10.0,
           "enum": null,
-          "description": "-"
+          "description": "Kernel smoothing or regression bandwidth in kilometers"
         },
         {
           "name": "grid_size",
@@ -4885,7 +4973,7 @@
           "has_default": true,
           "default": 40,
           "enum": null,
-          "description": "-"
+          "description": "Output interpolation/density grid resolution along longest axis"
         }
       ],
       "input_schema": {
@@ -4897,11 +4985,13 @@
           },
           "bandwidth_km": {
             "type": "number",
-            "default": 10.0
+            "default": 10.0,
+            "description": "Kernel smoothing or regression bandwidth in kilometers"
           },
           "grid_size": {
             "type": "integer",
-            "default": 40
+            "default": 40,
+            "description": "Output interpolation/density grid resolution along longest axis"
           }
         },
         "required": [
@@ -4961,7 +5051,7 @@
           "has_default": true,
           "default": 3,
           "enum": null,
-          "description": "-"
+          "description": "Minimum neighbors required to form a dense core cluster"
         }
       ],
       "input_schema": {
@@ -4978,7 +5068,8 @@
           },
           "min_samples": {
             "type": "integer",
-            "default": 3
+            "default": 3,
+            "description": "Minimum neighbors required to form a dense core cluster"
           }
         },
         "required": [
@@ -5051,7 +5142,7 @@
             "fixed",
             "inverse_distance"
           ],
-          "description": "-"
+          "description": "Weight type option for hot_spot_analysis_getis_ord (fixed, inverse_distance)"
         }
       ],
       "input_schema": {
@@ -5075,7 +5166,8 @@
               "fixed",
               "inverse_distance"
             ],
-            "default": "fixed"
+            "default": "fixed",
+            "description": "Weight type option for hot_spot_analysis_getis_ord (fixed, inverse_distance)"
           }
         },
         "required": [
@@ -5135,7 +5227,7 @@
           "has_default": true,
           "default": 2.0,
           "enum": null,
-          "description": "-"
+          "description": "Power for idw_spatial_interpolation (default: 2.0)"
         },
         {
           "name": "grid_size",
@@ -5145,7 +5237,7 @@
           "has_default": true,
           "default": 15,
           "enum": null,
-          "description": "-"
+          "description": "Output interpolation/density grid resolution along longest axis"
         },
         {
           "name": "k_neighbors",
@@ -5155,7 +5247,7 @@
           "has_default": true,
           "default": 12,
           "enum": null,
-          "description": "-"
+          "description": "K neighbors for idw_spatial_interpolation (default: 12)"
         }
       ],
       "input_schema": {
@@ -5171,15 +5263,18 @@
           },
           "power": {
             "type": "number",
-            "default": 2.0
+            "default": 2.0,
+            "description": "Power for idw_spatial_interpolation (default: 2.0)"
           },
           "grid_size": {
             "type": "integer",
-            "default": 15
+            "default": 15,
+            "description": "Output interpolation/density grid resolution along longest axis"
           },
           "k_neighbors": {
             "type": "integer",
-            "default": 12
+            "default": 12,
+            "description": "K neighbors for idw_spatial_interpolation (default: 12)"
           }
         },
         "required": [
@@ -5230,7 +5325,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Dependent field for spatial_regression_ols"
         },
         {
           "name": "independent_fields",
@@ -5261,7 +5356,8 @@
             "description": "Features with dependent & independent fields, file path, or @layer"
           },
           "dependent_field": {
-            "type": "string"
+            "type": "string",
+            "description": "Dependent field for spatial_regression_ols"
           },
           "independent_fields": {
             "type": "array",
@@ -5311,8 +5407,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -5327,7 +5423,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Numeric attribute property name on input features"
         },
         {
           "name": "distance_threshold_km",
@@ -5337,7 +5433,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Distance threshold km for local_morans_i_lisa"
         },
         {
           "name": "k_neighbors",
@@ -5347,7 +5443,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "K neighbors for local_morans_i_lisa"
         },
         {
           "name": "permutations",
@@ -5357,7 +5453,7 @@
           "has_default": true,
           "default": 999,
           "enum": null,
-          "description": "-"
+          "description": "Permutations for local_morans_i_lisa (default: 999)"
         },
         {
           "name": "significance_level",
@@ -5367,7 +5463,7 @@
           "has_default": true,
           "default": 0.05,
           "enum": null,
-          "description": "-"
+          "description": "Significance level for local_morans_i_lisa (default: 0.05)"
         },
         {
           "name": "random_seed",
@@ -5377,35 +5473,42 @@
           "has_default": true,
           "default": 42,
           "enum": null,
-          "description": "-"
+          "description": "Random seed for local_morans_i_lisa (default: 42)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON FeatureCollection or @layer handle"
-          },
-          "value_field": {
+            "description": "GeoJSON FeatureCollection or @layer handle",
             "type": "string"
           },
+          "value_field": {
+            "type": "string",
+            "description": "Numeric attribute property name on input features"
+          },
           "distance_threshold_km": {
-            "type": "number"
+            "type": "number",
+            "description": "Distance threshold km for local_morans_i_lisa"
           },
           "k_neighbors": {
-            "type": "integer"
+            "type": "integer",
+            "description": "K neighbors for local_morans_i_lisa"
           },
           "permutations": {
             "type": "integer",
-            "default": 999
+            "default": 999,
+            "description": "Permutations for local_morans_i_lisa (default: 999)"
           },
           "significance_level": {
             "type": "number",
-            "default": 0.05
+            "default": 0.05,
+            "description": "Significance level for local_morans_i_lisa (default: 0.05)"
           },
           "random_seed": {
             "type": "integer",
-            "default": 42
+            "default": 42,
+            "description": "Random seed for local_morans_i_lisa (default: 42)"
           }
         },
         "required": [
@@ -5441,8 +5544,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -5457,7 +5560,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Numeric attribute property name on input features"
         },
         {
           "name": "method",
@@ -5474,7 +5577,7 @@
             "std_mean",
             "head_tail"
           ],
-          "description": "-"
+          "description": "Method option for classify_choropleth_breaks (fisher_jenks, jenks, quantile, equal_interval, std_mean, head_tail)"
         },
         {
           "name": "num_classes",
@@ -5484,17 +5587,19 @@
           "has_default": true,
           "default": 5,
           "enum": null,
-          "description": "-"
+          "description": "Num classes for classify_choropleth_breaks (default: 5)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON FeatureCollection or @layer handle"
+            "description": "GeoJSON FeatureCollection or @layer handle",
+            "type": "string"
           },
           "value_field": {
-            "type": "string"
+            "type": "string",
+            "description": "Numeric attribute property name on input features"
           },
           "method": {
             "type": "string",
@@ -5506,11 +5611,13 @@
               "std_mean",
               "head_tail"
             ],
-            "default": "fisher_jenks"
+            "default": "fisher_jenks",
+            "description": "Method option for classify_choropleth_breaks (fisher_jenks, jenks, quantile, equal_interval, std_mean, head_tail)"
           },
           "num_classes": {
             "type": "integer",
-            "default": 5
+            "default": 5,
+            "description": "Num classes for classify_choropleth_breaks (default: 5)"
           }
         },
         "required": [
@@ -5546,8 +5653,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -5562,7 +5669,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Distances km for ripleys_k_function"
         },
         {
           "name": "num_steps",
@@ -5572,7 +5679,7 @@
           "has_default": true,
           "default": 10,
           "enum": null,
-          "description": "-"
+          "description": "Num steps for ripleys_k_function (default: 10)"
         },
         {
           "name": "max_distance_km",
@@ -5582,7 +5689,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Max distance km for ripleys_k_function"
         },
         {
           "name": "study_area_sq_km",
@@ -5592,7 +5699,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Study area sq km for ripleys_k_function"
         },
         {
           "name": "permutations",
@@ -5602,7 +5709,7 @@
           "has_default": true,
           "default": 99,
           "enum": null,
-          "description": "-"
+          "description": "Permutations for ripleys_k_function (default: 99)"
         },
         {
           "name": "random_seed",
@@ -5612,38 +5719,45 @@
           "has_default": true,
           "default": 42,
           "enum": null,
-          "description": "-"
+          "description": "Random seed for ripleys_k_function (default: 42)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "Point GeoJSON or @layer handle"
+            "description": "Point GeoJSON or @layer handle",
+            "type": "string"
           },
           "distances_km": {
             "type": "array",
             "items": {
               "type": "number"
-            }
+            },
+            "description": "Distances km for ripleys_k_function"
           },
           "num_steps": {
             "type": "integer",
-            "default": 10
+            "default": 10,
+            "description": "Num steps for ripleys_k_function (default: 10)"
           },
           "max_distance_km": {
-            "type": "number"
+            "type": "number",
+            "description": "Max distance km for ripleys_k_function"
           },
           "study_area_sq_km": {
-            "type": "number"
+            "type": "number",
+            "description": "Study area sq km for ripleys_k_function"
           },
           "permutations": {
             "type": "integer",
-            "default": 99
+            "default": 99,
+            "description": "Permutations for ripleys_k_function (default: 99)"
           },
           "random_seed": {
             "type": "integer",
-            "default": 42
+            "default": 42,
+            "description": "Random seed for ripleys_k_function (default: 42)"
           }
         },
         "required": [
@@ -5677,8 +5791,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -5698,7 +5812,7 @@
             "knn",
             "distance_band"
           ],
-          "description": "-"
+          "description": "Criterion option for build_spatial_weights_contiguity (queen, rook, knn, distance_band)"
         },
         {
           "name": "k_neighbors",
@@ -5708,7 +5822,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "K neighbors for build_spatial_weights_contiguity"
         },
         {
           "name": "distance_threshold_km",
@@ -5718,7 +5832,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Distance threshold km for build_spatial_weights_contiguity"
         },
         {
           "name": "tolerance_km",
@@ -5728,14 +5842,15 @@
           "has_default": true,
           "default": 0.05,
           "enum": null,
-          "description": "-"
+          "description": "Tolerance km for build_spatial_weights_contiguity (default: 0.05)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON FeatureCollection or @layer handle"
+            "description": "GeoJSON FeatureCollection or @layer handle",
+            "type": "string"
           },
           "criterion": {
             "type": "string",
@@ -5745,17 +5860,21 @@
               "knn",
               "distance_band"
             ],
-            "default": "queen"
+            "default": "queen",
+            "description": "Criterion option for build_spatial_weights_contiguity (queen, rook, knn, distance_band)"
           },
           "k_neighbors": {
-            "type": "integer"
+            "type": "integer",
+            "description": "K neighbors for build_spatial_weights_contiguity"
           },
           "distance_threshold_km": {
-            "type": "number"
+            "type": "number",
+            "description": "Distance threshold km for build_spatial_weights_contiguity"
           },
           "tolerance_km": {
             "type": "number",
-            "default": 0.05
+            "default": 0.05,
+            "description": "Tolerance km for build_spatial_weights_contiguity (default: 0.05)"
           }
         },
         "required": [
@@ -5788,8 +5907,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -5804,7 +5923,7 @@
           "has_default": true,
           "default": 5,
           "enum": null,
-          "description": "-"
+          "description": "N clusters for spatial_clustering_kmeans (default: 5)"
         },
         {
           "name": "value_fields",
@@ -5814,7 +5933,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Value fields for spatial_clustering_kmeans"
         },
         {
           "name": "spatial_weight",
@@ -5824,7 +5943,7 @@
           "has_default": true,
           "default": 1.0,
           "enum": null,
-          "description": "-"
+          "description": "Spatial weight for spatial_clustering_kmeans (default: 1.0)"
         },
         {
           "name": "random_seed",
@@ -5834,7 +5953,7 @@
           "has_default": true,
           "default": 42,
           "enum": null,
-          "description": "-"
+          "description": "Random seed for spatial_clustering_kmeans (default: 42)"
         },
         {
           "name": "max_iter",
@@ -5844,36 +5963,42 @@
           "has_default": true,
           "default": 100,
           "enum": null,
-          "description": "-"
+          "description": "Max iter for spatial_clustering_kmeans (default: 100)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON FeatureCollection or @layer handle"
+            "description": "GeoJSON FeatureCollection or @layer handle",
+            "type": "string"
           },
           "n_clusters": {
             "type": "integer",
-            "default": 5
+            "default": 5,
+            "description": "N clusters for spatial_clustering_kmeans (default: 5)"
           },
           "value_fields": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Value fields for spatial_clustering_kmeans"
           },
           "spatial_weight": {
             "type": "number",
-            "default": 1.0
+            "default": 1.0,
+            "description": "Spatial weight for spatial_clustering_kmeans (default: 1.0)"
           },
           "random_seed": {
             "type": "integer",
-            "default": 42
+            "default": 42,
+            "description": "Random seed for spatial_clustering_kmeans (default: 42)"
           },
           "max_iter": {
             "type": "integer",
-            "default": 100
+            "default": 100,
+            "description": "Max iter for spatial_clustering_kmeans (default: 100)"
           }
         },
         "required": [
@@ -5906,8 +6031,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -5922,7 +6047,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Criteria for spatial_suitability_mcda"
         },
         {
           "name": "weights",
@@ -5932,7 +6057,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Weights for spatial_suitability_mcda"
         },
         {
           "name": "benefit_flags",
@@ -5942,7 +6067,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Benefit flags for spatial_suitability_mcda"
         },
         {
           "name": "top_k",
@@ -5952,35 +6077,40 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Top k for spatial_suitability_mcda"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON FeatureCollection or @layer handle"
+            "description": "GeoJSON FeatureCollection or @layer handle",
+            "type": "string"
           },
           "criteria": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Criteria for spatial_suitability_mcda"
           },
           "weights": {
             "type": "array",
             "items": {
               "type": "number"
-            }
+            },
+            "description": "Weights for spatial_suitability_mcda"
           },
           "benefit_flags": {
             "type": "array",
             "items": {
               "type": "boolean"
-            }
+            },
+            "description": "Benefit flags for spatial_suitability_mcda"
           },
           "top_k": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Top k for spatial_suitability_mcda"
           }
         },
         "required": [
@@ -6029,8 +6159,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -6045,7 +6175,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Numeric attribute property name on input features"
         },
         {
           "name": "variogram_model",
@@ -6060,7 +6190,7 @@
             "exponential",
             "gaussian"
           ],
-          "description": "-"
+          "description": "Variogram model option for ordinary_kriging_interpolation (auto, spherical, exponential, gaussian)"
         },
         {
           "name": "grid_size",
@@ -6080,7 +6210,7 @@
           "has_default": true,
           "default": 16,
           "enum": null,
-          "description": "-"
+          "description": "Max neighbors for ordinary_kriging_interpolation (default: 16)"
         },
         {
           "name": "n_lags",
@@ -6090,12 +6220,12 @@
           "has_default": true,
           "default": 12,
           "enum": null,
-          "description": "-"
+          "description": "N lags for ordinary_kriging_interpolation (default: 12)"
         },
         {
           "name": "target_geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": false,
           "has_default": false,
           "default": null,
@@ -6107,10 +6237,12 @@
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "Sample GeoJSON (features with numeric value_field), path, or @layer"
+            "description": "Sample GeoJSON (features with numeric value_field), path, or @layer",
+            "type": "string"
           },
           "value_field": {
-            "type": "string"
+            "type": "string",
+            "description": "Numeric attribute property name on input features"
           },
           "variogram_model": {
             "type": "string",
@@ -6120,7 +6252,8 @@
               "exponential",
               "gaussian"
             ],
-            "default": "auto"
+            "default": "auto",
+            "description": "Variogram model option for ordinary_kriging_interpolation (auto, spherical, exponential, gaussian)"
           },
           "grid_size": {
             "type": "integer",
@@ -6129,14 +6262,17 @@
           },
           "max_neighbors": {
             "type": "integer",
-            "default": 16
+            "default": 16,
+            "description": "Max neighbors for ordinary_kriging_interpolation (default: 16)"
           },
           "n_lags": {
             "type": "integer",
-            "default": 12
+            "default": 12,
+            "description": "N lags for ordinary_kriging_interpolation (default: 12)"
           },
           "target_geojson": {
-            "description": "Optional Point GeoJSON to predict at instead of a grid"
+            "description": "Optional Point GeoJSON to predict at instead of a grid",
+            "type": "string"
           }
         },
         "required": [
@@ -7008,8 +7144,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -7024,12 +7160,12 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Dependent field for geographically_weighted_regression"
         },
         {
           "name": "independent_fields",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -7047,7 +7183,7 @@
             "bisquare",
             "gaussian"
           ],
-          "description": "-"
+          "description": "Kernel option for geographically_weighted_regression (bisquare, gaussian)"
         },
         {
           "name": "bandwidth_neighbors",
@@ -7074,13 +7210,16 @@
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON features, path, or @layer handle"
-          },
-          "dependent_field": {
+            "description": "GeoJSON features, path, or @layer handle",
             "type": "string"
           },
+          "dependent_field": {
+            "type": "string",
+            "description": "Dependent field for geographically_weighted_regression"
+          },
           "independent_fields": {
-            "description": "Explanatory field(s): array or comma-separated string"
+            "description": "Explanatory field(s): array or comma-separated string",
+            "type": "string"
           },
           "kernel": {
             "type": "string",
@@ -7088,7 +7227,8 @@
               "bisquare",
               "gaussian"
             ],
-            "default": "bisquare"
+            "default": "bisquare",
+            "description": "Kernel option for geographically_weighted_regression (bisquare, gaussian)"
           },
           "bandwidth_neighbors": {
             "type": "integer",
@@ -7391,8 +7531,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -7407,7 +7547,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Numeric attribute property name on input features"
         },
         {
           "name": "weights",
@@ -7422,7 +7562,7 @@
             "queen",
             "rook"
           ],
-          "description": "-"
+          "description": "Weights option for spatial_autocorrelation_gearys_c (knn, distance_band, queen, rook)"
         },
         {
           "name": "k_neighbors",
@@ -7432,7 +7572,7 @@
           "has_default": true,
           "default": 8,
           "enum": null,
-          "description": "-"
+          "description": "K neighbors for spatial_autocorrelation_gearys_c (default: 8)"
         },
         {
           "name": "distance_threshold_km",
@@ -7462,17 +7602,19 @@
           "has_default": true,
           "default": 42,
           "enum": null,
-          "description": "-"
+          "description": "Seed for spatial_autocorrelation_gearys_c (default: 42)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "GeoJSON features, path, or @layer handle"
+            "description": "GeoJSON features, path, or @layer handle",
+            "type": "string"
           },
           "value_field": {
-            "type": "string"
+            "type": "string",
+            "description": "Numeric attribute property name on input features"
           },
           "weights": {
             "type": "string",
@@ -7482,11 +7624,13 @@
               "queen",
               "rook"
             ],
-            "default": "knn"
+            "default": "knn",
+            "description": "Weights option for spatial_autocorrelation_gearys_c (knn, distance_band, queen, rook)"
           },
           "k_neighbors": {
             "type": "integer",
-            "default": 8
+            "default": 8,
+            "description": "K neighbors for spatial_autocorrelation_gearys_c (default: 8)"
           },
           "distance_threshold_km": {
             "type": "number",
@@ -7499,7 +7643,8 @@
           },
           "seed": {
             "type": "integer",
-            "default": 42
+            "default": 42,
+            "description": "Seed for spatial_autocorrelation_gearys_c (default: 42)"
           }
         },
         "required": [
@@ -7536,8 +7681,8 @@
       "parameters": [
         {
           "name": "demand_geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -7546,8 +7691,8 @@
         },
         {
           "name": "centers_geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -7562,7 +7707,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Attractiveness field for compute_huff_gravity_model"
         },
         {
           "name": "distance_decay_beta",
@@ -7572,7 +7717,7 @@
           "has_default": true,
           "default": 2.0,
           "enum": null,
-          "description": "-"
+          "description": "Distance decay beta for compute_huff_gravity_model (default: 2.0)"
         },
         {
           "name": "demand_field",
@@ -7589,17 +7734,21 @@
         "type": "object",
         "properties": {
           "demand_geojson": {
-            "description": "Demand locations GeoJSON, path, or @layer"
+            "description": "Demand locations GeoJSON, path, or @layer",
+            "type": "string"
           },
           "centers_geojson": {
-            "description": "Competing centers GeoJSON, path, or @layer"
+            "description": "Competing centers GeoJSON, path, or @layer",
+            "type": "string"
           },
           "attractiveness_field": {
-            "type": "string"
+            "type": "string",
+            "description": "Attractiveness field for compute_huff_gravity_model"
           },
           "distance_decay_beta": {
             "type": "number",
-            "default": 2.0
+            "default": 2.0,
+            "description": "Distance decay beta for compute_huff_gravity_model (default: 2.0)"
           },
           "demand_field": {
             "type": "string",
@@ -8290,8 +8439,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -8306,7 +8455,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Group a field for calculate_spatial_segregation_indices"
         },
         {
           "name": "group_b_field",
@@ -8316,20 +8465,23 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Group b field for calculate_spatial_segregation_indices"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "Areal units GeoJSON, path, or @layer handle"
+            "description": "Areal units GeoJSON, path, or @layer handle",
+            "type": "string"
           },
           "group_a_field": {
-            "type": "string"
+            "type": "string",
+            "description": "Group a field for calculate_spatial_segregation_indices"
           },
           "group_b_field": {
-            "type": "string"
+            "type": "string",
+            "description": "Group b field for calculate_spatial_segregation_indices"
           }
         },
         "required": [
@@ -9417,7 +9569,7 @@
           "has_default": true,
           "default": 30.0,
           "enum": null,
-          "description": "-"
+          "description": "Raster grid cell spacing in meters"
         },
         {
           "name": "sun_azimuth_deg",
@@ -9427,7 +9579,7 @@
           "has_default": true,
           "default": 315.0,
           "enum": null,
-          "description": "-"
+          "description": "Sun azimuth deg for calculate_slope_aspect_hillshade (default: 315.0)"
         },
         {
           "name": "sun_altitude_deg",
@@ -9437,7 +9589,7 @@
           "has_default": true,
           "default": 45.0,
           "enum": null,
-          "description": "-"
+          "description": "Sun altitude deg for calculate_slope_aspect_hillshade (default: 45.0)"
         },
         {
           "name": "z_factor",
@@ -9447,7 +9599,7 @@
           "has_default": true,
           "default": 1.0,
           "enum": null,
-          "description": "-"
+          "description": "Z factor for calculate_slope_aspect_hillshade (default: 1.0)"
         }
       ],
       "input_schema": {
@@ -9465,19 +9617,23 @@
           },
           "cell_size_meters": {
             "type": "number",
-            "default": 30.0
+            "default": 30.0,
+            "description": "Raster grid cell spacing in meters"
           },
           "sun_azimuth_deg": {
             "type": "number",
-            "default": 315.0
+            "default": 315.0,
+            "description": "Sun azimuth deg for calculate_slope_aspect_hillshade (default: 315.0)"
           },
           "sun_altitude_deg": {
             "type": "number",
-            "default": 45.0
+            "default": 45.0,
+            "description": "Sun altitude deg for calculate_slope_aspect_hillshade (default: 45.0)"
           },
           "z_factor": {
             "type": "number",
-            "default": 1.0
+            "default": 1.0,
+            "description": "Z factor for calculate_slope_aspect_hillshade (default: 1.0)"
           }
         },
         "required": [
@@ -9709,7 +9865,7 @@
           "has_default": true,
           "default": 30.0,
           "enum": null,
-          "description": "-"
+          "description": "Raster grid cell spacing in meters"
         },
         {
           "name": "stream_threshold",
@@ -9737,7 +9893,8 @@
           },
           "cell_size_meters": {
             "type": "number",
-            "default": 30.0
+            "default": 30.0,
+            "description": "Raster grid cell spacing in meters"
           },
           "stream_threshold": {
             "type": "integer",
@@ -9816,7 +9973,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Start lat for calculate_line_of_sight"
         },
         {
           "name": "start_lon",
@@ -9826,7 +9983,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Start lon for calculate_line_of_sight"
         },
         {
           "name": "end_lat",
@@ -9836,7 +9993,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "End lat for calculate_line_of_sight"
         },
         {
           "name": "end_lon",
@@ -9846,7 +10003,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "End lon for calculate_line_of_sight"
         },
         {
           "name": "observer_height_m",
@@ -9856,7 +10013,7 @@
           "has_default": true,
           "default": 2.0,
           "enum": null,
-          "description": "-"
+          "description": "Observer height m for calculate_line_of_sight (default: 2.0)"
         },
         {
           "name": "target_height_m",
@@ -9866,7 +10023,7 @@
           "has_default": true,
           "default": 2.0,
           "enum": null,
-          "description": "-"
+          "description": "Target height m for calculate_line_of_sight (default: 2.0)"
         },
         {
           "name": "sample_points",
@@ -9876,7 +10033,7 @@
           "has_default": true,
           "default": 25,
           "enum": null,
-          "description": "-"
+          "description": "Sample points for calculate_line_of_sight (default: 25)"
         },
         {
           "name": "elevations_m",
@@ -9893,28 +10050,35 @@
         "type": "object",
         "properties": {
           "start_lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Start lat for calculate_line_of_sight"
           },
           "start_lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Start lon for calculate_line_of_sight"
           },
           "end_lat": {
-            "type": "number"
+            "type": "number",
+            "description": "End lat for calculate_line_of_sight"
           },
           "end_lon": {
-            "type": "number"
+            "type": "number",
+            "description": "End lon for calculate_line_of_sight"
           },
           "observer_height_m": {
             "type": "number",
-            "default": 2.0
+            "default": 2.0,
+            "description": "Observer height m for calculate_line_of_sight (default: 2.0)"
           },
           "target_height_m": {
             "type": "number",
-            "default": 2.0
+            "default": 2.0,
+            "description": "Target height m for calculate_line_of_sight (default: 2.0)"
           },
           "sample_points": {
             "type": "integer",
-            "default": 25
+            "default": 25,
+            "description": "Sample points for calculate_line_of_sight (default: 25)"
           },
           "elevations_m": {
             "type": "array",
@@ -9974,7 +10138,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Elevation grid for fill_depressions_and_delineate_watersheds"
         },
         {
           "name": "cell_size_meters",
@@ -9984,7 +10148,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Raster grid cell spacing in meters"
         },
         {
           "name": "pour_points",
@@ -9994,7 +10158,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Pour points for fill_depressions_and_delineate_watersheds"
         },
         {
           "name": "stream_threshold",
@@ -10004,7 +10168,7 @@
           "has_default": true,
           "default": 5,
           "enum": null,
-          "description": "-"
+          "description": "Stream threshold for fill_depressions_and_delineate_watersheds (default: 5)"
         }
       ],
       "input_schema": {
@@ -10017,10 +10181,12 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Elevation grid for fill_depressions_and_delineate_watersheds"
           },
           "cell_size_meters": {
-            "type": "number"
+            "type": "number",
+            "description": "Raster grid cell spacing in meters"
           },
           "pour_points": {
             "type": "array",
@@ -10029,11 +10195,13 @@
               "items": {
                 "type": "integer"
               }
-            }
+            },
+            "description": "Pour points for fill_depressions_and_delineate_watersheds"
           },
           "stream_threshold": {
             "type": "integer",
-            "default": 5
+            "default": 5,
+            "description": "Stream threshold for fill_depressions_and_delineate_watersheds (default: 5)"
           }
         },
         "required": [
@@ -10109,7 +10277,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Grid values for generate_contour_isolines"
         },
         {
           "name": "origin_lon",
@@ -10119,7 +10287,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Origin lon for generate_contour_isolines"
         },
         {
           "name": "origin_lat",
@@ -10129,7 +10297,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Origin lat for generate_contour_isolines"
         },
         {
           "name": "cell_size_deg",
@@ -10139,7 +10307,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Cell size deg for generate_contour_isolines"
         },
         {
           "name": "interval",
@@ -10149,7 +10317,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Interval for generate_contour_isolines"
         },
         {
           "name": "base_level",
@@ -10159,7 +10327,7 @@
           "has_default": true,
           "default": 0.0,
           "enum": null,
-          "description": "-"
+          "description": "Base level for generate_contour_isolines (default: 0.0)"
         }
       ],
       "input_schema": {
@@ -10172,23 +10340,29 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Grid values for generate_contour_isolines"
           },
           "origin_lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Origin lon for generate_contour_isolines"
           },
           "origin_lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Origin lat for generate_contour_isolines"
           },
           "cell_size_deg": {
-            "type": "number"
+            "type": "number",
+            "description": "Cell size deg for generate_contour_isolines"
           },
           "interval": {
-            "type": "number"
+            "type": "number",
+            "description": "Interval for generate_contour_isolines"
           },
           "base_level": {
             "type": "number",
-            "default": 0.0
+            "default": 0.0,
+            "description": "Base level for generate_contour_isolines (default: 0.0)"
           }
         },
         "required": [
@@ -10271,7 +10445,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Elevation grid for calculate_viewshed_grid"
         },
         {
           "name": "cell_size_meters",
@@ -10281,7 +10455,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Raster grid cell spacing in meters"
         },
         {
           "name": "observer_row",
@@ -10291,7 +10465,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Observer row for calculate_viewshed_grid"
         },
         {
           "name": "observer_col",
@@ -10301,7 +10475,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Observer col for calculate_viewshed_grid"
         },
         {
           "name": "observer_height_m",
@@ -10311,7 +10485,7 @@
           "has_default": true,
           "default": 1.7,
           "enum": null,
-          "description": "-"
+          "description": "Observer height m for calculate_viewshed_grid (default: 1.7)"
         },
         {
           "name": "target_height_m",
@@ -10321,7 +10495,7 @@
           "has_default": true,
           "default": 0.0,
           "enum": null,
-          "description": "-"
+          "description": "Target height m for calculate_viewshed_grid (default: 0.0)"
         },
         {
           "name": "radius_cells",
@@ -10331,7 +10505,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Radius cells for calculate_viewshed_grid"
         }
       ],
       "input_schema": {
@@ -10344,27 +10518,34 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Elevation grid for calculate_viewshed_grid"
           },
           "cell_size_meters": {
-            "type": "number"
+            "type": "number",
+            "description": "Raster grid cell spacing in meters"
           },
           "observer_row": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Observer row for calculate_viewshed_grid"
           },
           "observer_col": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Observer col for calculate_viewshed_grid"
           },
           "observer_height_m": {
             "type": "number",
-            "default": 1.7
+            "default": 1.7,
+            "description": "Observer height m for calculate_viewshed_grid (default: 1.7)"
           },
           "target_height_m": {
             "type": "number",
-            "default": 0.0
+            "default": 0.0,
+            "description": "Target height m for calculate_viewshed_grid (default: 0.0)"
           },
           "radius_cells": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Radius cells for calculate_viewshed_grid"
           }
         },
         "required": [
@@ -10446,7 +10627,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Cost grid for calculate_least_cost_path"
         },
         {
           "name": "start",
@@ -10479,7 +10660,7 @@
             "friction",
             "tobler"
           ],
-          "description": "-"
+          "description": "Mode option for calculate_least_cost_path (friction, tobler)"
         },
         {
           "name": "cell_size_meters",
@@ -10489,7 +10670,7 @@
           "has_default": true,
           "default": 1.0,
           "enum": null,
-          "description": "-"
+          "description": "Raster grid cell spacing in meters"
         },
         {
           "name": "allow_diagonal",
@@ -10499,7 +10680,7 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Allow diagonal for calculate_least_cost_path (default: True)"
         },
         {
           "name": "nodata",
@@ -10509,7 +10690,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Nodata for calculate_least_cost_path"
         },
         {
           "name": "georeference",
@@ -10535,7 +10716,8 @@
                   "null"
                 ]
               }
-            }
+            },
+            "description": "Cost grid for calculate_least_cost_path"
           },
           "start": {
             "type": "array",
@@ -10557,18 +10739,22 @@
               "friction",
               "tobler"
             ],
-            "default": "friction"
+            "default": "friction",
+            "description": "Mode option for calculate_least_cost_path (friction, tobler)"
           },
           "cell_size_meters": {
             "type": "number",
-            "default": 1.0
+            "default": 1.0,
+            "description": "Raster grid cell spacing in meters"
           },
           "allow_diagonal": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Allow diagonal for calculate_least_cost_path (default: True)"
           },
           "nodata": {
-            "type": "number"
+            "type": "number",
+            "description": "Nodata for calculate_least_cost_path"
           },
           "georeference": {
             "type": "array",
@@ -10666,7 +10852,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Start lat for calculate_route"
         },
         {
           "name": "start_lon",
@@ -10676,7 +10862,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Start lon for calculate_route"
         },
         {
           "name": "end_lat",
@@ -10686,7 +10872,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "End lat for calculate_route"
         },
         {
           "name": "end_lon",
@@ -10696,7 +10882,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "End lon for calculate_route"
         },
         {
           "name": "profile",
@@ -10710,23 +10896,27 @@
             "walking",
             "cycling"
           ],
-          "description": "-"
+          "description": "Profile option for calculate_route (driving, walking, cycling)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "start_lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Start lat for calculate_route"
           },
           "start_lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Start lon for calculate_route"
           },
           "end_lat": {
-            "type": "number"
+            "type": "number",
+            "description": "End lat for calculate_route"
           },
           "end_lon": {
-            "type": "number"
+            "type": "number",
+            "description": "End lon for calculate_route"
           },
           "profile": {
             "type": "string",
@@ -10735,7 +10925,8 @@
               "walking",
               "cycling"
             ],
-            "default": "driving"
+            "default": "driving",
+            "description": "Profile option for calculate_route (driving, walking, cycling)"
           }
         },
         "required": [
@@ -10780,7 +10971,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "lon",
@@ -10790,7 +10981,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "intervals_minutes",
@@ -10804,7 +10995,7 @@
             15
           ],
           "enum": null,
-          "description": "-"
+          "description": "Intervals minutes for generate_isochrone (default: [5, 10, 15])"
         },
         {
           "name": "profile",
@@ -10818,17 +11009,19 @@
             "driving",
             "cycling"
           ],
-          "description": "-"
+          "description": "Profile option for generate_isochrone (walking, driving, cycling)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "intervals_minutes": {
             "type": "array",
@@ -10839,7 +11032,8 @@
               5,
               10,
               15
-            ]
+            ],
+            "description": "Intervals minutes for generate_isochrone (default: [5, 10, 15])"
           },
           "profile": {
             "type": "string",
@@ -10848,7 +11042,8 @@
               "driving",
               "cycling"
             ],
-            "default": "walking"
+            "default": "walking",
+            "description": "Profile option for generate_isochrone (walking, driving, cycling)"
           }
         },
         "required": [
@@ -10888,8 +11083,8 @@
       "parameters": [
         {
           "name": "locations",
-          "type": "any",
-          "raw_type": "any",
+          "type": "array",
+          "raw_type": "array",
           "required": true,
           "has_default": false,
           "default": null,
@@ -10908,7 +11103,7 @@
             "walking",
             "cycling"
           ],
-          "description": "-"
+          "description": "Profile option for calculate_route_matrix (driving, walking, cycling)"
         },
         {
           "name": "source_indices",
@@ -10918,7 +11113,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Source indices for calculate_route_matrix"
         },
         {
           "name": "destination_indices",
@@ -10928,14 +11123,15 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Destination indices for calculate_route_matrix"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "locations": {
-            "description": "List of [lat, lon] waypoints (2-25) or GeoJSON/@layer string"
+            "description": "List of [lat, lon] waypoints (2-25) or GeoJSON/@layer string",
+            "type": "array"
           },
           "profile": {
             "type": "string",
@@ -10944,19 +11140,22 @@
               "walking",
               "cycling"
             ],
-            "default": "driving"
+            "default": "driving",
+            "description": "Profile option for calculate_route_matrix (driving, walking, cycling)"
           },
           "source_indices": {
             "type": "array",
             "items": {
               "type": "integer"
-            }
+            },
+            "description": "Source indices for calculate_route_matrix"
           },
           "destination_indices": {
             "type": "array",
             "items": {
               "type": "integer"
-            }
+            },
+            "description": "Destination indices for calculate_route_matrix"
           }
         },
         "required": [
@@ -11002,8 +11201,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -11018,7 +11217,7 @@
           "has_default": true,
           "default": "timestamp",
           "enum": null,
-          "description": "-"
+          "description": "Timestamp field for analyze_gps_trajectory (default: timestamp)"
         },
         {
           "name": "stop_radius_m",
@@ -11028,7 +11227,7 @@
           "has_default": true,
           "default": 50.0,
           "enum": null,
-          "description": "-"
+          "description": "Stop radius m for analyze_gps_trajectory (default: 50.0)"
         },
         {
           "name": "min_stop_duration_sec",
@@ -11038,26 +11237,30 @@
           "has_default": true,
           "default": 120.0,
           "enum": null,
-          "description": "-"
+          "description": "Min stop duration sec for analyze_gps_trajectory (default: 120.0)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "Timestamped Point collection or LineString GeoJSON / @layer"
+            "description": "Timestamped Point collection or LineString GeoJSON / @layer",
+            "type": "string"
           },
           "timestamp_field": {
             "type": "string",
-            "default": "timestamp"
+            "default": "timestamp",
+            "description": "Timestamp field for analyze_gps_trajectory (default: timestamp)"
           },
           "stop_radius_m": {
             "type": "number",
-            "default": 50.0
+            "default": 50.0,
+            "description": "Stop radius m for analyze_gps_trajectory (default: 50.0)"
           },
           "min_stop_duration_sec": {
             "type": "number",
-            "default": 120.0
+            "default": 120.0,
+            "description": "Min stop duration sec for analyze_gps_trajectory (default: 120.0)"
           }
         },
         "required": [
@@ -11092,8 +11295,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -11128,7 +11331,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Weight field for analyze_spatial_network_graph"
         },
         {
           "name": "snap_tolerance_m",
@@ -11138,14 +11341,15 @@
           "has_default": true,
           "default": 5.0,
           "enum": null,
-          "description": "-"
+          "description": "Snap tolerance m for analyze_spatial_network_graph (default: 5.0)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "LineString street/network GeoJSON or @layer handle"
+            "description": "LineString street/network GeoJSON or @layer handle",
+            "type": "string"
           },
           "origin": {
             "type": "array",
@@ -11162,11 +11366,13 @@
             "description": "Optional [lon, lat]"
           },
           "weight_field": {
-            "type": "string"
+            "type": "string",
+            "description": "Weight field for analyze_spatial_network_graph"
           },
           "snap_tolerance_m": {
             "type": "number",
-            "default": 5.0
+            "default": 5.0,
+            "description": "Snap tolerance m for analyze_spatial_network_graph (default: 5.0)"
           }
         },
         "required": [
@@ -11212,7 +11418,7 @@
           "has_default": true,
           "default": "hospital",
           "enum": null,
-          "description": "-"
+          "description": "Amenity or tag for query_osm_features (default: hospital)"
         },
         {
           "name": "lat",
@@ -11222,7 +11428,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "lon",
@@ -11232,7 +11438,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "radius_meters",
@@ -11242,7 +11448,7 @@
           "has_default": true,
           "default": 3000.0,
           "enum": null,
-          "description": "-"
+          "description": "Radius meters for query_osm_features (default: 3000.0)"
         },
         {
           "name": "bbox",
@@ -11262,7 +11468,7 @@
           "has_default": true,
           "default": 50,
           "enum": null,
-          "description": "-"
+          "description": "Limit for query_osm_features (default: 50)"
         }
       ],
       "input_schema": {
@@ -11270,17 +11476,21 @@
         "properties": {
           "amenity_or_tag": {
             "type": "string",
-            "default": "hospital"
+            "default": "hospital",
+            "description": "Amenity or tag for query_osm_features (default: hospital)"
           },
           "lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "radius_meters": {
             "type": "number",
-            "default": 3000.0
+            "default": 3000.0,
+            "description": "Radius meters for query_osm_features (default: 3000.0)"
           },
           "bbox": {
             "type": "array",
@@ -11291,7 +11501,8 @@
           },
           "limit": {
             "type": "integer",
-            "default": 50
+            "default": 50,
+            "description": "Limit for query_osm_features (default: 50)"
           }
         },
         "required": [
@@ -11333,7 +11544,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "lon",
@@ -11343,7 +11554,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "start_date",
@@ -11373,17 +11584,19 @@
           "has_default": true,
           "default": 7,
           "enum": null,
-          "description": "-"
+          "description": "Forecast days for query_climate_weather_grid (default: 7)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "start_date": {
             "type": "string",
@@ -11395,7 +11608,8 @@
           },
           "forecast_days": {
             "type": "integer",
-            "default": 7
+            "default": 7,
+            "description": "Forecast days for query_climate_weather_grid (default: 7)"
           }
         },
         "required": [
@@ -11436,7 +11650,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "lon",
@@ -11446,7 +11660,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "forecast_days",
@@ -11456,21 +11670,24 @@
           "has_default": true,
           "default": 3,
           "enum": null,
-          "description": "-"
+          "description": "Forecast days for query_air_quality (default: 3)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "forecast_days": {
             "type": "integer",
-            "default": 3
+            "default": 3,
+            "description": "Forecast days for query_air_quality (default: 3)"
           }
         },
         "required": [
@@ -11511,7 +11728,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "lon",
@@ -11521,7 +11738,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "past_days",
@@ -11531,7 +11748,7 @@
           "has_default": true,
           "default": 7,
           "enum": null,
-          "description": "-"
+          "description": "Past days for query_watershed_flood_discharge (default: 7)"
         },
         {
           "name": "forecast_days",
@@ -11541,25 +11758,29 @@
           "has_default": true,
           "default": 7,
           "enum": null,
-          "description": "-"
+          "description": "Forecast days for query_watershed_flood_discharge (default: 7)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "past_days": {
             "type": "integer",
-            "default": 7
+            "default": 7,
+            "description": "Past days for query_watershed_flood_discharge (default: 7)"
           },
           "forecast_days": {
             "type": "integer",
-            "default": 7
+            "default": 7,
+            "description": "Forecast days for query_watershed_flood_discharge (default: 7)"
           }
         },
         "required": [
@@ -11679,7 +11900,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Red band for calculate_spectral_indices"
         },
         {
           "name": "nir_band",
@@ -11689,7 +11910,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Nir band for calculate_spectral_indices"
         },
         {
           "name": "green_band",
@@ -11699,7 +11920,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Green band for calculate_spectral_indices"
         },
         {
           "name": "blue_band",
@@ -11709,7 +11930,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Blue band for calculate_spectral_indices"
         },
         {
           "name": "swir_band",
@@ -11719,7 +11940,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Swir band for calculate_spectral_indices"
         },
         {
           "name": "index_type",
@@ -11738,7 +11959,7 @@
             "mndwi",
             "ndsi"
           ],
-          "description": "-"
+          "description": "Index type option for calculate_spectral_indices (ndvi, ndwi, nbr, evi, savi, ndbi, mndwi, ndsi)"
         }
       ],
       "input_schema": {
@@ -11751,7 +11972,8 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Red band for calculate_spectral_indices"
           },
           "nir_band": {
             "type": "array",
@@ -11760,7 +11982,8 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Nir band for calculate_spectral_indices"
           },
           "green_band": {
             "type": "array",
@@ -11769,7 +11992,8 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Green band for calculate_spectral_indices"
           },
           "blue_band": {
             "type": "array",
@@ -11778,7 +12002,8 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Blue band for calculate_spectral_indices"
           },
           "swir_band": {
             "type": "array",
@@ -11787,7 +12012,8 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Swir band for calculate_spectral_indices"
           },
           "index_type": {
             "type": "string",
@@ -11801,7 +12027,8 @@
               "mndwi",
               "ndsi"
             ],
-            "default": "ndvi"
+            "default": "ndvi",
+            "description": "Index type option for calculate_spectral_indices (ndvi, ndwi, nbr, evi, savi, ndbi, mndwi, ndsi)"
           }
         },
         "required": []
@@ -11857,7 +12084,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Pre grid for calculate_change_detection"
         },
         {
           "name": "post_grid",
@@ -11867,7 +12094,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Post grid for calculate_change_detection"
         },
         {
           "name": "mode",
@@ -11882,7 +12109,7 @@
             "dnbr",
             "dndvi"
           ],
-          "description": "-"
+          "description": "Mode option for calculate_change_detection (difference, percent_change, dnbr, dndvi)"
         },
         {
           "name": "anomaly_z_threshold",
@@ -11892,7 +12119,7 @@
           "has_default": true,
           "default": 2.0,
           "enum": null,
-          "description": "-"
+          "description": "Anomaly z threshold for calculate_change_detection (default: 2.0)"
         }
       ],
       "input_schema": {
@@ -11905,7 +12132,8 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Pre grid for calculate_change_detection"
           },
           "post_grid": {
             "type": "array",
@@ -11914,7 +12142,8 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Post grid for calculate_change_detection"
           },
           "mode": {
             "type": "string",
@@ -11924,11 +12153,13 @@
               "dnbr",
               "dndvi"
             ],
-            "default": "difference"
+            "default": "difference",
+            "description": "Mode option for calculate_change_detection (difference, percent_change, dnbr, dndvi)"
           },
           "anomaly_z_threshold": {
             "type": "number",
-            "default": 2.0
+            "default": 2.0,
+            "description": "Anomaly z threshold for calculate_change_detection (default: 2.0)"
           }
         },
         "required": [
@@ -11999,7 +12230,7 @@
             "sentinel-2-l2a"
           ],
           "enum": null,
-          "description": "-"
+          "description": "Collections for search_stac_imagery (default: ['sentinel-2-l2a'])"
         },
         {
           "name": "start_date",
@@ -12029,7 +12260,7 @@
           "has_default": true,
           "default": 20.0,
           "enum": null,
-          "description": "-"
+          "description": "Max cloud cover for search_stac_imagery (default: 20.0)"
         },
         {
           "name": "limit",
@@ -12039,7 +12270,7 @@
           "has_default": true,
           "default": 5,
           "enum": null,
-          "description": "-"
+          "description": "Limit for search_stac_imagery (default: 5)"
         }
       ],
       "input_schema": {
@@ -12059,7 +12290,8 @@
             },
             "default": [
               "sentinel-2-l2a"
-            ]
+            ],
+            "description": "Collections for search_stac_imagery (default: ['sentinel-2-l2a'])"
           },
           "start_date": {
             "type": "string",
@@ -12071,11 +12303,13 @@
           },
           "max_cloud_cover": {
             "type": "number",
-            "default": 20.0
+            "default": 20.0,
+            "description": "Max cloud cover for search_stac_imagery (default: 20.0)"
           },
           "limit": {
             "type": "integer",
-            "default": 5
+            "default": 5,
+            "description": "Limit for search_stac_imagery (default: 5)"
           }
         },
         "required": [
@@ -12114,8 +12348,8 @@
       "parameters": [
         {
           "name": "geojson",
-          "type": "any",
-          "raw_type": "any",
+          "type": "string",
+          "raw_type": "string",
           "required": true,
           "has_default": false,
           "default": null,
@@ -12130,7 +12364,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Raster grid for calculate_raster_zonal_stats"
         },
         {
           "name": "origin_lon",
@@ -12140,7 +12374,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Origin lon for calculate_raster_zonal_stats"
         },
         {
           "name": "origin_lat",
@@ -12150,7 +12384,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Origin lat for calculate_raster_zonal_stats"
         },
         {
           "name": "cell_size_deg",
@@ -12160,7 +12394,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Cell size deg for calculate_raster_zonal_stats"
         },
         {
           "name": "nodata",
@@ -12170,14 +12404,15 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Nodata for calculate_raster_zonal_stats"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "geojson": {
-            "description": "Polygon GeoJSON or @layer handle"
+            "description": "Polygon GeoJSON or @layer handle",
+            "type": "string"
           },
           "raster_grid": {
             "type": "array",
@@ -12186,19 +12421,24 @@
               "items": {
                 "type": "number"
               }
-            }
+            },
+            "description": "Raster grid for calculate_raster_zonal_stats"
           },
           "origin_lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Origin lon for calculate_raster_zonal_stats"
           },
           "origin_lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Origin lat for calculate_raster_zonal_stats"
           },
           "cell_size_deg": {
-            "type": "number"
+            "type": "number",
+            "description": "Cell size deg for calculate_raster_zonal_stats"
           },
           "nodata": {
-            "type": "number"
+            "type": "number",
+            "description": "Nodata for calculate_raster_zonal_stats"
           }
         },
         "required": [
@@ -12317,7 +12557,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Grid for raster_focal_statistics"
         },
         {
           "name": "statistic",
@@ -12338,7 +12578,7 @@
             "majority",
             "count"
           ],
-          "description": "-"
+          "description": "Statistic option for raster_focal_statistics (mean, median, min, max, sum, std, range, variety, majority, count)"
         },
         {
           "name": "radius_cells",
@@ -12361,7 +12601,7 @@
             "circle",
             "rectangle"
           ],
-          "description": "-"
+          "description": "Neighborhood option for raster_focal_statistics (circle, rectangle)"
         },
         {
           "name": "nodata",
@@ -12387,7 +12627,8 @@
                   "null"
                 ]
               }
-            }
+            },
+            "description": "Grid for raster_focal_statistics"
           },
           "statistic": {
             "type": "string",
@@ -12403,7 +12644,8 @@
               "majority",
               "count"
             ],
-            "default": "mean"
+            "default": "mean",
+            "description": "Statistic option for raster_focal_statistics (mean, median, min, max, sum, std, range, variety, majority, count)"
           },
           "radius_cells": {
             "type": "integer",
@@ -12416,7 +12658,8 @@
               "circle",
               "rectangle"
             ],
-            "default": "circle"
+            "default": "circle",
+            "description": "Neighborhood option for raster_focal_statistics (circle, rectangle)"
           },
           "nodata": {
             "type": "number",
@@ -12497,7 +12740,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Grid for raster_reclassify"
         },
         {
           "name": "method",
@@ -12513,7 +12756,7 @@
             "ranges",
             "lookup"
           ],
-          "description": "-"
+          "description": "Method option for raster_reclassify (breaks, equal_interval, quantile, ranges, lookup)"
         },
         {
           "name": "breaks",
@@ -12533,7 +12776,7 @@
           "has_default": true,
           "default": 5,
           "enum": null,
-          "description": "-"
+          "description": "N classes for raster_reclassify (default: 5)"
         },
         {
           "name": "ranges",
@@ -12563,7 +12806,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Nodata for raster_reclassify"
         },
         {
           "name": "cell_size_meters",
@@ -12589,7 +12832,8 @@
                   "null"
                 ]
               }
-            }
+            },
+            "description": "Grid for raster_reclassify"
           },
           "method": {
             "type": "string",
@@ -12600,7 +12844,8 @@
               "ranges",
               "lookup"
             ],
-            "default": "equal_interval"
+            "default": "equal_interval",
+            "description": "Method option for raster_reclassify (breaks, equal_interval, quantile, ranges, lookup)"
           },
           "breaks": {
             "type": "array",
@@ -12611,7 +12856,8 @@
           },
           "n_classes": {
             "type": "integer",
-            "default": 5
+            "default": 5,
+            "description": "N classes for raster_reclassify (default: 5)"
           },
           "ranges": {
             "type": "array",
@@ -12622,7 +12868,8 @@
             "description": "{\"old_value\": new_value}"
           },
           "nodata": {
-            "type": "number"
+            "type": "number",
+            "description": "Nodata for raster_reclassify"
           },
           "cell_size_meters": {
             "type": "number",
@@ -12723,7 +12970,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Nodata for raster_map_algebra"
         }
       ],
       "input_schema": {
@@ -12738,7 +12985,8 @@
             "description": "Map of variable name to 2D grid (identical shapes)"
           },
           "nodata": {
-            "type": "number"
+            "type": "number",
+            "description": "Nodata for raster_map_algebra"
           }
         },
         "required": [
@@ -12816,7 +13064,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Grid for calculate_landscape_metrics"
         },
         {
           "name": "cell_size_meters",
@@ -12826,7 +13074,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Raster grid cell spacing in meters"
         },
         {
           "name": "nodata",
@@ -12836,7 +13084,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Nodata for calculate_landscape_metrics"
         },
         {
           "name": "connectivity",
@@ -12849,7 +13097,7 @@
             4,
             8
           ],
-          "description": "-"
+          "description": "Connectivity option for calculate_landscape_metrics (4, 8)"
         },
         {
           "name": "count_boundary_edges",
@@ -12859,7 +13107,7 @@
           "has_default": true,
           "default": false,
           "enum": null,
-          "description": "-"
+          "description": "Count boundary edges for calculate_landscape_metrics (default: False)"
         },
         {
           "name": "return_patch_labels",
@@ -12869,7 +13117,7 @@
           "has_default": true,
           "default": false,
           "enum": null,
-          "description": "-"
+          "description": "Return patch labels for calculate_landscape_metrics (default: False)"
         }
       ],
       "input_schema": {
@@ -12885,13 +13133,16 @@
                   "null"
                 ]
               }
-            }
+            },
+            "description": "Grid for calculate_landscape_metrics"
           },
           "cell_size_meters": {
-            "type": "number"
+            "type": "number",
+            "description": "Raster grid cell spacing in meters"
           },
           "nodata": {
-            "type": "number"
+            "type": "number",
+            "description": "Nodata for calculate_landscape_metrics"
           },
           "connectivity": {
             "type": "integer",
@@ -12899,15 +13150,18 @@
               4,
               8
             ],
-            "default": 8
+            "default": 8,
+            "description": "Connectivity option for calculate_landscape_metrics (4, 8)"
           },
           "count_boundary_edges": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Count boundary edges for calculate_landscape_metrics (default: False)"
           },
           "return_patch_labels": {
             "type": "boolean",
-            "default": false
+            "default": false,
+            "description": "Return patch labels for calculate_landscape_metrics (default: False)"
           }
         },
         "required": [
@@ -14056,7 +14310,7 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Standardize for calculate_pca_spectral_bands (default: True)"
         },
         {
           "name": "nodata",
@@ -14066,7 +14320,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Nodata for calculate_pca_spectral_bands"
         }
       ],
       "input_schema": {
@@ -14082,10 +14336,12 @@
           },
           "standardize": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Standardize for calculate_pca_spectral_bands (default: True)"
           },
           "nodata": {
-            "type": "number"
+            "type": "number",
+            "description": "Nodata for calculate_pca_spectral_bands"
           }
         },
         "required": [
@@ -14247,7 +14503,7 @@
           "has_default": true,
           "default": 4,
           "enum": null,
-          "description": "-"
+          "description": "N clusters for unsupervised_kmeans_raster (default: 4)"
         },
         {
           "name": "max_iter",
@@ -14257,7 +14513,7 @@
           "has_default": true,
           "default": 50,
           "enum": null,
-          "description": "-"
+          "description": "Max iter for unsupervised_kmeans_raster (default: 50)"
         },
         {
           "name": "seed",
@@ -14267,7 +14523,7 @@
           "has_default": true,
           "default": 42,
           "enum": null,
-          "description": "-"
+          "description": "Seed for unsupervised_kmeans_raster (default: 42)"
         },
         {
           "name": "nodata",
@@ -14277,7 +14533,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Nodata for unsupervised_kmeans_raster"
         }
       ],
       "input_schema": {
@@ -14289,18 +14545,22 @@
           },
           "n_clusters": {
             "type": "integer",
-            "default": 4
+            "default": 4,
+            "description": "N clusters for unsupervised_kmeans_raster (default: 4)"
           },
           "max_iter": {
             "type": "integer",
-            "default": 50
+            "default": 50,
+            "description": "Max iter for unsupervised_kmeans_raster (default: 50)"
           },
           "seed": {
             "type": "integer",
-            "default": 42
+            "default": 42,
+            "description": "Seed for unsupervised_kmeans_raster (default: 42)"
           },
           "nodata": {
-            "type": "number"
+            "type": "number",
+            "description": "Nodata for unsupervised_kmeans_raster"
           }
         },
         "required": [
@@ -14473,7 +14733,7 @@
           "has_default": true,
           "default": 0.2,
           "enum": null,
-          "description": "-"
+          "description": "Threshold ratio for analyze_ndvi_phenology_timeseries (default: 0.2)"
         }
       ],
       "input_schema": {
@@ -14495,7 +14755,8 @@
           },
           "threshold_ratio": {
             "type": "number",
-            "default": 0.2
+            "default": 0.2,
+            "description": "Threshold ratio for analyze_ndvi_phenology_timeseries (default: 0.2)"
           }
         },
         "required": [
@@ -14576,7 +14837,7 @@
             "kml",
             "wkt"
           ],
-          "description": "-"
+          "description": "Target format option for convert_spatial_format (csv, kml, wkt)"
         }
       ],
       "input_schema": {
@@ -14593,7 +14854,8 @@
               "kml",
               "wkt"
             ],
-            "default": "csv"
+            "default": "csv",
+            "description": "Target format option for convert_spatial_format (csv, kml, wkt)"
           }
         },
         "required": [
@@ -14642,7 +14904,7 @@
           "has_default": true,
           "default": "OpenArcGIS Spatial Map",
           "enum": null,
-          "description": "-"
+          "description": "Title for generate_leaflet_html (default: OpenArcGIS Spatial Map)"
         },
         {
           "name": "basemap",
@@ -14656,7 +14918,7 @@
             "dark",
             "osm"
           ],
-          "description": "-"
+          "description": "Basemap option for generate_leaflet_html (positron, dark, osm)"
         }
       ],
       "input_schema": {
@@ -14668,7 +14930,8 @@
           },
           "title": {
             "type": "string",
-            "default": "OpenArcGIS Spatial Map"
+            "default": "OpenArcGIS Spatial Map",
+            "description": "Title for generate_leaflet_html (default: OpenArcGIS Spatial Map)"
           },
           "basemap": {
             "type": "string",
@@ -14677,7 +14940,8 @@
               "dark",
               "osm"
             ],
-            "default": "positron"
+            "default": "positron",
+            "description": "Basemap option for generate_leaflet_html (positron, dark, osm)"
           }
         },
         "required": [
@@ -14717,7 +14981,7 @@
           "has_default": true,
           "default": 4.5,
           "enum": null,
-          "description": "-"
+          "description": "Min magnitude for query_earthquakes (default: 4.5)"
         },
         {
           "name": "days",
@@ -14737,7 +15001,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "lon",
@@ -14747,7 +15011,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "radius_km",
@@ -14777,7 +15041,7 @@
           "has_default": true,
           "default": 100,
           "enum": null,
-          "description": "-"
+          "description": "Limit for query_earthquakes (default: 100)"
         }
       ],
       "input_schema": {
@@ -14785,7 +15049,8 @@
         "properties": {
           "min_magnitude": {
             "type": "number",
-            "default": 4.5
+            "default": 4.5,
+            "description": "Min magnitude for query_earthquakes (default: 4.5)"
           },
           "days": {
             "type": "integer",
@@ -14793,10 +15058,12 @@
             "description": "Trailing window in days (1-365)"
           },
           "lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "radius_km": {
             "type": "number",
@@ -14811,7 +15078,8 @@
           },
           "limit": {
             "type": "integer",
-            "default": 100
+            "default": 100,
+            "description": "Limit for query_earthquakes (default: 100)"
           }
         }
       },
@@ -14862,7 +15130,7 @@
             "waterColor",
             "wildfires"
           ],
-          "description": "-"
+          "description": "Category option for query_natural_events (drought, dustHaze, earthquakes, floods, landslides, manmade, seaLakeIce, severeStorms, snow, tempExtremes, volcanoes, waterColor, wildfires)"
         },
         {
           "name": "days",
@@ -14872,7 +15140,7 @@
           "has_default": true,
           "default": 30,
           "enum": null,
-          "description": "-"
+          "description": "Days for query_natural_events (default: 30)"
         },
         {
           "name": "status",
@@ -14886,7 +15154,7 @@
             "closed",
             "all"
           ],
-          "description": "-"
+          "description": "Status option for query_natural_events (open, closed, all)"
         },
         {
           "name": "bbox",
@@ -14906,7 +15174,7 @@
           "has_default": true,
           "default": 100,
           "enum": null,
-          "description": "-"
+          "description": "Limit for query_natural_events (default: 100)"
         }
       ],
       "input_schema": {
@@ -14928,11 +15196,13 @@
               "volcanoes",
               "waterColor",
               "wildfires"
-            ]
+            ],
+            "description": "Category option for query_natural_events (drought, dustHaze, earthquakes, floods, landslides, manmade, seaLakeIce, severeStorms, snow, tempExtremes, volcanoes, waterColor, wildfires)"
           },
           "days": {
             "type": "integer",
-            "default": 30
+            "default": 30,
+            "description": "Days for query_natural_events (default: 30)"
           },
           "status": {
             "type": "string",
@@ -14941,7 +15211,8 @@
               "closed",
               "all"
             ],
-            "default": "open"
+            "default": "open",
+            "description": "Status option for query_natural_events (open, closed, all)"
           },
           "bbox": {
             "type": "array",
@@ -14952,7 +15223,8 @@
           },
           "limit": {
             "type": "integer",
-            "default": 100
+            "default": 100,
+            "description": "Limit for query_natural_events (default: 100)"
           }
         }
       },
@@ -16186,7 +16458,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "lon",
@@ -16196,7 +16468,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "datetime_utc",
@@ -16213,10 +16485,12 @@
         "type": "object",
         "properties": {
           "lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "datetime_utc": {
             "type": "string",
@@ -16271,7 +16545,7 @@
           "has_default": true,
           "default": 5.0,
           "enum": null,
-          "description": "-"
+          "description": "Clip buffer km for generate_voronoi_polygons (default: 5.0)"
         }
       ],
       "input_schema": {
@@ -16283,7 +16557,8 @@
           },
           "clip_buffer_km": {
             "type": "number",
-            "default": 5.0
+            "default": 5.0,
+            "description": "Clip buffer km for generate_voronoi_polygons (default: 5.0)"
           }
         },
         "required": [
@@ -16392,7 +16667,7 @@
           "has_default": true,
           "default": 50.0,
           "enum": null,
-          "description": "-"
+          "description": "Tolerance meters for simplify_geometry (default: 50.0)"
         },
         {
           "name": "preserve_topology",
@@ -16402,7 +16677,7 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Preserve topology for simplify_geometry (default: True)"
         }
       ],
       "input_schema": {
@@ -16414,11 +16689,13 @@
           },
           "tolerance_meters": {
             "type": "number",
-            "default": 50.0
+            "default": 50.0,
+            "description": "Tolerance meters for simplify_geometry (default: 50.0)"
           },
           "preserve_topology": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Preserve topology for simplify_geometry (default: True)"
           }
         },
         "required": [
@@ -16467,7 +16744,7 @@
           "has_default": true,
           "default": 100.0,
           "enum": null,
-          "description": "-"
+          "description": "Interval meters for interpolate_points_along_line (default: 100.0)"
         },
         {
           "name": "max_points",
@@ -16477,7 +16754,7 @@
           "has_default": true,
           "default": 2000,
           "enum": null,
-          "description": "-"
+          "description": "Max points for interpolate_points_along_line (default: 2000)"
         }
       ],
       "input_schema": {
@@ -16489,11 +16766,13 @@
           },
           "interval_meters": {
             "type": "number",
-            "default": 100.0
+            "default": 100.0,
+            "description": "Interval meters for interpolate_points_along_line (default: 100.0)"
           },
           "max_points": {
             "type": "integer",
-            "default": 2000
+            "default": 2000,
+            "description": "Max points for interpolate_points_along_line (default: 2000)"
           }
         },
         "required": [
@@ -16532,7 +16811,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Latitude in WGS84 decimal degrees"
         },
         {
           "name": "lon",
@@ -16542,7 +16821,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Longitude in WGS84 decimal degrees"
         },
         {
           "name": "geohash",
@@ -16552,7 +16831,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "-"
+          "description": "Geohash for geohash_convert"
         },
         {
           "name": "precision",
@@ -16562,24 +16841,28 @@
           "has_default": true,
           "default": 9,
           "enum": null,
-          "description": "-"
+          "description": "Precision for geohash_convert (default: 9)"
         }
       ],
       "input_schema": {
         "type": "object",
         "properties": {
           "lat": {
-            "type": "number"
+            "type": "number",
+            "description": "Latitude in WGS84 decimal degrees"
           },
           "lon": {
-            "type": "number"
+            "type": "number",
+            "description": "Longitude in WGS84 decimal degrees"
           },
           "geohash": {
-            "type": "string"
+            "type": "string",
+            "description": "Geohash for geohash_convert"
           },
           "precision": {
             "type": "integer",
-            "default": 9
+            "default": 9,
+            "description": "Precision for geohash_convert (default: 9)"
           }
         }
       },
@@ -16728,7 +17011,7 @@
           "has_default": true,
           "default": 5,
           "enum": null,
-          "description": "-"
+          "description": "Max features for inspect_layer (default: 5)"
         }
       ],
       "input_schema": {
@@ -16741,7 +17024,8 @@
           },
           "max_features": {
             "type": "integer",
-            "default": 5
+            "default": 5,
+            "description": "Max features for inspect_layer (default: 5)"
           }
         }
       },
@@ -16803,7 +17087,7 @@
             "wkt",
             "html"
           ],
-          "description": "-"
+          "description": "Format option for export_layer (geojson, kml, csv, wkt, html)"
         },
         {
           "name": "title",
@@ -16813,7 +17097,7 @@
           "has_default": true,
           "default": "Humboldt Spatial Map",
           "enum": null,
-          "description": "-"
+          "description": "Title for export_layer (default: Humboldt Spatial Map)"
         },
         {
           "name": "basemap",
@@ -16827,7 +17111,7 @@
             "dark",
             "osm"
           ],
-          "description": "-"
+          "description": "Basemap option for export_layer (positron, dark, osm)"
         }
       ],
       "input_schema": {
@@ -16850,11 +17134,13 @@
               "csv",
               "wkt",
               "html"
-            ]
+            ],
+            "description": "Format option for export_layer (geojson, kml, csv, wkt, html)"
           },
           "title": {
             "type": "string",
-            "default": "Humboldt Spatial Map"
+            "default": "Humboldt Spatial Map",
+            "description": "Title for export_layer (default: Humboldt Spatial Map)"
           },
           "basemap": {
             "type": "string",
@@ -16863,7 +17149,8 @@
               "dark",
               "osm"
             ],
-            "default": "positron"
+            "default": "positron",
+            "description": "Basemap option for export_layer (positron, dark, osm)"
           }
         },
         "required": [
@@ -16964,7 +17251,7 @@
           "has_default": true,
           "default": true,
           "enum": null,
-          "description": "-"
+          "description": "Stop on error for run_spatial_pipeline (default: True)"
         }
       ],
       "input_schema": {
@@ -16983,7 +17270,8 @@
           },
           "stop_on_error": {
             "type": "boolean",
-            "default": true
+            "default": true,
+            "description": "Stop on error for run_spatial_pipeline (default: True)"
           }
         },
         "required": [

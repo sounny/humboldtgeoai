@@ -134,7 +134,14 @@ geoai --workspace ./.geoai_layers run-tool export_layer \
 # List or clear workspace layers
 geoai --workspace ./.geoai_layers layers
 geoai --workspace ./.geoai_layers layers --clear
+
+# Audit schemas, BM25 top-K tool routing (-89.7% schema tokens), arg self-repair, and E2E workflows
+geoai eval
 ```
+
+## Self-Improving Agent Harness (`agent_harness.py` & `harness_eval.py`)
+
+Humboldt routes queries dynamically instead of stuffing all 120 schemas into every prompt, normalizes all parameter JSON Schemas at registration (`0` missing types or descriptions), repairs common parameter aliases (`lat` -> `latitude`, `distance` -> `distance_meters`, `geojson_data` -> `geojson`), supports mid-loop `discover_tools(query)`, and runs OpenAI/Gemini/OpenRouter/Ollama/Foundry Local via zero-dependency HTTP (`POST /chat/completions`) and localhost `POST /api/chat` + `GET /api/eval`.
 
 ## Use Inside AI Apps (MCP)
 
