@@ -1,4 +1,4 @@
-"""Empirical 126-tool benchmark and recursive self-improvement evaluator for Humboldt GeoAI."""
+"""Empirical 138-tool benchmark and recursive self-improvement evaluator for Humboldt GeoAI."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ _BENCHMARK_PATH = _REPO_ROOT / "harness_benchmark_prompts.json"
 
 
 def load_routing_benchmark(path: Optional[Path] = None) -> List[Tuple[str, str]]:
-    """Load the 126-prompt benchmark mapping queries to all 126 registered tools."""
+    """Load the 138-prompt benchmark mapping queries to all 138 registered tools."""
     target = Path(path) if path else _BENCHMARK_PATH
     rows = json.loads(target.read_text(encoding="utf-8"))
     return [(str(prompt), str(tool)) for prompt, tool in rows]
@@ -522,7 +522,7 @@ def run_harness_eval(
     router_fn: Optional[Callable[[str, ToolRegistry, int], List[ToolDefinition]]] = None,
     validator_fn: Optional[Callable[[ToolRegistry, LayerStore, str, Any], Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """Run all empirical harness audits (schema, 126-tool routing, repair, E2E, cache)."""
+    """Run all empirical harness audits (schema, 138-tool routing, repair, E2E, cache)."""
     reg = registry or create_registry()
     if router_fn is None or validator_fn is None:
         try:

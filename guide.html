@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Workbench Guide | Humboldt GeoAI</title>
-    <meta name="description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 126-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
+    <meta name="description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 138-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
     <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
     <link rel="manifest" href="manifest.json">
 
@@ -325,10 +325,10 @@
 
     <header class="hero">
         <div class="container">
-            <span class="tag-pill">Illustrated Documentation (126 Tools)</span>
+            <span class="tag-pill">Illustrated Documentation (138 Tools)</span>
             <h1>Humboldt Spatial Workbench Guide</h1>
             <p>
-                Learn how to analyze layers directly in your browser, connect the <code>geoai serve</code> local Python bridge to unlock all 126 tools, run hybrid BYO-LLM workflows, and verify harness benchmarks.
+                Learn how to analyze layers directly in your browser, connect the <code>geoai serve</code> local Python bridge to unlock all 138 tools, run hybrid BYO-LLM workflows, and verify harness benchmarks.
             </p>
             <div class="toc-bar">
                 <a class="toc-link" href="#quickstart">Quick Start &amp; Tour</a>
@@ -336,10 +336,11 @@
                 <a class="toc-link" href="#modes">Execution Modes</a>
                 <a class="toc-link" href="#layers">Layers &amp; Inspector</a>
                 <a class="toc-link" href="#quick-ops">Drawing &amp; Quick Ops</a>
-                <a class="toc-link" href="#runner">126-Tool Runner &amp; Palette</a>
+                <a class="toc-link" href="#runner">138-Tool Runner &amp; Palette</a>
                 <a class="toc-link" href="#local-agent">Run Full Agent Locally</a>
                 <a class="toc-link" href="#harness">Route, Audit &amp; Optimize</a>
                 <a class="toc-link" href="#shortcuts">Shortcuts &amp; Troubleshooting</a>
+                <a class="toc-link" href="#parity">Analytical Parity</a>
             </div>
         </div>
     </header>
@@ -362,7 +363,7 @@
                     <img src="assets/guide/01-overview.png" alt="Full-screen Humboldt Spatial Workbench overview">
                     <figcaption>
                         <strong>Full-Screen Workbench Layout</strong>
-                        Left Layers stack with Active Layer Ops, center Leaflet map + Inspector drawer, and right Copilot / 126-Tool Runner.
+                        Left Layers stack with Active Layer Ops, center Leaflet map + Inspector drawer, and right Copilot / 138-Tool Runner.
                     </figcaption>
                 </figure>
             </div>
@@ -389,7 +390,7 @@
             <ul>
                 <li><strong>Browser Engine:</strong> Runs 16 browser-native tools immediately with zero API key or server setup (Nominatim geocoding, WhereTheISS, USGS Earthquakes, NASA EONET, Open-Meteo feeds, GBIF, Wikipedia, geoBoundaries, UTM detection, buffers, convex hulls).</li>
                 <li><strong>BYO LLM:</strong> Paste an OpenAI (<code>sk-...</code>) or OpenRouter (<code>sk-or-...</code>) key. Offline, the LLM uses the 16 browser tools. When the Local Python Bridge is connected, <code>buildBrowserLlmTools</code> posts your prompt to <code>POST /api/route</code> and merges the Top-12 routed Python tools (with full JSON schemas) with the 16 browser tools in hybrid mode, rendering collapsible tool-call cards showing tool name, arguments JSON, status, and elapsed ms.</li>
-                <li><strong>Local Python (126):</strong> Sends multi-turn prompts via <code>POST /api/chat</code> to the server-side <code>HumboldtAgent</code> configured by your local <code>.env</code>, with <code>ToolResponseCache</code> SQLite/LRU caching and automatic <code>@layer</code> syncing.</li>
+                <li><strong>Local Python (138):</strong> Sends multi-turn prompts via <code>POST /api/chat</code> to the server-side <code>HumboldtAgent</code> configured by your local <code>.env</code>, with <code>ToolResponseCache</code> SQLite/LRU caching and automatic <code>@layer</code> syncing.</li>
             </ul>
         </section>
 
@@ -433,13 +434,13 @@
         </section>
 
         <section id="runner" class="guide-section">
-            <h2>6. All 126 Tools Runner &amp; Command Palette (Ctrl+K)</h2>
+            <h2>6. All 138 Tools Runner &amp; Command Palette (Ctrl+K)</h2>
             <p>
-                Explore all 126 tools across 14 categories inside the <strong>All 126 Tools</strong> tab, or press <code>Ctrl+K</code> anywhere to open the keyboard Command Palette, filter by keyword, and jump straight into any tool form with pre-populated example JSON arguments and CLI command previews.
+                Explore all 138 tools across 14 categories inside the <strong>All 138 Tools</strong> tab, or press <code>Ctrl+K</code> anywhere to open the keyboard Command Palette, filter by keyword, and jump straight into any tool form with pre-populated example JSON arguments and CLI command previews.
             </p>
             <div class="shot-grid">
                 <figure class="shot-card">
-                    <img src="assets/guide/06-tool-runner.png" alt="126-Tool Runner executing calculate_line_sinuosity_metrics">
+                    <img src="assets/guide/06-tool-runner.png" alt="138-Tool Runner executing calculate_line_sinuosity_metrics">
                     <figcaption>
                         <strong>Catalog Tool Runner</strong>
                         Executed <code>calculate_line_sinuosity_metrics</code> via Python bridge, plotting the Strasbourg route <code>@layer</code>.
@@ -449,7 +450,7 @@
                     <img src="assets/guide/07-command-palette.png" alt="Keyboard Command Palette filtering DBSCAN tools">
                     <figcaption>
                         <strong>Keyboard Command Palette (Ctrl+K)</strong>
-                        Instant fuzzy filter across all 126 tools with Up/Down/Enter navigation.
+                        Instant fuzzy filter across all 138 tools with Up/Down/Enter navigation.
                     </figcaption>
                 </figure>
             </div>
@@ -457,12 +458,12 @@
 
         <section id="local-agent" class="guide-section">
             <h2>7. Run the Full Agent Locally</h2>
-            <p>Start the local HTTP bridge from the repository root so your browser Workbench can execute all 126 Python tools:</p>
+            <p>Start the local HTTP bridge from the repository root so your browser Workbench can execute all 138 Python tools:</p>
             <pre class="code-block">pip install -e .
 geoai list-tools
 geoai serve --host 127.0.0.1 --port 8765</pre>
             <p>
-                For local AI chat (<code>geoai chat</code> or Workbench <strong>Local Python (126)</strong> <code>POST /api/chat</code>), configure credentials in <code>.env</code> using any preset supported by <code>llm_config.py</code>:
+                For local AI chat (<code>geoai chat</code> or Workbench <strong>Local Python (138)</strong> <code>POST /api/chat</code>), configure credentials in <code>.env</code> using any preset supported by <code>llm_config.py</code>:
             </p>
             <table class="guide-table">
                 <thead><tr><th>Provider Preset</th><th>.env API Key Variable</th><th>Base URL</th><th>Default Model</th></tr></thead>
@@ -476,10 +477,10 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
             </table>
             <div class="shot-grid">
                 <figure class="shot-card">
-                    <img src="assets/guide/08-bridge-connected.png" alt="Local Python Bridge connected to 126 tools">
+                    <img src="assets/guide/08-bridge-connected.png" alt="Local Python Bridge connected to 138 tools">
                     <figcaption>
                         <strong>Local Bridge Connected</strong>
-                        Green status pill confirms live connection to 126 Python tools plus Connect, Audit, Route, and Optimize controls.
+                        Green status pill confirms live connection to 138 Python tools plus Connect, Audit, Route, and Optimize controls.
                     </figcaption>
                 </figure>
             </div>
@@ -488,7 +489,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
         <section id="harness" class="guide-section">
             <h2>8. Route, Audit &amp; Closed-Loop Optimize</h2>
             <p>
-                Preview Top-12 BM25 tool routing for any prompt, run the full 126-tool empirical audit (<code>Recall@12</code>, <code>MRR</code>, schema token savings, coercion/repair, E2E workflows, and SQLite TTL cache speedup), or run regression-gated optimization (<code>geoai optimize --apply --json</code>).
+                Preview Top-12 BM25 tool routing for any prompt, run the full 138-tool empirical audit (<code>Recall@12</code>, <code>MRR</code>, schema token savings, coercion/repair, E2E workflows, and SQLite TTL cache speedup), or run regression-gated optimization (<code>geoai optimize --apply --json</code>).
             </p>
             <div class="shot-grid">
                 <figure class="shot-card">
@@ -499,9 +500,9 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
                     </figcaption>
                 </figure>
                 <figure class="shot-card">
-                    <img src="assets/guide/10-eval-results.png" alt="Live 126-tool harness Audit metrics readout">
+                    <img src="assets/guide/10-eval-results.png" alt="Live 138-tool harness Audit metrics readout">
                     <figcaption>
-                        <strong>Live 126-Tool Harness Audit</strong>
+                        <strong>Live 138-Tool Harness Audit</strong>
                         Displays verified schema checks, routing <code>Recall=1</code> / <code>MRR=1</code>, 15/15 repair, 6/6 workflows, and cache speedup.
                     </figcaption>
                 </figure>
@@ -514,7 +515,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
                 <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
                 <tbody>
                     <tr><td><code>?</code></td><td>Open 8-tab Help Center dialog (when focus is outside inputs)</td></tr>
-                    <tr><td><code>Ctrl+K</code> / <code>Cmd+K</code></td><td>Open 126-Tool Command Palette</td></tr>
+                    <tr><td><code>Ctrl+K</code> / <code>Cmd+K</code></td><td>Open 138-Tool Command Palette</td></tr>
                     <tr><td><code>Enter</code> / <code>Ctrl+Enter</code></td><td>Send Copilot prompt (<code>Shift+Enter</code> inserts newline)</td></tr>
                     <tr><td><code>Esc</code></td><td>Close Help / Command Palette / Tour or cancel active drawing</td></tr>
                 </tbody>
@@ -525,11 +526,37 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
                 <li><strong>CLI/Local Badge Tools:</strong> Connect the local bridge to run Python/NumPy/Shapely/raster/open-data tools from the browser, or copy their <code>geoai run-tool</code> snippet.</li>
             </ul>
         </section>
+
+        <section id="parity" class="guide-section">
+            <h2>10. Analytical Parity (ArcPy, PyQGIS &amp; Rust GIS)</h2>
+            <p>
+                Built to bridge common analytical gaps across ArcGIS Pro (<code>arcpy</code>), QGIS Processing (<code>native</code> / <code>qgis</code>), and the Rust GIS ecosystem (<code>opengeos/RustGIS</code>, <code>GeoRust</code>, and <code>WhiteboxTools</code>):
+            </p>
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Humboldt Tool</th><th>ArcPy Equivalent</th><th>PyQGIS Equivalent</th><th>Rust / WhiteboxTools Equivalent</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>minimum_bounding_geometry</code></td><td><code>arcpy.management.MinimumBoundingGeometry</code></td><td><code>native:minimumboundinggeometry</code></td><td>WhiteboxTools <code>MinimumBoundingBox</code> / <code>MinimumBoundingCircle</code></td></tr>
+                    <tr><td><code>offset_lines</code></td><td>Copy Parallel</td><td><code>native:offsetline</code></td><td>GeoRust / GEOS offset curve</td></tr>
+                    <tr><td><code>snap_geometries</code></td><td><code>arcpy.edit.Snap</code></td><td><code>native:snapgeometries</code></td><td>GeoRust / GEOS snap tolerance</td></tr>
+                    <tr><td><code>line_intersections</code></td><td><code>arcpy.analysis.Intersect</code></td><td><code>native:lineintersections</code></td><td>GeoRust / <code>rstar</code> intersections</td></tr>
+                    <tr><td><code>eliminate_sliver_polygons</code></td><td><code>arcpy.management.Eliminate</code></td><td><code>qgis:eliminateselectedpolygons</code></td><td>Polygon sliver merge</td></tr>
+                    <tr><td><code>merge_layers</code></td><td><code>arcpy.management.Merge</code></td><td><code>native:mergevectorlayers</code></td><td>Feature collection merge</td></tr>
+                    <tr><td><code>central_tendency_metrics</code></td><td><code>arcpy.stats.MeanCenter</code> / <code>MedianCenter</code> / <code>CentralFeature</code> / <code>StandardDistance</code></td><td>Mean coordinate(s)</td><td>Spatial central tendency</td></tr>
+                    <tr><td><code>tabulate_intersection</code></td><td><code>arcpy.analysis.TabulateIntersection</code></td><td>Overlap analysis</td><td>Polygon cross-tabulation</td></tr>
+                    <tr><td><code>locate_points_along_route</code></td><td><code>arcpy.lr.LocateFeaturesAlongRoutes</code></td><td>Linear referencing</td><td>Line measure projection</td></tr>
+                    <tr><td><code>euclidean_distance_raster</code></td><td><code>arcpy.sa.EucDistance</code></td><td>Raster proximity</td><td>WhiteboxTools <code>EuclideanDistance</code></td></tr>
+                    <tr><td><code>raster_aggregate_resample</code></td><td><code>arcpy.sa.Aggregate</code></td><td><code>native:alignrasters</code></td><td>WhiteboxTools <code>AggregateRaster</code></td></tr>
+                    <tr><td><code>hypsometric_analysis</code></td><td>Elevation distribution stats</td><td>Elevation percentiles</td><td>WhiteboxTools <code>HypsometricAnalysis</code></td></tr>
+                </tbody>
+            </table>
+        </section>
     </main>
 
     <footer>
         <div class="container">
-            Humboldt GeoAI Workbench Guide | <a href="workbench.html">Open Workbench</a> | <a href="reference.html">126-Tool API Reference</a> | <a href="index.html">Home</a>
+            Humboldt GeoAI Workbench Guide | <a href="workbench.html">Open Workbench</a> | <a href="reference.html">138-Tool API Reference</a> | <a href="index.html">Home</a>
         </div>
     </footer>
 

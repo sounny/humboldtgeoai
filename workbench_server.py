@@ -1,4 +1,4 @@
-"""Zero-dependency local HTTP JSON bridge connecting workbench.html to all 126 GeoAI tools."""
+"""Zero-dependency local HTTP JSON bridge connecting workbench.html to all 138 GeoAI tools."""
 
 from __future__ import annotations
 

@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spatial Workbench | Humboldt GeoAI</title>
-    <meta name="description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 126 Humboldt Python tools.">
+    <meta name="description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 138 Humboldt Python tools.">
     <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
     <link rel="manifest" href="manifest.json">
 
@@ -617,7 +617,7 @@
             color: var(--text-primary);
         }
 
-        /* Right Panel: Copilot + 120-Tool Runner */
+        /* Right Panel: Copilot + 138-Tool Runner */
         .right-tabs {
             display: flex;
             border-bottom: 1px solid var(--border-color);
@@ -1092,13 +1092,13 @@
                 <img src="assets/humboldt-icon.svg" alt="" width="28" height="28" style="display:block; border-radius:6px;">
                 <span>Humboldt Workbench</span>
             </a>
-            <span class="badge-pill" id="tool-count-pill">126 Tools</span>
+            <span class="badge-pill" id="tool-count-pill">138 Tools</span>
         </div>
 
         <div class="mode-bar" role="group" aria-label="Execution Mode">
             <button id="mode-browser" class="mode-pill active" onclick="setMode('browser')">Browser Engine</button>
             <button id="mode-llm" class="mode-pill" onclick="setMode('llm')">BYO LLM</button>
-            <button id="mode-local" class="mode-pill" onclick="setMode('local')">Local Python (126)</button>
+            <button id="mode-local" class="mode-pill" onclick="setMode('local')">Local Python (138)</button>
         </div>
 
         <button id="bridge-status-pill" class="bridge-dot" onclick="pingLocalBridge(true)" title="Check connection to local geoai serve HTTP bridge">
@@ -1118,7 +1118,7 @@
             <button id="toggle-left-btn" class="ctrl-btn active" onclick="togglePanel('layers-panel', this)" title="Toggle Layers Panel">Layers</button>
             <button id="toggle-bottom-btn" class="ctrl-btn active" onclick="togglePanel('bottom-drawer', this)" title="Toggle Table and GeoJSON Drawer">Inspector</button>
             <button id="toggle-right-btn" class="ctrl-btn active" onclick="togglePanel('copilot-panel', this)" title="Toggle Copilot Panel">Copilot</button>
-            <button id="cmd-palette-btn" class="ctrl-btn" onclick="openCommandPalette()" title="Search all 126 tools (Ctrl+K)">🔍 Tools <kbd style="font-size:0.65rem;opacity:0.75;">Ctrl+K</kbd></button>
+            <button id="cmd-palette-btn" class="ctrl-btn" onclick="openCommandPalette()" title="Search all 138 tools (Ctrl+K)">🔍 Tools <kbd style="font-size:0.65rem;opacity:0.75;">Ctrl+K</kbd></button>
             <button id="help-btn" class="ctrl-btn active" onclick="openHelpDialog()" title="Workbench Help &amp; Tour (?)" style="font-weight:700;">Help</button>
             <a href="guide.html" class="ctrl-link hide-mobile">Guide</a>
             <a href="reference.html" class="ctrl-link hide-mobile">API Docs</a>
@@ -1210,11 +1210,11 @@
             </section>
         </main>
 
-        <!-- Right Panel: Copilot & 126-Tool Runner -->
+        <!-- Right Panel: Copilot & 138-Tool Runner -->
         <aside id="copilot-panel" class="side-panel right" aria-label="Humboldt Copilot and Tool Runner">
             <div class="right-tabs">
                 <button id="rtab-copilot" class="right-tab active" onclick="switchRightTab('pane-copilot', this)">Copilot &amp; Feeds</button>
-                <button id="rtab-runner" class="right-tab" onclick="switchRightTab('pane-runner', this)">All 126 Tools</button>
+                <button id="rtab-runner" class="right-tab" onclick="switchRightTab('pane-runner', this)">All 138 Tools</button>
             </div>
 
             <!-- Copilot Tab -->
@@ -1231,7 +1231,7 @@
                 </div>
 
                 <div id="local-config-box" class="settings-card" style="display:none;">
-                    <div style="font-weight:700; margin-bottom:4px;">Local Python Harness Bridge (All 126 Tools)</div>
+                    <div style="font-weight:700; margin-bottom:4px;">Local Python Harness Bridge (All 138 Tools)</div>
                     <div style="display:flex; gap:5px; margin-bottom:5px; flex-wrap:wrap;">
                         <input id="local-bridge-url" class="field-input" style="flex:1; min-width:130px;" type="text" aria-label="Local bridge URL">
                         <button class="mini-btn" onclick="pingLocalBridge(true)">Connect</button>
@@ -1273,12 +1273,12 @@
                 </div>
             </div>
 
-            <!-- 126-Tool Catalog & Runner Tab -->
+            <!-- 138-Tool Catalog & Runner Tab -->
             <div id="pane-runner" class="right-pane">
                 <div class="runner-controls">
-                    <input id="runner-search" class="field-input" type="search" placeholder="Search all 126 tools..." oninput="filterCatalogTools()">
+                    <input id="runner-search" class="field-input" type="search" placeholder="Search all 138 tools..." oninput="filterCatalogTools()">
                     <select id="runner-category" class="field-input" onchange="filterCatalogTools()">
-                        <option value="">All 14 Toolboxes (126)</option>
+                        <option value="">All 14 Toolboxes (138)</option>
                     </select>
                 </div>
                 <div id="runner-tool-list" class="tool-catalog-list"></div>
@@ -1306,7 +1306,7 @@
     <!-- Command Palette Dialog (Ctrl+K) -->
     <dialog id="command-palette-dialog" class="wb-dialog" aria-label="Tool Command Palette">
         <div class="palette-header">
-            <input id="palette-search" class="field-input" type="search" placeholder="Type to search all 126 tools (e.g. dbscan, elevation, sinuosity)..." oninput="filterPaletteTools()">
+            <input id="palette-search" class="field-input" type="search" placeholder="Type to search all 138 tools (e.g. dbscan, elevation, sinuosity)..." oninput="filterPaletteTools()">
             <button type="button" class="mini-btn" onclick="closeCommandPalette()">Esc</button>
         </div>
         <div id="palette-results" class="palette-list"></div>
@@ -1316,7 +1316,7 @@
     <dialog id="help-dialog" class="wb-dialog" aria-label="Humboldt Workbench Help Center">
         <div class="help-dialog-shell">
             <div class="help-header">
-                <strong style="font-size:0.95rem;">Humboldt Workbench Help Center (126 Tools)</strong>
+                <strong style="font-size:0.95rem;">Humboldt Workbench Help Center (138 Tools)</strong>
                 <button type="button" class="mini-btn" onclick="closeHelpDialog()">Close</button>
             </div>
             <div class="help-body">
@@ -1333,7 +1333,7 @@
                 <div class="help-content">
                     <section id="help-quickstart" class="help-pane active">
                         <h3>Quick Start</h3>
-                        <p>Start analyzing immediately with zero setup, or connect the local Python bridge for full 126-tool geoprocessing:</p>
+                        <p>Start analyzing immediately with zero setup, or connect the local Python bridge for full 138-tool geoprocessing:</p>
                         <ul>
                             <li><strong>Zero-install presets:</strong> Click any chip in <em>Copilot &amp; Feeds</em> (e.g., Live ISS, USGS Quakes, NASA EONET, GBIF, Weather) to map live features as <code>@layer</code> handles.</li>
                             <li><strong>Import local files:</strong> Click <code>+ Import</code> or drag-and-drop <code>.geojson</code>, <code>.json</code>, <code>.csv</code>, or <code>.kml</code> files onto the map.</li>
@@ -1345,8 +1345,8 @@
                         <h3>Execution Modes</h3>
                         <ul>
                             <li><strong>Browser Engine:</strong> Runs 16 browser-native tools directly in client JavaScript (Nominatim geocoding, WhereTheISS, USGS Earthquakes, NASA EONET, Open-Meteo, GBIF, Wikipedia, geoBoundaries, UTM, buffer, hull/bbox). No API key or server required.</li>
-                            <li><strong>BYO LLM:</strong> Enter an OpenAI (<code>sk-...</code>) or OpenRouter (<code>sk-or-...</code>) key. Offline, it calls the 16 browser tools. When the Local Python Bridge is connected, it posts your prompt to <code>/api/route</code> and injects the top-12 routed Python tools alongside the 16 browser tools (hybrid mode) so the LLM can execute any of the 126 tools.</li>
-                            <li><strong>Local Python (126):</strong> Uses the localhost bridge started with <code>geoai serve --port 8765</code>. Multi-turn chat invokes server-side <code>HumboldtAgent</code> via <code>POST /api/chat</code> using your local <code>.env</code> provider configuration (<code>llm_config.py</code>), <code>ToolResponseCache</code>, and automatic <code>@layer</code> sync.</li>
+                            <li><strong>BYO LLM:</strong> Enter an OpenAI (<code>sk-...</code>) or OpenRouter (<code>sk-or-...</code>) key. Offline, it calls the 16 browser tools. When the Local Python Bridge is connected, it posts your prompt to <code>/api/route</code> and injects the top-12 routed Python tools alongside the 16 browser tools (hybrid mode) so the LLM can execute any of the 138 tools.</li>
+                            <li><strong>Local Python (138):</strong> Uses the localhost bridge started with <code>geoai serve --port 8765</code>. Multi-turn chat invokes server-side <code>HumboldtAgent</code> via <code>POST /api/chat</code> using your local <code>.env</code> provider configuration (<code>llm_config.py</code>), <code>ToolResponseCache</code>, and automatic <code>@layer</code> sync.</li>
                         </ul>
                     </section>
                     <section id="help-layers" class="help-pane">
@@ -1355,7 +1355,7 @@
                         <ul>
                             <li>Click a layer row to select it as the active layer (shown in <strong>Active Layer Ops</strong> and the bottom Inspector).</li>
                             <li>Toggle visibility checkboxes, click the zoom button to fit bounds, or remove individual layers.</li>
-                            <li>In the <strong>All 126 Tools</strong> runner, click <code>Use Active @layer</code> to inject the active handle into <code>geojson</code> / <code>layer_a</code> JSON arguments.</li>
+                            <li>In the <strong>All 138 Tools</strong> runner, click <code>Use Active @layer</code> to inject the active handle into <code>geojson</code> / <code>layer_a</code> JSON arguments.</li>
                             <li>When connected to <code>geoai serve</code>, browser layers sync automatically to the Python <code>LayerStore</code> via <code>POST /api/layers/upload</code> (or click <code>Push to Local</code>).</li>
                         </ul>
                     </section>
@@ -1369,17 +1369,17 @@
                     <section id="help-runner" class="help-pane">
                         <h3>Tool Runner &amp; Command Palette</h3>
                         <ul>
-                            <li><strong>All 126 Tools Tab:</strong> Search by name or description, or filter across all 14 toolboxes. Badges indicate whether a tool runs in <code>Browser</code>, via connected <code>Python</code> bridge, or requires <code>CLI/Local</code>.</li>
+                            <li><strong>All 138 Tools Tab:</strong> Search by name or description, or filter across all 14 toolboxes. Badges indicate whether a tool runs in <code>Browser</code>, via connected <code>Python</code> bridge, or requires <code>CLI/Local</code>.</li>
                             <li><strong>JSON Arguments &amp; CLI:</strong> Every tool loads pre-validated example arguments, runs directly via <code>Execute Tool</code>, or copies the matching <code>geoai run-tool ...</code> CLI snippet.</li>
-                            <li><strong>Command Palette:</strong> Click <code>Tools Ctrl+K</code> or press <code>Ctrl+K</code> anywhere to filter all 126 tools by keyboard and jump straight into the runner.</li>
+                            <li><strong>Command Palette:</strong> Click <code>Tools Ctrl+K</code> or press <code>Ctrl+K</code> anywhere to filter all 138 tools by keyboard and jump straight into the runner.</li>
                         </ul>
                     </section>
                     <section id="help-harness" class="help-pane">
                         <h3>Route, Eval &amp; Optimize</h3>
-                        <p>Switch to <strong>Local Python (126)</strong> mode with <code>geoai serve --port 8765</code> connected to access the self-improving harness controls:</p>
+                        <p>Switch to <strong>Local Python (138)</strong> mode with <code>geoai serve --port 8765</code> connected to access the self-improving harness controls:</p>
                         <ul>
                             <li><strong>Route:</strong> Queries <code>GET/POST /api/route</code> for your current prompt to inspect the Top-12 BM25-routed tools and full JSON schemas.</li>
-                            <li><strong>Audit:</strong> Queries <code>GET /api/eval</code> to measure schema completeness, 126-tool routing accuracy (<code>Recall@12</code>, <code>Top1</code>, <code>MRR</code>, token savings), argument coercion/repair, E2E workflows, and SQLite TTL cache speedup.</li>
+                            <li><strong>Audit:</strong> Queries <code>GET /api/eval</code> to measure schema completeness, 138-tool routing accuracy (<code>Recall@12</code>, <code>Top1</code>, <code>MRR</code>, token savings), argument coercion/repair, E2E workflows, and SQLite TTL cache speedup.</li>
                             <li><strong>Optimize:</strong> Calls <code>POST /api/optimize</code> with <code>apply: true</code> to run regression-gated closed-loop keyword optimization and persist improvements into <code>harness_knowledge.json</code>.</li>
                         </ul>
                     </section>
@@ -1389,7 +1389,7 @@
                             <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
                             <tbody>
                                 <tr><td><code>?</code></td><td>Open Help Center (when focus is outside text fields)</td></tr>
-                                <tr><td><code>Ctrl+K</code> / <code>Cmd+K</code></td><td>Open 126-Tool Command Palette</td></tr>
+                                <tr><td><code>Ctrl+K</code> / <code>Cmd+K</code></td><td>Open 138-Tool Command Palette</td></tr>
                                 <tr><td><code>Enter</code> / <code>Ctrl+Enter</code></td><td>Execute prompt in Copilot box (<code>Shift+Enter</code> for newline)</td></tr>
                                 <tr><td><code>Esc</code></td><td>Close Help dialog, Command Palette, Welcome Tour, or cancel active drawing</td></tr>
                             </tbody>
@@ -2652,7 +2652,7 @@
             if (!state.bridgeConnected) {
                 const ok = await pingLocalBridge(false);
                 if (!ok) {
-                    appendLog('ERROR', 'Local bridge offline. Run "geoai serve" locally to enable the 126-tool Python agent harness.');
+                    appendLog('ERROR', 'Local bridge offline. Run "geoai serve" locally to enable the 138-tool Python agent harness.');
                     return;
                 }
             }
@@ -2709,7 +2709,7 @@
                 appendLog('ERROR', 'Local bridge offline. Start it with: geoai serve');
                 return;
             }
-            appendLog('TOOL', 'Running live harness 126-tool audit (/api/eval)...');
+            appendLog('TOOL', 'Running live harness 138-tool audit (/api/eval)...');
             try {
                 const resp = await fetch(`${state.bridgeUrl}/api/eval`);
                 const rep = await resp.json();
@@ -2841,7 +2841,7 @@
             }
         }
 
-        // Right Panel 126-Tool Catalog Runner
+        // Right Panel 138-Tool Catalog Runner
         function switchRightTab(paneId, btn) {
             document.querySelectorAll('.right-tab').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.right-pane').forEach(p => p.classList.remove('active'));

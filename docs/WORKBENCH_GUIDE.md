@@ -1,12 +1,12 @@
 # Humboldt Spatial Workbench & Hybrid Agent Guide
 
-Step-by-step illustrated walkthrough of the **Humboldt Spatial Workbench** (`workbench.html`) and local **126-tool GeoAI Python bridge** (`geoai serve`).
+Step-by-step illustrated walkthrough of the **Humboldt Spatial Workbench** (`workbench.html`) and local **138-tool GeoAI Python bridge** (`geoai serve`).
 
 ---
 
 ## 1. Welcome Tour & Overview
 
-First-time visitors see an interactive 5-step tour (`localStorage['humboldt_tour_done']`) highlighting the Left Layer Stack, Map & Drawing Bar, Copilot & Bridge Controls, All 126 Tools / `Ctrl+K` Palette, and the `?` Help Center.
+First-time visitors see an interactive 5-step tour (`localStorage['humboldt_tour_done']`) highlighting the Left Layer Stack, Map & Drawing Bar, Copilot & Bridge Controls, All 138 Tools / `Ctrl+K` Palette, and the `?` Help Center.
 
 ![First-visit 5-step welcome tour](../assets/guide/00-welcome-tour.png)
 
@@ -30,7 +30,7 @@ Switch modes cleanly from the centered topbar pill bar:
 
 1. **Browser Engine**: Runs 16 client-side GIS and live-feed tools with zero setup or API key (Nominatim geocoding, WhereTheISS, USGS Earthquakes, NASA EONET, Open-Meteo weather/air quality/flood/elevation, GBIF, Wikipedia, geoBoundaries, UTM detection, geodesic distance, DMS conversion, convex hull/bbox, buffer).
 2. **BYO LLM**: Enter an OpenAI (`sk-...`) or OpenRouter (`sk-or-...`) API key. When the Local Python Bridge is offline, the LLM uses the 16 browser tools. When the bridge is connected, the Workbench automatically posts your prompt to `POST /api/route` (`top_k=12`) and merges the top-routed Python tools (with full JSON schemas) alongside the 16 browser tools in hybrid mode, rendering every invocation as a collapsible tool-call card with status, elapsed ms, arguments JSON, and output preview.
-3. **Local Python (126)**: Connects directly to your local `geoai serve` bridge (`POST /api/chat`), running the full server-side `HumboldtAgent` with automatic `@layer` syncing, SQLite TTL caching (`ToolResponseCache`), type coercion, and your `.env` LLM configuration.
+3. **Local Python (138)**: Connects directly to your local `geoai serve` bridge (`POST /api/chat`), running the full server-side `HumboldtAgent` with automatic `@layer` syncing, SQLite TTL caching (`ToolResponseCache`), type coercion, and your `.env` LLM configuration.
 
 ---
 
@@ -56,13 +56,13 @@ Below the left layer list, **Active Layer Ops** provides one-click operations (`
 
 ---
 
-## 6. All 126 Tools Runner & Command Palette (`Ctrl+K`)
+## 6. All 138 Tools Runner & Command Palette (`Ctrl+K`)
 
-Switch the right panel to **All 126 Tools** to browse by keyword or across all 14 toolboxes. Click **Use Active @layer** to inject your active layer handle into JSON arguments, click **Execute Tool**, or copy the matching `geoai run-tool` CLI command.
+Switch the right panel to **All 138 Tools** to browse by keyword or across all 14 toolboxes. Click **Use Active @layer** to inject your active layer handle into JSON arguments, click **Execute Tool**, or copy the matching `geoai run-tool` CLI command.
 
-![126-Tool Catalog Runner executing sinuosity metrics](../assets/guide/06-tool-runner.png)
+![138-Tool Catalog Runner executing sinuosity metrics](../assets/guide/06-tool-runner.png)
 
-Press `Ctrl+K` (or `Cmd+K` on macOS, or click **Tools Ctrl+K** in the topbar) from anywhere to filter all 126 tools via keyboard navigation (`ArrowUp`/`ArrowDown` + `Enter`):
+Press `Ctrl+K` (or `Cmd+K` on macOS, or click **Tools Ctrl+K** in the topbar) from anywhere to filter all 138 tools via keyboard navigation (`ArrowUp`/`ArrowDown` + `Enter`):
 
 ![Keyboard Command Palette filtering dbscan tools](../assets/guide/07-command-palette.png)
 
@@ -70,7 +70,7 @@ Press `Ctrl+K` (or `Cmd+K` on macOS, or click **Tools Ctrl+K** in the topbar) fr
 
 ## 7. Run the Full Agent Locally (`geoai serve` & `.env`)
 
-To unlock all **126 Python tools** (Shapely, PySAL spatial statistics, terrain hydrology, spectral indices, ST-DBSCAN, line sinuosity, OpenFEMA, USGS 3DEP, World Bank, and iNaturalist) inside the hosted or local Workbench:
+To unlock all **138 Python tools** (Shapely, PySAL spatial statistics, terrain hydrology, spectral indices, ST-DBSCAN, line sinuosity, OpenFEMA, USGS 3DEP, World Bank, and iNaturalist) inside the hosted or local Workbench:
 
 ### Step A: Install and verify CLI flags
 
@@ -96,25 +96,25 @@ Verified `geoai serve` options:
 | `ollama` | `OLLAMA_API_KEY` (default `ollama`) | `http://localhost:11434/v1` | `llama3.2` |
 | `foundry` | `OPENAI_API_KEY` (default `unused`) | `http://localhost:5272/v1/` | `Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx` |
 
-### Step C: Connect the Bridge & Switch to Local Python (126)
+### Step C: Connect the Bridge & Switch to Local Python (138)
 
-In the Workbench, select **Local Python (126)** (or click the topbar status pill) and click **Connect**. When online, the pill turns green (`Local Bridge: 126 Tools`) and unlocks **Hybrid BYO LLM** tool routing as well:
+In the Workbench, select **Local Python (138)** (or click the topbar status pill) and click **Connect**. When online, the pill turns green (`Local Bridge: 138 Tools`) and unlocks **Hybrid BYO LLM** tool routing as well:
 
-![Local Python Bridge connected to 126 tools](../assets/guide/08-bridge-connected.png)
+![Local Python Bridge connected to 138 tools](../assets/guide/08-bridge-connected.png)
 
 ---
 
 ## 8. Route Preview, Empirical Audit & Closed-Loop Optimize
 
-Inside **Local Python (126)** mode:
+Inside **Local Python (138)** mode:
 
 - **Route** (`GET` / `POST /api/route`): Previews the Top-12 BM25-routed tools selected for your current prompt:
 
 ![Top-12 BM25 Route preview in Copilot](../assets/guide/09-route-preview.png)
 
-- **Audit** (`GET /api/eval` or `geoai eval --json [--top-k 12]`): Runs full schema completeness checks, 126-tool routing accuracy (`Recall@12`, `Top1`, `MRR`, schema token savings), 15/15 coercion/repair checks, E2E workflows, and cache speedup:
+- **Audit** (`GET /api/eval` or `geoai eval --json [--top-k 12]`): Runs full schema completeness checks, 138-tool routing accuracy (`Recall@12`, `Top1`, `MRR`, schema token savings), 15/15 coercion/repair checks, E2E workflows, and cache speedup:
 
-![Live 126-tool harness Audit readout](../assets/guide/10-eval-results.png)
+![Live 138-tool harness Audit readout](../assets/guide/10-eval-results.png)
 
 - **Optimize** (`POST /api/optimize` or `geoai optimize --apply [--max-rounds 5] [--json]`): Runs regression-gated hill-climbing over `harness_knowledge.json` to refine keyword routing weights while preventing regressions.
 
@@ -125,7 +125,7 @@ Inside **Local Python (126)** mode:
 | Shortcut | Action |
 |---|---|
 | `?` | Open 8-tab Help Center (when focus is outside text inputs) |
-| `Ctrl+K` / `Cmd+K` | Open 126-Tool Command Palette |
+| `Ctrl+K` / `Cmd+K` | Open 138-Tool Command Palette |
 | `Enter` / `Ctrl+Enter` | Run prompt in Copilot box (`Shift+Enter` for newline) |
 | `Esc` | Close open dialog, dismiss Welcome Tour, or cancel active drawing |
 
@@ -136,3 +136,24 @@ Inside **Local Python (126)** mode:
 - **Bridge shows `Local Bridge: Offline`**: Start `geoai serve --port 8765`, verify the Bridge URL matches `http://127.0.0.1:8765`, and click **Connect**. If accessing from `https://humboldt.sounny.com` in Chromium, allow Private Network Access if prompted or open `workbench.html` via local HTTP.
 - **Missing API key error**: Browser Engine and all 16 browser presets work without a key. For BYO LLM, paste an OpenAI (`sk-...`) or OpenRouter (`sk-or-...`) key. For server-side Local Python chat, set an API key in `.env` as shown in Section 7.
 - **Tool badge says `CLI/Local`**: NumPy, Shapely, PySAL, raster/hydrology, OpenFEMA, and USGS 3DEP tools execute in Python. Connect `geoai serve` or copy the `geoai run-tool ...` CLI command.
+
+---
+
+## 11. Analytical Parity (ArcPy, PyQGIS & Rust GIS)
+
+Humboldt GeoAI provides zero-key, pure-Python analytical parity across core ArcPy, PyQGIS, and Rust GIS workflows (`opengeos/RustGIS`, `GeoRust`, and `WhiteboxTools`):
+
+| Humboldt Tool | ArcPy Equivalent | PyQGIS Equivalent | Rust / WhiteboxTools Equivalent |
+|---|---|---|---|
+| `minimum_bounding_geometry` | `arcpy.management.MinimumBoundingGeometry` | `native:minimumboundinggeometry` | WhiteboxTools `MinimumBoundingBox` / `MinimumBoundingCircle` |
+| `offset_lines` | Copy Parallel | `native:offsetline` | GeoRust / GEOS offset curve |
+| `snap_geometries` | `arcpy.edit.Snap` | `native:snapgeometries` | GeoRust / GEOS snap tolerance |
+| `line_intersections` | `arcpy.analysis.Intersect` | `native:lineintersections` | GeoRust / `rstar` line intersections |
+| `eliminate_sliver_polygons` | `arcpy.management.Eliminate` | `qgis:eliminateselectedpolygons` | Polygon sliver merge |
+| `merge_layers` | `arcpy.management.Merge` | `native:mergevectorlayers` | Feature collection concatenation |
+| `central_tendency_metrics` | `arcpy.stats.MeanCenter` / `MedianCenter` / `CentralFeature` / `StandardDistance` | Mean coordinate(s) | Spatial central tendency |
+| `tabulate_intersection` | `arcpy.analysis.TabulateIntersection` | Overlap analysis | Polygon cross-tabulation |
+| `locate_points_along_route` | `arcpy.lr.LocateFeaturesAlongRoutes` | Linear referencing | Line measure projection |
+| `euclidean_distance_raster` | `arcpy.sa.EucDistance` | Raster proximity | WhiteboxTools `EuclideanDistance` |
+| `raster_aggregate_resample` | `arcpy.sa.Aggregate` | `native:alignrasters` / Resample | WhiteboxTools `AggregateRaster` |
+| `hypsometric_analysis` | Elevation distribution stats | Elevation percentiles | WhiteboxTools `HypsometricAnalysis` |

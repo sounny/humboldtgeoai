@@ -46,6 +46,18 @@ CACHEABLE_TOOLS: Set[str] = {
     "query_sun_moon_ephemeris",
     "query_country_profile",
     "query_usgs_point_elevation",
+    "minimum_bounding_geometry",
+    "offset_lines",
+    "snap_geometries",
+    "line_intersections",
+    "eliminate_sliver_polygons",
+    "merge_layers",
+    "central_tendency_metrics",
+    "tabulate_intersection",
+    "locate_points_along_route",
+    "euclidean_distance_raster",
+    "raster_aggregate_resample",
+    "hypsometric_analysis",
 }
 
 

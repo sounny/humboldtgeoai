@@ -203,6 +203,18 @@ CATEGORIES: Dict[str, str] = {
     "query_usgs_point_elevation": "Surface & Terrain",
     "calculate_line_sinuosity_metrics": "Offline Spatial Analysis",
     "spatiotemporal_dbscan": "Offline Spatial Analysis",
+    "minimum_bounding_geometry": "Vector Geoprocessing",
+    "offset_lines": "Vector Geoprocessing",
+    "snap_geometries": "Vector Geoprocessing",
+    "line_intersections": "Vector Geoprocessing",
+    "eliminate_sliver_polygons": "Vector Geoprocessing",
+    "merge_layers": "Vector Geoprocessing",
+    "central_tendency_metrics": "Spatial Statistics",
+    "tabulate_intersection": "Vector Geoprocessing",
+    "locate_points_along_route": "Vector Geoprocessing",
+    "euclidean_distance_raster": "Raster & Earth Observation",
+    "raster_aggregate_resample": "Raster & Earth Observation",
+    "hypsometric_analysis": "Surface & Terrain",
 }
 
 NEEDS_INTERNET = {
@@ -918,6 +930,88 @@ EXAMPLES: Dict[str, Dict[str, Any]] = {
             "eps_hours": 168.0,
             "min_samples": 3,
         },
+    },
+    "minimum_bounding_geometry": {
+        "prompt": "Create an oriented bounding rectangle enclosing Strasbourg tram stops.",
+        "args": {
+            "geojson": "examples/strasbourg_tram_stops.geojson",
+            "geometry_type": "oriented_rectangle",
+        },
+    },
+    "offset_lines": {
+        "prompt": "Offset the Strasbourg tramway route 15 meters to the left.",
+        "args": {
+            "geojson": "examples/strasbourg_station_to_cathedral_route.geojson",
+            "distance_meters": 15.0,
+            "side": "left",
+            "join_style": "round",
+        },
+    },
+    "snap_geometries": {
+        "prompt": "Snap Strasbourg tram stops to the tramway route line within 100 meters.",
+        "args": {
+            "geojson": "examples/strasbourg_tram_stops.geojson",
+            "reference_geojson": "examples/strasbourg_station_to_cathedral_route.geojson",
+            "tolerance_meters": 100.0,
+        },
+    },
+    "line_intersections": {
+        "prompt": "Find intersection points where the Strasbourg route crosses 1 km hex grid boundaries.",
+        "args": {
+            "geojson": "examples/strasbourg_station_to_cathedral_route.geojson",
+            "other_geojson": "examples/strasbourg_hex_grid_1km.geojson",
+        },
+    },
+    "eliminate_sliver_polygons": {
+        "prompt": "Eliminate Strasbourg hex grid polygons below 866025.403784 m^2 into their largest neighbor.",
+        "args": {
+            "geojson": "examples/strasbourg_hex_grid_1km.geojson",
+            "max_area_m2": 866025.403784,
+            "mode": "largest_neighbor",
+        },
+    },
+    "merge_layers": {
+        "prompt": "Merge the Strasbourg Cathedral zone polygon and tram stops into one layer.",
+        "args": {
+            "geojson_list": [
+                "examples/strasbourg_cathedral_1km.geojson",
+                "examples/strasbourg_tram_stops.geojson",
+            ],
+            "source_field": "source_layer",
+        },
+    },
+    "central_tendency_metrics": {
+        "prompt": "Calculate mean center, median center, central feature, and standard distance for Strasbourg tram stops.",
+        "args": {"geojson": "examples/strasbourg_tram_stops.geojson"},
+    },
+    "tabulate_intersection": {
+        "prompt": "Tabulate overlap area and percentage between Strasbourg hex zones and the Cathedral 1 km polygon.",
+        "args": {
+            "zones_geojson": "examples/strasbourg_hex_grid_1km.geojson",
+            "classes_geojson": "examples/strasbourg_cathedral_1km.geojson",
+            "zone_field": "point_count",
+            "class_field": "name",
+        },
+    },
+    "locate_points_along_route": {
+        "prompt": "Locate Strasbourg tram stops along the station-to-cathedral route within 150 m.",
+        "args": {
+            "route_geojson": "examples/strasbourg_station_to_cathedral_route.geojson",
+            "points_geojson": "examples/strasbourg_tram_stops.geojson",
+            "max_distance_meters": 150.0,
+        },
+    },
+    "euclidean_distance_raster": {
+        "prompt": "Compute exact Euclidean distance (meters) from the Kilimanjaro 5843 m summit cell.",
+        "args_file": "examples/args/edt_kilimanjaro_summit.json",
+    },
+    "raster_aggregate_resample": {
+        "prompt": "Downsample the Kilimanjaro 32x32 DEM grid by 4x using mean block aggregation.",
+        "args_file": "examples/args/resample_kilimanjaro_dem.json",
+    },
+    "hypsometric_analysis": {
+        "prompt": "Compute hypsometric curve and hypsometric integral for the Kilimanjaro 32x32 DEM.",
+        "args_file": "examples/args/hypsometric_kilimanjaro_dem.json",
     },
 }
 

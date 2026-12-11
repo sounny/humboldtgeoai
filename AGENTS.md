@@ -236,6 +236,12 @@ Keep entries concise but informative. Include the date and a brief description o
 - Extended `workbench_server.py` `/api/route` (GET & POST with full JSON schemas) and built `assets/workbench-agent.js` + `assets/workbench-help.js` for hybrid 126-tool BYO LLM execution, collapsible tool-call cards, `Ctrl+K` Command Palette, 8-tab Help dialog (`?`), and 5-step welcome tour (`localStorage['humboldt_tour_done']`).
 - Captured 11 live Chromium screenshots via `scripts/capture_workbench_screenshots.py` into `assets/guide/` and published `guide.html` + `docs/WORKBENCH_GUIDE.md` linked from `index.html`, `workbench.html`, and `README.md`.
 
+### 2026-12-11 - ArcPy, PyQGIS & Rust GIS Analytical Parity Expansion (126 -> 138 Tools)
+- Added 12 offline UTM/NumPy/Shapely analytical tools in two modular toolboxes (`vector_cartography_tools.py`: `minimum_bounding_geometry`, `offset_lines`, `snap_geometries`, `line_intersections`, `eliminate_sliver_polygons`, `merge_layers`; `analysis_extras_tools.py`: `central_tendency_metrics`, `tabulate_intersection`, `locate_points_along_route`, `euclidean_distance_raster`, `raster_aggregate_resample`, `hypsometric_analysis`).
+- Derived real Kilimanjaro summit mask (`examples/args/edt_kilimanjaro_summit.json`), resample, and hypsometric arg files from `kilimanjaro_dem_32x32.json`; cached all 12 tools in `geo_cache.py`; expanded `harness_benchmark_prompts.json` to 138 prompts (`Recall@12=1.0`, `Recall@5=1.0`, `Top1=1.0`, `MRR=1.0` baseline & final); regenerated `TOOLS.md` and `assets/tools-catalog.{json,js}`.
+- Added `tests/test_vector_cartography_tools.py` and `tests/test_analysis_extras_tools.py`, updated tool totals (`126 -> 138`) across HTML/JS/docs/tests, added Analytical Parity tables in `README.md`, `docs/WORKBENCH_GUIDE.md`, and `guide.html`, and refreshed Workbench guide screenshots.
+
+
 
 
 

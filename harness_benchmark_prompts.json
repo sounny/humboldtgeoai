@@ -124,5 +124,17 @@
   ["Query OpenFEMA federal disaster declarations by US state postal code and incident type", "query_fema_disaster_declarations"],
   ["Query USGS National Map 3DEP point elevation in meters or feet for a US coordinate", "query_usgs_point_elevation"],
   ["Calculate geodesic length endpoint straight distance and line sinuosity metrics", "calculate_line_sinuosity_metrics"],
-  ["Run spatiotemporal DBSCAN ST-DBSCAN clustering on GeoJSON points with timestamps", "spatiotemporal_dbscan"]
+  ["Run spatiotemporal DBSCAN ST-DBSCAN clustering on GeoJSON points with timestamps", "spatiotemporal_dbscan"],
+  ["Compute Minimum Bounding Geometry oriented rectangle, bounding circle, or envelope around features", "minimum_bounding_geometry"],
+  ["Create parallel left or right offset lines in meters along a street or route", "offset_lines"],
+  ["Snap geometry vertices onto reference layer features within meter tolerance", "snap_geometries"],
+  ["Extract line intersection points where polylines or polygon boundaries cross", "line_intersections"],
+  ["Eliminate sliver polygons smaller than max area threshold into largest neighbor", "eliminate_sliver_polygons"],
+  ["Merge multiple vector GeoJSON layers into one feature collection with source layer field", "merge_layers"],
+  ["Compute Mean Center, Weiszfeld Median Center, Central Feature, and Standard Distance", "central_tendency_metrics"],
+  ["Tabulate intersection cross-tabulated overlap area and percentage by zone and class", "tabulate_intersection"],
+  ["Locate points along route linear referencing station measure, offset, and left/right side", "locate_points_along_route"],
+  ["Calculate exact Euclidean distance raster transform in meters from source cells", "euclidean_distance_raster"],
+  ["Aggregate resample raster grid blocks by integer factor using mean sum min max median", "raster_aggregate_resample"],
+  ["Compute hypsometric analysis area-elevation curve and hypsometric integral for DEM", "hypsometric_analysis"]
 ]

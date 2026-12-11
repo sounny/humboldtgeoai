@@ -75,6 +75,7 @@ geoai-mcp = "mcp_server:main"
 [tool.setuptools]
 py-modules = [
     "agent_harness",
+    "analysis_extras_tools",
     "attribute_tools",
     "conversion_tools",
     "dd2dms",
@@ -117,6 +118,7 @@ py-modules = [
     "turf_geometry_tools",
     "urban_carto_tools",
     "validation",
+    "vector_cartography_tools",
     "vector_tools",
     "webchat",
     "workbench_server",

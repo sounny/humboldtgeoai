@@ -40,12 +40,12 @@ def test_workbench_server_endpoints_and_layer_chaining(tmp_path):
         status, health = _http_json(f"{base_url}/api/health")
         assert status == 200
         assert health["status"] == "ok"
-        assert health["tool_count"] == 126
+        assert health["tool_count"] == 138
 
         status, tools_payload = _http_json(f"{base_url}/api/tools")
         assert status == 200
-        assert tools_payload["tool_count"] == 126
-        assert len(tools_payload["tools"]) == 126
+        assert tools_payload["tool_count"] == 138
+        assert len(tools_payload["tools"]) == 138
 
         st_route_get, route_get = _http_json(f"{base_url}/api/route?q=sinuosity+line&top_k=5")
         assert st_route_get == 200

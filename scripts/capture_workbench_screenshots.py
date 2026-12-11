@@ -213,7 +213,7 @@ def capture_all(out_dir: Path) -> List[Path]:
                     # 10: Eval results (/api/eval)
                     page.click("#local-config-box button:has-text('Audit')")
                     page.wait_for_function(
-                        "() => document.getElementById('agent-stream-log').innerText.includes('Audit: 126 tools')",
+                        "() => document.getElementById('agent-stream-log').innerText.includes('Audit: 138 tools')",
                         timeout=25000,
                     )
                     page.wait_for_timeout(300)
