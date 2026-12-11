@@ -51,6 +51,21 @@
         card.style.top = `${top}px`;
     }
 
+    function ensureTourTargetVisible(targetEl) {
+        if (!targetEl || typeof window.togglePanel !== 'function') return false;
+        const btnMap = {
+            'layers-panel': 'toggle-left-btn',
+            'copilot-panel': 'toggle-right-btn',
+            'bottom-drawer': 'toggle-bottom-btn'
+        };
+        const panel = targetEl.closest('#layers-panel, #copilot-panel, #bottom-drawer') || targetEl;
+        if (panel && panel.id && panel.classList.contains('collapsed') && btnMap[panel.id]) {
+            window.togglePanel(panel.id, document.getElementById(btnMap[panel.id]));
+            return true;
+        }
+        return false;
+    }
+
     function renderTourStep() {
         const card = document.getElementById('welcome-tour-card');
         if (!card) return;
@@ -58,8 +73,12 @@
         const step = TOUR_STEPS[tourIndex];
         const targetEl = document.getElementById(step.targetId);
         if (targetEl) {
+            const expanded = ensureTourTargetVisible(targetEl);
             targetEl.classList.add('tour-highlight');
             positionTourCard(targetEl);
+            if (expanded) {
+                setTimeout(() => positionTourCard(targetEl), 220);
+            }
         }
         document.getElementById('tour-step-counter').innerText = `Step ${tourIndex + 1} of ${TOUR_STEPS.length}`;
         document.getElementById('tour-step-title').innerText = step.title;

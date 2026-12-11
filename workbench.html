@@ -160,6 +160,10 @@
             box-shadow: var(--shadow-sm);
         }
 
+        .lbl-short {
+            display: none;
+        }
+
         .bridge-dot {
             display: inline-flex;
             align-items: center;
@@ -231,6 +235,7 @@
             display: flex;
             width: 100vw;
             height: calc(100vh - var(--topbar-h));
+            height: calc(100dvh - var(--topbar-h));
             position: relative;
             overflow: hidden;
         }
@@ -1079,9 +1084,79 @@
             box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.25);
         }
 
-        @media (max-width: 980px) {
-            :root { --left-w: 245px; --right-w: 310px; }
+        @media (max-width: 1280px) {
+            :root { --left-w: 250px; --right-w: 330px; }
+            .kbd-hint { display: none; }
             .hide-mobile { display: none !important; }
+        }
+
+        @media (max-width: 1100px) {
+            :root { --drawer-h: min(200px, 30vh); }
+            .brand-text, #tool-count-pill, #bridge-status-text { display: none; }
+            .lbl-full { display: none; }
+            .lbl-short { display: inline; }
+            .topbar-controls {
+                gap: 4px;
+                min-width: 0;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .topbar-controls::-webkit-scrollbar { display: none; }
+            .ctrl-btn, .ctrl-select { flex-shrink: 0; }
+            .workbench-shell { position: relative; }
+            .side-panel.left, .side-panel.right {
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                z-index: 1050;
+                box-shadow: var(--shadow-md);
+                width: min(340px, 88vw);
+                min-width: 0;
+            }
+            .side-panel.left { left: 0; }
+            .side-panel.right { right: 0; width: min(380px, 92vw); }
+            .map-toolbar {
+                max-width: calc(100% - 70px);
+                scrollbar-width: none;
+            }
+            .map-toolbar::-webkit-scrollbar { display: none; }
+            .drawer-bar {
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .drawer-bar::-webkit-scrollbar { display: none; }
+            .drawer-tab {
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+        }
+
+        @media (max-width: 640px) {
+            :root { --topbar-h: 92px; }
+            .app-topbar {
+                height: var(--topbar-h);
+                flex-wrap: wrap;
+                padding: 6px 8px;
+                row-gap: 6px;
+            }
+            .mode-bar {
+                order: 3;
+                width: 100%;
+                justify-content: space-between;
+            }
+            .mode-pill {
+                flex: 1;
+                text-align: center;
+                justify-content: center;
+            }
+            .topbar-controls {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                max-width: calc(100% - 86px);
+            }
+            .ctrl-select { max-width: 120px; }
+            .side-panel.left, .side-panel.right { width: 100vw; }
+            .map-toolbar { left: 54px; right: 10px; transform: none; max-width: none; }
         }
     </style>
 </head>
@@ -1090,15 +1165,15 @@
         <div class="brand-group">
             <a href="index.html" class="brand-link" title="Back to Humboldt GeoAI Home">
                 <img src="assets/humboldt-icon.svg" alt="" width="28" height="28" style="display:block; border-radius:6px;">
-                <span>Humboldt Workbench</span>
+                <span class="brand-text">Humboldt Workbench</span>
             </a>
             <span class="badge-pill" id="tool-count-pill">138 Tools</span>
         </div>
 
         <div class="mode-bar" role="group" aria-label="Execution Mode">
-            <button id="mode-browser" class="mode-pill active" onclick="setMode('browser')">Browser Engine</button>
-            <button id="mode-llm" class="mode-pill" onclick="setMode('llm')">BYO LLM</button>
-            <button id="mode-local" class="mode-pill" onclick="setMode('local')">Local Python (138)</button>
+            <button id="mode-browser" class="mode-pill active" aria-label="Browser Engine" onclick="setMode('browser')"><span class="lbl-full">Browser Engine</span><span class="lbl-short">Browser</span></button>
+            <button id="mode-llm" class="mode-pill" aria-label="BYO LLM" onclick="setMode('llm')"><span class="lbl-full">BYO LLM</span><span class="lbl-short">LLM</span></button>
+            <button id="mode-local" class="mode-pill" aria-label="Local Python (138)" onclick="setMode('local')"><span class="lbl-full">Local Python (138)</span><span class="lbl-short">Local</span></button>
         </div>
 
         <button id="bridge-status-pill" class="bridge-dot" onclick="pingLocalBridge(true)" title="Check connection to local geoai serve HTTP bridge">
@@ -1118,7 +1193,7 @@
             <button id="toggle-left-btn" class="ctrl-btn active" onclick="togglePanel('layers-panel', this)" title="Toggle Layers Panel">Layers</button>
             <button id="toggle-bottom-btn" class="ctrl-btn active" onclick="togglePanel('bottom-drawer', this)" title="Toggle Table and GeoJSON Drawer">Inspector</button>
             <button id="toggle-right-btn" class="ctrl-btn active" onclick="togglePanel('copilot-panel', this)" title="Toggle Copilot Panel">Copilot</button>
-            <button id="cmd-palette-btn" class="ctrl-btn" onclick="openCommandPalette()" title="Search all 138 tools (Ctrl+K)">🔍 Tools <kbd style="font-size:0.65rem;opacity:0.75;">Ctrl+K</kbd></button>
+            <button id="cmd-palette-btn" class="ctrl-btn" onclick="openCommandPalette()" title="Search all 138 tools (Ctrl+K)">🔍 Tools <kbd class="kbd-hint" style="font-size:0.65rem;opacity:0.75;">Ctrl+K</kbd></button>
             <button id="help-btn" class="ctrl-btn active" onclick="openHelpDialog()" title="Workbench Help &amp; Tour (?)" style="font-weight:700;">Help</button>
             <a href="guide.html" class="ctrl-link hide-mobile">Guide</a>
             <a href="reference.html" class="ctrl-link hide-mobile">API Docs</a>
@@ -1545,11 +1620,36 @@
             if (sel) sel.value = key;
         }
 
+        const COMPACT_MQ = window.matchMedia('(max-width: 1100px)');
+        const isCompact = () => COMPACT_MQ.matches;
+
+        function setPanelCollapsed(id, btnId, collapse) {
+            const panel = document.getElementById(id);
+            const btn = btnId ? document.getElementById(btnId) : null;
+            if (!panel) return;
+            panel.classList.toggle('collapsed', collapse);
+            if (btn) btn.classList.toggle('active', !collapse);
+        }
+
+        function applyCompactPanelDefaults() {
+            if (!isCompact()) return;
+            setPanelCollapsed('layers-panel', 'toggle-left-btn', true);
+            setPanelCollapsed('bottom-drawer', 'toggle-bottom-btn', true);
+            if (window.matchMedia('(max-width: 640px)').matches) {
+                setPanelCollapsed('copilot-panel', 'toggle-right-btn', true);
+            }
+            setTimeout(() => { if (map) map.invalidateSize(); }, 250);
+        }
+
         function togglePanel(id, btn) {
             const panel = document.getElementById(id);
             if (!panel) return;
             const collapsed = panel.classList.toggle('collapsed');
             if (btn) btn.classList.toggle('active', !collapsed);
+            if (isCompact() && !collapsed) {
+                if (id === 'layers-panel') setPanelCollapsed('copilot-panel', 'toggle-right-btn', true);
+                if (id === 'copilot-panel') setPanelCollapsed('layers-panel', 'toggle-left-btn', true);
+            }
             setTimeout(() => { if (map) map.invalidateSize(); }, 220);
         }
 
@@ -3053,6 +3153,10 @@
             initCatalogRunner();
             pingLocalBridge(false);
             renderInspector();
+            applyCompactPanelDefaults();
+            COMPACT_MQ.addEventListener('change', () => {
+                setTimeout(() => { if (map) map.invalidateSize(); }, 220);
+            });
         });
     </script>
     <script src="assets/workbench-agent.js"></script>
