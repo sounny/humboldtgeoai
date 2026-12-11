@@ -67,17 +67,17 @@ def _http_json(url: str, method: str = "GET", payload: Dict[str, Any] | None = N
         return exc.code, json.loads(exc.read().decode("utf-8"))
 
 
-def test_full_120_tool_coverage_and_routing_metrics():
+def test_full_126_tool_coverage_and_routing_metrics():
     reg = create_registry()
     sa = audit_tool_schemas(reg)
-    assert sa["tool_count"] == 120
+    assert sa["tool_count"] == 126
     assert sa["missing_tool_descriptions"] == 0
     assert sa["missing_param_types"] == 0
     assert sa["missing_param_descriptions"] == 0
     assert sa["invalid_required_fields"] == 0
 
     benchmark = load_routing_benchmark()
-    assert len(benchmark) == 120
+    assert len(benchmark) == 126
     assert {t for _, t in benchmark} == set(reg.list_tool_names())
 
     router = ToolRouter(reg)
@@ -301,6 +301,15 @@ def test_workbench_server_eval_route_optimize_and_chat_endpoints(tmp_path):
         st_route, route_data = _http_json(f"{base_url}/api/route?q=earthquake+seismic&top_k=5")
         assert st_route == 200
         assert any(t["name"] == "query_earthquakes" for t in route_data["tools"])
+        assert all("properties" in t.get("parameters", {}) for t in route_data["tools"])
+
+        st_route_p, route_post = _http_json(
+            f"{base_url}/api/route",
+            method="POST",
+            payload={"query": "inaturalist wildlife observation", "top_k": 5},
+        )
+        assert st_route_p == 200
+        assert any(t["name"] == "query_inaturalist_observations" for t in route_post["tools"])
 
         st_eval, eval_data = _http_json(f"{base_url}/api/eval")
         assert st_eval == 200
@@ -350,5 +359,5 @@ def test_geoai_cli_eval_and_optimize_json():
         check=True,
     )
     opt = json.loads(proc_opt.stdout)
-    assert opt["benchmark_size"] == 120
+    assert opt["benchmark_size"] == 126
     assert opt["final"]["recall_at_k"] >= 1.0

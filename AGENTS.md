@@ -231,6 +231,12 @@ Keep entries concise but informative. Include the date and a brief description o
 - Added `harness_optimizer.py` (regression-gated hill climbing over `harness_knowledge.json` + `traces.jsonl` mining) and `geoai optimize`, lifting the 120-tool benchmark from `Top1=0.9333 / MRR=0.9604` to `Recall@12=1.0000 / Recall@5=1.0000 / Top1=1.0000 / MRR=1.0000` in 1 round with 0 regressions.
 - Wired `POST /api/optimize` + shared `ToolResponseCache` into `workbench_server.py`, and upgraded `workbench.html` with auto `@layer` bridge sync, multi-turn `chatHistory`, all 16 browser tools in `BYO LLM`, and **Route** / **Optimize** / **Audit** buttons.
 
+### 2026-12-11 - 126-Tool Expansion (`open_data_tools.py`), Hybrid Bridge Agent, Help Center & Illustrated Guide
+- Added 6 real-data keyless tools in `open_data_tools.py` (`query_inaturalist_observations`, `query_country_profile` via World Bank Country API v2, `query_fema_disaster_declarations`, `query_usgs_point_elevation`, `calculate_line_sinuosity_metrics`, `spatiotemporal_dbscan`), cached safe lookups (`query_country_profile`, `query_usgs_point_elevation`) in `geo_cache.py`, expanded `harness_benchmark_prompts.json` to 126 prompts (`Recall@12=1.0`, `Recall@5=1.0`, `Top1=1.0`, `MRR=1.0`), regenerated `TOOLS.md` / `assets/tools-catalog.{json,js}`, and added `tests/test_open_data_tools.py`.
+- Extended `workbench_server.py` `/api/route` (GET & POST with full JSON schemas) and built `assets/workbench-agent.js` + `assets/workbench-help.js` for hybrid 126-tool BYO LLM execution, collapsible tool-call cards, `Ctrl+K` Command Palette, 8-tab Help dialog (`?`), and 5-step welcome tour (`localStorage['humboldt_tour_done']`).
+- Captured 11 live Chromium screenshots via `scripts/capture_workbench_screenshots.py` into `assets/guide/` and published `guide.html` + `docs/WORKBENCH_GUIDE.md` linked from `index.html`, `workbench.html`, and `README.md`.
+
+
 
 
 

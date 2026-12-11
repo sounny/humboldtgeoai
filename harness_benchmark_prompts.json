@@ -118,5 +118,11 @@
   ["Analyze vegetation NDVI time series SOS POS EOS phenology and Mann-Kendall trend", "analyze_ndvi_phenology_timeseries"],
   ["Track current International Space Station ISS live orbit coordinates and pass footprint", "query_iss_position_and_passes"],
   ["Calculate sunrise sunset golden hour twilight and lunar moon phase ephemeris", "query_sun_moon_ephemeris"],
-  ["Summarize OpenStreetMap Overpass urban landuse buildings parks and amenities around a point", "query_overpass_landuse_summary"]
+  ["Summarize OpenStreetMap Overpass urban landuse buildings parks and amenities around a point", "query_overpass_landuse_summary"],
+  ["Search live iNaturalist citizen science wildlife biodiversity observations near a point", "query_inaturalist_observations"],
+  ["Fetch World Bank country profile region income level lending type and capital city", "query_country_profile"],
+  ["Query OpenFEMA federal disaster declarations by US state postal code and incident type", "query_fema_disaster_declarations"],
+  ["Query USGS National Map 3DEP point elevation in meters or feet for a US coordinate", "query_usgs_point_elevation"],
+  ["Calculate geodesic length endpoint straight distance and line sinuosity metrics", "calculate_line_sinuosity_metrics"],
+  ["Run spatiotemporal DBSCAN ST-DBSCAN clustering on GeoJSON points with timestamps", "spatiotemporal_dbscan"]
 ]

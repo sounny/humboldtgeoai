@@ -140,7 +140,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     serve_cmd = subparsers.add_parser(
         "serve",
-        help="Start local HTTP bridge so https://humboldt.sounny.com/workbench.html can run all 120 tools.",
+        help="Start local HTTP bridge so https://humboldt.sounny.com/workbench.html can run all 126 tools.",
     )
     serve_cmd.add_argument(
         "--host",

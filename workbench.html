@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spatial Workbench | Humboldt GeoAI</title>
-    <meta name="description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 120 Humboldt Python tools.">
+    <meta name="description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 126 Humboldt Python tools.">
     <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
     <link rel="manifest" href="manifest.json">
 
@@ -830,6 +830,247 @@
 
         .hide-mobile { display: inline-flex; }
 
+        /* Collapsible Tool Call Cards */
+        details.tool-call-card {
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            background: var(--bg-canvas);
+            overflow: hidden;
+        }
+
+        details.tool-call-card summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 8px;
+            cursor: pointer;
+            font-size: 0.74rem;
+        }
+
+        details.tool-call-card summary::-webkit-details-marker { display: none; }
+
+        .tool-card-name {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .tool-card-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .tool-card-body {
+            border-top: 1px solid var(--border-color);
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: var(--bg-subtle);
+        }
+
+        .tool-card-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .tool-card-pre {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 140px;
+            overflow-y: auto;
+            color: var(--text-secondary);
+        }
+
+        /* Dialogs: Command Palette & Help Center */
+        dialog.wb-dialog {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-md);
+            padding: 0;
+            max-width: calc(100vw - 24px);
+            margin: auto;
+        }
+
+        dialog.wb-dialog::backdrop {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+        }
+
+        #command-palette-dialog {
+            width: 580px;
+            max-height: 75vh;
+        }
+
+        .palette-header {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .palette-list {
+            max-height: 390px;
+            overflow-y: auto;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .palette-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-canvas);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .palette-item.active, .palette-item:hover {
+            border-color: var(--brand-primary);
+            background: rgba(2, 132, 199, 0.09);
+        }
+
+        #help-dialog {
+            width: 780px;
+            max-height: 85vh;
+        }
+
+        .help-dialog-shell {
+            display: flex;
+            flex-direction: column;
+            max-height: 85vh;
+        }
+
+        .help-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .help-body {
+            display: flex;
+            min-height: 360px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .help-tabs {
+            width: 210px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+        }
+
+        .help-tab-btn {
+            text-align: left;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 7px 9px;
+            border-radius: 7px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .help-tab-btn.active {
+            background: var(--bg-surface);
+            color: var(--brand-primary);
+            border-color: var(--border-color);
+        }
+
+        .help-content {
+            flex: 1;
+            padding: 14px 18px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+            line-height: 1.55;
+        }
+
+        .help-pane { display: none; }
+        .help-pane.active { display: block; }
+        .help-pane h3 { margin: 0 0 8px; font-size: 0.96rem; }
+        .help-pane p { margin: 0 0 8px; color: var(--text-secondary); }
+        .help-pane ul { margin: 0 0 10px; padding-left: 18px; color: var(--text-secondary); }
+        .help-pane li { margin-bottom: 4px; }
+        .help-pane code { font-family: var(--font-mono); font-size: 0.74rem; background: var(--bg-subtle); padding: 1px 5px; border-radius: 4px; }
+
+        .shortcut-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.76rem;
+        }
+        .shortcut-table th, .shortcut-table td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        .help-footer {
+            padding: 10px 16px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-subtle);
+        }
+
+        /* Welcome Tour */
+        .welcome-tour-card {
+            position: fixed;
+            z-index: 1500;
+            width: 330px;
+            max-width: calc(100vw - 24px);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 2px solid var(--brand-primary);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            padding: 12px 14px;
+            display: none;
+        }
+
+        .welcome-tour-card.visible { display: block; }
+
+        .tour-highlight {
+            outline: 3px solid var(--brand-accent) !important;
+            outline-offset: -2px;
+            box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.25);
+        }
+
         @media (max-width: 980px) {
             :root { --left-w: 245px; --right-w: 310px; }
             .hide-mobile { display: none !important; }
@@ -843,13 +1084,13 @@
                 <img src="assets/humboldt-icon.svg" alt="" width="28" height="28" style="display:block; border-radius:6px;">
                 <span>Humboldt Workbench</span>
             </a>
-            <span class="badge-pill" id="tool-count-pill">120 Tools</span>
+            <span class="badge-pill" id="tool-count-pill">126 Tools</span>
         </div>
 
         <div class="mode-bar" role="group" aria-label="Execution Mode">
             <button id="mode-browser" class="mode-pill active" onclick="setMode('browser')">Browser Engine</button>
             <button id="mode-llm" class="mode-pill" onclick="setMode('llm')">BYO LLM</button>
-            <button id="mode-local" class="mode-pill" onclick="setMode('local')">Local Python (120)</button>
+            <button id="mode-local" class="mode-pill" onclick="setMode('local')">Local Python (126)</button>
         </div>
 
         <button id="bridge-status-pill" class="bridge-dot" onclick="pingLocalBridge(true)" title="Check connection to local geoai serve HTTP bridge">
@@ -869,6 +1110,9 @@
             <button id="toggle-left-btn" class="ctrl-btn active" onclick="togglePanel('layers-panel', this)" title="Toggle Layers Panel">Layers</button>
             <button id="toggle-bottom-btn" class="ctrl-btn active" onclick="togglePanel('bottom-drawer', this)" title="Toggle Table and GeoJSON Drawer">Inspector</button>
             <button id="toggle-right-btn" class="ctrl-btn active" onclick="togglePanel('copilot-panel', this)" title="Toggle Copilot Panel">Copilot</button>
+            <button id="cmd-palette-btn" class="ctrl-btn" onclick="openCommandPalette()" title="Search all 126 tools (Ctrl+K)">🔍 Tools <kbd style="font-size:0.65rem;opacity:0.75;">Ctrl+K</kbd></button>
+            <button id="help-btn" class="ctrl-btn active" onclick="openHelpDialog()" title="Workbench Help &amp; Tour (?)" style="font-weight:700;">Help</button>
+            <a href="guide.html" class="ctrl-link hide-mobile">Guide</a>
             <a href="reference.html" class="ctrl-link hide-mobile">API Docs</a>
             <a href="index.html" class="ctrl-link hide-mobile">Home</a>
             <button id="theme-toggle" class="ctrl-btn" aria-label="Toggle Light or Dark Theme">🌓</button>
@@ -958,11 +1202,11 @@
             </section>
         </main>
 
-        <!-- Right Panel: Copilot & 120-Tool Runner -->
+        <!-- Right Panel: Copilot & 126-Tool Runner -->
         <aside id="copilot-panel" class="side-panel right" aria-label="Humboldt Copilot and Tool Runner">
             <div class="right-tabs">
                 <button id="rtab-copilot" class="right-tab active" onclick="switchRightTab('pane-copilot', this)">Copilot &amp; Feeds</button>
-                <button id="rtab-runner" class="right-tab" onclick="switchRightTab('pane-runner', this)">All 120 Tools</button>
+                <button id="rtab-runner" class="right-tab" onclick="switchRightTab('pane-runner', this)">All 126 Tools</button>
             </div>
 
             <!-- Copilot Tab -->
@@ -979,7 +1223,7 @@
                 </div>
 
                 <div id="local-config-box" class="settings-card" style="display:none;">
-                    <div style="font-weight:700; margin-bottom:4px;">Local Python Harness Bridge (All 120 Tools)</div>
+                    <div style="font-weight:700; margin-bottom:4px;">Local Python Harness Bridge (All 126 Tools)</div>
                     <div style="display:flex; gap:5px; margin-bottom:5px; flex-wrap:wrap;">
                         <input id="local-bridge-url" class="field-input" style="flex:1; min-width:130px;" type="text" aria-label="Local bridge URL">
                         <button class="mini-btn" onclick="pingLocalBridge(true)">Connect</button>
@@ -1015,18 +1259,18 @@
                 <div class="prompt-composer">
                     <textarea id="agent-prompt" class="prompt-box" placeholder="Ask Humboldt: e.g. Map NASA EONET wildfires, query GBIF near map center, geocode places, or fetch FRA boundaries..." aria-label="Geospatial prompt"></textarea>
                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-size:0.7rem; color:var(--text-muted);">Press Enter to run (Shift+Enter newline)</span>
+                        <span style="font-size:0.7rem; color:var(--text-muted);">Press Enter or Ctrl+Enter to run (Shift+Enter newline)</span>
                         <button class="primary-btn" onclick="executePrompt()">Run ▶</button>
                     </div>
                 </div>
             </div>
 
-            <!-- 120-Tool Catalog & Runner Tab -->
+            <!-- 126-Tool Catalog & Runner Tab -->
             <div id="pane-runner" class="right-pane">
                 <div class="runner-controls">
-                    <input id="runner-search" class="field-input" type="search" placeholder="Search all 120 tools..." oninput="filterCatalogTools()">
+                    <input id="runner-search" class="field-input" type="search" placeholder="Search all 126 tools..." oninput="filterCatalogTools()">
                     <select id="runner-category" class="field-input" onchange="filterCatalogTools()">
-                        <option value="">All 14 Toolboxes (120)</option>
+                        <option value="">All 14 Toolboxes (126)</option>
                     </select>
                 </div>
                 <div id="runner-tool-list" class="tool-catalog-list"></div>
@@ -1049,6 +1293,129 @@
                 </div>
             </div>
         </aside>
+    </div>
+
+    <!-- Command Palette Dialog (Ctrl+K) -->
+    <dialog id="command-palette-dialog" class="wb-dialog" aria-label="Tool Command Palette">
+        <div class="palette-header">
+            <input id="palette-search" class="field-input" type="search" placeholder="Type to search all 126 tools (e.g. dbscan, elevation, sinuosity)..." oninput="filterPaletteTools()">
+            <button type="button" class="mini-btn" onclick="closeCommandPalette()">Esc</button>
+        </div>
+        <div id="palette-results" class="palette-list"></div>
+    </dialog>
+
+    <!-- In-App Help Center Dialog (?) -->
+    <dialog id="help-dialog" class="wb-dialog" aria-label="Humboldt Workbench Help Center">
+        <div class="help-dialog-shell">
+            <div class="help-header">
+                <strong style="font-size:0.95rem;">Humboldt Workbench Help Center (126 Tools)</strong>
+                <button type="button" class="mini-btn" onclick="closeHelpDialog()">Close</button>
+            </div>
+            <div class="help-body">
+                <nav class="help-tabs" aria-label="Help Sections">
+                    <button type="button" class="help-tab-btn active" data-help-tab="help-quickstart" onclick="switchHelpTab('help-quickstart', this)">Quick Start</button>
+                    <button type="button" class="help-tab-btn" data-help-tab="help-modes" onclick="switchHelpTab('help-modes', this)">Execution Modes</button>
+                    <button type="button" class="help-tab-btn" data-help-tab="help-layers" onclick="switchHelpTab('help-layers', this)">Layers &amp; @layer</button>
+                    <button type="button" class="help-tab-btn" data-help-tab="help-draw" onclick="switchHelpTab('help-draw', this)">Drawing &amp; Quick Ops</button>
+                    <button type="button" class="help-tab-btn" data-help-tab="help-runner" onclick="switchHelpTab('help-runner', this)">Runner &amp; Palette</button>
+                    <button type="button" class="help-tab-btn" data-help-tab="help-harness" onclick="switchHelpTab('help-harness', this)">Route, Eval &amp; Optimize</button>
+                    <button type="button" class="help-tab-btn" data-help-tab="help-shortcuts" onclick="switchHelpTab('help-shortcuts', this)">Keyboard Shortcuts</button>
+                    <button type="button" class="help-tab-btn" data-help-tab="help-trouble" onclick="switchHelpTab('help-trouble', this)">Troubleshooting</button>
+                </nav>
+                <div class="help-content">
+                    <section id="help-quickstart" class="help-pane active">
+                        <h3>Quick Start</h3>
+                        <p>Start analyzing immediately with zero setup, or connect the local Python bridge for full 126-tool geoprocessing:</p>
+                        <ul>
+                            <li><strong>Zero-install presets:</strong> Click any chip in <em>Copilot &amp; Feeds</em> (e.g., Live ISS, USGS Quakes, NASA EONET, GBIF, Weather) to map live features as <code>@layer</code> handles.</li>
+                            <li><strong>Import local files:</strong> Click <code>+ Import</code> or drag-and-drop <code>.geojson</code>, <code>.json</code>, <code>.csv</code>, or <code>.kml</code> files onto the map.</li>
+                            <li><strong>Inspect &amp; export:</strong> Click any layer row in the left stack to populate the bottom Attribute Table, GeoJSON preview, and Stats Summary drawer, then export as GeoJSON, CSV, or KML.</li>
+                            <li><strong>Connect full Python bridge:</strong> Run <code>pip install -e . &amp;&amp; geoai serve --port 8765</code> and click the bridge status pill in the top bar.</li>
+                        </ul>
+                    </section>
+                    <section id="help-modes" class="help-pane">
+                        <h3>Execution Modes</h3>
+                        <ul>
+                            <li><strong>Browser Engine:</strong> Runs 16 browser-native tools directly in client JavaScript (Nominatim geocoding, WhereTheISS, USGS Earthquakes, NASA EONET, Open-Meteo, GBIF, Wikipedia, geoBoundaries, UTM, buffer, hull/bbox). No API key or server required.</li>
+                            <li><strong>BYO LLM:</strong> Enter an OpenAI (<code>sk-...</code>) or OpenRouter (<code>sk-or-...</code>) key. Offline, it calls the 16 browser tools. When the Local Python Bridge is connected, it posts your prompt to <code>/api/route</code> and injects the top-12 routed Python tools alongside the 16 browser tools (hybrid mode) so the LLM can execute any of the 126 tools.</li>
+                            <li><strong>Local Python (126):</strong> Uses the localhost bridge started with <code>geoai serve --port 8765</code>. Multi-turn chat invokes server-side <code>HumboldtAgent</code> via <code>POST /api/chat</code> using your local <code>.env</code> provider configuration (<code>llm_config.py</code>), <code>ToolResponseCache</code>, and automatic <code>@layer</code> sync.</li>
+                        </ul>
+                    </section>
+                    <section id="help-layers" class="help-pane">
+                        <h3>Layers &amp; @layer References</h3>
+                        <p>Every imported dataset, drawn geometry, or GeoJSON tool result enters the left <strong>Layers</strong> stack with an automatic handle such as <code>@strasbourg_tram_stops</code>.</p>
+                        <ul>
+                            <li>Click a layer row to select it as the active layer (shown in <strong>Active Layer Ops</strong> and the bottom Inspector).</li>
+                            <li>Toggle visibility checkboxes, click the zoom button to fit bounds, or remove individual layers.</li>
+                            <li>In the <strong>All 126 Tools</strong> runner, click <code>Use Active @layer</code> to inject the active handle into <code>geojson</code> / <code>layer_a</code> JSON arguments.</li>
+                            <li>When connected to <code>geoai serve</code>, browser layers sync automatically to the Python <code>LayerStore</code> via <code>POST /api/layers/upload</code> (or click <code>Push to Local</code>).</li>
+                        </ul>
+                    </section>
+                    <section id="help-draw" class="help-pane">
+                        <h3>Drawing &amp; Quick Ops</h3>
+                        <ul>
+                            <li><strong>Map Drawing Bar:</strong> Switch between <code>Pan</code>, <code>Point</code>, <code>Line</code>, <code>Polygon</code>, and <code>Measure</code> (geodesic distance readout). Click <code>Finish</code> (or press <code>Cancel</code> / <code>Esc</code>) when adding vertices.</li>
+                            <li><strong>Active Layer Ops:</strong> Run instant browser-side geometry operations on your active layer: <code>Centroids</code>, <code>Bounding Box</code>, <code>Convex Hull</code>, <code>Buffer 10 km</code>, <code>Validate 7946</code> (RFC 7946 winding/coordinate check), or <code>Push to Local</code>.</li>
+                        </ul>
+                    </section>
+                    <section id="help-runner" class="help-pane">
+                        <h3>Tool Runner &amp; Command Palette</h3>
+                        <ul>
+                            <li><strong>All 126 Tools Tab:</strong> Search by name or description, or filter across all 14 toolboxes. Badges indicate whether a tool runs in <code>Browser</code>, via connected <code>Python</code> bridge, or requires <code>CLI/Local</code>.</li>
+                            <li><strong>JSON Arguments &amp; CLI:</strong> Every tool loads pre-validated example arguments, runs directly via <code>Execute Tool</code>, or copies the matching <code>geoai run-tool ...</code> CLI snippet.</li>
+                            <li><strong>Command Palette:</strong> Click <code>Tools Ctrl+K</code> or press <code>Ctrl+K</code> anywhere to filter all 126 tools by keyboard and jump straight into the runner.</li>
+                        </ul>
+                    </section>
+                    <section id="help-harness" class="help-pane">
+                        <h3>Route, Eval &amp; Optimize</h3>
+                        <p>Switch to <strong>Local Python (126)</strong> mode with <code>geoai serve --port 8765</code> connected to access the self-improving harness controls:</p>
+                        <ul>
+                            <li><strong>Route:</strong> Queries <code>GET/POST /api/route</code> for your current prompt to inspect the Top-12 BM25-routed tools and full JSON schemas.</li>
+                            <li><strong>Audit:</strong> Queries <code>GET /api/eval</code> to measure schema completeness, 126-tool routing accuracy (<code>Recall@12</code>, <code>Top1</code>, <code>MRR</code>, token savings), argument coercion/repair, E2E workflows, and SQLite TTL cache speedup.</li>
+                            <li><strong>Optimize:</strong> Calls <code>POST /api/optimize</code> with <code>apply: true</code> to run regression-gated closed-loop keyword optimization and persist improvements into <code>harness_knowledge.json</code>.</li>
+                        </ul>
+                    </section>
+                    <section id="help-shortcuts" class="help-pane">
+                        <h3>Keyboard Shortcuts</h3>
+                        <table class="shortcut-table">
+                            <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+                            <tbody>
+                                <tr><td><code>?</code></td><td>Open Help Center (when focus is outside text fields)</td></tr>
+                                <tr><td><code>Ctrl+K</code> / <code>Cmd+K</code></td><td>Open 126-Tool Command Palette</td></tr>
+                                <tr><td><code>Enter</code> / <code>Ctrl+Enter</code></td><td>Execute prompt in Copilot box (<code>Shift+Enter</code> for newline)</td></tr>
+                                <tr><td><code>Esc</code></td><td>Close Help dialog, Command Palette, Welcome Tour, or cancel active drawing</td></tr>
+                            </tbody>
+                        </table>
+                    </section>
+                    <section id="help-trouble" class="help-pane">
+                        <h3>Troubleshooting</h3>
+                        <ul>
+                            <li><strong>Local Bridge Offline / CORS Error:</strong> Start the server locally with <code>pip install -e . &amp;&amp; geoai serve --port 8765</code>. Confirm the Bridge URL matches <code>http://127.0.0.1:8765</code> and click <strong>Connect</strong>. If Chromium Private Network Access blocks localhost from an HTTPS origin, allow local network access or serve <code>workbench.html</code> locally.</li>
+                            <li><strong>Missing API Key:</strong> Browser Engine needs no key. BYO LLM requires an OpenAI (<code>sk-...</code>) or OpenRouter (<code>sk-or-...</code>) key. Local Python chat reads your repository <code>.env</code> provider settings (see <code>llm_config.py</code>).</li>
+                            <li><strong>Tools Requiring the Bridge:</strong> NumPy, PySAL, Shapely, raster, hydrology, OpenFEMA, and USGS 3DEP tools run in Python and show <code>CLI/Local</code> until <code>geoai serve</code> is connected.</li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
+            <div class="help-footer">
+                <button type="button" class="mini-btn" onclick="replayWelcomeTour()">Replay Welcome Tour</button>
+                <a href="guide.html" class="primary-btn" style="text-decoration:none;">Open Full Illustrated Guide</a>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- First-Visit Interactive Welcome Tour -->
+    <div id="welcome-tour-card" class="welcome-tour-card" role="dialog" aria-label="Welcome Tour">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span id="tour-step-counter" class="badge-pill">Step 1 of 5</span>
+            <button type="button" class="mini-btn" onclick="dismissWelcomeTour(true)">Skip</button>
+        </div>
+        <strong id="tour-step-title" style="display:block; margin-bottom:5px; font-size:0.86rem;"></strong>
+        <p id="tour-step-body" style="margin:0 0 10px; font-size:0.77rem; color:var(--text-secondary); line-height:1.45;"></p>
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+            <button id="tour-prev-btn" type="button" class="mini-btn" onclick="prevTourStep()">Back</button>
+            <button id="tour-next-btn" type="button" class="primary-btn" onclick="nextTourStep()">Next</button>
+        </div>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -1093,6 +1460,7 @@
             'query_wikipedia_nearby', 'convex_hull_and_bbox', 'buffer_geometry'
         ]);
 
+        const TOUR_STORAGE_KEY = 'humboldt_tour_done';
         const state = {
             mode: 'browser',
             theme: localStorage.getItem('humboldt-theme') || 'light',
@@ -1874,24 +2242,38 @@
             return true;
         }
 
-        async function invokeLocalBridgeTool(toolName, args, saveAs = null) {
-            appendLog('TOOL', `Local Python -> ${toolName}(${JSON.stringify(args).slice(0, 140)})`);
+        async function invokeLocalBridgeTool(toolName, args, saveAs = null, options = {}) {
+            const quiet = Boolean(options.quiet);
+            const t0 = performance.now();
+            if (!quiet) appendLog('TOOL', `Local Python -> ${toolName}(${JSON.stringify(args).slice(0, 140)})`);
             const resp = await fetch(`${state.bridgeUrl}/api/invoke`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ tool: toolName, args, save_as: saveAs })
             });
             const data = await resp.json();
+            const ms = performance.now() - t0;
             if (!resp.ok || data.error) {
-                appendLog('ERROR', data.error || `Tool error HTTP ${resp.status}`);
+                if (!quiet && typeof window.appendToolCard === 'function') {
+                    window.appendToolCard({ tool: toolName, args, ok: false, ms, resultPreview: data.error || `HTTP ${resp.status}`, tags: ['Python Bridge'] });
+                } else if (!quiet) {
+                    appendLog('ERROR', data.error || `Tool error HTTP ${resp.status}`);
+                }
                 return data;
             }
             if (data.geojson) {
                 const name = data.layer_handle || saveAs || `${toolName}_${state.layerSeq + 1}`;
-                addOrUpdateLayer(name, data.geojson, toolName);
+                addOrUpdateLayer(name, data.geojson, toolName, { syncedToBridge: true });
+                if (!quiet && typeof window.appendToolCard === 'function') {
+                    window.appendToolCard({ tool: toolName, args, ok: true, ms, resultPreview: `Saved ${name}`, tags: ['Python Bridge'] });
+                }
             } else {
                 const preview = typeof data.result === 'string' ? data.result.slice(0, 260) : JSON.stringify(data.result).slice(0, 260);
-                appendLog(data.ok ? 'SUCCESS' : 'ERROR', `${toolName}: ${preview}`);
+                if (!quiet && typeof window.appendToolCard === 'function') {
+                    window.appendToolCard({ tool: toolName, args, ok: Boolean(data.ok), ms, resultPreview: preview, tags: ['Python Bridge'] });
+                } else if (!quiet) {
+                    appendLog(data.ok ? 'SUCCESS' : 'ERROR', `${toolName}: ${preview}`);
+                }
             }
             return data;
         }
@@ -2262,7 +2644,7 @@
             if (!state.bridgeConnected) {
                 const ok = await pingLocalBridge(false);
                 if (!ok) {
-                    appendLog('ERROR', 'Local bridge offline. Run "geoai serve" locally to enable the 120-tool Python agent harness.');
+                    appendLog('ERROR', 'Local bridge offline. Run "geoai serve" locally to enable the 126-tool Python agent harness.');
                     return;
                 }
             }
@@ -2285,9 +2667,21 @@
                 }
                 appendLog('THOUGHT', `Harness (${data.provider}/${data.model}): routed ${data.active_tools_count} tools (-${data.schema_tokens_saved_pct}% schema tokens).`);
                 (data.trace || []).forEach(step => {
-                    const repTxt = step.repairs?.length ? ` | repaired: ${step.repairs.join('; ')}` : '';
-                    const cacheTxt = step.cached ? ' | cached' : '';
-                    appendLog(step.ok ? 'TOOL' : 'ERROR', `${step.tool} (${step.ms} ms${cacheTxt})${repTxt}`);
+                    const tags = ['Python Agent'];
+                    if (step.cached) tags.push('cached');
+                    if (step.repairs?.length) tags.push(`repaired: ${step.repairs.join('; ')}`);
+                    if (typeof window.appendToolCard === 'function') {
+                        window.appendToolCard({
+                            tool: step.tool,
+                            args: step.args || {},
+                            ok: step.ok,
+                            ms: step.ms,
+                            resultPreview: step.preview || (step.ok ? 'Completed' : (step.error || 'Failed')),
+                            tags
+                        });
+                    } else {
+                        appendLog(step.ok ? 'TOOL' : 'ERROR', `${step.tool} (${step.ms} ms)`);
+                    }
                 });
                 Object.entries(data.geojsons || {}).forEach(([handle, fc]) => {
                     addOrUpdateLayer(handle, fc, 'local_agent', { syncedToBridge: true });
@@ -2307,7 +2701,7 @@
                 appendLog('ERROR', 'Local bridge offline. Start it with: geoai serve');
                 return;
             }
-            appendLog('TOOL', 'Running live harness 120-tool audit (/api/eval)...');
+            appendLog('TOOL', 'Running live harness 126-tool audit (/api/eval)...');
             try {
                 const resp = await fetch(`${state.bridgeUrl}/api/eval`);
                 const rep = await resp.json();
@@ -2439,7 +2833,7 @@
             }
         }
 
-        // Right Panel 120-Tool Catalog Runner
+        // Right Panel 126-Tool Catalog Runner
         function switchRightTab(paneId, btn) {
             document.querySelectorAll('.right-tab').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.right-pane').forEach(p => p.classList.remove('active'));
@@ -2478,7 +2872,7 @@
                 return t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q);
             });
             const list = document.getElementById('runner-tool-list');
-            list.innerHTML = filtered.slice(0, 120).map(t => {
+            list.innerHTML = filtered.slice(0, 200).map(t => {
                 const runnable = state.bridgeConnected || BROWSER_TOOLS.has(t.name);
                 const badge = BROWSER_TOOLS.has(t.name) ? 'Browser' : (state.bridgeConnected ? 'Python' : 'CLI/Local');
                 return `
@@ -2536,9 +2930,21 @@
                 return;
             }
             if (BROWSER_TOOLS.has(name)) {
+                const t0 = performance.now();
                 try {
-                    await runBrowserTool(name, args);
-                    appendLog('SUCCESS', `Executed ${name} in browser.`);
+                    const out = await runBrowserTool(name, args);
+                    if (typeof window.appendToolCard === 'function') {
+                        window.appendToolCard({
+                            tool: name,
+                            args,
+                            ok: true,
+                            ms: performance.now() - t0,
+                            resultPreview: JSON.stringify(out).slice(0, 260),
+                            tags: ['Browser']
+                        });
+                    } else {
+                        appendLog('SUCCESS', `Executed ${name} in browser.`);
+                    }
                     switchRightTab('pane-copilot', document.getElementById('rtab-copilot'));
                 } catch (err) {
                     appendLog('ERROR', `${name}: ${err.message}`);
@@ -2596,7 +3002,7 @@
             });
 
             document.getElementById('agent-prompt').addEventListener('keydown', e => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                if ((e.key === 'Enter' && !e.shiftKey) || ((e.ctrlKey || e.metaKey) && e.key === 'Enter')) {
                     e.preventDefault();
                     executePrompt();
                 }
@@ -2607,5 +3013,7 @@
             renderInspector();
         });
     </script>
+    <script src="assets/workbench-agent.js"></script>
+    <script src="assets/workbench-help.js"></script>
 </body>
 </html>

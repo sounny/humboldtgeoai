@@ -3,9 +3,9 @@
   "version": "0.8.0",
   "repository_url": "https://github.com/sounny/humboldtgeoai",
   "portal_url": "https://humboldt.sounny.com/",
-  "tool_count": 120,
-  "offline_count": 92,
-  "live_api_count": 28,
+  "tool_count": 126,
+  "offline_count": 94,
+  "live_api_count": 32,
   "featured_tools": [
     "geocode_locations",
     "aggregate_points_in_polygons",
@@ -112,7 +112,7 @@
       "name": "Surface & Terrain",
       "slug": "surface-terrain",
       "description": "Horn 1981 slope/aspect/hillshade, live DEM elevation profiles and grids, ESRI D8 flow hydrology, Barnes 2014 Priority-Flood depression filling & Strahler watersheds, Marching Squares contour isolines, TWI/TRI/TPI/curvature morphometry, curved-Earth Line of Sight, and binary DEM viewshed masks.",
-      "count": 9,
+      "count": 10,
       "tools": [
         "calculate_slope_aspect_hillshade",
         "elevation_transect_profile",
@@ -122,7 +122,8 @@
         "fill_depressions_and_delineate_watersheds",
         "generate_contour_isolines",
         "calculate_viewshed_grid",
-        "calculate_least_cost_path"
+        "calculate_least_cost_path",
+        "query_usgs_point_elevation"
       ]
     },
     {
@@ -210,20 +211,23 @@
       "name": "Live Context & Open Data",
       "slug": "live-context-open-data",
       "description": "Keyless live GBIF biodiversity occurrences, Wikipedia nearby articles, OpenSky/adsb.lol live aircraft, World Bank country indicators, and US Census geographies.",
-      "count": 5,
+      "count": 8,
       "tools": [
         "query_gbif_occurrences",
         "query_wikipedia_nearby",
         "query_live_aircraft",
         "query_world_bank_indicator",
-        "query_us_census_geography"
+        "query_us_census_geography",
+        "query_inaturalist_observations",
+        "query_country_profile",
+        "query_fema_disaster_declarations"
       ]
     },
     {
       "name": "Offline Spatial Analysis",
       "slug": "offline-spatial-analysis",
       "description": "Zero-network NOAA solar geometry, UTM Voronoi polygons, Clark-Evans nearest neighbor tests, Douglas-Peucker simplification, line sampling, and Geohash encoding.",
-      "count": 7,
+      "count": 9,
       "tools": [
         "calculate_solar_position",
         "generate_voronoi_polygons",
@@ -231,7 +235,9 @@
         "simplify_geometry",
         "interpolate_points_along_line",
         "geohash_convert",
-        "query_sun_moon_ephemeris"
+        "query_sun_moon_ephemeris",
+        "calculate_line_sinuosity_metrics",
+        "spatiotemporal_dbscan"
       ]
     },
     {
@@ -10835,6 +10841,90 @@
       }
     },
     {
+      "name": "query_usgs_point_elevation",
+      "category": "Surface & Terrain",
+      "category_slug": "surface-terrain",
+      "description": "Query USGS National Map 3DEP point elevation (US territories) at (latitude, longitude).",
+      "internet_required": true,
+      "browser_playground": false,
+      "layer_aware": false,
+      "featured": false,
+      "parameters": [
+        {
+          "name": "latitude",
+          "type": "number",
+          "raw_type": "number",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Latitude in decimal degrees (WGS84)."
+        },
+        {
+          "name": "longitude",
+          "type": "number",
+          "raw_type": "number",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Longitude in decimal degrees (WGS84)."
+        },
+        {
+          "name": "units",
+          "type": "string (Meters, Feet)",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": [
+            "Meters",
+            "Feet"
+          ],
+          "description": "Elevation unit (Meters/Feet)."
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "Latitude in decimal degrees (WGS84)."
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Longitude in decimal degrees (WGS84)."
+          },
+          "units": {
+            "type": "string",
+            "enum": [
+              "Meters",
+              "Feet"
+            ],
+            "description": "Elevation unit (Meters/Feet)."
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "prompt": "Get the USGS 3DEP point elevation in meters at Austin, Texas (30.2672, -97.7431).",
+      "example_args": {
+        "latitude": 30.2672,
+        "longitude": -97.7431,
+        "units": "Meters"
+      },
+      "args_file": null,
+      "usage_note": null,
+      "snippets": {
+        "cli": "geoai run-tool query_usgs_point_elevation --arg \"latitude=30.2672\" --arg \"longitude=-97.7431\" --arg \"units=Meters\"",
+        "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"query_usgs_point_elevation\", {\n  \"latitude\": 30.2672,\n  \"longitude\": -97.7431,\n  \"units\": \"Meters\"\n})\nprint(result)",
+        "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"query_usgs_point_elevation\",\n    \"arguments\": {\n      \"latitude\": 30.2672,\n      \"longitude\": -97.7431,\n      \"units\": \"Meters\"\n    }\n  }\n}",
+        "prompt": "Get the USGS 3DEP point elevation in meters at Austin, Texas (30.2672, -97.7431)."
+      }
+    },
+    {
       "name": "calculate_route",
       "category": "Network Analysis",
       "category_slug": "network-analysis",
@@ -16441,6 +16531,233 @@
       }
     },
     {
+      "name": "query_inaturalist_observations",
+      "category": "Live Context & Open Data",
+      "category_slug": "live-context-open-data",
+      "description": "Search live iNaturalist citizen-science species observations within radius_km of (latitude, longitude).",
+      "internet_required": true,
+      "browser_playground": false,
+      "layer_aware": false,
+      "featured": false,
+      "parameters": [
+        {
+          "name": "latitude",
+          "type": "number",
+          "raw_type": "number",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Latitude in decimal degrees (WGS84)."
+        },
+        {
+          "name": "longitude",
+          "type": "number",
+          "raw_type": "number",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Longitude in decimal degrees (WGS84)."
+        },
+        {
+          "name": "radius_km",
+          "type": "number",
+          "raw_type": "number",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Search radius in kilometers (0-500, default 10)."
+        },
+        {
+          "name": "taxon_name",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Optional scientific or common taxon filter."
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "raw_type": "integer",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Maximum observations to return (1-200, default 50)."
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "Latitude in decimal degrees (WGS84)."
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Longitude in decimal degrees (WGS84)."
+          },
+          "radius_km": {
+            "type": "number",
+            "description": "Search radius in kilometers (0-500, default 10)."
+          },
+          "taxon_name": {
+            "type": "string",
+            "description": "Optional scientific or common taxon filter."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum observations to return (1-200, default 50)."
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "prompt": "Find recent iNaturalist wildlife observations within 10 km of Strasbourg Cathedral.",
+      "example_args": {
+        "latitude": 48.5819,
+        "longitude": 7.7511,
+        "radius_km": 10.0,
+        "limit": 25
+      },
+      "args_file": null,
+      "usage_note": null,
+      "snippets": {
+        "cli": "geoai run-tool query_inaturalist_observations --arg \"latitude=48.5819\" --arg \"longitude=7.7511\" --arg \"radius_km=10.0\" --arg \"limit=25\"",
+        "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"query_inaturalist_observations\", {\n  \"latitude\": 48.5819,\n  \"longitude\": 7.7511,\n  \"radius_km\": 10.0,\n  \"limit\": 25\n})\nprint(result)",
+        "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"query_inaturalist_observations\",\n    \"arguments\": {\n      \"latitude\": 48.5819,\n      \"longitude\": 7.7511,\n      \"radius_km\": 10.0,\n      \"limit\": 25\n    }\n  }\n}",
+        "prompt": "Find recent iNaturalist wildlife observations within 10 km of Strasbourg Cathedral."
+      }
+    },
+    {
+      "name": "query_country_profile",
+      "category": "Live Context & Open Data",
+      "category_slug": "live-context-open-data",
+      "description": "Fetch World Bank country metadata (region, income level, capital) and capital Point layer.",
+      "internet_required": true,
+      "browser_playground": false,
+      "layer_aware": false,
+      "featured": false,
+      "parameters": [
+        {
+          "name": "country",
+          "type": "string",
+          "raw_type": "string",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Country name or 2/3-letter ISO code (e.g. 'Morocco' or 'MAR')."
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "Country name or 2/3-letter ISO code (e.g. 'Morocco' or 'MAR')."
+          }
+        },
+        "required": [
+          "country"
+        ]
+      },
+      "prompt": "Look up Morocco's World Bank country metadata, income classification, and capital point location.",
+      "example_args": {
+        "country": "Morocco"
+      },
+      "args_file": null,
+      "usage_note": null,
+      "snippets": {
+        "cli": "geoai run-tool query_country_profile --arg \"country=Morocco\"",
+        "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"query_country_profile\", {\n  \"country\": \"Morocco\"\n})\nprint(result)",
+        "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"query_country_profile\",\n    \"arguments\": {\n      \"country\": \"Morocco\"\n    }\n  }\n}",
+        "prompt": "Look up Morocco's World Bank country metadata, income classification, and capital point location."
+      }
+    },
+    {
+      "name": "query_fema_disaster_declarations",
+      "category": "Live Context & Open Data",
+      "category_slug": "live-context-open-data",
+      "description": "Query OpenFEMA v2 disaster declarations for a US state/territory.",
+      "internet_required": true,
+      "browser_playground": false,
+      "layer_aware": false,
+      "featured": false,
+      "parameters": [
+        {
+          "name": "state",
+          "type": "string",
+          "raw_type": "string",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "2-letter US state or territory code (e.g. 'TX')."
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "raw_type": "integer",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Maximum declarations to return (1-1000, default 25)."
+        },
+        {
+          "name": "incident_type",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Optional incident type filter (e.g. 'Fire', 'Flood')."
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "description": "2-letter US state or territory code (e.g. 'TX')."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum declarations to return (1-1000, default 25)."
+          },
+          "incident_type": {
+            "type": "string",
+            "description": "Optional incident type filter (e.g. 'Fire', 'Flood')."
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "prompt": "List recent OpenFEMA disaster declarations for Texas.",
+      "example_args": {
+        "state": "TX",
+        "limit": 10
+      },
+      "args_file": null,
+      "usage_note": null,
+      "snippets": {
+        "cli": "geoai run-tool query_fema_disaster_declarations --arg \"state=TX\" --arg \"limit=10\"",
+        "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"query_fema_disaster_declarations\", {\n  \"state\": \"TX\",\n  \"limit\": 10\n})\nprint(result)",
+        "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"query_fema_disaster_declarations\",\n    \"arguments\": {\n      \"state\": \"TX\",\n      \"limit\": 10\n    }\n  }\n}",
+        "prompt": "List recent OpenFEMA disaster declarations for Texas."
+      }
+    },
+    {
       "name": "calculate_solar_position",
       "category": "Offline Spatial Analysis",
       "category_slug": "offline-spatial-analysis",
@@ -16956,6 +17273,159 @@
         "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"query_sun_moon_ephemeris\", {\n  \"lat\": 48.5819,\n  \"lon\": 7.7511,\n  \"date_utc\": \"2026-06-21\"\n})\nprint(result)",
         "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"query_sun_moon_ephemeris\",\n    \"arguments\": {\n      \"lat\": 48.5819,\n      \"lon\": 7.7511,\n      \"date_utc\": \"2026-06-21\"\n    }\n  }\n}",
         "prompt": "Calculate summer solstice sunrise, sunset, solar noon, golden hours, and lunar phase for Strasbourg."
+      }
+    },
+    {
+      "name": "calculate_line_sinuosity_metrics",
+      "category": "Offline Spatial Analysis",
+      "category_slug": "offline-spatial-analysis",
+      "description": "Compute geodesic length, endpoint distance, sinuosity ratio, and vertex metrics for LineStrings.",
+      "internet_required": false,
+      "browser_playground": false,
+      "layer_aware": true,
+      "featured": false,
+      "parameters": [
+        {
+          "name": "geojson",
+          "type": "string",
+          "raw_type": "string",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "GeoJSON FeatureCollection/Feature, file path, or @layer handle."
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "geojson": {
+            "type": "string",
+            "description": "GeoJSON FeatureCollection/Feature, file path, or @layer handle."
+          }
+        },
+        "required": [
+          "geojson"
+        ]
+      },
+      "prompt": "Compute geodesic length, endpoint distance, and sinuosity ratio for the Strasbourg tramway route.",
+      "example_args": {
+        "geojson": "examples/strasbourg_station_to_cathedral_route.geojson"
+      },
+      "args_file": null,
+      "usage_note": null,
+      "snippets": {
+        "cli": "geoai run-tool calculate_line_sinuosity_metrics --arg \"geojson=examples/strasbourg_station_to_cathedral_route.geojson\"",
+        "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"calculate_line_sinuosity_metrics\", {\n  \"geojson\": \"examples/strasbourg_station_to_cathedral_route.geojson\"\n})\nprint(result)",
+        "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"calculate_line_sinuosity_metrics\",\n    \"arguments\": {\n      \"geojson\": \"examples/strasbourg_station_to_cathedral_route.geojson\"\n    }\n  }\n}",
+        "prompt": "Compute geodesic length, endpoint distance, and sinuosity ratio for the Strasbourg tramway route."
+      }
+    },
+    {
+      "name": "spatiotemporal_dbscan",
+      "category": "Offline Spatial Analysis",
+      "category_slug": "offline-spatial-analysis",
+      "description": "Run ST-DBSCAN clustering on GeoJSON features using haversine distance and timestamp proximity.",
+      "internet_required": false,
+      "browser_playground": false,
+      "layer_aware": true,
+      "featured": false,
+      "parameters": [
+        {
+          "name": "geojson",
+          "type": "string",
+          "raw_type": "string",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "GeoJSON FeatureCollection/Feature, file path, or @layer handle."
+        },
+        {
+          "name": "time_field",
+          "type": "string",
+          "raw_type": "string",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Feature property name containing ISO-8601 or epoch timestamps."
+        },
+        {
+          "name": "eps_km",
+          "type": "number",
+          "raw_type": "number",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Spatial neighborhood radius in kilometers (default 1.0)."
+        },
+        {
+          "name": "eps_hours",
+          "type": "number",
+          "raw_type": "number",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Temporal neighborhood window in hours (default 24.0)."
+        },
+        {
+          "name": "min_samples",
+          "type": "integer",
+          "raw_type": "integer",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Minimum points required to form a cluster (default 3)."
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "geojson": {
+            "type": "string",
+            "description": "GeoJSON FeatureCollection/Feature, file path, or @layer handle."
+          },
+          "time_field": {
+            "type": "string",
+            "description": "Feature property name containing ISO-8601 or epoch timestamps."
+          },
+          "eps_km": {
+            "type": "number",
+            "description": "Spatial neighborhood radius in kilometers (default 1.0)."
+          },
+          "eps_hours": {
+            "type": "number",
+            "description": "Temporal neighborhood window in hours (default 24.0)."
+          },
+          "min_samples": {
+            "type": "integer",
+            "description": "Minimum points required to form a cluster (default 3)."
+          }
+        },
+        "required": [
+          "geojson",
+          "time_field"
+        ]
+      },
+      "prompt": "Cluster global USGS M4.5+ earthquakes into space-time swarms (eps_km=250, eps_hours=168).",
+      "example_args": {
+        "geojson": "examples/usgs_earthquakes_m45_30d.geojson",
+        "time_field": "time_utc",
+        "eps_km": 250.0,
+        "eps_hours": 168.0,
+        "min_samples": 3
+      },
+      "args_file": null,
+      "usage_note": null,
+      "snippets": {
+        "cli": "geoai run-tool spatiotemporal_dbscan --arg \"geojson=examples/usgs_earthquakes_m45_30d.geojson\" --arg \"time_field=time_utc\" --arg \"eps_km=250.0\" --arg \"eps_hours=168.0\" --arg \"min_samples=3\"",
+        "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"spatiotemporal_dbscan\", {\n  \"geojson\": \"examples/usgs_earthquakes_m45_30d.geojson\",\n  \"time_field\": \"time_utc\",\n  \"eps_km\": 250.0,\n  \"eps_hours\": 168.0,\n  \"min_samples\": 3\n})\nprint(result)",
+        "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"spatiotemporal_dbscan\",\n    \"arguments\": {\n      \"geojson\": \"examples/usgs_earthquakes_m45_30d.geojson\",\n      \"time_field\": \"time_utc\",\n      \"eps_km\": 250.0,\n      \"eps_hours\": 168.0,\n      \"min_samples\": 3\n    }\n  }\n}",
+        "prompt": "Cluster global USGS M4.5+ earthquakes into space-time swarms (eps_km=250, eps_hours=168)."
       }
     },
     {

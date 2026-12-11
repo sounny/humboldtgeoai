@@ -1,4 +1,4 @@
-"""Zero-dependency local HTTP JSON bridge connecting workbench.html to all 120 GeoAI tools."""
+"""Zero-dependency local HTTP JSON bridge connecting workbench.html to all 126 GeoAI tools."""
 
 from __future__ import annotations
 
@@ -188,6 +188,22 @@ def _build_chat_payload(
     }
 
 
+def _build_route_payload(registry: ToolRegistry, query: str, raw_k: Any) -> Tuple[int, Dict[str, Any]]:
+    try:
+        top_k = max(1, int(raw_k if raw_k is not None else _DEFAULT_ROUTE_K))
+    except (TypeError, ValueError):
+        top_k = _DEFAULT_ROUTE_K
+    selected = ToolRouter(registry).select_tools(query, top_k=top_k)
+    return _HTTP_OK, {
+        "query": query,
+        "top_k": top_k,
+        "tools": [
+            {"name": t.name, "description": t.description, "parameters": t.parameters}
+            for t in selected
+        ],
+    }
+
+
 def _build_upload_payload(store: LayerStore, payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
     """Store a GeoJSON object from the browser inside LayerStore."""
     geojson_obj = payload.get("geojson")
@@ -233,15 +249,9 @@ def _handle_get_request(
         return _HTTP_OK, run_harness_eval(registry=registry)
     if path == "/api/route":
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(raw_path).query)
-        query = (qs.get("q") or [""])[0]
-        raw_k = (qs.get("top_k") or [str(_DEFAULT_ROUTE_K)])[0]
-        top_k = max(1, int(raw_k))
-        selected = ToolRouter(registry).select_tools(query, top_k=top_k)
-        return _HTTP_OK, {
-            "query": query,
-            "top_k": top_k,
-            "tools": [{"name": t.name, "description": t.description} for t in selected],
-        }
+        query = (qs.get("q") or qs.get("query") or [""])[0]
+        raw_k = (qs.get("top_k") or [_DEFAULT_ROUTE_K])[0]
+        return _build_route_payload(registry, query, raw_k)
     if path.startswith(_LAYER_PREFIX):
         layer_key = urllib.parse.unquote(path[len(_LAYER_PREFIX) :]).strip()
         try:
@@ -267,6 +277,9 @@ def _handle_post_request(
         return _build_upload_payload(store, payload)
     if path == "/api/chat":
         return _build_chat_payload(registry, store, payload, chat_client=chat_client, cache=cache)
+    if path == "/api/route":
+        query = str(payload.get("q") or payload.get("query") or "")
+        return _build_route_payload(registry, query, payload.get("top_k"))
     if path == "/api/optimize":
         trace_path = (store.workspace_dir / "traces.jsonl") if store.workspace_dir else None
         report = run_self_improvement_loop(

@@ -197,6 +197,12 @@ CATEGORIES: Dict[str, str] = {
     "query_iss_position_and_passes": "Live Environment & Climate",
     "query_sun_moon_ephemeris": "Offline Spatial Analysis",
     "query_overpass_landuse_summary": "Open Data Harvesting",
+    "query_inaturalist_observations": "Live Context & Open Data",
+    "query_country_profile": "Live Context & Open Data",
+    "query_fema_disaster_declarations": "Live Context & Open Data",
+    "query_usgs_point_elevation": "Surface & Terrain",
+    "calculate_line_sinuosity_metrics": "Offline Spatial Analysis",
+    "spatiotemporal_dbscan": "Offline Spatial Analysis",
 }
 
 NEEDS_INTERNET = {
@@ -228,6 +234,10 @@ NEEDS_INTERNET = {
     "query_tide_predictions",
     "query_iss_position_and_passes",
     "query_overpass_landuse_summary",
+    "query_inaturalist_observations",
+    "query_country_profile",
+    "query_fema_disaster_declarations",
+    "query_usgs_point_elevation",
 }
 
 # Real landmark coordinates geocoded via OpenStreetMap Nominatim:
@@ -878,6 +888,36 @@ EXAMPLES: Dict[str, Dict[str, Any]] = {
     "query_overpass_landuse_summary": {
         "prompt": "Summarize live OpenStreetMap urban morphology (buildings, roads, parks, water, amenities) within 400 m of Strasbourg Cathedral.",
         "args": {"lat": 48.5819, "lon": 7.7511, "radius_m": 400},
+    },
+    "query_inaturalist_observations": {
+        "prompt": "Find recent iNaturalist wildlife observations within 10 km of Strasbourg Cathedral.",
+        "args": {"latitude": 48.5819, "longitude": 7.7511, "radius_km": 10.0, "limit": 25},
+    },
+    "query_country_profile": {
+        "prompt": "Look up Morocco's World Bank country metadata, income classification, and capital point location.",
+        "args": {"country": "Morocco"},
+    },
+    "query_fema_disaster_declarations": {
+        "prompt": "List recent OpenFEMA disaster declarations for Texas.",
+        "args": {"state": "TX", "limit": 10},
+    },
+    "query_usgs_point_elevation": {
+        "prompt": "Get the USGS 3DEP point elevation in meters at Austin, Texas (30.2672, -97.7431).",
+        "args": {"latitude": 30.2672, "longitude": -97.7431, "units": "Meters"},
+    },
+    "calculate_line_sinuosity_metrics": {
+        "prompt": "Compute geodesic length, endpoint distance, and sinuosity ratio for the Strasbourg tramway route.",
+        "args": {"geojson": "examples/strasbourg_station_to_cathedral_route.geojson"},
+    },
+    "spatiotemporal_dbscan": {
+        "prompt": "Cluster global USGS M4.5+ earthquakes into space-time swarms (eps_km=250, eps_hours=168).",
+        "args": {
+            "geojson": "examples/usgs_earthquakes_m45_30d.geojson",
+            "time_field": "time_utc",
+            "eps_km": 250.0,
+            "eps_hours": 168.0,
+            "min_samples": 3,
+        },
     },
 }
 

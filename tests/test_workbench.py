@@ -40,12 +40,26 @@ def test_workbench_server_endpoints_and_layer_chaining(tmp_path):
         status, health = _http_json(f"{base_url}/api/health")
         assert status == 200
         assert health["status"] == "ok"
-        assert health["tool_count"] == 120
+        assert health["tool_count"] == 126
 
         status, tools_payload = _http_json(f"{base_url}/api/tools")
         assert status == 200
-        assert tools_payload["tool_count"] == 120
-        assert len(tools_payload["tools"]) == 120
+        assert tools_payload["tool_count"] == 126
+        assert len(tools_payload["tools"]) == 126
+
+        st_route_get, route_get = _http_json(f"{base_url}/api/route?q=sinuosity+line&top_k=5")
+        assert st_route_get == 200
+        assert route_get["tools"]
+        assert "properties" in route_get["tools"][0]["parameters"]
+
+        st_route_post, route_post = _http_json(
+            f"{base_url}/api/route",
+            method="POST",
+            payload={"q": "fema disaster declaration", "top_k": 5},
+        )
+        assert st_route_post == 200
+        assert any(t["name"] == "query_fema_disaster_declarations" for t in route_post["tools"])
+        assert "properties" in route_post["tools"][0]["parameters"]
 
         sample_point = {
             "type": "FeatureCollection",

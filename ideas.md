@@ -24,7 +24,7 @@ A living list of improvements for a provider-agnostic GeoAI agent with a webchat
 
 ## Webchat-first experience
 
-- Full-screen Spatial Workbench UI (`workbench.html`) + Gradio webchat (`webchat.py`); agent emits tool-call trace, repairs, and stacked `@layer` GeoJSON outputs. Status: Achieved
+- Full-screen Spatial Workbench UI (`workbench.html`) + hybrid 126-tool BYO-LLM `/api/route` bridge + `Ctrl+K` palette + 8-tab `?` Help dialog + interactive tour + illustrated `guide.html` & Gradio webchat (`webchat.py`); agent emits collapsible tool-call cards, repairs, and stacked `@layer` GeoJSON outputs. Status: Achieved
 - Map preview component (Leaflet) that reacts to geocode, live feeds, drawing, and selection. Status: Achieved (`workbench.html` + `index.html`)
 - Streaming responses in webchat (token-by-token + tool-call events). Status: Planned
 - Upload support in webchat for GeoJSON/KML/CSV; pass file text to loader tools or `/api/layers/upload`. Status: Achieved

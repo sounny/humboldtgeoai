@@ -99,6 +99,7 @@ py-modules = [
     "llm_config",
     "mcp_server",
     "network_routing",
+    "open_data_tools",
     "osm_harvesting",
     "planetary_grid_tools",
     "pysal_stats_tools",

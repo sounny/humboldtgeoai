@@ -44,6 +44,8 @@ CACHEABLE_TOOLS: Set[str] = {
     "grid_reference_convert",
     "planetary_geodesy",
     "query_sun_moon_ephemeris",
+    "query_country_profile",
+    "query_usgs_point_elevation",
 }
 
 

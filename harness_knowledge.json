@@ -353,6 +353,16 @@
       "clusters",
       "unsupervised",
       "means"
+    ],
+    "spatial_clustering_dbscan": [
+      "group",
+      "nearby",
+      "event",
+      "points",
+      "dense",
+      "clusters",
+      "while",
+      "marking"
     ]
   },
   "boost_rules": [
