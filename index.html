@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0W5W4CW7L8"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0W5W4CW7L8');
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Humboldt GeoAI | Autonomous Spatial Agent Framework</title>
@@ -495,6 +503,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         .agent-id {
@@ -1289,8 +1299,8 @@
                             <span style="color: var(--brand-primary)">🤖</span>
                             <span>Humboldt Engine</span>
                         </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <a href="workbench.html" style="font-size:0.75rem; font-weight:700; color:var(--brand-primary); text-decoration:none; border:1px solid var(--border-color); padding:4px 8px; border-radius:6px;">Full-Screen →</a>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <a href="workbench.html" class="btn-workbench" style="padding:5px 12px; font-size:0.78rem;" title="Open the full-screen Spatial Workbench (126 tools)"><span>🖥️ Open Workbench</span></a>
                             <div class="mode-toggle-group">
                                 <button id="mode-client" class="mode-btn active" title="Instant offline execution using Nominatim and client-side geometry">Fast Client</button>
                                 <button id="mode-llm" class="mode-btn" title="Connect your own OpenAI or Gemini API key">BYO Key</button>
@@ -1398,6 +1408,10 @@
                         Lat: 0.0000° | Lon: 0.0000° | Zoom: 3
                     </div>
                 </div>
+            </div>
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:20px;">
+                <a href="workbench.html" class="btn-primary">🖥️ Launch Full-Screen Workbench (126 tools)</a>
+                <a href="guide.html" class="btn-outline">📖 Workbench Guide</a>
             </div>
         </div>
     </section>
