@@ -29,7 +29,7 @@ Press `?` (when focus is outside text inputs) or click **Help** in the top navig
 Switch modes cleanly from the centered topbar pill bar:
 
 1. **Browser Engine**: Runs 16 client-side GIS and live-feed tools with zero setup or API key (Nominatim geocoding, WhereTheISS, USGS Earthquakes, NASA EONET, Open-Meteo weather/air quality/flood/elevation, GBIF, Wikipedia, geoBoundaries, UTM detection, geodesic distance, DMS conversion, convex hull/bbox, buffer).
-2. **BYO LLM**: Enter an OpenAI (`sk-...`) or OpenRouter (`sk-or-...`) API key. When the Local Python Bridge is offline, the LLM uses the 16 browser tools. When the bridge is connected, the Workbench automatically posts your prompt to `POST /api/route` (`top_k=12`) and merges the top-routed Python tools (with full JSON schemas) alongside the 16 browser tools in hybrid mode, rendering every invocation as a collapsible tool-call card with status, elapsed ms, arguments JSON, and output preview.
+2. **BYO LLM**: Enter an OpenAI (`sk-...`), OpenRouter (`sk-or-...`), or Google AI Studio (`AIza...`) API key. When the Local Python Bridge is offline, the LLM uses the 16 browser tools. When the bridge is connected, the Workbench automatically posts your prompt to `POST /api/route` (`top_k=12`) and merges the top-routed Python tools (with full JSON schemas) alongside the 16 browser tools in hybrid mode, rendering every invocation as a collapsible tool-call card with status, elapsed ms, arguments JSON, and output preview.
 3. **Local Python (138)**: Connects directly to your local `geoai serve` bridge (`POST /api/chat`), running the full server-side `HumboldtAgent` with automatic `@layer` syncing, SQLite TTL caching (`ToolResponseCache`), type coercion, and your `.env` LLM configuration.
 
 ---
@@ -134,7 +134,7 @@ Inside **Local Python (138)** mode:
 ## 10. Troubleshooting
 
 - **Bridge shows `Local Bridge: Offline`**: Start `geoai serve --port 8765`, verify the Bridge URL matches `http://127.0.0.1:8765`, and click **Connect**. If accessing from `https://humboldt.sounny.com` in Chromium, allow Private Network Access if prompted or open `workbench.html` via local HTTP.
-- **Missing API key error**: Browser Engine and all 16 browser presets work without a key. For BYO LLM, paste an OpenAI (`sk-...`) or OpenRouter (`sk-or-...`) key. For server-side Local Python chat, set an API key in `.env` as shown in Section 7.
+- **Missing API key error**: Browser Engine and all 16 browser presets work without a key. For BYO LLM, paste an OpenAI (`sk-...`), OpenRouter (`sk-or-...`), or Google AI Studio (`AIza...`) key. For server-side Local Python chat, set an API key in `.env` as shown in Section 7.
 - **Tool badge says `CLI/Local`**: NumPy, Shapely, PySAL, raster/hydrology, OpenFEMA, and USGS 3DEP tools execute in Python. Connect `geoai serve` or copy the `geoai run-tool ...` CLI command.
 
 ---

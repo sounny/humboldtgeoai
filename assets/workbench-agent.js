@@ -133,17 +133,44 @@
         }
     }
 
+    function resolveLlmProvider(key, model) {
+        if (key.startsWith('AIza') || /^gemini-/.test(model)) {
+            return {
+                name: 'Google AI Studio',
+                endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+            };
+        }
+        if (key.startsWith('sk-or-') || model.includes('/')) {
+            return {
+                name: 'OpenRouter',
+                endpoint: 'https://openrouter.ai/api/v1/chat/completions'
+            };
+        }
+        return {
+            name: 'OpenAI',
+            endpoint: 'https://api.openai.com/v1/chat/completions'
+        };
+    }
+
     async function executeHybridByoLlm(promptText) {
         const key = document.getElementById('llm-api-key').value.trim();
         const model = document.getElementById('llm-model').value;
         if (!key) {
-            appendLog('ERROR', 'Enter an OpenAI or OpenRouter API key above.');
+            appendLog('ERROR', 'Enter an OpenAI, OpenRouter, or Google AI Studio API key above.');
             return;
         }
-        const isOR = key.startsWith('sk-or-') || model.includes('/');
-        const endpoint = isOR
-            ? 'https://openrouter.ai/api/v1/chat/completions'
-            : 'https://api.openai.com/v1/chat/completions';
+        const isGeminiModel = /^gemini-/.test(model);
+        const isAiStudioKey = key.startsWith('AIza');
+        if (isAiStudioKey && !isGeminiModel) {
+            appendLog('ERROR', 'Google AI Studio keys need a Gemini model; pick one from the list.');
+            return;
+        }
+        if (isGeminiModel && !isAiStudioKey) {
+            appendLog('ERROR', 'Gemini models require a Google AI Studio API key (AIza...).');
+            return;
+        }
+        const provider = resolveLlmProvider(key, model);
+        const endpoint = provider.endpoint;
 
         const toolBundle = await buildHybridLlmTools(promptText);
         if (!toolBundle.hybrid) {
@@ -171,6 +198,7 @@
             { role: 'user', content: promptText }
         ];
 
+        appendLog('THOUGHT', `Calling ${model} (${provider.name})...`);
         for (let step = 0; step < 5; step++) {
             const resp = await fetch(endpoint, {
                 method: 'POST',

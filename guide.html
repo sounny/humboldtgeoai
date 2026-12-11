@@ -389,7 +389,7 @@
             <h2>3. Execution Modes</h2>
             <ul>
                 <li><strong>Browser Engine:</strong> Runs 16 browser-native tools immediately with zero API key or server setup (Nominatim geocoding, WhereTheISS, USGS Earthquakes, NASA EONET, Open-Meteo feeds, GBIF, Wikipedia, geoBoundaries, UTM detection, buffers, convex hulls).</li>
-                <li><strong>BYO LLM:</strong> Paste an OpenAI (<code>sk-...</code>) or OpenRouter (<code>sk-or-...</code>) key. Offline, the LLM uses the 16 browser tools. When the Local Python Bridge is connected, <code>buildBrowserLlmTools</code> posts your prompt to <code>POST /api/route</code> and merges the Top-12 routed Python tools (with full JSON schemas) with the 16 browser tools in hybrid mode, rendering collapsible tool-call cards showing tool name, arguments JSON, status, and elapsed ms.</li>
+                <li><strong>BYO LLM:</strong> Paste an OpenAI (<code>sk-...</code>), OpenRouter (<code>sk-or-...</code>), or Google AI Studio (<code>AIza...</code>) key. Offline, the LLM uses the 16 browser tools. When the Local Python Bridge is connected, <code>buildBrowserLlmTools</code> posts your prompt to <code>POST /api/route</code> and merges the Top-12 routed Python tools (with full JSON schemas) with the 16 browser tools in hybrid mode, rendering collapsible tool-call cards showing tool name, arguments JSON, status, and elapsed ms.</li>
                 <li><strong>Local Python (138):</strong> Sends multi-turn prompts via <code>POST /api/chat</code> to the server-side <code>HumboldtAgent</code> configured by your local <code>.env</code>, with <code>ToolResponseCache</code> SQLite/LRU caching and automatic <code>@layer</code> syncing.</li>
             </ul>
         </section>
@@ -522,7 +522,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
             </table>
             <ul>
                 <li><strong>Bridge Offline or CORS Block:</strong> Run <code>geoai serve --port 8765</code> locally and verify the Bridge URL matches <code>http://127.0.0.1:8765</code>.</li>
-                <li><strong>Missing API Key:</strong> Browser Engine works with zero keys. BYO LLM accepts OpenAI or OpenRouter keys; local <code>POST /api/chat</code> reads your <code>.env</code> provider settings.</li>
+                <li><strong>Missing API Key:</strong> Browser Engine works with zero keys. BYO LLM accepts OpenAI, OpenRouter, or Google AI Studio keys; local <code>POST /api/chat</code> reads your <code>.env</code> provider settings.</li>
                 <li><strong>CLI/Local Badge Tools:</strong> Connect the local bridge to run Python/NumPy/Shapely/raster/open-data tools from the browser, or copy their <code>geoai run-tool</code> snippet.</li>
             </ul>
         </section>

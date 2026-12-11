@@ -1418,13 +1418,18 @@
                         <!-- Optional BYO LLM Settings (Hidden by default) -->
                         <div id="llm-settings-box" style="display: none; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px;">
                             <div style="font-size: 0.78rem; font-weight: 600; color: var(--brand-primary); margin-bottom: 6px;">Connect LLM (Key stays in browser memory only)</div>
-                            <input id="llm-api-key" aria-label="API Key" type="password" placeholder="OpenAI (sk-...) or OpenRouter (sk-or-...) API Key" style="width: 100%; padding: 6px 10px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 4px; font-size: 0.75rem; font-family: var(--font-mono); margin-bottom: 6px;">
+                            <input id="llm-api-key" aria-label="API Key" type="password" placeholder="sk-..., sk-or-..., or AIza... (Google AI Studio)" style="width: 100%; padding: 6px 10px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 4px; font-size: 0.75rem; font-family: var(--font-mono); margin-bottom: 6px;">
                             <div style="display: flex; gap: 8px;">
                                 <select id="llm-model" aria-label="Select LLM Model" style="flex: 1; padding: 4px 8px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 4px; font-size: 0.75rem;">
                                     <option value="gpt-4o-mini">gpt-4o-mini (OpenAI)</option>
                                     <option value="gpt-4o">gpt-4o (OpenAI)</option>
+                                    <option value="gemini-2.5-flash">gemini-2.5-flash (Google AI Studio)</option>
+                                    <option value="gemini-2.5-pro">gemini-2.5-pro (Google AI Studio)</option>
                                     <option value="meta-llama/llama-3.1-8b-instruct:free">Llama 3.1 8B (OpenRouter)</option>
                                 </select>
+                            </div>
+                            <div style="margin-top: 6px; font-size: 0.72rem;">
+                                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: var(--brand-primary); font-weight: 600; text-decoration: none;">Get a free Google AI Studio key</a>
                             </div>
                         </div>
 
@@ -2069,18 +2074,45 @@
             await handleGeocodeIntent(promptText);
         }
 
+        function resolveLlmProvider(key, model) {
+            if (key.startsWith('AIza') || /^gemini-/.test(model)) {
+                return {
+                    name: 'Google AI Studio',
+                    endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+                };
+            }
+            if (key.startsWith('sk-or-') || model.includes('/')) {
+                return {
+                    name: 'OpenRouter',
+                    endpoint: 'https://openrouter.ai/api/v1/chat/completions'
+                };
+            }
+            return {
+                name: 'OpenAI',
+                endpoint: 'https://api.openai.com/v1/chat/completions'
+            };
+        }
+
         async function executeByoLlmAgent(promptText) {
             const apiKey = (document.getElementById('llm-api-key')?.value || '').trim();
             const model = document.getElementById('llm-model')?.value || 'gpt-4o-mini';
             if (!apiKey) {
-                appendLog('INFO', 'BYO Key mode requires an OpenAI (sk-...) or OpenRouter (sk-or-...) API key.');
+                appendLog('ERROR', 'Enter an OpenAI, OpenRouter, or Google AI Studio API key.');
+                return;
+            }
+            const isGeminiModel = /^gemini-/.test(model);
+            const isAiStudioKey = apiKey.startsWith('AIza');
+            if (isAiStudioKey && !isGeminiModel) {
+                appendLog('ERROR', 'Google AI Studio keys need a Gemini model; pick one from the list.');
+                return;
+            }
+            if (isGeminiModel && !isAiStudioKey) {
+                appendLog('ERROR', 'Gemini models require a Google AI Studio API key (AIza...).');
                 return;
             }
 
-            const isOpenRouter = apiKey.startsWith('sk-or-') || model.includes('/');
-            const endpoint = isOpenRouter
-                ? 'https://openrouter.ai/api/v1/chat/completions'
-                : 'https://api.openai.com/v1/chat/completions';
+            const provider = resolveLlmProvider(apiKey, model);
+            const endpoint = provider.endpoint;
 
             const tools = [
                 {
@@ -2187,7 +2219,7 @@
             ];
 
             for (let step = 0; step < 3; step++) {
-                appendLog('THOUGHT', `Calling ${model} (${isOpenRouter ? 'OpenRouter' : 'OpenAI'})...`);
+                appendLog('THOUGHT', `Calling ${model} (${provider.name})...`);
                 let resp;
                 try {
                     resp = await fetch(endpoint, {
@@ -2957,7 +2989,7 @@
             this.classList.add('active');
             document.getElementById('mode-client').classList.remove('active');
             document.getElementById('llm-settings-box').style.display = 'block';
-            appendLog('INFO', 'Operating mode set to: BYO LLM Key (live OpenAI/OpenRouter tool-calling).');
+            appendLog('INFO', 'Operating mode set to: BYO LLM Key (live OpenAI / OpenRouter / Google AI Studio tool-calling).');
         });
 
         // Initialize on DOM ready

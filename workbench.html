@@ -1220,14 +1220,19 @@
             <!-- Copilot Tab -->
             <div id="pane-copilot" class="right-pane active">
                 <div id="llm-config-box" class="settings-card" style="display:none;">
-                    <div style="font-weight:700; margin-bottom:5px;">BYO OpenAI / OpenRouter Credentials</div>
-                    <input id="llm-api-key" class="field-input" type="password" placeholder="sk-... or sk-or-..." style="margin-bottom:5px;">
+                    <div style="font-weight:700; margin-bottom:5px;">BYO OpenAI / OpenRouter / Google AI Studio Credentials</div>
+                    <input id="llm-api-key" class="field-input" type="password" placeholder="sk-..., sk-or-..., or AIza... (Google AI Studio)" style="margin-bottom:5px;">
                     <select id="llm-model" class="field-input">
                         <option value="gpt-4o-mini">gpt-4o-mini (OpenAI)</option>
                         <option value="gpt-4o">gpt-4o (OpenAI)</option>
+                        <option value="gemini-2.5-flash">gemini-2.5-flash (Google AI Studio)</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro (Google AI Studio)</option>
                         <option value="anthropic/claude-3.5-sonnet">claude-3.5-sonnet (OpenRouter)</option>
                         <option value="google/gemini-2.0-flash-001">gemini-2.0-flash-001 (OpenRouter)</option>
                     </select>
+                    <div style="margin-top:6px; font-size:0.72rem;">
+                        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--brand-primary); font-weight:600; text-decoration:none;">Get a free Google AI Studio key</a>
+                    </div>
                 </div>
 
                 <div id="local-config-box" class="settings-card" style="display:none;">
@@ -1345,7 +1350,7 @@
                         <h3>Execution Modes</h3>
                         <ul>
                             <li><strong>Browser Engine:</strong> Runs 16 browser-native tools directly in client JavaScript (Nominatim geocoding, WhereTheISS, USGS Earthquakes, NASA EONET, Open-Meteo, GBIF, Wikipedia, geoBoundaries, UTM, buffer, hull/bbox). No API key or server required.</li>
-                            <li><strong>BYO LLM:</strong> Enter an OpenAI (<code>sk-...</code>) or OpenRouter (<code>sk-or-...</code>) key. Offline, it calls the 16 browser tools. When the Local Python Bridge is connected, it posts your prompt to <code>/api/route</code> and injects the top-12 routed Python tools alongside the 16 browser tools (hybrid mode) so the LLM can execute any of the 138 tools.</li>
+                            <li><strong>BYO LLM:</strong> Enter an OpenAI (<code>sk-...</code>), OpenRouter (<code>sk-or-...</code>), or Google AI Studio (<code>AIza...</code>) key. Offline, it calls the 16 browser tools. When the Local Python Bridge is connected, it posts your prompt to <code>/api/route</code> and injects the top-12 routed Python tools alongside the 16 browser tools (hybrid mode) so the LLM can execute any of the 138 tools.</li>
                             <li><strong>Local Python (138):</strong> Uses the localhost bridge started with <code>geoai serve --port 8765</code>. Multi-turn chat invokes server-side <code>HumboldtAgent</code> via <code>POST /api/chat</code> using your local <code>.env</code> provider configuration (<code>llm_config.py</code>), <code>ToolResponseCache</code>, and automatic <code>@layer</code> sync.</li>
                         </ul>
                     </section>
@@ -1399,7 +1404,7 @@
                         <h3>Troubleshooting</h3>
                         <ul>
                             <li><strong>Local Bridge Offline / CORS Error:</strong> Start the server locally with <code>pip install -e . &amp;&amp; geoai serve --port 8765</code>. Confirm the Bridge URL matches <code>http://127.0.0.1:8765</code> and click <strong>Connect</strong>. If Chromium Private Network Access blocks localhost from an HTTPS origin, allow local network access or serve <code>workbench.html</code> locally.</li>
-                            <li><strong>Missing API Key:</strong> Browser Engine needs no key. BYO LLM requires an OpenAI (<code>sk-...</code>) or OpenRouter (<code>sk-or-...</code>) key. Local Python chat reads your repository <code>.env</code> provider settings (see <code>llm_config.py</code>).</li>
+                            <li><strong>Missing API Key:</strong> Browser Engine needs no key. BYO LLM requires an OpenAI (<code>sk-...</code>), OpenRouter (<code>sk-or-...</code>), or Google AI Studio (<code>AIza...</code>) key. Local Python chat reads your repository <code>.env</code> provider settings (see <code>llm_config.py</code>).</li>
                             <li><strong>Tools Requiring the Bridge:</strong> NumPy, PySAL, Shapely, raster, hydrology, OpenFEMA, and USGS 3DEP tools run in Python and show <code>CLI/Local</code> until <code>geoai serve</code> is connected.</li>
                         </ul>
                     </section>
@@ -2785,15 +2790,35 @@
             ];
         }
 
+        function resolveLlmProvider(key, model) {
+            if (key.startsWith('AIza') || /^gemini-/.test(model)) {
+                return { name: 'Google AI Studio', endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' };
+            }
+            if (key.startsWith('sk-or-') || model.includes('/')) {
+                return { name: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1/chat/completions' };
+            }
+            return { name: 'OpenAI', endpoint: 'https://api.openai.com/v1/chat/completions' };
+        }
+
         async function executeByoLlm(promptText) {
             const key = document.getElementById('llm-api-key').value.trim();
             const model = document.getElementById('llm-model').value;
             if (!key) {
-                appendLog('ERROR', 'Enter an OpenAI or OpenRouter API key above.');
+                appendLog('ERROR', 'Enter an OpenAI, OpenRouter, or Google AI Studio API key above.');
                 return;
             }
-            const isOR = key.startsWith('sk-or-') || model.includes('/');
-            const endpoint = isOR ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
+            const isGeminiModel = /^gemini-/.test(model);
+            const isAiStudioKey = key.startsWith('AIza');
+            if (isAiStudioKey && !isGeminiModel) {
+                appendLog('ERROR', 'Google AI Studio keys need a Gemini model; pick one from the list.');
+                return;
+            }
+            if (isGeminiModel && !isAiStudioKey) {
+                appendLog('ERROR', 'Gemini models require a Google AI Studio API key (AIza...).');
+                return;
+            }
+            const provider = resolveLlmProvider(key, model);
+            const endpoint = provider.endpoint;
             const tools = buildBrowserLlmTools();
             const layerSummary = state.layers.length
                 ? `\nActive browser @layers: ${state.layers.map(l => `${l.handle} (${l.featureCount} ${l.geomTypes.join('/')})`).join('; ')}`
