@@ -76,3 +76,55 @@ def test_describe_raster_reports_missing_file(tmp_path):
     payload = json.loads(describe_raster(str(tmp_path / "does-not-exist.tif")))
 
     assert "error" in payload
+
+
+def _write_float_geotiff(path, values, nodata) -> str:
+    profile = {
+        "driver": "GTiff",
+        "width": values.shape[1],
+        "height": values.shape[0],
+        "count": 1,
+        "dtype": "float32",
+        "crs": "EPSG:32633",
+        "transform": TRANSFORM,
+        "nodata": nodata,
+    }
+    with rasterio.open(path, "w", **profile) as dataset:
+        dataset.write(values.astype("float32"), 1)
+    return str(path)
+
+
+def test_describe_raster_excludes_nodata_pixels_from_statistics(tmp_path):
+    values = np.array([[-9999.0, 2.0], [4.0, -9999.0]])
+    source = _write_float_geotiff(tmp_path / "masked.tif", values, nodata=-9999.0)
+
+    payload = json.loads(describe_raster(source))
+
+    assert payload["statistics"]["min"] == 2.0
+    assert payload["statistics"]["max"] == 4.0
+    assert payload["statistics"]["mean"] == 3.0
+    assert payload["statistics"]["valid_pixels"] == 2
+    assert payload["statistics"]["nodata_pixels"] == 2
+
+
+def test_describe_raster_nan_nodata_is_json_safe(tmp_path):
+    values = np.array([[np.nan, 1.0], [3.0, np.nan]])
+    source = _write_float_geotiff(tmp_path / "nan.tif", values, nodata=float("nan"))
+
+    output = describe_raster(source)
+    payload = json.loads(output, parse_constant=lambda name: pytest.fail(f"non-JSON constant {name}"))
+
+    assert payload["profile"]["nodata"] is None
+    assert payload["profile"]["nodata_is_nan"] is True
+    assert payload["statistics"]["mean"] == 2.0
+    assert payload["statistics"]["valid_pixels"] == 2
+
+
+def test_describe_raster_all_nodata_reports_null_statistics(tmp_path):
+    values = np.full((2, 2), -9999.0)
+    source = _write_float_geotiff(tmp_path / "empty.tif", values, nodata=-9999.0)
+
+    payload = json.loads(describe_raster(source))
+
+    assert payload["statistics"]["mean"] is None
+    assert payload["statistics"]["valid_pixels"] == 0

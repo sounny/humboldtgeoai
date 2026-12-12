@@ -296,6 +296,23 @@ def calculate_change_detection(
     )
 
 
+def _json_safe_nodata(nodata: Any) -> Optional[float]:
+    """Return a finite float nodata value, or None when unset, NaN or infinite."""
+    if nodata is None:
+        return None
+    value = float(nodata)
+    return value if math.isfinite(value) else None
+
+
+def _valid_pixel_mask(array: np.ndarray, profile: Dict[str, Any]) -> np.ndarray:
+    """Boolean mask of pixels that are finite and not equal to the declared nodata value."""
+    valid = np.isfinite(array) if np.issubdtype(array.dtype, np.floating) else np.ones(array.shape, dtype=bool)
+    nodata = profile.get("nodata")
+    if nodata is not None:
+        valid &= array != nodata
+    return valid
+
+
 def read_raster(source: str, band: int = 1) -> Dict[str, Any]:
     """Open a raster dataset with GDAL (via rasterio) and return its pixels plus profile.
 
@@ -310,7 +327,8 @@ def read_raster(source: str, band: int = 1) -> Dict[str, Any]:
     - ``array``: 2D NumPy array of the requested band's pixel values.
     - ``profile``: JSON-safe metadata dict with driver, width, height, shape
       ([rows, cols]), band count, dtype, CRS (string or None), affine transform
-      as ``[a, b, c, d, e, f]``, nodata (float or None) and bounds
+      as ``[a, b, c, d, e, f]``, nodata (finite float or None; a NaN or infinite
+      nodata is reported as None, with ``nodata_is_nan`` set for NaN) and bounds
       ([left, bottom, right, top]).
     """
     try:
@@ -347,7 +365,8 @@ def read_raster(source: str, band: int = 1) -> Dict[str, Any]:
                 float(transform.e),
                 float(transform.f),
             ],
-            "nodata": None if dataset.nodata is None else float(dataset.nodata),
+            "nodata": _json_safe_nodata(dataset.nodata),
+            "nodata_is_nan": dataset.nodata is not None and bool(np.isnan(dataset.nodata)),
             "bounds": [float(value) for value in dataset.bounds],
         }
 
@@ -366,20 +385,29 @@ def describe_raster(source: str, band: int = 1) -> str:
         return json.dumps({"error": f"Could not read raster '{source}': {exc}"}, indent=2)
 
     array = result["array"]
+    profile = result["profile"]
+    valid = array[_valid_pixel_mask(array, profile)].astype(float)
+    if valid.size:
+        statistics: Dict[str, Any] = {
+            "mean": round(float(np.mean(valid)), 4),
+            "min": round(float(np.min(valid)), 4),
+            "max": round(float(np.max(valid)), 4),
+            "std": round(float(np.std(valid)), 4),
+        }
+    else:
+        statistics = {"mean": None, "min": None, "max": None, "std": None}
+    statistics["valid_pixels"] = int(valid.size)
+    statistics["nodata_pixels"] = int(array.size - valid.size)
     return json.dumps(
         {
             "operation": "describe_raster",
             "source": source,
             "band": band,
-            "profile": result["profile"],
-            "statistics": {
-                "mean": round(float(np.mean(array)), 4),
-                "min": round(float(np.min(array)), 4),
-                "max": round(float(np.max(array)), 4),
-                "std": round(float(np.std(array)), 4),
-            },
+            "profile": profile,
+            "statistics": statistics,
         },
         indent=2,
+        allow_nan=False,
     )
 
 

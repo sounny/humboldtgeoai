@@ -236,15 +236,28 @@ Keep entries concise but informative. Include the date and a brief description o
 - Extended `workbench_server.py` `/api/route` (GET & POST with full JSON schemas) and built `assets/workbench-agent.js` + `assets/workbench-help.js` for hybrid 126-tool BYO LLM execution, collapsible tool-call cards, `Ctrl+K` Command Palette, 8-tab Help dialog (`?`), and 5-step welcome tour (`localStorage['humboldt_tour_done']`).
 - Captured 11 live Chromium screenshots via `scripts/capture_workbench_screenshots.py` into `assets/guide/` and published `guide.html` + `docs/WORKBENCH_GUIDE.md` linked from `index.html`, `workbench.html`, and `README.md`.
 
+### 2026-12-12 - Main CI Fixes Recovered from Local Work
+- Restored `humboldt.build_parser()` (parser with defaults resolved at build time) and added `resolve_model` / `resolve_base_url` / `resolve_api_key` helpers to `llm_config.py` (env `OPENAI_*` / `HUMBOLDT_MODEL`, falling back to the Foundry local defaults); `geoai chat` flags advertise the resolved defaults, but `llm_config.explicit_or_none` turns an untouched default back into `None` before `resolve_llm_config`, so `--provider auto/gemini` autodetection and provider preset models still work. `webchat.MODEL_NAME` is `LLM_CFG.model`; a custom base URL equal to the Foundry preset now defaults to the Foundry model.
+- Restored `math.copysign` sign handling in `dd2dms.py` so `-0.0` and sub-degree negative values keep their S/W direction; `dd_to_dms_value` always returns float degrees.
+- Restored tool-name validation in `ToolRegistry.register_tool`, `ValueError("Invalid JSON: ...")` in `parse_tool_args`, and raw-string wrapping plus error reporting in `ToolRegistry.invoke` in `tool_registry.py`; `webchat._invoke_tool_call` reports malformed tool-call JSON as a tool error instead of raising.
+- Restored the broad `\bfor\s+...` fallback in `webchat.infer_location` and a guarded module-level `folium` import in `webchat.py`.
+- Added `ignore-words-list` to `.codespellrc` (domain terms: Slippy tiles, stream gage, TE landscape metric, etc.) so the repo-wide `codespell` check passes.
+- **Technical Notes**: Changes were recovered from the maintainer's uncommitted local working tree and transplanted hunk-by-hunk onto current main; `humboldt.main()`'s harness parser (provider presets, `--workspace`) is unchanged.
+
 ### 2026-12-11 - ArcPy, PyQGIS & Rust GIS Analytical Parity Expansion (126 -> 138 Tools)
 - Added 12 offline UTM/NumPy/Shapely analytical tools in two modular toolboxes (`vector_cartography_tools.py`: `minimum_bounding_geometry`, `offset_lines`, `snap_geometries`, `line_intersections`, `eliminate_sliver_polygons`, `merge_layers`; `analysis_extras_tools.py`: `central_tendency_metrics`, `tabulate_intersection`, `locate_points_along_route`, `euclidean_distance_raster`, `raster_aggregate_resample`, `hypsometric_analysis`).
 - Derived real Kilimanjaro summit mask (`examples/args/edt_kilimanjaro_summit.json`), resample, and hypsometric arg files from `kilimanjaro_dem_32x32.json`; cached all 12 tools in `geo_cache.py`; expanded `harness_benchmark_prompts.json` to 138 prompts (`Recall@12=1.0`, `Recall@5=1.0`, `Top1=1.0`, `MRR=1.0` baseline & final); regenerated `TOOLS.md` and `assets/tools-catalog.{json,js}`.
 - Added `tests/test_vector_cartography_tools.py` and `tests/test_analysis_extras_tools.py`, updated tool totals (`126 -> 138`) across HTML/JS/docs/tests, added Analytical Parity tables in `README.md`, `docs/WORKBENCH_GUIDE.md`, and `guide.html`, and refreshed Workbench guide screenshots.
 
+### 2026-12-12 - Spike: terrio (Pure-Rust I/O) Conformance Evaluation
+- Added an optional `terrio` extra in `pyproject.toml` (`terrio>=0.13.1,<0.14`, pinned because terrio is pre-1.0) and `tests/test_terrio_conformance.py`; no runtime code imports terrio and default behaviour is unchanged.
+- Findings (terrio 0.13.1, scratch venv): installs cleanly from PyPI with only numpy/attrs/affine (no GDAL/C dependencies). `terrio.open_raster(path).read()` returns a NumPy array shaped (bands, rows, cols); `.crs` is an "EPSG:32633"-style string; `.transform` is a GDAL-order 6-tuple, NOT rasterio's Affine order - compare via `Affine.to_gdal()` semantics, never raw tuples.
+- Conformance: terrio round-trips a tiny GeoTIFF exactly (values, dtype, CRS, transform, nodata) and reads a rasterio-written GeoTIFF with identical values/metadata (2 tests pass with terrio installed; the module skips cleanly without it).
+
 ### 2026-12-12 - GDAL-Backed Raster Ingest (`raster_tools.py`)
 - Added `read_raster` (returns the band array plus a JSON-safe profile: driver, shape, dtype, CRS, transform, nodata, bounds) and the tool-style JSON wrapper `describe_raster` to `raster_tools.py`, implemented with rasterio (GDAL) and a lazy import so the module still loads without it.
-- Declared rasterio as a new optional `raster` extra in `pyproject.toml` (also added to `all`) and in `requirements.txt`; the reader is a library function, not a registered LLM tool, so TOOLS.md is unchanged.
-- Added `tests/test_raster_tools_gdal.py` (4 tests, tiny GeoTIFF round-trip). Full suite: 1720 passed / 68 failed, failure set identical to the origin/main baseline (68 pre-existing failures, no regressions).
+- Declared rasterio only as an optional `raster` extra in `pyproject.toml` (deliberately NOT in `requirements.txt` or the `all` extra: it is a heavy binary GDAL dependency and the import is lazy; install with `pip install rasterio` or the `raster` extra). `read_raster` now masks NoData/non-finite cells (NaN-aware, `numpy.ma`) and `describe_raster` computes statistics on valid cells only and returns JSON-safe values (NaN nodata is reported as `null`); the reader is a library function, not a registered LLM tool, so TOOLS.md is unchanged.
+- Added `tests/test_raster_tools_gdal.py` (tiny GeoTIFF round-trip plus NoData masking and NaN-nodata tests; skipped when rasterio is absent).
 
 
 
