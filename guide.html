@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0W5W4CW7L8"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0W5W4CW7L8');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workbench Guide | Humboldt GeoAI</title>
+    <meta name="description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 138-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
+    <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF;
+            --bg-tertiary: #F1F5F9;
+            --bg-surface: rgba(255, 255, 255, 0.9);
+            --border-color: rgba(0, 0, 0, 0.09);
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #64748B;
+            --brand-primary: #0284C7;
+            --brand-secondary: #6366F1;
+            --brand-accent: #EA580C;
+            --brand-emerald: #059669;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #090D16;
+            --bg-secondary: #0F1626;
+            --bg-tertiary: #162036;
+            --bg-surface: rgba(15, 22, 38, 0.9);
+            --border-color: rgba(255, 255, 255, 0.09);
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --brand-primary: #38BDF8;
+            --brand-secondary: #818CF8;
+            --brand-accent: #FB923C;
+            --brand-emerald: #10B981;
+            --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        :focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: var(--bg-surface);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            padding: 12px 0;
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 1.15rem;
+        }
+
+        .nav-brand .accent { color: var(--brand-primary); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover, .nav-links a.active { color: var(--brand-primary); }
+
+        .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+        .theme-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn-workbench, .btn-github {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .btn-workbench {
+            background: var(--brand-primary);
+            color: #FFFFFF;
+        }
+
+        .btn-github {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .hero {
+            padding: 52px 0 32px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tag-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: rgba(2, 132, 199, 0.12);
+            color: var(--brand-primary);
+            border: 1px solid rgba(2, 132, 199, 0.25);
+        }
+
+        .hero h1 {
+            margin: 12px 0 10px;
+            font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+            letter-spacing: -0.025em;
+        }
+
+        .hero p {
+            margin: 0 0 20px;
+            color: var(--text-secondary);
+            max-width: 760px;
+            font-size: 1.03rem;
+        }
+
+        .toc-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .toc-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .toc-link:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+
+        .guide-section {
+            padding: 36px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .guide-section h2 {
+            margin: 0 0 10px;
+            font-size: 1.55rem;
+            letter-spacing: -0.015em;
+        }
+
+        .guide-section p, .guide-section li {
+            color: var(--text-secondary);
+            font-size: 0.96rem;
+        }
+
+        .guide-section code {
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+
+        pre.code-block {
+            background: #0F172A;
+            color: #E2E8F0;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            overflow-x: auto;
+            line-height: 1.55;
+        }
+
+        .shot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        figure.shot-card {
+            margin: 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        figure.shot-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        figure.shot-card figcaption {
+            padding: 12px 14px;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        figure.shot-card figcaption strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        table.guide-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            font-size: 0.88rem;
+        }
+
+        table.guide-table th, table.guide-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        table.guide-table th {
+            background: var(--bg-tertiary);
+            font-weight: 700;
+        }
+
+        footer {
+            padding: 32px 0 48px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="nav-brand">
+                <img src="assets/humboldt-icon.svg" alt="" width="36" height="36" style="border-radius:8px;">
+                <span>Humboldt <span class="accent">GeoAI</span></span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="guide.html" class="active">Workbench Guide</a></li>
+                <li><a href="reference.html">API Reference</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="theme-btn" title="Toggle Theme">🌓</button>
+                <a href="workbench.html" class="btn-workbench">Open Workbench</a>
+                <a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener" class="btn-github">GitHub</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <span class="tag-pill">Illustrated Documentation (138 Tools)</span>
+            <h1>Humboldt Spatial Workbench Guide</h1>
+            <p>
+                Learn how to analyze layers directly in your browser, connect the <code>geoai serve</code> local Python bridge to unlock all 138 tools, run hybrid BYO-LLM workflows, and verify harness benchmarks.
+            </p>
+            <div class="toc-bar">
+                <a class="toc-link" href="#quickstart">Quick Start &amp; Tour</a>
+                <a class="toc-link" href="#help-center">Help Center</a>
+                <a class="toc-link" href="#modes">Execution Modes</a>
+                <a class="toc-link" href="#layers">Layers &amp; Inspector</a>
+                <a class="toc-link" href="#quick-ops">Drawing &amp; Quick Ops</a>
+                <a class="toc-link" href="#runner">138-Tool Runner &amp; Palette</a>
+                <a class="toc-link" href="#local-agent">Run Full Agent Locally</a>
+                <a class="toc-link" href="#harness">Route, Audit &amp; Optimize</a>
+                <a class="toc-link" href="#shortcuts">Shortcuts &amp; Troubleshooting</a>
+                <a class="toc-link" href="#parity">Analytical Parity</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="quickstart" class="guide-section">
+            <h2>1. Quick Start &amp; Welcome Tour</h2>
+            <p>
+                Open <a href="workbench.html">workbench.html</a> to launch the full-screen 3-pane GIS workspace. First-time visitors receive a 5-step interactive walkthrough (persisted in <code>localStorage['humboldt_tour_done']</code>) covering layers, map drawing, execution modes, tool runner, and the in-app Help center.
+            </p>
+            <div class="shot-grid">
+                <figure class="shot-card">
+                    <img src="assets/guide/00-welcome-tour.png" alt="First-visit 5-step welcome tour highlighting the Layers panel">
+                    <figcaption>
+                        <strong>Interactive 5-Step Welcome Tour</strong>
+                        Highlights each workspace region on first visit; replay anytime from the Help dialog footer.
+                    </figcaption>
+                </figure>
+                <figure class="shot-card">
+                    <img src="assets/guide/01-overview.png" alt="Full-screen Humboldt Spatial Workbench overview">
+                    <figcaption>
+                        <strong>Full-Screen Workbench Layout</strong>
+                        Left Layers stack with Active Layer Ops, center Leaflet map + Inspector drawer, and right Copilot / 138-Tool Runner.
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="help-center" class="guide-section">
+            <h2>2. In-App Help Center</h2>
+            <p>
+                Click <strong>Help</strong> in the top bar or press <code>?</code> (when outside text inputs) to inspect all 8 reference tabs directly inside the Workbench.
+            </p>
+            <div class="shot-grid">
+                <figure class="shot-card">
+                    <img src="assets/guide/02-help-dialog.png" alt="8-tab Help dialog inside Humboldt Workbench">
+                    <figcaption>
+                        <strong>8-Tab Help Dialog</strong>
+                        Covers Quick Start, Modes, @layer handling, Drawing &amp; Quick Ops, Runner &amp; Palette, Route/Eval/Optimize, Shortcuts, and Troubleshooting.
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="modes" class="guide-section">
+            <h2>3. Execution Modes</h2>
+            <ul>
+                <li><strong>Browser Engine:</strong> Runs 16 browser-native tools immediately with zero API key or server setup (Nominatim geocoding, WhereTheISS, USGS Earthquakes, NASA EONET, Open-Meteo feeds, GBIF, Wikipedia, geoBoundaries, UTM detection, buffers, convex hulls).</li>
+                <li><strong>BYO LLM:</strong> Paste an OpenAI (<code>sk-...</code>), OpenRouter (<code>sk-or-...</code>), or Google AI Studio (<code>AIza...</code>) key. Offline, the LLM uses the 16 browser tools. When the Local Python Bridge is connected, <code>buildBrowserLlmTools</code> posts your prompt to <code>POST /api/route</code> and merges the Top-12 routed Python tools (with full JSON schemas) with the 16 browser tools in hybrid mode, rendering collapsible tool-call cards showing tool name, arguments JSON, status, and elapsed ms.</li>
+                <li><strong>Local Python (138):</strong> Sends multi-turn prompts via <code>POST /api/chat</code> to the server-side <code>HumboldtAgent</code> configured by your local <code>.env</code>, with <code>ToolResponseCache</code> SQLite/LRU caching and automatic <code>@layer</code> syncing.</li>
+            </ul>
+        </section>
+
+        <section id="layers" class="guide-section">
+            <h2>4. Layers, Drag-and-Drop Import &amp; Inspector</h2>
+            <p>
+                Click <strong>+ Import</strong> or drag <code>.geojson</code>, <code>.json</code>, <code>.csv</code>, or <code>.kml</code> files onto the map. Selecting a layer in the left stack updates the bottom <strong>Attribute Table</strong>, <strong>GeoJSON</strong>, and <strong>Stats Summary</strong> drawer and enables one-click GeoJSON/CSV/KML export.
+            </p>
+            <div class="shot-grid">
+                <figure class="shot-card">
+                    <img src="assets/guide/03-import-layer.png" alt="Imported Strasbourg tram stops layer plotted on map with attribute table">
+                    <figcaption>
+                        <strong>GeoJSON Import &amp; Attribute Table</strong>
+                        Imported <code>examples/strasbourg_tram_stops.geojson</code> rendered as 80 selectable features.
+                    </figcaption>
+                </figure>
+                <figure class="shot-card">
+                    <img src="assets/guide/04-layer-inspector.png" alt="Bottom Inspector showing Stats Summary tab">
+                    <figcaption>
+                        <strong>Layer Inspector Stats Summary</strong>
+                        Displays WGS84 bounding box, geometry distribution, and numeric column statistics.
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="quick-ops" class="guide-section">
+            <h2>5. Drawing Toolbar &amp; Quick Ops</h2>
+            <p>
+                Sketch Points, Lines, and Polygons or measure geodesic lengths directly on the map toolbar, then process any active <code>@layer</code> using <strong>Active Layer Ops</strong> (<code>Centroids</code>, <code>Bounding Box</code>, <code>Convex Hull</code>, <code>Buffer 10 km</code>, <code>Validate 7946</code>, or <code>Push to Local</code>).
+            </p>
+            <div class="shot-grid">
+                <figure class="shot-card">
+                    <img src="assets/guide/05-quick-op-buffer.png" alt="10 km geodesic buffer layer created from Strasbourg tram stops">
+                    <figcaption>
+                        <strong>Active Layer Quick Op: Buffer 10 km</strong>
+                        Invokes <code>buffer_geometry</code> over the local bridge and records a collapsible tool card with runtime latency.
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="runner" class="guide-section">
+            <h2>6. All 138 Tools Runner &amp; Command Palette (Ctrl+K)</h2>
+            <p>
+                Explore all 138 tools across 14 categories inside the <strong>All 138 Tools</strong> tab, or press <code>Ctrl+K</code> anywhere to open the keyboard Command Palette, filter by keyword, and jump straight into any tool form with pre-populated example JSON arguments and CLI command previews.
+            </p>
+            <div class="shot-grid">
+                <figure class="shot-card">
+                    <img src="assets/guide/06-tool-runner.png" alt="138-Tool Runner executing calculate_line_sinuosity_metrics">
+                    <figcaption>
+                        <strong>Catalog Tool Runner</strong>
+                        Executed <code>calculate_line_sinuosity_metrics</code> via Python bridge, plotting the Strasbourg route <code>@layer</code>.
+                    </figcaption>
+                </figure>
+                <figure class="shot-card">
+                    <img src="assets/guide/07-command-palette.png" alt="Keyboard Command Palette filtering DBSCAN tools">
+                    <figcaption>
+                        <strong>Keyboard Command Palette (Ctrl+K)</strong>
+                        Instant fuzzy filter across all 138 tools with Up/Down/Enter navigation.
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="local-agent" class="guide-section">
+            <h2>7. Run the Full Agent Locally</h2>
+            <p>Start the local HTTP bridge from the repository root so your browser Workbench can execute all 138 Python tools:</p>
+            <pre class="code-block">pip install -e .
+geoai list-tools
+geoai serve --host 127.0.0.1 --port 8765</pre>
+            <p>
+                For local AI chat (<code>geoai chat</code> or Workbench <strong>Local Python (138)</strong> <code>POST /api/chat</code>), configure credentials in <code>.env</code> using any preset supported by <code>llm_config.py</code>:
+            </p>
+            <table class="guide-table">
+                <thead><tr><th>Provider Preset</th><th>.env API Key Variable</th><th>Base URL</th><th>Default Model</th></tr></thead>
+                <tbody>
+                    <tr><td><code>openai</code></td><td><code>OPENAI_API_KEY</code></td><td><code>https://api.openai.com/v1</code></td><td><code>gpt-4o-mini</code></td></tr>
+                    <tr><td><code>gemini</code></td><td><code>GEMINI_API_KEY</code></td><td><code>https://generativelanguage.googleapis.com/v1beta/openai/</code></td><td><code>gemini-2.5-flash</code></td></tr>
+                    <tr><td><code>openrouter</code></td><td><code>OPENROUTER_API_KEY</code></td><td><code>https://openrouter.ai/api/v1</code></td><td><code>meta-llama/llama-3.1-8b-instruct:free</code></td></tr>
+                    <tr><td><code>ollama</code></td><td><code>OLLAMA_API_KEY</code> (default <code>ollama</code>)</td><td><code>http://localhost:11434/v1</code></td><td><code>llama3.2</code></td></tr>
+                    <tr><td><code>foundry</code></td><td><code>OPENAI_API_KEY</code> (default <code>unused</code>)</td><td><code>http://localhost:5272/v1/</code></td><td><code>Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx</code></td></tr>
+                </tbody>
+            </table>
+            <div class="shot-grid">
+                <figure class="shot-card">
+                    <img src="assets/guide/08-bridge-connected.png" alt="Local Python Bridge connected to 138 tools">
+                    <figcaption>
+                        <strong>Local Bridge Connected</strong>
+                        Green status pill confirms live connection to 138 Python tools plus Connect, Audit, Route, and Optimize controls.
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="harness" class="guide-section">
+            <h2>8. Route, Audit &amp; Closed-Loop Optimize</h2>
+            <p>
+                Preview Top-12 BM25 tool routing for any prompt, run the full 138-tool empirical audit (<code>Recall@12</code>, <code>MRR</code>, schema token savings, coercion/repair, E2E workflows, and SQLite TTL cache speedup), or run regression-gated optimization (<code>geoai optimize --apply --json</code>).
+            </p>
+            <div class="shot-grid">
+                <figure class="shot-card">
+                    <img src="assets/guide/09-route-preview.png" alt="BM25 Top-12 Route preview for flood and earthquake prompt">
+                    <figcaption>
+                        <strong>BM25 Top-12 Route Preview</strong>
+                        Shows exact tools routed for a flood and earthquake analysis prompt via <code>/api/route</code>.
+                    </figcaption>
+                </figure>
+                <figure class="shot-card">
+                    <img src="assets/guide/10-eval-results.png" alt="Live 138-tool harness Audit metrics readout">
+                    <figcaption>
+                        <strong>Live 138-Tool Harness Audit</strong>
+                        Displays verified schema checks, routing <code>Recall=1</code> / <code>MRR=1</code>, 15/15 repair, 6/6 workflows, and cache speedup.
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="shortcuts" class="guide-section">
+            <h2>9. Keyboard Shortcuts &amp; Troubleshooting</h2>
+            <table class="guide-table">
+                <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr><td><code>?</code></td><td>Open 8-tab Help Center dialog (when focus is outside inputs)</td></tr>
+                    <tr><td><code>Ctrl+K</code> / <code>Cmd+K</code></td><td>Open 138-Tool Command Palette</td></tr>
+                    <tr><td><code>Enter</code> / <code>Ctrl+Enter</code></td><td>Send Copilot prompt (<code>Shift+Enter</code> inserts newline)</td></tr>
+                    <tr><td><code>Esc</code></td><td>Close Help / Command Palette / Tour or cancel active drawing</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>Bridge Offline or CORS Block:</strong> Run <code>geoai serve --port 8765</code> locally and verify the Bridge URL matches <code>http://127.0.0.1:8765</code>.</li>
+                <li><strong>Missing API Key:</strong> Browser Engine works with zero keys. BYO LLM accepts OpenAI, OpenRouter, or Google AI Studio keys; local <code>POST /api/chat</code> reads your <code>.env</code> provider settings.</li>
+                <li><strong>CLI/Local Badge Tools:</strong> Connect the local bridge to run Python/NumPy/Shapely/raster/open-data tools from the browser, or copy their <code>geoai run-tool</code> snippet.</li>
+            </ul>
+        </section>
+
+        <section id="parity" class="guide-section">
+            <h2>10. Analytical Parity (ArcPy, PyQGIS &amp; Rust GIS)</h2>
+            <p>
+                Built to bridge common analytical gaps across ArcGIS Pro (<code>arcpy</code>), QGIS Processing (<code>native</code> / <code>qgis</code>), and the Rust GIS ecosystem (<code>opengeos/RustGIS</code>, <code>GeoRust</code>, and <code>WhiteboxTools</code>):
+            </p>
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Humboldt Tool</th><th>ArcPy Equivalent</th><th>PyQGIS Equivalent</th><th>Rust / WhiteboxTools Equivalent</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>minimum_bounding_geometry</code></td><td><code>arcpy.management.MinimumBoundingGeometry</code></td><td><code>native:minimumboundinggeometry</code></td><td>WhiteboxTools <code>MinimumBoundingBox</code> / <code>MinimumBoundingCircle</code></td></tr>
+                    <tr><td><code>offset_lines</code></td><td>Copy Parallel</td><td><code>native:offsetline</code></td><td>GeoRust / GEOS offset curve</td></tr>
+                    <tr><td><code>snap_geometries</code></td><td><code>arcpy.edit.Snap</code></td><td><code>native:snapgeometries</code></td><td>GeoRust / GEOS snap tolerance</td></tr>
+                    <tr><td><code>line_intersections</code></td><td><code>arcpy.analysis.Intersect</code></td><td><code>native:lineintersections</code></td><td>GeoRust / <code>rstar</code> intersections</td></tr>
+                    <tr><td><code>eliminate_sliver_polygons</code></td><td><code>arcpy.management.Eliminate</code></td><td><code>qgis:eliminateselectedpolygons</code></td><td>Polygon sliver merge</td></tr>
+                    <tr><td><code>merge_layers</code></td><td><code>arcpy.management.Merge</code></td><td><code>native:mergevectorlayers</code></td><td>Feature collection merge</td></tr>
+                    <tr><td><code>central_tendency_metrics</code></td><td><code>arcpy.stats.MeanCenter</code> / <code>MedianCenter</code> / <code>CentralFeature</code> / <code>StandardDistance</code></td><td>Mean coordinate(s)</td><td>Spatial central tendency</td></tr>
+                    <tr><td><code>tabulate_intersection</code></td><td><code>arcpy.analysis.TabulateIntersection</code></td><td>Overlap analysis</td><td>Polygon cross-tabulation</td></tr>
+                    <tr><td><code>locate_points_along_route</code></td><td><code>arcpy.lr.LocateFeaturesAlongRoutes</code></td><td>Linear referencing</td><td>Line measure projection</td></tr>
+                    <tr><td><code>euclidean_distance_raster</code></td><td><code>arcpy.sa.EucDistance</code></td><td>Raster proximity</td><td>WhiteboxTools <code>EuclideanDistance</code></td></tr>
+                    <tr><td><code>raster_aggregate_resample</code></td><td><code>arcpy.sa.Aggregate</code></td><td><code>native:alignrasters</code></td><td>WhiteboxTools <code>AggregateRaster</code></td></tr>
+                    <tr><td><code>hypsometric_analysis</code></td><td>Elevation distribution stats</td><td>Elevation percentiles</td><td>WhiteboxTools <code>HypsometricAnalysis</code></td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            Humboldt GeoAI Workbench Guide | <a href="workbench.html">Open Workbench</a> | <a href="reference.html">138-Tool API Reference</a> | <a href="index.html">Home</a>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const saved = localStorage.getItem('humboldt-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+            const btn = document.getElementById('theme-toggle');
+            if (btn) {
+                btn.addEventListener('click', () => {
+                    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', next);
+                    localStorage.setItem('humboldt-theme', next);
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+{
+  "geojson": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            145.3169,
+            21.374
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000ufa2",
+          "magnitude": 4.9,
+          "magnitude_type": "mb",
+          "place": "Mariana Islands region",
+          "time_utc": "2026-12-03T08:54:42+00:00",
+          "depth_km": 63.345,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 369,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufa2"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            149.7926,
+            45.357
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000ueys",
+          "magnitude": 4.6,
+          "magnitude_type": "mb",
+          "place": "150 km E of Kuril\u2019sk, Russia",
+          "time_utc": "2026-12-02T02:58:31+00:00",
+          "depth_km": 79.83,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 326,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueys"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            146.819,
+            43.1443
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000uetq",
+          "magnitude": 4.5,
+          "magnitude_type": "mb",
+          "place": "73 km S of Shikotan, Russia",
+          "time_utc": "2026-12-01T12:52:48+00:00",
+          "depth_km": 46.902,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 312,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uetq"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            127.3433,
+            26.3381
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000ue97",
+          "magnitude": 5,
+          "magnitude_type": "mww",
+          "place": "36 km WNW of Naha, Japan",
+          "time_utc": "2026-11-29T04:17:11+00:00",
+          "depth_km": 38.294,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 386,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue97"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            143.6868,
+            26.2373
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000ue69",
+          "magnitude": 4.5,
+          "magnitude_type": "mb",
+          "place": "Bonin Islands, Japan region",
+          "time_utc": "2026-11-28T19:25:35+00:00",
+          "depth_km": 10,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 312,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue69"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            140.3307,
+            31.1518
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000ue0a",
+          "magnitude": 4.5,
+          "magnitude_type": "mb",
+          "place": "Izu Islands, Japan region",
+          "time_utc": "2026-11-27T21:47:28+00:00",
+          "depth_km": 10,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 312,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue0a"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            141.2639,
+            28.3661
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000udry",
+          "magnitude": 5.1,
+          "magnitude_type": "mww",
+          "place": "Bonin Islands, Japan region",
+          "time_utc": "2026-11-26T19:33:08+00:00",
+          "depth_km": 84.59,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 400,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udry"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            121.5241,
+            21.8162
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000udef",
+          "magnitude": 5.3,
+          "magnitude_type": "mww",
+          "place": "83 km ESE of Hengchun, Taiwan",
+          "time_utc": "2026-11-25T08:47:16+00:00",
+          "depth_km": 10,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 432,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udef"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            131.5672,
+            49.7598
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000ucy6",
+          "magnitude": 4.7,
+          "magnitude_type": "mb",
+          "place": "52 km SW of Tyrma, Russia",
+          "time_utc": "2026-11-23T10:39:20+00:00",
+          "depth_km": 14.86,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 340,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucy6"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            140.131,
+            34.4089
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000ucn8",
+          "magnitude": 4.6,
+          "magnitude_type": "mb",
+          "place": "68 km SSE of Tateyama, Japan",
+          "time_utc": "2026-11-21T17:30:44+00:00",
+          "depth_km": 65.465,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 326,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucn8"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            140.2109,
+            34.0109
+          ]
+        },
+        "properties": {
+          "usgs_id": "us6000ucky",
+          "magnitude": 5.2,
+          "magnitude_type": "mb",
+          "place": "112 km SSE of Tateyama, Japan",
+          "time_utc": "2026-11-21T10:09:05+00:00",
+          "depth_km": 10,
+          "tsunami_flag": 0,
+          "pager_alert": null,
+          "significance": 416,
+          "event_type": "earthquake",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucky"
+        }
+      }
+    ]
+  },
+  "dependent_field": "magnitude",
+  "independent_fields": [
+    "depth_km"
+  ]
+}

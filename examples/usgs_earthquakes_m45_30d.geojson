@@ -1,0 +1,4613 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          158.9999,
+          -8.4302
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufem",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "72 km WSW of Buala, Solomon Islands",
+        "time_utc": "2026-12-03T19:25:14+00:00",
+        "depth_km": 95.74,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufem"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -80.5021,
+          7.4212
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufdw",
+        "magnitude": 5,
+        "magnitude_type": "mww",
+        "place": "7 km WNW of Tonos\u00ed, Panama",
+        "time_utc": "2026-12-03T17:42:52+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 392,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufdw"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -171.0645,
+          -17.2074
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufbh",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "Tonga region",
+        "time_utc": "2026-12-03T16:03:11+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufbh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -27.7795,
+          45.655
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufb4",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "northern Mid-Atlantic Ridge",
+        "time_utc": "2026-12-03T14:15:06+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufb4"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.2592,
+          40.9149
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufap",
+        "magnitude": 5.4,
+        "magnitude_type": "mww",
+        "place": "21 km ESE of Tosya, Turkey",
+        "time_utc": "2026-12-03T12:01:41+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 454,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufap"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4202,
+          -8.3127
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufaj",
+        "magnitude": 5.3,
+        "magnitude_type": "mb",
+        "place": "64 km NNW of Ende, Indonesia",
+        "time_utc": "2026-12-03T11:32:08+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 432,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufaj"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          179.7645,
+          51.1625
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufaf",
+        "magnitude": 5.7,
+        "magnitude_type": "mww",
+        "place": "262 km WSW of Adak, Alaska",
+        "time_utc": "2026-12-03T10:59:48+00:00",
+        "depth_km": 17.966,
+        "tsunami_flag": 1,
+        "pager_alert": "green",
+        "significance": 500,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufaf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.6753,
+          14.1947
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufa4",
+        "magnitude": 4.8,
+        "magnitude_type": "mww",
+        "place": "147 km WSW of Puerto Madero, Mexico",
+        "time_utc": "2026-12-03T09:41:12+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufa4"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145.3169,
+          21.374
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufa2",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "Mariana Islands region",
+        "time_utc": "2026-12-03T08:54:42+00:00",
+        "depth_km": 63.345,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufa2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -102.7044,
+          -35.7254
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf91",
+        "magnitude": 5.6,
+        "magnitude_type": "mww",
+        "place": "southeast of Easter Island",
+        "time_utc": "2026-12-03T02:57:05+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 482,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf91"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          149.3496,
+          -20.6352
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf8t",
+        "magnitude": 4.9,
+        "magnitude_type": "mww",
+        "place": "48 km NNE of Eimeo, Australia",
+        "time_utc": "2026-12-03T02:21:26+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 381,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf8t"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -179.7805,
+          -32.9918
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf7v",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "south of the Kermadec Islands",
+        "time_utc": "2026-12-02T23:47:31+00:00",
+        "depth_km": 105.948,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf7v"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -179.9988,
+          51.4456
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf6s",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "237 km WSW of Adak, Alaska",
+        "time_utc": "2026-12-02T21:47:41+00:00",
+        "depth_km": 9.366,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf6s"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.8108,
+          2.9808
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf62",
+        "magnitude": 5.4,
+        "magnitude_type": "mb",
+        "place": "192 km NW of Tobelo, Indonesia",
+        "time_utc": "2026-12-02T20:07:10+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 449,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf62"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -175.6087,
+          -22.7181
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf5f",
+        "magnitude": 5.1,
+        "magnitude_type": "mb",
+        "place": "166 km SSW of \u2018Ohonua, Tonga",
+        "time_utc": "2026-12-02T19:05:44+00:00",
+        "depth_km": 35,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf5f"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -13.9397,
+          -32.2998
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf4y",
+        "magnitude": 5.1,
+        "magnitude_type": "mb",
+        "place": "southern Mid-Atlantic Ridge",
+        "time_utc": "2026-12-02T18:20:21+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf4y"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.7057,
+          8.6766
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf4v",
+        "magnitude": 5,
+        "magnitude_type": "mww",
+        "place": "30 km S of Mulatupo, Panama",
+        "time_utc": "2026-12-02T17:45:12+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 386,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf4v"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.5884,
+          -36.3028
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf4e",
+        "magnitude": 5.1,
+        "magnitude_type": "mww",
+        "place": "West Chile Rise",
+        "time_utc": "2026-12-02T16:51:04+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf4e"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.0155,
+          2.9102
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf3p",
+        "magnitude": 5.2,
+        "magnitude_type": "mb",
+        "place": "171 km NW of Tobelo, Indonesia",
+        "time_utc": "2026-12-02T15:59:37+00:00",
+        "depth_km": 35,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf3p"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -148.29,
+          62.367
+        ]
+      },
+      "properties": {
+        "usgs_id": "aka2026xvywrc",
+        "magnitude": 4.6,
+        "magnitude_type": "ml",
+        "place": "64 km N of Chickaloon, Alaska",
+        "time_utc": "2026-12-02T15:46:03+00:00",
+        "depth_km": 51.7,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 469,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026xvywrc"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          99.9295,
+          -0.6007
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf1n",
+        "magnitude": 5,
+        "magnitude_type": "mww",
+        "place": "21 km W of Pariaman, Indonesia",
+        "time_utc": "2026-12-02T13:17:48+00:00",
+        "depth_km": 111.281,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 386,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf1n"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          156.4191,
+          50.3578
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf17",
+        "magnitude": 5.2,
+        "magnitude_type": "mww",
+        "place": "40 km SSE of Severo-Kuril\u2019sk, Russia",
+        "time_utc": "2026-12-02T11:07:30+00:00",
+        "depth_km": 72.111,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf17"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.7949,
+          1.2493
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf0z",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "82 km NW of Ternate, Indonesia",
+        "time_utc": "2026-12-02T10:33:22+00:00",
+        "depth_km": 91.54,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf0z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          150.7488,
+          45.3331
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf0v",
+        "magnitude": 5.1,
+        "magnitude_type": "mb",
+        "place": "225 km E of Kuril\u2019sk, Russia",
+        "time_utc": "2026-12-02T10:01:41+00:00",
+        "depth_km": 35,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf0v"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          168.9661,
+          -19.1801
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf06",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "51 km NW of Isangel, Vanuatu",
+        "time_utc": "2026-12-02T07:01:52+00:00",
+        "depth_km": 157.128,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf06"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          179.8287,
+          51.002
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf04",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "264 km WSW of Adak, Alaska",
+        "time_utc": "2026-12-02T06:43:58+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf04"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          179.8062,
+          51.0404
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf01",
+        "magnitude": 5.1,
+        "magnitude_type": "mb",
+        "place": "264 km WSW of Adak, Alaska",
+        "time_utc": "2026-12-02T06:28:36+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf01"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          169.3106,
+          -18.8952
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uezw",
+        "magnitude": 5.3,
+        "magnitude_type": "mww",
+        "place": "71 km N of Isangel, Vanuatu",
+        "time_utc": "2026-12-02T06:02:43+00:00",
+        "depth_km": 243.217,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 432,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uezw"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -150.122,
+          61.414
+        ]
+      },
+      "properties": {
+        "usgs_id": "aka2026xvdqji",
+        "magnitude": 4.8,
+        "magnitude_type": "ml",
+        "place": "9 km NW of Point MacKenzie, Alaska",
+        "time_utc": "2026-12-02T05:09:15+00:00",
+        "depth_km": 38.1,
+        "tsunami_flag": 1,
+        "pager_alert": "green",
+        "significance": 834,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026xvdqji"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          156.032,
+          49.2675
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uez8",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "156 km S of Severo-Kuril\u2019sk, Russia",
+        "time_utc": "2026-12-02T04:10:47+00:00",
+        "depth_km": 40.353,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uez8"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          161.5842,
+          -10.2983
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueyv",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "40 km WNW of Kirakira, Solomon Islands",
+        "time_utc": "2026-12-02T03:18:47+00:00",
+        "depth_km": 71.25,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueyv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          149.7926,
+          45.357
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueys",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "150 km E of Kuril\u2019sk, Russia",
+        "time_utc": "2026-12-02T02:58:31+00:00",
+        "depth_km": 79.83,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueys"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -152.47,
+          59.243
+        ]
+      },
+      "properties": {
+        "usgs_id": "aka2026xuzgkh",
+        "magnitude": 5.2,
+        "magnitude_type": "ml",
+        "place": "33 km WSW of Nanwalek, Alaska",
+        "time_utc": "2026-12-02T02:57:25+00:00",
+        "depth_km": 69.7,
+        "tsunami_flag": 1,
+        "pager_alert": null,
+        "significance": 869,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026xuzgkh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.7419,
+          51.4991
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueye",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "285 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-12-02T02:15:29+00:00",
+        "depth_km": 35,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueye"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -173.8326,
+          -16.1538
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uey8",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "22 km S of Hihifo, Tonga",
+        "time_utc": "2026-12-02T01:06:23+00:00",
+        "depth_km": 108.158,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uey8"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          131.8913,
+          50.1239
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uey4",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "20 km WNW of Tyrma, Russia",
+        "time_utc": "2026-12-02T00:24:39+00:00",
+        "depth_km": 11.538,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uey4"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          178.474,
+          -35.979
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufau",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "180 km N of Hicks Bay, New Zealand",
+        "time_utc": "2026-12-01T21:55:24+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufau"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -174.1808,
+          -14.3001
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufaq",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "187 km NNW of Hihifo, Tonga",
+        "time_utc": "2026-12-01T18:02:50+00:00",
+        "depth_km": 9.548,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufaq"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.437,
+          51.9876
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueu4",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "Rat Islands, Aleutian Islands, Alaska",
+        "time_utc": "2026-12-01T15:59:41+00:00",
+        "depth_km": 9.219,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueu4"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.3128,
+          5.3481
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueu0",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "13 km ESE of Bagad\u00f3, Colombia",
+        "time_utc": "2026-12-01T15:27:16+00:00",
+        "depth_km": 111.631,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueu0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          146.819,
+          43.1443
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uetq",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "73 km S of Shikotan, Russia",
+        "time_utc": "2026-12-01T12:52:48+00:00",
+        "depth_km": 46.902,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uetq"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4886,
+          0.1998
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uetj",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "179 km WSW of Gorontalo, Indonesia",
+        "time_utc": "2026-12-01T12:11:37+00:00",
+        "depth_km": 186.324,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uetj"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -46.6268,
+          17.7447
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ufan",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "northern Mid-Atlantic Ridge",
+        "time_utc": "2026-12-01T11:14:09+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufan"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          46.867,
+          33.472
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uesx",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "45 km ESE of \u012al\u0101m, Iran",
+        "time_utc": "2026-12-01T09:56:27+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 370,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uesx"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          179.0002,
+          -23.5039
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uesn",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "south of the Fiji Islands",
+        "time_utc": "2026-12-01T09:26:47+00:00",
+        "depth_km": 576.381,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uesn"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.7568,
+          -31.292
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ues7",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "27 km NW of Albard\u00f3n, Argentina",
+        "time_utc": "2026-12-01T08:03:53+00:00",
+        "depth_km": 101.714,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ues7"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          125.1646,
+          -8.8053
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ues2",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "21 km NNW of Maliana, Timor Leste",
+        "time_utc": "2026-12-01T07:20:46+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 355,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ues2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -69.0538,
+          -18.9213
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uepy",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "58 km NE of Cami\u00f1a, Chile",
+        "time_utc": "2026-12-01T01:31:58+00:00",
+        "depth_km": 128.8,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uepy"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -173.3939,
+          -20.4245
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueny",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "121 km ESE of Pangai, Tonga",
+        "time_utc": "2026-11-30T23:29:37+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueny"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -26.2283,
+          -58.2571
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uemg",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "South Sandwich Islands region",
+        "time_utc": "2026-11-30T21:52:37+00:00",
+        "depth_km": 122.991,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uemg"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.6398,
+          51.668
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueli",
+        "magnitude": 5.2,
+        "magnitude_type": "mww",
+        "place": "269 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T20:24:18+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueli"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.7162,
+          51.6823
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueky",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "273 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T19:17:38+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueky"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          170.3679,
+          -21.4435
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uek9",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "239 km SSE of Isangel, Vanuatu",
+        "time_utc": "2026-11-30T17:25:27+00:00",
+        "depth_km": 179.682,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uek9"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -91.5825,
+          14.1818
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uej0",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "26 km WSW of Tiquisate, Guatemala",
+        "time_utc": "2026-11-30T15:50:25+00:00",
+        "depth_km": 83.91,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 342,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uej0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.8794,
+          51.5997
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueix",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "287 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T15:30:43+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueix"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.3646,
+          -41.7984
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueit",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "22 km NE of El Bols\u00f3n, Argentina",
+        "time_utc": "2026-11-30T15:16:41+00:00",
+        "depth_km": 211.722,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.598,
+          16.475
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uei4",
+        "magnitude": 6.8,
+        "magnitude_type": "mww",
+        "place": "4 km ESE of Nueva Palestina, Mexico",
+        "time_utc": "2026-11-30T13:36:01+00:00",
+        "depth_km": 138.61,
+        "tsunami_flag": 1,
+        "pager_alert": "green",
+        "significance": 804,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uei4"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.7548,
+          51.7199
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uei5",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "273 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T13:11:52+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uei5"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.0991,
+          52.1757
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uei0",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "275 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T13:00:00+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uei0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.5827,
+          51.7523
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uehy",
+        "magnitude": 5.2,
+        "magnitude_type": "mb",
+        "place": "261 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T12:53:16+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uehy"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.2848,
+          51.8437
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uehp",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "238 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T10:47:55+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uehp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.013,
+          51.727
+        ]
+      },
+      "properties": {
+        "usgs_id": "aka2026xrwlld",
+        "magnitude": 4.6,
+        "magnitude_type": "ml",
+        "place": "289 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T10:34:31+00:00",
+        "depth_km": 9.3,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026xrwlld"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -46.3452,
+          23.8036
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uehk",
+        "magnitude": 5.3,
+        "magnitude_type": "mb",
+        "place": "northern Mid-Atlantic Ridge",
+        "time_utc": "2026-11-30T10:33:59+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 432,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uehk"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          169.5922,
+          -19.0523
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uehf",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "63 km NNE of Isangel, Vanuatu",
+        "time_utc": "2026-11-30T10:32:20+00:00",
+        "depth_km": 294.788,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uehf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          168.2714,
+          -44.4711
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uegm",
+        "magnitude": 4.6,
+        "magnitude_type": "mwr",
+        "place": "64 km NNW of Arthurs Point, New Zealand",
+        "time_utc": "2026-11-30T07:49:00+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uegm"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.9512,
+          51.9558
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uegn",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "274 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T07:45:42+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uegn"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -178.1296,
+          -28.1181
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uegc",
+        "magnitude": 5.2,
+        "magnitude_type": "mb",
+        "place": "Kermadec Islands region",
+        "time_utc": "2026-11-30T07:12:25+00:00",
+        "depth_km": 93.38,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uegc"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.9697,
+          51.932
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uegb",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "276 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T07:07:25+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uegb"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.0918,
+          51.6758
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueg9",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "296 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T07:04:42+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueg9"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.278,
+          52.178
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueg6",
+        "magnitude": 5.4,
+        "magnitude_type": "mb",
+        "place": "287 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T06:52:54+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 1,
+        "pager_alert": "green",
+        "significance": 449,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueg6"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.2298,
+          52.202
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uefv",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "283 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T06:25:01+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 1,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uefv"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.7996,
+          51.6339
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uefc",
+        "magnitude": 5.3,
+        "magnitude_type": "mb",
+        "place": "281 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T05:21:59+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 1,
+        "pager_alert": null,
+        "significance": 432,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uefc"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.2714,
+          51.7009
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uef8",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "Rat Islands, Aleutian Islands, Alaska",
+        "time_utc": "2026-11-30T05:18:25+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uef8"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.6219,
+          51.5943
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uef2",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "272 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T04:55:15+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uef2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.2183,
+          51.9398
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueey",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "292 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T04:36:02+00:00",
+        "depth_km": 15.145,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueey"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -154.488,
+          57.427
+        ]
+      },
+      "properties": {
+        "usgs_id": "aka2026xrjakc",
+        "magnitude": 4.6,
+        "magnitude_type": "ml",
+        "place": "15 km S of Karluk, Alaska",
+        "time_utc": "2026-11-30T03:51:59+00:00",
+        "depth_km": 28.4,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026xrjakc"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.3519,
+          52.1443
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueem",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "293 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T03:47:17+00:00",
+        "depth_km": 10.818,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueem"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.0082,
+          51.7667
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueee",
+        "magnitude": 5.6,
+        "magnitude_type": "mb",
+        "place": "287 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T03:35:07+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 482,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueee"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.9232,
+          51.7895
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueej",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "280 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T03:24:42+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueej"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          176.7658,
+          51.5397
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueea",
+        "magnitude": 5.4,
+        "magnitude_type": "mb",
+        "place": "284 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T03:18:11+00:00",
+        "depth_km": 19.348,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 449,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueea"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.4242,
+          51.9113
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uelm",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "Rat Islands, Aleutian Islands, Alaska",
+        "time_utc": "2026-11-30T03:16:45+00:00",
+        "depth_km": 11.671,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uelm"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.1265,
+          51.9239
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uee7",
+        "magnitude": 6,
+        "magnitude_type": "mb",
+        "place": "287 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T03:12:50+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 554,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uee7"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          177.1494,
+          51.7693
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uee5",
+        "magnitude": 7.4,
+        "magnitude_type": "mww",
+        "place": "295 km ESE of Attu Station, Alaska",
+        "time_utc": "2026-11-30T03:07:41+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 1,
+        "pager_alert": "green",
+        "significance": 852,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uee5"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          76.535,
+          35.598
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uee1",
+        "magnitude": 5.1,
+        "magnitude_type": "mww",
+        "place": "78 km NNW of Thang, India",
+        "time_utc": "2026-11-30T02:48:30+00:00",
+        "depth_km": 37.861,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uee1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -13.5129,
+          -7.6218
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ued7",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "104 km ENE of Georgetown, Saint Helena",
+        "time_utc": "2026-11-29T21:48:19+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ued7"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          166.345,
+          -12.8423
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uecw",
+        "magnitude": 5.2,
+        "magnitude_type": "mww",
+        "place": "173 km NW of Sola, Vanuatu",
+        "time_utc": "2026-11-29T20:29:07+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uecw"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -80.3943,
+          7.5906
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueci",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "5 km SSW of Bayano, Panama",
+        "time_utc": "2026-11-29T19:32:42+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueci"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -178.9572,
+          -33.8321
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ued3",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "south of the Kermadec Islands",
+        "time_utc": "2026-11-29T17:12:54+00:00",
+        "depth_km": 35.126,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ued3"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          158.034,
+          53.6988
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uec7",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "61 km NNW of Yelizovo, Russia",
+        "time_utc": "2026-11-29T17:04:37+00:00",
+        "depth_km": 188.452,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uec7"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          123.8897,
+          0.1226
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uebr",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "70 km WSW of Modisi, Indonesia",
+        "time_utc": "2026-11-29T15:19:02+00:00",
+        "depth_km": 168.059,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uebr"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          147.3531,
+          -6.3175
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueaf",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "59 km NE of Lae, Papua New Guinea",
+        "time_utc": "2026-11-29T08:38:17+00:00",
+        "depth_km": 74.947,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueaf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -39.5199,
+          8.2395
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uea9",
+        "magnitude": 5.3,
+        "magnitude_type": "mb",
+        "place": "central Mid-Atlantic Ridge",
+        "time_utc": "2026-11-29T07:34:59+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 432,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uea9"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.9668,
+          -44.9304
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueh1",
+        "magnitude": 5.3,
+        "magnitude_type": "mww",
+        "place": "Prince Edward Islands region",
+        "time_utc": "2026-11-29T06:51:55+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 432,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueh1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.243,
+          -44.737
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf38",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "Prince Edward Islands region",
+        "time_utc": "2026-11-29T06:15:08+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf38"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.7744,
+          2.8131
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue9f",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "182 km NW of Tobelo, Indonesia",
+        "time_utc": "2026-11-29T04:54:24+00:00",
+        "depth_km": 35,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue9f"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.3433,
+          26.3381
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue97",
+        "magnitude": 5,
+        "magnitude_type": "mww",
+        "place": "36 km WNW of Naha, Japan",
+        "time_utc": "2026-11-29T04:17:11+00:00",
+        "depth_km": 38.294,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 386,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue97"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          167.1811,
+          -16.7684
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue96",
+        "magnitude": 5.1,
+        "magnitude_type": "mww",
+        "place": "78 km SSW of Lakatoro, Vanuatu",
+        "time_utc": "2026-11-29T04:14:10+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue96"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          178.4101,
+          -35.9585
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue8s",
+        "magnitude": 5.1,
+        "magnitude_type": "mb",
+        "place": "182 km N of Hicks Bay, New Zealand",
+        "time_utc": "2026-11-29T02:27:59+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue8s"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.851,
+          2.734
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue8i",
+        "magnitude": 5.4,
+        "magnitude_type": "mb",
+        "place": "170 km NW of Tobelo, Indonesia",
+        "time_utc": "2026-11-29T01:30:50+00:00",
+        "depth_km": 35,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 449,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue8i"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.9891,
+          2.8097
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue8e",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "164 km NW of Tobelo, Indonesia",
+        "time_utc": "2026-11-29T01:04:20+00:00",
+        "depth_km": 35,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue8e"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          169.4471,
+          -13.8795
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue7w",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "204 km E of Sola, Vanuatu",
+        "time_utc": "2026-11-28T23:31:36+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue7w"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.6526,
+          2.7907
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue77",
+        "magnitude": 5.1,
+        "magnitude_type": "mb",
+        "place": "191 km NW of Tobelo, Indonesia",
+        "time_utc": "2026-11-28T21:14:25+00:00",
+        "depth_km": 31.172,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue77"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.934,
+          2.8818
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue76",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "174 km NW of Tobelo, Indonesia",
+        "time_utc": "2026-11-28T21:12:46+00:00",
+        "depth_km": 35.716,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue76"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.9632,
+          2.8645
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue72",
+        "magnitude": 5.2,
+        "magnitude_type": "mb",
+        "place": "171 km NW of Tobelo, Indonesia",
+        "time_utc": "2026-11-28T21:03:26+00:00",
+        "depth_km": 33.526,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue72"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          128.2728,
+          -3.6774
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue6v",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "10 km ENE of Ambon, Indonesia",
+        "time_utc": "2026-11-28T20:20:34+00:00",
+        "depth_km": 90.597,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue6v"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -129.1415,
+          59.632
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue6n",
+        "magnitude": 5.1,
+        "magnitude_type": "mww",
+        "place": "53 km SSW of Watson Lake, Canada",
+        "time_utc": "2026-11-28T20:13:33+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue6n"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.47033,
+          33.852
+        ]
+      },
+      "properties": {
+        "usgs_id": "ci41581512",
+        "magnitude": 4.5,
+        "magnitude_type": "mw",
+        "place": "7 km WSW of Manhattan Beach, CA",
+        "time_utc": "2026-11-28T19:41:21+00:00",
+        "depth_km": 12.75,
+        "tsunami_flag": 1,
+        "pager_alert": "green",
+        "significance": 872,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41581512"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          143.6868,
+          26.2373
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue69",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "Bonin Islands, Japan region",
+        "time_utc": "2026-11-28T19:25:35+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue69"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          178.3801,
+          -36.0716
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue52",
+        "magnitude": 5.2,
+        "magnitude_type": "mww",
+        "place": "169 km N of Hicks Bay, New Zealand",
+        "time_utc": "2026-11-28T17:38:14+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue52"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.45983,
+          33.85717
+        ]
+      },
+      "properties": {
+        "usgs_id": "ci41581136",
+        "magnitude": 5.01,
+        "magnitude_type": "mw",
+        "place": "5 km SW of Manhattan Beach, CA",
+        "time_utc": "2026-11-28T17:30:29+00:00",
+        "depth_km": 12.82,
+        "tsunami_flag": 1,
+        "pager_alert": "green",
+        "significance": 946,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41581136"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          178.3801,
+          -35.8894
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue4w",
+        "magnitude": 5.5,
+        "magnitude_type": "mww",
+        "place": "189 km N of Hicks Bay, New Zealand",
+        "time_utc": "2026-11-28T17:10:04+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 465,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue4w"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          157.9928,
+          53.7048
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue3p",
+        "magnitude": 6.7,
+        "magnitude_type": "mww",
+        "place": "62 km NNW of Yelizovo, Russia",
+        "time_utc": "2026-11-28T13:15:07+00:00",
+        "depth_km": 191,
+        "tsunami_flag": 1,
+        "pager_alert": "green",
+        "significance": 691,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue3p"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.9534,
+          1.3146
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue3f",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "46 km S of Tobelo, Indonesia",
+        "time_utc": "2026-11-28T11:07:21+00:00",
+        "depth_km": 161.068,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue3f"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -172.7339,
+          -18.5231
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue32",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "132 km E of Neiafu, Tonga",
+        "time_utc": "2026-11-28T09:16:40+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue32"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          94.1555,
+          4.7979
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue2z",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "154 km WSW of Banda Aceh, Indonesia",
+        "time_utc": "2026-11-28T08:30:38+00:00",
+        "depth_km": 33.891,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue2z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -70.2869,
+          -18.945
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue1k",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "26 km NNW of Cuya, Chile",
+        "time_utc": "2026-11-28T02:55:35+00:00",
+        "depth_km": 78.805,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue1k"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -67.2363,
+          -24.299
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue1h",
+        "magnitude": 5.2,
+        "magnitude_type": "mww",
+        "place": "93 km W of San Antonio de los Cobres, Argentina",
+        "time_utc": "2026-11-28T02:25:05+00:00",
+        "depth_km": 174.617,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue1h"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          125.9667,
+          2.2665
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue1d",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "130 km NE of Bitung, Indonesia",
+        "time_utc": "2026-11-28T01:36:46+00:00",
+        "depth_km": 55.237,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue1d"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.707,
+          22.2597
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue1b",
+        "magnitude": 5.1,
+        "magnitude_type": "mww",
+        "place": "75 km NNW of Ph\u00f4ngsali, Laos",
+        "time_utc": "2026-11-28T01:17:42+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 401,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue1b"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          178.3785,
+          -36.0927
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue1a",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "167 km N of Hicks Bay, New Zealand",
+        "time_utc": "2026-11-28T01:08:45+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue1a"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          140.3307,
+          31.1518
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ue0a",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "Izu Islands, Japan region",
+        "time_utc": "2026-11-27T21:47:28+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue0a"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -175.1805,
+          -18.3294
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udwh",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "131 km WNW of Neiafu, Tonga",
+        "time_utc": "2026-11-27T12:48:16+00:00",
+        "depth_km": 271.603,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udwh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          159.3662,
+          51.3928
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udw4",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "183 km SSE of Vilyuchinsk, Russia",
+        "time_utc": "2026-11-27T11:02:25+00:00",
+        "depth_km": 35.488,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udw4"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -79.7614,
+          -44.568
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udua",
+        "magnitude": 5,
+        "magnitude_type": "mww",
+        "place": "Off the coast of Aisen, Chile",
+        "time_utc": "2026-11-27T04:44:36+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udua"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.6462,
+          2.0437
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udu6",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "155 km WNW of Tobelo, Indonesia",
+        "time_utc": "2026-11-27T04:17:10+00:00",
+        "depth_km": 42.538,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udu6"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          167.8571,
+          -14.6253
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udtu",
+        "magnitude": 5,
+        "magnitude_type": "mww",
+        "place": "89 km SSE of Sola, Vanuatu",
+        "time_utc": "2026-11-27T02:13:21+00:00",
+        "depth_km": 8.982,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udtu"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          161.2358,
+          -9.5793
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udt9",
+        "magnitude": 5.1,
+        "magnitude_type": "mb",
+        "place": "107 km SSE of Auki, Solomon Islands",
+        "time_utc": "2026-11-27T00:07:00+00:00",
+        "depth_km": 74.064,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udt9"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          141.2639,
+          28.3661
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udry",
+        "magnitude": 5.1,
+        "magnitude_type": "mww",
+        "place": "Bonin Islands, Japan region",
+        "time_utc": "2026-11-26T19:33:08+00:00",
+        "depth_km": 84.59,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udry"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          125.9086,
+          4.6618
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udqa",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "95 km SSE of Sarangani, Philippines",
+        "time_utc": "2026-11-26T16:18:00+00:00",
+        "depth_km": 173.297,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udqa"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -109.2958,
+          19.8135
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udq5",
+        "magnitude": 5.7,
+        "magnitude_type": "mww",
+        "place": "Revilla Gigedo Islands region",
+        "time_utc": "2026-11-26T15:26:44+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 500,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udq5"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -177.7629,
+          -20.5363
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udmc",
+        "magnitude": 5.2,
+        "magnitude_type": "mb",
+        "place": "265 km WNW of Houma, Tonga",
+        "time_utc": "2026-11-26T09:22:45+00:00",
+        "depth_km": 493.861,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udmc"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.1955,
+          -10.5618
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udm8",
+        "magnitude": 5.5,
+        "magnitude_type": "mb",
+        "place": "204 km S of Taliwang, Indonesia",
+        "time_utc": "2026-11-26T09:08:40+00:00",
+        "depth_km": 15.139,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 465,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udm8"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          117.1007,
+          -10.773
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udm5",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "225 km S of Taliwang, Indonesia",
+        "time_utc": "2026-11-26T09:00:41+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udm5"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.126,
+          14.164
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udki",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "97 km SW of Puerto Madero, Mexico",
+        "time_utc": "2026-11-26T03:30:28+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udki"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          178.26,
+          -35.934
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udjz",
+        "magnitude": 5,
+        "magnitude_type": "mww",
+        "place": "184 km N of Hicks Bay, New Zealand",
+        "time_utc": "2026-11-26T02:09:17+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udjz"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          178.6429,
+          -35.9665
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udjx",
+        "magnitude": 5.2,
+        "magnitude_type": "mww",
+        "place": "183 km N of Hicks Bay, New Zealand",
+        "time_utc": "2026-11-26T01:48:44+00:00",
+        "depth_km": 12.687,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udjx"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -173.5688,
+          -17.6345
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uf1m",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "120 km NNE of Neiafu, Tonga",
+        "time_utc": "2026-11-25T23:20:02+00:00",
+        "depth_km": 37.043,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uf1m"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          178.5628,
+          -35.8981
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udib",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "190 km N of Hicks Bay, New Zealand",
+        "time_utc": "2026-11-25T21:32:33+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udib"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          168.224,
+          -17.6508
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udht",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "13 km NW of Port-Vila, Vanuatu",
+        "time_utc": "2026-11-25T18:59:29+00:00",
+        "depth_km": 51.54,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 341,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udht"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          123.0018,
+          -0.3849
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udf2",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "67 km NNE of Luwuk, Indonesia",
+        "time_utc": "2026-11-25T12:08:12+00:00",
+        "depth_km": 106.384,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udf2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.5241,
+          21.8162
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udef",
+        "magnitude": 5.3,
+        "magnitude_type": "mww",
+        "place": "83 km ESE of Hengchun, Taiwan",
+        "time_utc": "2026-11-25T08:47:16+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 432,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udef"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          178.3688,
+          -36.0191
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ude3",
+        "magnitude": 5.2,
+        "magnitude_type": "mww",
+        "place": "175 km N of Hicks Bay, New Zealand",
+        "time_utc": "2026-11-25T06:34:08+00:00",
+        "depth_km": 25.327,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ude3"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          151.5376,
+          -6.3544
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uddj",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "178 km ESE of Kimbe, Papua New Guinea",
+        "time_utc": "2026-11-25T04:30:32+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uddj"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          170.9371,
+          -63.0918
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udd1",
+        "magnitude": 5.9,
+        "magnitude_type": "mww",
+        "place": "Balleny Islands region",
+        "time_utc": "2026-11-25T01:38:45+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 536,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udd1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          122.474,
+          10.8781
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udck",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "1 km W of Cabatuan, Philippines",
+        "time_utc": "2026-11-24T23:29:55+00:00",
+        "depth_km": 36.512,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 343,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udck"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.766,
+          -15.3841
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udcc",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "64 km W of San Juan, Peru",
+        "time_utc": "2026-11-24T22:36:30+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udcc"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.7057,
+          -5.6575
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udbn",
+        "magnitude": 5.1,
+        "magnitude_type": "mb",
+        "place": "210 km WNW of Panguna, Papua New Guinea",
+        "time_utc": "2026-11-24T21:11:41+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 400,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udbn"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.5206,
+          -30.9455
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000udb8",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "49 km SW of Ovalle, Chile",
+        "time_utc": "2026-11-24T20:27:57+00:00",
+        "depth_km": 50.858,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udb8"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.779,
+          37.0918
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ud7z",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "18 km ESE of G\u00fcvercinlik, Turkey",
+        "time_utc": "2026-11-24T15:39:43+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud7z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.4886,
+          -28.6118
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ud7h",
+        "magnitude": 4.8,
+        "magnitude_type": "mwr",
+        "place": "71 km W of Vallenar, Chile",
+        "time_utc": "2026-11-24T13:22:38+00:00",
+        "depth_km": 33.412,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud7h"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          144.4957,
+          13.5637
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ud73",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "24 km WNW of Piti Village, Guam",
+        "time_utc": "2026-11-24T11:55:13+00:00",
+        "depth_km": 107.571,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud73"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.2417,
+          14.442
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ud6z",
+        "magnitude": 5.2,
+        "magnitude_type": "mb",
+        "place": "93 km WSW of Puerto Madero, Mexico",
+        "time_utc": "2026-11-24T11:51:44+00:00",
+        "depth_km": 35,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud6z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          129.7834,
+          -6.6943
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ud70",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "Banda Sea",
+        "time_utc": "2026-11-24T11:51:35+00:00",
+        "depth_km": 158.49,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud70"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          65.6995,
+          -17.7049
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ud6h",
+        "magnitude": 6.4,
+        "magnitude_type": "mww",
+        "place": "Mauritius - Reunion region",
+        "time_utc": "2026-11-24T11:06:14+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 630,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud6h"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -80.6224,
+          7.5171
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ud3m",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "9 km NNW of La Tronosa, Panama",
+        "time_utc": "2026-11-24T01:55:57+00:00",
+        "depth_km": 15.655,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud3m"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          87.9467,
+          27.8328
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ud3i",
+        "magnitude": 5.3,
+        "magnitude_type": "mb",
+        "place": "67 km WNW of Mangan, India",
+        "time_utc": "2026-11-24T01:32:42+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 455,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud3i"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -158.1987,
+          -62.6221
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ueu8",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "Pacific-Antarctic Ridge",
+        "time_utc": "2026-11-24T00:34:43+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ueu8"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.4088,
+          1.6866
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ud35",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "66 km W of Tobelo, Indonesia",
+        "time_utc": "2026-11-24T00:15:06+00:00",
+        "depth_km": 135.193,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud35"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          144.0855,
+          12.2523
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ud2y",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "128 km SSW of Merizo Village, Guam",
+        "time_utc": "2026-11-23T21:25:33+00:00",
+        "depth_km": 35,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud2y"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -25.881,
+          -57.3058
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucz2",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "South Sandwich Islands region",
+        "time_utc": "2026-11-23T15:10:57+00:00",
+        "depth_km": 103.295,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucz2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          132.0172,
+          1.3368
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucyd",
+        "magnitude": 4.8,
+        "magnitude_type": "mb",
+        "place": "209 km SSE of Tobi Village, Palau",
+        "time_utc": "2026-11-23T11:24:31+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 354,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucyd"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          147.6543,
+          -6.7526
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucy7",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "30 km SW of Finschhafen, Papua New Guinea",
+        "time_utc": "2026-11-23T10:39:26+00:00",
+        "depth_km": 56.968,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucy7"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          131.5672,
+          49.7598
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucy6",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "52 km SW of Tyrma, Russia",
+        "time_utc": "2026-11-23T10:39:20+00:00",
+        "depth_km": 14.86,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucy6"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          170.8708,
+          -13.7025
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucxy",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "Vanuatu region",
+        "time_utc": "2026-11-23T09:35:10+00:00",
+        "depth_km": 651.657,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucxy"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.8482,
+          -60.6317
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucxi",
+        "magnitude": 5.5,
+        "magnitude_type": "mww",
+        "place": "west of Macquarie Island",
+        "time_utc": "2026-11-23T08:01:26+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 465,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucxi"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          128.2414,
+          -7.4408
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucx6",
+        "magnitude": 5.4,
+        "magnitude_type": "mww",
+        "place": "181 km NE of Lospalos, Timor Leste",
+        "time_utc": "2026-11-23T07:36:21+00:00",
+        "depth_km": 119.267,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 449,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucx6"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          129.4851,
+          -7.035
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucwx",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "Kepulauan Babar, Indonesia",
+        "time_utc": "2026-11-23T06:47:36+00:00",
+        "depth_km": 117.725,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucwx"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.1133,
+          1.3824
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucws",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "109 km E of Bitung, Indonesia",
+        "time_utc": "2026-11-23T06:28:32+00:00",
+        "depth_km": 69.131,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucws"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          157.92,
+          49.834
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucwm",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "158 km SE of Severo-Kuril\u2019sk, Russia",
+        "time_utc": "2026-11-23T05:22:28+00:00",
+        "depth_km": 18.644,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucwm"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          153.6467,
+          -4.7591
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucwd",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "159 km ESE of Kokopo, Papua New Guinea",
+        "time_utc": "2026-11-23T04:18:19+00:00",
+        "depth_km": 98.944,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucwd"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          172.2236,
+          -13.5634
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucw1",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "Vanuatu region",
+        "time_utc": "2026-11-23T03:07:52+00:00",
+        "depth_km": 595.973,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucw1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          172.2672,
+          -13.5846
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucvm",
+        "magnitude": 6.5,
+        "magnitude_type": "mww",
+        "place": "Vanuatu region",
+        "time_utc": "2026-11-23T02:40:58+00:00",
+        "depth_km": 598,
+        "tsunami_flag": 1,
+        "pager_alert": "green",
+        "significance": 650,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucvm"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          82.544,
+          41.9264
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucvh",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "39 km NW of Kuqa, China",
+        "time_utc": "2026-11-23T02:14:59+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucvh"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.3749,
+          2.9602
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucv4",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "217 km NE of Bitung, Indonesia",
+        "time_utc": "2026-11-23T00:08:01+00:00",
+        "depth_km": 53.297,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucv4"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.424,
+          3.061
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucv2",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "229 km NW of Tobelo, Indonesia",
+        "time_utc": "2026-11-22T23:50:42+00:00",
+        "depth_km": 29.384,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucv2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          165.7185,
+          -14.1734
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucuk",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "174 km WNW of Port-Olry, Vanuatu",
+        "time_utc": "2026-11-22T21:58:15+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucuk"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.7149,
+          -21.9672
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucuj",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "58 km NNE of Calama, Chile",
+        "time_utc": "2026-11-22T21:47:32+00:00",
+        "depth_km": 121.842,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucuj"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.9992,
+          -10.9016
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucuf",
+        "magnitude": 5.4,
+        "magnitude_type": "mb",
+        "place": "4 km ENE of Carhuamayo, Peru",
+        "time_utc": "2026-11-22T21:35:30+00:00",
+        "depth_km": 113.747,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 456,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucuf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -178.1773,
+          -22.0776
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucu8",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "south of the Fiji Islands",
+        "time_utc": "2026-11-22T20:59:41+00:00",
+        "depth_km": 381.828,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucu8"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          169.0592,
+          -19.6421
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucu7",
+        "magnitude": 4.7,
+        "magnitude_type": "mb",
+        "place": "25 km WSW of Isangel, Vanuatu",
+        "time_utc": "2026-11-22T20:54:52+00:00",
+        "depth_km": 115.367,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 340,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucu7"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          179.6648,
+          -24.8265
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uctj",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "south of the Fiji Islands",
+        "time_utc": "2026-11-22T18:03:24+00:00",
+        "depth_km": 533.96,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uctj"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          56.8102,
+          28.7784
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uct0",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "55 km S of K\u016bh Sef\u012bd, Iran",
+        "time_utc": "2026-11-22T15:05:46+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uct0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -176.323,
+          -24.4151
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucs1",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "south of the Fiji Islands",
+        "time_utc": "2026-11-22T10:46:04+00:00",
+        "depth_km": 62.143,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucs1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          87.9841,
+          43.4195
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucrp",
+        "magnitude": 5,
+        "magnitude_type": "mb",
+        "place": "52 km SE of \u00dcr\u00fcmqi, China",
+        "time_utc": "2026-11-22T09:08:27+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 385,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucrp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          126.3861,
+          3.0314
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucrb",
+        "magnitude": 5.4,
+        "magnitude_type": "mb",
+        "place": "224 km NE of Bitung, Indonesia",
+        "time_utc": "2026-11-22T07:54:40+00:00",
+        "depth_km": 43.705,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 449,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucrb"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.5165,
+          4.56
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucr3",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "246 km ESE of Sarangani, Philippines",
+        "time_utc": "2026-11-22T07:06:58+00:00",
+        "depth_km": 5.573,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucr3"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.9635,
+          -10.7957
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucqu",
+        "magnitude": 5,
+        "magnitude_type": "mww",
+        "place": "15 km NNE of Carhuamayo, Peru",
+        "time_utc": "2026-11-22T05:51:58+00:00",
+        "depth_km": 108.134,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 390,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucqu"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          140.1129,
+          -2.442
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucpj",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "60 km WNW of Abepura, Indonesia",
+        "time_utc": "2026-11-21T23:16:05+00:00",
+        "depth_km": 31.078,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucpj"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.7563,
+          38.7749
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucp5",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "26 km WSW of Qarah \u1e94\u012b\u0101\u2019 od D\u012bn, Iran",
+        "time_utc": "2026-11-21T21:25:54+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucp5"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -66.4879,
+          -23.0682
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucni",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "84 km WNW of El Aguilar, Argentina",
+        "time_utc": "2026-11-21T19:03:03+00:00",
+        "depth_km": 203.882,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucni"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          140.131,
+          34.4089
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucn8",
+        "magnitude": 4.6,
+        "magnitude_type": "mb",
+        "place": "68 km SSE of Tateyama, Japan",
+        "time_utc": "2026-11-21T17:30:44+00:00",
+        "depth_km": 65.465,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 326,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucn8"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -80.988,
+          8.0091
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucn2",
+        "magnitude": 4.5,
+        "magnitude_type": "mb",
+        "place": "0 km SSW of La Colorada, Panama",
+        "time_utc": "2026-11-21T17:14:21+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 312,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucn2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -68.8265,
+          18.3416
+        ]
+      },
+      "properties": {
+        "usgs_id": "pr2026325000",
+        "magnitude": 4.6,
+        "magnitude_type": "md",
+        "place": "18 km ESE of La Romana, Dominican Republic",
+        "time_utc": "2026-11-21T15:00:13+00:00",
+        "depth_km": 104,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 328,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr2026325000"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          96.6398,
+          37.1958
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucly",
+        "magnitude": 5.9,
+        "magnitude_type": "mb",
+        "place": "238 km SW of Yanglong, China",
+        "time_utc": "2026-11-21T10:45:33+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": "yellow",
+        "significance": 650,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucly"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          140.2109,
+          34.0109
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucky",
+        "magnitude": 5.2,
+        "magnitude_type": "mb",
+        "place": "112 km SSE of Tateyama, Japan",
+        "time_utc": "2026-11-21T10:09:05+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 416,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucky"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.5407,
+          -7.7324
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucij",
+        "magnitude": 6.8,
+        "magnitude_type": "mww",
+        "place": "105 km NE of Lospalos, Timor Leste",
+        "time_utc": "2026-11-21T09:42:09+00:00",
+        "depth_km": 132.055,
+        "tsunami_flag": 0,
+        "pager_alert": "green",
+        "significance": 726,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucij"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          168.15,
+          -17.185
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uci2",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "63 km NNW of Port-Vila, Vanuatu",
+        "time_utc": "2026-11-21T07:20:43+00:00",
+        "depth_km": 37.969,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uci2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.0128,
+          -10.9065
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000uchd",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "2 km ENE of Carhuamayo, Peru",
+        "time_utc": "2026-11-21T05:12:04+00:00",
+        "depth_km": 107.242,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 374,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uchd"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -31.857,
+          58.5457
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucgj",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "Reykjanes Ridge",
+        "time_utc": "2026-11-21T02:24:37+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucgj"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -31.7606,
+          58.3017
+        ]
+      },
+      "properties": {
+        "usgs_id": "us6000ucga",
+        "magnitude": 4.9,
+        "magnitude_type": "mb",
+        "place": "Reykjanes Ridge",
+        "time_utc": "2026-11-21T01:26:19+00:00",
+        "depth_km": 10,
+        "tsunami_flag": 0,
+        "pager_alert": null,
+        "significance": 369,
+        "event_type": "earthquake",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucga"
+      }
+    }
+  ],
+  "properties": {
+    "operation": "query_earthquakes",
+    "data_source": "USGS ComCat FDSN Event Service",
+    "window_utc": "2026-11-03T23:01:42Z/2026-12-03T23:01:42Z",
+    "min_magnitude": 4.5,
+    "event_count": 200,
+    "max_magnitude": 7.4
+  }
+}

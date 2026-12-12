@@ -1,0 +1,20 @@
+{
+  "geojson": "examples/strasbourg_tram_stops.geojson",
+  "table": [
+    {
+      "stop_name": "Homme de Fer",
+      "hub_tier": "Central Interchange"
+    },
+    {
+      "stop_name": "Broglie",
+      "hub_tier": "Civic Hub"
+    },
+    {
+      "stop_name": "Gare Centrale",
+      "hub_tier": "Rail Terminal"
+    }
+  ],
+  "features_key": "name",
+  "table_key": "stop_name",
+  "join_type": "left"
+}

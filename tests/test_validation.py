@@ -1,4 +1,5 @@
 import pytest
+import math
 from validation import is_valid_lat_lon, parse_coordinate_pairs, format_invalid_notes
 
 def test_is_valid_lat_lon():
@@ -16,9 +17,15 @@ def test_is_valid_lat_lon_locked_boundaries():
     assert is_valid_lat_lon(90.0, 0.0) is True
     assert is_valid_lat_lon(-90.0, 180.0) is True
     assert is_valid_lat_lon(0.0, -180.0) is True
+    assert is_valid_lat_lon(90.0, 180.0) is True
+    assert is_valid_lat_lon(-90.0, -180.0) is True
     assert is_valid_lat_lon(90.001, 0.0) is False
     assert is_valid_lat_lon(0.0, -180.0001) is False
     assert is_valid_lat_lon(12.5, -180.0001) is False
+    assert is_valid_lat_lon(math.nextafter(90, 91), 0) is False
+    assert is_valid_lat_lon(math.nextafter(-90, -91), 0) is False
+    assert is_valid_lat_lon(0, math.nextafter(180, 181)) is False
+    assert is_valid_lat_lon(0, math.nextafter(-180, -181)) is False
 
 def test_is_valid_lat_lon_nan_inf():
     assert is_valid_lat_lon(float("nan"), 0) is False
@@ -94,6 +101,17 @@ def test_swap_axis_order():
     # Assert extra dimensions are preserved
     assert swap_axis_order((10.0, 20.0, 30.0)) == (20.0, 10.0, 30.0)
     assert swap_axis_order((10.0, 20.0, 30.0, 40.0)) == (20.0, 10.0, 30.0, 40.0)
+
+def test_parse_coordinate_pairs_nul():
+    pairs, invalid = parse_coordinate_pairs("\x00")
+    assert pairs == []
+    assert len(invalid) == 1
+    assert invalid[0] == ("\x00", "Missing latitude/longitude pair")
+
+    pairs, invalid = parse_coordinate_pairs("10,20\x00")
+    assert pairs == []
+    assert len(invalid) == 1
+    assert invalid[0] == ("10,20\x00", "Not a number")
 
 def test_is_valid_lat_lon_negative_zero():
     assert is_valid_lat_lon(-0.0, -0.0) is True

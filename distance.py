@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import math
 import re
 from typing import List, Tuple
 
-from validation import format_invalid_notes, is_valid_lat_lon
+from validation import format_invalid_notes, haversine_km, is_valid_lat_lon
 
 
 def _parse_distance_pairs(
@@ -36,16 +35,7 @@ def _parse_distance_pairs(
 
 
 def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    radius_km = 6371.0088
-    phi1 = math.radians(lat1)
-    phi2 = math.radians(lat2)
-    delta_phi = math.radians(lat2 - lat1)
-    delta_lambda = math.radians(lon2 - lon1)
-    a = math.sin(delta_phi / 2.0) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(
-        delta_lambda / 2.0
-    ) ** 2
-    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-    return radius_km * c
+    return haversine_km(lat1, lon1, lat2, lon2)
 
 
 def calculate_distance(coordinates: str) -> str:
@@ -53,7 +43,6 @@ def calculate_distance(coordinates: str) -> str:
 
     Input format: newline or semicolon separated lat1,lon1,lat2,lon2.
     """
-
     pairs, invalid = _parse_distance_pairs(coordinates)
     if not pairs:
         return "No valid coordinate pairs provided." + format_invalid_notes(invalid)
@@ -62,17 +51,10 @@ def calculate_distance(coordinates: str) -> str:
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for lat1, lon1, lat2, lon2 in pairs:
-        distance_km = _haversine_km(lat1, lon1, lat2, lon2)
+        distance_km = haversine_km(lat1, lon1, lat2, lon2)
         distance_mi = distance_km * 0.621371
         lines.append(
-            "| {lat1:.6f} | {lon1:.6f} | {lat2:.6f} | {lon2:.6f} | {km:.2f} | {mi:.2f} |".format(
-                lat1=lat1,
-                lon1=lon1,
-                lat2=lat2,
-                lon2=lon2,
-                km=distance_km,
-                mi=distance_mi,
-            )
+            f"| {lat1:.6f} | {lon1:.6f} | {lat2:.6f} | {lon2:.6f} | {distance_km:.2f} | {distance_mi:.2f} |"
         )
     return "\n".join(lines) + format_invalid_notes(invalid)
 

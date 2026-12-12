@@ -138,13 +138,130 @@ Keep entries concise but informative. Include the date and a brief description o
 - Added interactive terminal emulator for `geoai_cli.py`, `humboldt.py`, stdin piping, and custom STAC plugins.
 - Updated academic credentials and affiliations across ISU Strasbourg, UW-Madison, Texas State University, and UF.
 
-### 2026-09-27 - Merge main into DMS direction fix (#34)
-- Merged latest `main` (including #36 rollover rounding) into `fix-dms-direction-bug-1854197629837488013`.
-- Kept both the near-zero N/S-E/W direction fix and the seconds-rounding rollover fix in `dd2dms.py`.
-- Combined `tests/test_dd2dms.py` so #34's direction regression and #36's rollover/format tests both run.
+### 2026-11-26 - Full Codebase Audit, Bug Fixes, Scientific Data Integrity & Test Suite
+- Removed all silent synthetic/mock fallbacks across `terrain_tools.py`, `osm_harvesting.py`, `raster_tools.py`, `network_routing.py`, and `index.html`; upstream API failures now return explicit structured error payloads instead of fabricated data.
+- Fixed critical geospatial bugs: Shapely 2.x `STRtree.nearest` integer-index handling in `vector_tools.py`, polygon interior hole area subtraction via `Geod.geometry_area_perimeter` in `geodesy_tools.py`, UTM zone clamping `[1, 60]` at `lon=180`, sub-degree negative hemisphere signs in `dd2dms.py`, `0.0` Equator/Prime Meridian falsy bug in `geocode.py`, circular mean aspect in `terrain_tools.py`, metric 2D isotropic Gaussian KDE and `arcsin` domain clamping in `spatial_stats.py`, and namespace-agnostic KML loading in `file_loaders.py`.
+- Hardened security: XML escaping and MultiGeometry/hole support in `conversion_tools.py` KML export, XSS prevention in `generate_leaflet_html` and `index.html`, and Overpass QL tag sanitization in `osm_harvesting.py`.
+- Modernized `tool_registry.py`, `geoai_cli.py`, `humboldt.py`, and `webchat.py` to support OpenAI `tools`/`tool_calls` (with legacy `functions` fallback), `--args-json` and `describe-tool` CLI commands for all 33 tools, deferred optional imports (`openai`, `geopy`), per-session Gradio state (`gr.State`), and direct Folium GeoJSON rendering.
+- Replaced `scipy.stats` in `spatial_stats.py` with exact closed-form `math.erfc` and `df=2` chi-squared quantile (`-2 * ln(1 - p)`), removing `scipy` from `requirements.txt` and cutting startup time by ~20x.
+- Wired live BYO LLM tool-calling, live geoBoundaries polygon fetching, and live Open-Meteo climate/elevation tools in `index.html`.
+- Updated `requirements.txt`, `README.md`, and added a comprehensive `pytest` test suite under `tests/`.
 
-### 2026-09-27 - Merge main into core workflow tests (#41)
-- Merged latest `main` into `jules-1522192487418728040-560e7053` after #36 added overlapping distance and validation tests.
-- Combined `tests/test_distance.py` and `tests/test_validation.py` so both suites run; left `tests/test_tool_registry.py` as added by this PR.
-- `pytest.ini` already matched `main` (`pythonpath = .`), so that add/add resolved without a content change.
+### 2026-12-02 - Spatial Harness (`@layer` Store), Zero-Dependency MCP Server & PEP 621 Packaging
+- Added `layer_store.py` (`LayerStore` with `@layer` and `@last` handles, optional disk persistence via `--workspace` / `GEOAI_LAYER_DIR`, compact bbox/schema summaries, and multi-format export) wired into `validation.py` (`load_geojson_input`) and `tool_registry.py` (`compact_layers=True` + 4 new tools: `list_layers`, `inspect_layer`, `export_layer`, `clear_layers`; 37 tools total).
+- Added `mcp_server.py` (zero-dependency JSON-RPC 2.0 stdio MCP server exposing all 37+ built-in and plugin tools via `geoai mcp` or `geoai-mcp`).
+- Added `llm_config.py` (zero-dependency `.env` loader + auto-detected provider presets for OpenAI, Gemini, OpenRouter, Ollama, and Foundry Local) and wired it into `geoai_cli.py`, `humboldt.py`, and `webchat.py`.
+- Added `pyproject.toml` with lightweight core dependencies (`requests`, `numpy`, `shapely`, `pyproj`), modular extras (`llm`, `web`, `dev`, `all`), and console entrypoints (`geoai`, `humboldt`, `geoai-web`, `geoai-mcp`).
+- Replaced CARTO basemap tiles (`basemaps.cartocdn.com` / `CartoDB positron`, which now watermark tiles with `API KEY REQUIRED`) across `index.html`, `conversion_tools.py`, and `webchat.py` with zero-API-key Esri Light/Dark Gray Canvas + Reference labels and OpenStreetMap.
+- Added Sara Bensalem (Spatial Design & Architecture Lead) to the Research Leadership & Contributors section of `index.html`.
+
+### 2026-12-03 - Live Hazard Feeds & Offline Spatial Analysis Toolboxes (45 tools)
+- Added `hazard_tools.py`: `query_earthquakes` (live USGS ComCat FDSN, radius/bbox/magnitude/time filters) and `query_natural_events` (live NASA EONET v3, category/status/bbox filters; note EONET bbox order is min_lon,max_lat,max_lon,min_lat). Both return GeoJSON (auto-stored as @layers) or explicit JSON errors, never fabricated events.
+- Added `spatial_analysis_tools.py` (zero network): `calculate_solar_position` (NOAA algorithm, polar day/night handling), `generate_voronoi_polygons` (UTM Thiessen cells, attributes preserved), `nearest_neighbor_index` (Clark-Evans ratio, z, p; convex hull or user area), `simplify_geometry` (metric Douglas-Peucker), `interpolate_points_along_line` (metric sampling for profiles), `geohash_convert` (encode/decode, verified against Wikipedia reference `u4pruydqqvj`).
+- Registered all 8 in `tool_registry.py`, bumped package/MCP server to `0.4.0`, and added tests for reference values, validation, @layer chaining, and zero-fallback network failure.
+- Added quote-free `--arg KEY=VALUE` and `--args-file PATH` flags to `geoai_cli.py run-tool` for cross-platform (Windows/Unix) usage.
+- Created real example datasets in `examples/` (`strasbourg_tram_stops.geojson`, `usgs_earthquakes_m45_30d.geojson`, `strasbourg_station_to_cathedral_route.geojson`, `strasbourg_cathedral_1km.geojson`, `args/slope_vosges_grid.json`, `args/load_csv_strasbourg.json`) with attribution in `examples/README.md`.
+- Added `scripts/generate_tools_md.py` (`--check`) generating `TOOLS.md` from `tool_registry` and `tests/test_tools_doc.py` exercising every offline tool example.
+- Rewrote `README.md` (3-step quick start, mode picker, Windows/Unix venv, `--arg` chaining, MCP configs, `.env.example`), updated `.env.example`, and modernized the CLI/MCP terminal tabs in `index.html`.
+
+### 2026-12-04 - Geoprocessing, Geostatistics, Hydrology, Visibility & Environmental Feeds Expansion (62 tools, v0.5.0)
+- Added 17 new GIS & Remote Sensing tools (total 62) with zero new dependencies:
+  - `vector_tools.py`: `filter_features`, `validate_and_repair_geometries`, `aggregate_points_in_polygons`, `compute_distance_matrix`, `generate_concave_hull_and_tin` (concave hull, Delaunay TIN, Pole of Inaccessibility).
+  - `geodesy_tools.py`: `calculate_geodesic_destination` and `slippy_tile_convert` (Slippy XYZ, Bing Quadkeys, tile coverage grids).
+  - `spatial_stats.py`: `hot_spot_analysis_getis_ord`, `idw_spatial_interpolation` (with LOOCV), and `spatial_regression_ols` (pure-Python regularized incomplete beta for Student-t/F p-values, VIF, Jarque-Bera, AICc, residual Moran's I).
+  - `terrain_tools.py`: `fetch_elevation_grid` (Open-Meteo Copernicus DEM 90m), `analyze_terrain_hydrology` (D8 flow dir/accum, TWI, TRI, TPI, Zevenbergen-Thorne curvature), and `calculate_line_of_sight` (curvature & refraction corrected).
+  - `network_routing.py`: `calculate_route_matrix` (live OSRM Table API).
+  - `raster_tools.py`: added `SAVI`, `NDBI`, `MNDWI`, `NDSI` to `calculate_spectral_indices` and added `calculate_change_detection` (difference, percent_change, USGS dNBR burn severity, dNDVI).
+  - `osm_harvesting.py`: `query_air_quality` (Copernicus CAMS AQI/PM/NO2/WHO checks) and `query_watershed_flood_discharge` (Copernicus GloFAS v4 river discharge).
+- Added `examples/args/los_vosges_transect.json`, regenerated `TOOLS.md`, bumped `pyproject.toml`/`mcp_server.py` to `0.5.0`, updated `README.md` and `index.html`, and expanded `tests/test_geoai_suite.py` with analytical & zero-fallback verification.
+- Built Google AI Studio inspired interactive 3-column API Reference (`reference.html`) backed by auto-generated `assets/tools-catalog.json` and `assets/tools-catalog.js` (`scripts/generate_tools_md.py --check` enforces sync across all 3 generated docs), and streamlined `index.html` `#tools` to the Top 6 flagship tools linking into `reference.html`.
+
+### 2026-12-04 - Open-Source GIS Library Digest Expansion (80 tools, v0.6.0)
+- Digested and adapted 18 classic open-source GIS/RS algorithms across 3 new zero-dependency modules (62 -> 80 tools, keeping `requirements`/`pyproject.toml` core at `requests`, `numpy`, `shapely`, `pyproj`):
+  - `pysal_stats_tools.py` (+5 tools): `local_morans_i_lisa` (Anselin LISA + conditional permutation inference), `classify_choropleth_breaks` (DP Fisher-Jenks natural breaks + GVF, quantile, equal interval, std, head-tail), `ripleys_k_function` (K(d), Besag L(d)-d, CSR simulation envelopes), `build_spatial_weights_contiguity` (Queen, Rook, KNN, DistanceBand), `spatial_clustering_kmeans` (k-means++ spatially weighted clustering).
+  - `turf_geometry_tools.py` (+7 tools): `generate_multi_ring_buffer`, `smooth_and_densify_geometry` (Chaikin spline + metric ST_Segmentize), `slice_and_chunk_line`, `topology_ops_explode_and_polygonize`, `analyze_gps_trajectory` (MovingPandas speed/bearing/sinuosity/stops), `analyze_spatial_network_graph` (OSMnx circuity, Brandes centrality, Dijkstra routing), `spatial_suitability_mcda` (Weighted Linear Combination MCDA).
+  - `raster_hydro_grid_tools.py` (+6 tools): `fill_depressions_and_delineate_watersheds` (Barnes 2014 Priority-Flood + Strahler order), `generate_contour_isolines` (Marching Squares), `calculate_raster_zonal_stats`, `calculate_viewshed_grid` (curvature/refraction corrected), `plus_code_convert` (Google Open Location Code), `convert_ecef_and_enu` (EPSG:4978 ECEF & Local ENU).
+- Generated real empirical example fixtures (`examples/strasbourg_hex_grid_1km.geojson`, `examples/args/mcda_usgs_hazard.json`, `contours_vosges_grid.json`, `zonal_vosges_stats.json`, `viewshed_vosges_grid.json`) and updated docs, MCP server, web catalog, and tests (`v0.6.0`).
+
+### 2026-12-08 - Contributor Title & Affiliation Update
+- Updated Mashoukur Rahaman's contributor card in `index.html` per his email request to "Original Academic Project Contributor" with affiliation "PhD Candidate in Geography, University of Florida", explicit historical coursework acknowledgment, and updated UF Profile and Google Scholar links.
+- Replaced the emoji avatars in `index.html` with face-centered black-and-white portraits (`assets/anwar-bw.jpg`, `assets/sara-bw.jpg`, `assets/mashoukur-bw.jpg`).
+
+### 2026-12-08 - v0.7.0 Capability Expansion (80 -> 108 Tools) & Affiliation Fix
+- Added 28 zero-new-dependency tools across 9 new tool modules and 2 shared helper modules (`safe_expression.py`, `tool_common.py`):
+  - `attribute_tools.py` (+3): `summarize_attributes`, `calculate_field`, `attribute_join`.
+  - `geometry_design_tools.py` (+2): `calculate_shape_metrics`, `generate_sampling_locations`.
+  - `raster_analysis_tools.py` (+4): `raster_focal_statistics`, `raster_reclassify`, `calculate_least_cost_path`, `raster_map_algebra`.
+  - `landscape_metrics_tools.py` (+1): `calculate_landscape_metrics`.
+  - `geostatistics_tools.py` (+2): `ordinary_kriging_interpolation`, `geographically_weighted_regression`.
+  - `spatial_relationships_tools.py` (+2): `spatial_autocorrelation_gearys_c`, `find_nearest_features`.
+  - `planetary_grid_tools.py` (+2): `planetary_geodesy` (IAU WGCCRE 2015 bodies), `grid_reference_convert` (MGRS/UTM/Maidenhead with Norway/Svalbard exceptions).
+  - `live_context_tools.py` (+5): `query_gbif_occurrences`, `query_wikipedia_nearby`, `query_live_aircraft`, `query_world_bank_indicator`, `query_us_census_geography`.
+  - `live_environment_tools.py` + `live_environment_us_tools.py` (+7): `query_historical_weather`, `query_nasa_power_climatology`, `query_marine_conditions`, `query_space_weather_aurora`, `query_nws_alerts`, `query_usgs_streamgauges`, `query_tide_predictions`.
+- Fixed Anwar's affiliation in `index.html` from `Texas State University` to `Texas Southern University`.
+- Regenerated `TOOLS.md`, `assets/tools-catalog.json`, and `assets/tools-catalog.js`, bumped `pyproject.toml`/`mcp_server.py`/`reference.html`/`README.md` to `v0.7.0` (`108` tools), and verified all tests and meta-test baselines.
+
+### 2026-12-10 - v0.8.0 Capability Expansion (108 -> 120 Tools) & Live ISS/USGS Playground
+- Added 12 zero-new-dependency tools across 4 modular toolboxes:
+  - `workflow_tools.py` (+2): `run_spatial_pipeline`, `validate_geojson_schema`.
+  - `urban_carto_tools.py` (+4): `calculate_two_step_fca_accessibility`, `compute_huff_gravity_model`, `calculate_spatial_segregation_indices`, `generate_great_circle_arcs`.
+  - `rs_timeseries_tools.py` (+3): `calculate_pca_spectral_bands`, `unsupervised_kmeans_raster`, `analyze_ndvi_phenology_timeseries`.
+  - `live_space_geo_tools.py` (+3): `query_iss_position_and_passes`, `query_sun_moon_ephemeris`, `query_overpass_landuse_summary`.
+- Upgraded the live browser playground in `index.html` with `Live ISS Tracker` and `Live USGS Quakes` interactive presets, Leaflet overlays, and BYO LLM client tools.
+- Fixed `calculate_spatial_segregation_indices` parameter alignment (`geojson`), updated `README.md`, `pyproject.toml`, `mcp_server.py`, `reference.html`, `TOOLS.md`, and `assets/tools-catalog.{json,js}` to `v0.8.0` (`120` tools).
+
+### 2026-12-10 - Full-Screen Spatial Workbench (`workbench.html`) & Local `geoai serve` Bridge
+- Added `workbench_server.py` (zero-dependency `ThreadingHTTPServer` bound to `127.0.0.1:8765` with CORS + Private Network Access headers) and registered `geoai serve` in `geoai_cli.py` and `pyproject.toml` so browser sessions can invoke all 120 Python tools against `LayerStore`.
+- Built `workbench.html` (`100vw x 100vh` full-screen GIS workspace): multi-layer `@layer` stack with visibility/zoom/quick-ops/GeoJSON-CSV-KML export, interactive draw tools (Point, Line, Polygon, Measure), drag-and-drop GeoJSON/KML/CSV import, collapsible Attribute Table / GeoJSON / Stats Summary drawer, live CORS feeds (ISS, USGS Quakes, NASA EONET, GBIF, Wikipedia, Open-Meteo CAMS/GloFAS/Forecast, geoBoundaries, Nominatim), BYO LLM mode, and a searchable 120-tool runner powered by `assets/tools-catalog.js`.
+- Wired `workbench.html` links into `index.html`, `reference.html`, and `README.md`, and added `tests/test_workbench.py`.
+
+### 2026-12-11 - Recursive Self-Improvement of Agent Harness (`agent_harness.py` & `harness_eval.py`)
+- Conducted quantitative baseline audit (Iteration 0: 120 tools = 68,501 B / ~17,125 tokens, 39 typeless parameters, 249 undocumented parameters, naive routing Recall@12=0.9167 / MRR=0.8634, arg validation/repair 10%, duplicated `openai`-dependent chat loops).
+- Built `agent_harness.py` and `harness_eval.py`, then iterated twice against the 42-prompt routing + 10-case arg repair + 6-workflow E2E benchmark:
+  - Wired `normalize_parameters_schema` into `ToolRegistry.register_tool` (eliminating all 39 missing types and 249 missing descriptions).
+  - Built BM25 + geospatial synonym `ToolRouter` with domain boosts (reaching Recall@12=1.0000, MRR=1.0000, -89.7% routed schema tokens).
+  - Added pre-execution `validate_and_repair_call` (auto-aliasing + `@layer`/enum/type/required hints, 10/10 pass rate), mid-loop `discover_tools`, JSONL trace logging, and zero-dependency `OpenAICompatibleClient`.
+- Unified `HumboldtAgent` across `geoai_cli.py` (added `geoai eval`), `humboldt.py`, and `workbench_server.py` (`GET /api/eval`, `GET /api/route`, `POST /api/chat`), and wired Local Python agent chat + Harness Audit UI into `workbench.html`.
+- Regenerated `TOOLS.md` and `assets/tools-catalog.{json,js}`, updated `ideas.md`, `README.md`, `pyproject.toml`, and added `tests/test_agent_harness.py`.
+
+### 2026-12-11 - Closed-Loop Self-Improvement (`harness_optimizer.py`, `geo_cache.py`) & Full Workbench Sync
+- Externalized routing knowledge into `harness_knowledge.json` (`synonyms`, `tool_keywords`, `boost_rules`, `param_aliases`) and expanded `harness_eval.py` + `harness_benchmark_prompts.json` to **100% 120-tool coverage** plus **15 arg repair/coercion cases** and TTL cache benchmarking.
+- Added `geo_cache.py` (`ToolResponseCache` with SQLite + in-memory LRU/TTL and volatile real-time feed exclusion, verified 72x-99x speedup on repeat calls).
+- Upgraded `agent_harness.py` with string-to-number/boolean coercion, case-insensitive enum normalization, live `@layer` system prompt context injection, and `ToolResponseCache` integration while passing AST checks (`OK`).
+- Added `harness_optimizer.py` (regression-gated hill climbing over `harness_knowledge.json` + `traces.jsonl` mining) and `geoai optimize`, lifting the 120-tool benchmark from `Top1=0.9333 / MRR=0.9604` to `Recall@12=1.0000 / Recall@5=1.0000 / Top1=1.0000 / MRR=1.0000` in 1 round with 0 regressions.
+- Wired `POST /api/optimize` + shared `ToolResponseCache` into `workbench_server.py`, and upgraded `workbench.html` with auto `@layer` bridge sync, multi-turn `chatHistory`, all 16 browser tools in `BYO LLM`, and **Route** / **Optimize** / **Audit** buttons.
+
+### 2026-12-11 - 126-Tool Expansion (`open_data_tools.py`), Hybrid Bridge Agent, Help Center & Illustrated Guide
+- Added 6 real-data keyless tools in `open_data_tools.py` (`query_inaturalist_observations`, `query_country_profile` via World Bank Country API v2, `query_fema_disaster_declarations`, `query_usgs_point_elevation`, `calculate_line_sinuosity_metrics`, `spatiotemporal_dbscan`), cached safe lookups (`query_country_profile`, `query_usgs_point_elevation`) in `geo_cache.py`, expanded `harness_benchmark_prompts.json` to 126 prompts (`Recall@12=1.0`, `Recall@5=1.0`, `Top1=1.0`, `MRR=1.0`), regenerated `TOOLS.md` / `assets/tools-catalog.{json,js}`, and added `tests/test_open_data_tools.py`.
+- Extended `workbench_server.py` `/api/route` (GET & POST with full JSON schemas) and built `assets/workbench-agent.js` + `assets/workbench-help.js` for hybrid 126-tool BYO LLM execution, collapsible tool-call cards, `Ctrl+K` Command Palette, 8-tab Help dialog (`?`), and 5-step welcome tour (`localStorage['humboldt_tour_done']`).
+- Captured 11 live Chromium screenshots via `scripts/capture_workbench_screenshots.py` into `assets/guide/` and published `guide.html` + `docs/WORKBENCH_GUIDE.md` linked from `index.html`, `workbench.html`, and `README.md`.
+
+### 2026-12-12 - Main CI Fixes Recovered from Local Work
+- Restored `humboldt.build_parser()` (parser with defaults resolved at build time) and added `resolve_model` / `resolve_base_url` / `resolve_api_key` helpers to `llm_config.py` (env `OPENAI_*` / `HUMBOLDT_MODEL`, falling back to the Foundry local defaults); `geoai chat` flags advertise the resolved defaults, but `llm_config.explicit_or_none` turns an untouched default back into `None` before `resolve_llm_config`, so `--provider auto/gemini` autodetection and provider preset models still work. `webchat.MODEL_NAME` is `LLM_CFG.model`; a custom base URL equal to the Foundry preset now defaults to the Foundry model.
+- Restored `math.copysign` sign handling in `dd2dms.py` so `-0.0` and sub-degree negative values keep their S/W direction; `dd_to_dms_value` always returns float degrees.
+- Restored tool-name validation in `ToolRegistry.register_tool`, `ValueError("Invalid JSON: ...")` in `parse_tool_args`, and raw-string wrapping plus error reporting in `ToolRegistry.invoke` in `tool_registry.py`; `webchat._invoke_tool_call` reports malformed tool-call JSON as a tool error instead of raising.
+- Restored the broad `\bfor\s+...` fallback in `webchat.infer_location` and a guarded module-level `folium` import in `webchat.py`.
+- Added `ignore-words-list` to `.codespellrc` (domain terms: Slippy tiles, stream gage, TE landscape metric, etc.) so the repo-wide `codespell` check passes.
+- **Technical Notes**: Changes were recovered from the maintainer's uncommitted local working tree and transplanted hunk-by-hunk onto current main; `humboldt.main()`'s harness parser (provider presets, `--workspace`) is unchanged.
+
+### 2026-12-11 - ArcPy, PyQGIS & Rust GIS Analytical Parity Expansion (126 -> 138 Tools)
+- Added 12 offline UTM/NumPy/Shapely analytical tools in two modular toolboxes (`vector_cartography_tools.py`: `minimum_bounding_geometry`, `offset_lines`, `snap_geometries`, `line_intersections`, `eliminate_sliver_polygons`, `merge_layers`; `analysis_extras_tools.py`: `central_tendency_metrics`, `tabulate_intersection`, `locate_points_along_route`, `euclidean_distance_raster`, `raster_aggregate_resample`, `hypsometric_analysis`).
+- Derived real Kilimanjaro summit mask (`examples/args/edt_kilimanjaro_summit.json`), resample, and hypsometric arg files from `kilimanjaro_dem_32x32.json`; cached all 12 tools in `geo_cache.py`; expanded `harness_benchmark_prompts.json` to 138 prompts (`Recall@12=1.0`, `Recall@5=1.0`, `Top1=1.0`, `MRR=1.0` baseline & final); regenerated `TOOLS.md` and `assets/tools-catalog.{json,js}`.
+- Added `tests/test_vector_cartography_tools.py` and `tests/test_analysis_extras_tools.py`, updated tool totals (`126 -> 138`) across HTML/JS/docs/tests, added Analytical Parity tables in `README.md`, `docs/WORKBENCH_GUIDE.md`, and `guide.html`, and refreshed Workbench guide screenshots.
+
+### 2026-12-12 - Spike: terrio (Pure-Rust I/O) Conformance Evaluation
+- Added an optional `terrio` extra in `pyproject.toml` (`terrio>=0.13.1,<0.14`, pinned because terrio is pre-1.0) and `tests/test_terrio_conformance.py`; no runtime code imports terrio and default behaviour is unchanged.
+- Findings (terrio 0.13.1, scratch venv): installs cleanly from PyPI with only numpy/attrs/affine (no GDAL/C dependencies). `terrio.open_raster(path).read()` returns a NumPy array shaped (bands, rows, cols); `.crs` is an "EPSG:32633"-style string; `.transform` is a GDAL-order 6-tuple, NOT rasterio's Affine order - compare via `Affine.to_gdal()` semantics, never raw tuples.
+- Conformance: terrio round-trips a tiny GeoTIFF exactly (values, dtype, CRS, transform, nodata) and reads a rasterio-written GeoTIFF with identical values/metadata (2 tests pass with terrio installed; the module skips cleanly without it).
+
+### 2026-12-12 - GDAL-Backed Raster Ingest (`raster_tools.py`)
+- Added `read_raster` (returns the band array plus a JSON-safe profile: driver, shape, dtype, CRS, transform, nodata, bounds) and the tool-style JSON wrapper `describe_raster` to `raster_tools.py`, implemented with rasterio (GDAL) and a lazy import so the module still loads without it.
+- Declared rasterio only as an optional `raster` extra in `pyproject.toml` (deliberately NOT in `requirements.txt` or the `all` extra: it is a heavy binary GDAL dependency and the import is lazy; install with `pip install rasterio` or the `raster` extra). `read_raster` now masks NoData/non-finite cells (NaN-aware, `numpy.ma`) and `describe_raster` computes statistics on valid cells only and returns JSON-safe values (NaN nodata is reported as `null`); the reader is a library function, not a registered LLM tool, so TOOLS.md is unchanged.
+- Added `tests/test_raster_tools_gdal.py` (tiny GeoTIFF round-trip plus NoData masking and NaN-nodata tests; skipped when rasterio is absent).
+
+
+
+
+
+
 

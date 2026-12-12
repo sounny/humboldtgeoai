@@ -1,0 +1,79 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "geosearch": [
+   {
+    "pageid": 48372597,
+    "ns": 0,
+    "title": "Hôtel de Hanau",
+    "lat": 48.584722222222226,
+    "lon": 7.750555555555556,
+    "dist": 17.3,
+    "primary": true
+   },
+   {
+    "pageid": 3188233,
+    "ns": 0,
+    "title": "Siege of Strasbourg",
+    "lat": 48.5848,
+    "lon": 7.7506,
+    "dist": 23.4,
+    "primary": true
+   },
+   {
+    "pageid": 48442725,
+    "ns": 0,
+    "title": "Place Broglie",
+    "lat": 48.585088,
+    "lon": 7.750421,
+    "dist": 58,
+    "primary": true
+   },
+   {
+    "pageid": 48383579,
+    "ns": 0,
+    "title": "Hôtel des Deux-Ponts",
+    "lat": 48.585,
+    "lon": 7.751666666666667,
+    "dist": 83.9,
+    "primary": true
+   },
+   {
+    "pageid": 5308834,
+    "ns": 0,
+    "title": "Prince-Bishopric of Strasbourg",
+    "lat": 48.58444444444444,
+    "lon": 7.748611111111111,
+    "dist": 154.6,
+    "primary": true
+   },
+   {
+    "pageid": 36624221,
+    "ns": 0,
+    "title": "Timeline of Strasbourg",
+    "lat": 48.5844,
+    "lon": 7.7486,
+    "dist": 156.1,
+    "primary": true
+   },
+   {
+    "pageid": 14961077,
+    "ns": 0,
+    "title": "Opéra national du Rhin",
+    "lat": 48.5858,
+    "lon": 7.7521,
+    "dist": 168.6,
+    "primary": true
+   },
+   {
+    "pageid": 49589792,
+    "ns": 0,
+    "title": "Episcopal Palace, Strasbourg",
+    "lat": 48.58461666666667,
+    "lon": 7.753088888888889,
+    "dist": 175.7,
+    "primary": true
+   }
+  ]
+ }
+}

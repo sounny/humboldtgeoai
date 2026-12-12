@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0W5W4CW7L8"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0W5W4CW7L8');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Reference (138 Tools) | Humboldt GeoAI</title>
+    <meta name="description" content="Complete interactive API, CLI, Python, and MCP reference for all 138 geospatial and remote sensing tools in Humboldt GeoAI.">
+    <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-canvas: #F8FAFC;
+            --bg-surface: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --bg-header: rgba(255, 255, 255, 0.92);
+            --bg-code: #0F172A;
+            --bg-code-header: #1E293B;
+
+            --border-color: #E2E8F0;
+            --border-strong: #CBD5E1;
+
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #64748B;
+            --text-code: #E2E8F0;
+
+            --accent-blue: #1A73E8;
+            --accent-blue-soft: rgba(26, 115, 232, 0.10);
+            --accent-sky: #0284C7;
+            --accent-emerald: #059669;
+            --accent-emerald-soft: rgba(5, 150, 105, 0.11);
+            --accent-indigo: #4F46E5;
+            --accent-indigo-soft: rgba(79, 70, 229, 0.10);
+            --accent-orange: #C2410C;
+            --accent-orange-soft: rgba(234, 88, 12, 0.11);
+
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-canvas: #090D16;
+            --bg-surface: #0F1626;
+            --bg-subtle: #162036;
+            --bg-header: rgba(15, 22, 38, 0.92);
+            --bg-code: #060911;
+            --bg-code-header: #111827;
+
+            --border-color: rgba(255, 255, 255, 0.10);
+            --border-strong: rgba(255, 255, 255, 0.18);
+
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
+            --text-code: #E2E8F0;
+
+            --accent-blue: #38BDF8;
+            --accent-blue-soft: rgba(56, 189, 248, 0.14);
+            --accent-sky: #38BDF8;
+            --accent-emerald: #34D399;
+            --accent-emerald-soft: rgba(16, 185, 129, 0.15);
+            --accent-indigo: #818CF8;
+            --accent-indigo-soft: rgba(129, 140, 248, 0.15);
+            --accent-orange: #FB923C;
+            --accent-orange-soft: rgba(249, 115, 22, 0.16);
+
+            --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent-blue);
+            outline-offset: 2px;
+        }
+
+        a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Top Sticky Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: 62px;
+            background: var(--bg-header);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 0 20px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.05rem;
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .brand-link:hover {
+            text-decoration: none;
+        }
+
+        .brand-pill {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        /* Search Input */
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            max-width: 460px;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 38px;
+            padding: 0 64px 0 36px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.875rem;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .search-input:focus {
+            background: var(--bg-surface);
+            border-color: var(--accent-blue);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .search-kbd {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 1px 6px;
+            pointer-events: none;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 2px 6px;
+            display: none;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-nav-link {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            white-space: nowrap;
+        }
+        .top-nav-link:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .top-nav-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: var(--brand-primary);
+            color: #FFFFFF;
+            padding: 6px 12px;
+            border-radius: 8px;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: filter 0.15s ease;
+        }
+        .top-nav-cta:hover {
+            filter: brightness(1.08);
+            text-decoration: none;
+            color: #FFFFFF;
+        }
+
+        .icon-btn {
+            height: 36px;
+            padding: 0 11px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .icon-btn:hover {
+            border-color: var(--accent-blue);
+        }
+
+        /* 3-Column Google AI Studio Docs Shell */
+        .docs-shell {
+            max-width: 1560px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 276px minmax(0, 1fr) 430px;
+            min-height: calc(100vh - 62px);
+        }
+
+        /* Left Sidebar Rail */
+        .left-rail {
+            position: sticky;
+            top: 62px;
+            height: calc(100vh - 62px);
+            overflow-y: auto;
+            border-right: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            padding: 18px 14px 36px;
+        }
+
+        .rail-section-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 10px 8px;
+        }
+
+        .rail-static-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-bottom: 16px;
+        }
+
+        .rail-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            background: transparent;
+            border-top: none;
+            border-right: none;
+            border-bottom: none;
+            text-align: left;
+            width: 100%;
+            font-family: var(--font-sans);
+        }
+
+        .rail-link:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .rail-link.active {
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            font-weight: 600;
+            border-left-color: var(--accent-blue);
+        }
+
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 0 8px 14px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 14px;
+        }
+
+        .filter-pill {
+            font-family: var(--font-sans);
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .filter-pill.active {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: #FFFFFF;
+        }
+
+        [data-theme="dark"] .filter-pill.active {
+            color: #090D16;
+        }
+
+        .cat-group {
+            margin-bottom: 6px;
+        }
+
+        .cat-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.81rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            text-align: left;
+        }
+        .cat-toggle:hover {
+            background: var(--bg-subtle);
+        }
+
+        .cat-count {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--bg-subtle);
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+
+        .cat-tools {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding-left: 6px;
+            margin-top: 2px;
+        }
+        .cat-tools.collapsed {
+            display: none;
+        }
+
+        .tool-nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+            padding: 6px 10px;
+            border: none;
+            border-left: 3px solid transparent;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-align: left;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .tool-nav-item span.tname {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tool-nav-item:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        .tool-nav-item.active {
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            font-weight: 600;
+            border-left-color: var(--accent-blue);
+        }
+
+        .dot-ind {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dot-offline { background: var(--accent-emerald); }
+        .dot-live { background: var(--accent-blue); }
+
+        /* Main Center Spec Pane */
+        .main-pane {
+            padding: 32px 38px 64px;
+            min-width: 0;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .breadcrumb button {
+            background: none;
+            border: none;
+            color: var(--accent-blue);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+        }
+        .breadcrumb button:hover {
+            text-decoration: underline;
+        }
+
+        .doc-h1 {
+            font-size: 1.95rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            word-break: break-word;
+        }
+
+        .doc-h1.mono {
+            font-family: var(--font-mono);
+            font-size: 1.65rem;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .badge-offline { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+        .badge-live { background: var(--accent-blue-soft); color: var(--accent-blue); }
+        .badge-layer { background: var(--accent-indigo-soft); color: var(--accent-indigo); }
+        .badge-featured { background: var(--accent-orange-soft); color: var(--accent-orange); }
+
+        .signature-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            font-family: var(--font-mono);
+            font-size: 0.83rem;
+            color: var(--text-primary);
+            margin-bottom: 18px;
+            overflow-x: auto;
+        }
+
+        .doc-lead {
+            font-size: 1.02rem;
+            color: var(--text-secondary);
+            margin-bottom: 22px;
+        }
+
+        .callout-note {
+            border-left: 4px solid var(--accent-blue);
+            background: var(--accent-blue-soft);
+            padding: 12px 16px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            margin-bottom: 24px;
+        }
+
+        .section-h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 26px 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Google API Style Parameter Table */
+        .param-table-wrap {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--bg-surface);
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+        }
+
+        table.param-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.87rem;
+        }
+
+        table.param-table th {
+            text-align: left;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            background: var(--bg-subtle);
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table.param-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        table.param-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .param-name {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            font-size: 0.84rem;
+            color: var(--text-primary);
+        }
+
+        .req-tag {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .req-yes { background: var(--accent-orange-soft); color: var(--accent-orange); }
+        .req-no { background: var(--bg-subtle); color: var(--text-muted); }
+
+        .type-chip {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: var(--bg-subtle);
+            color: var(--accent-indigo);
+            font-weight: 600;
+        }
+
+        .default-chip {
+            display: inline-block;
+            margin-top: 5px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .enum-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .enum-chip {
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            padding: 1px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-canvas);
+            color: var(--text-secondary);
+        }
+
+        .schema-details {
+            margin-top: 22px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--bg-surface);
+        }
+
+        .schema-details summary {
+            padding: 12px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        .schema-pre {
+            margin: 0;
+            padding: 14px 16px;
+            background: var(--bg-code);
+            color: var(--text-code);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+        }
+
+        .pager-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .pager-btn {
+            flex: 1;
+            max-width: 48%;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+            font-family: var(--font-sans);
+        }
+        .pager-btn.next { text-align: right; }
+        .pager-btn:hover { border-color: var(--accent-blue); }
+        .pager-label {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .pager-name {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-top: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Overview Cards & Directory */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            box-shadow: var(--shadow-sm);
+        }
+        .stat-val {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+        }
+        .stat-lbl {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .dir-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .dir-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+        .dir-card h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .dir-card p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+        .chip-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .tool-chip-btn {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            padding: 4px 8px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        .tool-chip-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+        .tool-chip-btn.featured {
+            border-color: rgba(234, 88, 12, 0.35);
+        }
+
+        /* Right Sticky Interactive Code & Builder Panel */
+        .right-panel {
+            position: sticky;
+            top: 62px;
+            height: calc(100vh - 62px);
+            overflow-y: auto;
+            border-left: 1px solid var(--border-color);
+            background: var(--bg-canvas);
+            padding: 20px 18px 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .code-card {
+            background: var(--bg-code);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .code-card-header {
+            background: var(--bg-code-header);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .code-tabs {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .code-tab {
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .code-tab.active {
+            background: rgba(56, 189, 248, 0.18);
+            color: #38BDF8;
+        }
+
+        .copy-code-btn {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.06);
+            color: #E2E8F0;
+            font-family: var(--font-sans);
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .copy-code-btn:hover {
+            border-color: #38BDF8;
+            color: #FFFFFF;
+        }
+
+        .code-card-body {
+            padding: 14px 16px;
+            max-height: 310px;
+            overflow: auto;
+        }
+
+        .code-card-body pre {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.77rem;
+            line-height: 1.55;
+            color: var(--text-code);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .builder-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .builder-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .builder-header h3 {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .reset-btn {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            padding: 3px 9px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .reset-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-blue);
+        }
+
+        .builder-field {
+            margin-bottom: 10px;
+        }
+        .builder-field label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .builder-field input,
+        .builder-field select {
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+        }
+        .builder-field input:focus,
+        .builder-field select:focus {
+            background: var(--bg-surface);
+            border-color: var(--accent-blue);
+        }
+
+        .builder-hint {
+            margin-top: 8px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive Drawers & Breakpoints */
+        @media (max-width: 1180px) {
+            .docs-shell {
+                grid-template-columns: 256px minmax(0, 1fr);
+            }
+            .right-panel {
+                grid-column: 2;
+                position: static;
+                height: auto;
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+            }
+        }
+
+        @media (max-width: 860px) {
+            .mobile-menu-btn {
+                display: inline-flex;
+            }
+            .top-nav-link.hide-mobile {
+                display: none;
+            }
+            .brand-pill {
+                display: none;
+            }
+            .docs-shell {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .left-rail {
+                display: none;
+                position: fixed;
+                top: 62px;
+                left: 0;
+                width: 290px;
+                z-index: 95;
+                box-shadow: var(--shadow-md);
+            }
+            .left-rail.open {
+                display: block;
+            }
+            .right-panel {
+                grid-column: 1;
+            }
+            .main-pane {
+                padding: 22px 18px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle API navigation" aria-expanded="false">☰</button>
+            <a href="index.html" class="brand-link">
+                <img src="assets/humboldt-icon.svg" alt="" width="32" height="32" style="display:block; border-radius:7px;">
+                <span>Humboldt GeoAI</span>
+            </a>
+            <span id="version-pill" class="brand-pill">API Reference</span>
+        </div>
+
+        <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input id="api-search" class="search-input" type="search" aria-label="Search 138 GIS tools and parameters" placeholder="Search 138 GIS tools, parameters, or topics...">
+            <span id="search-kbd" class="search-kbd" aria-hidden="true">/</span>
+            <button id="search-clear" class="search-clear" aria-label="Clear search">✕</button>
+        </div>
+
+        <nav class="topbar-right" aria-label="Secondary Navigation">
+            <a href="workbench.html" class="top-nav-cta">🖥️ Workbench</a>
+            <a href="assets/tools-catalog.json" class="top-nav-link hide-mobile" target="_blank" rel="noopener">JSON Schema</a>
+            <a href="https://github.com/sounny/humboldtgeoai" class="top-nav-link" target="_blank" rel="noopener">GitHub</a>
+            <button id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">🌓 Theme</button>
+        </nav>
+    </header>
+
+    <div class="docs-shell">
+        <aside id="left-rail" class="left-rail" aria-label="API Navigation">
+            <div class="rail-section-title">Get Started</div>
+            <div class="rail-static-nav">
+                <button class="rail-link" data-guide="overview">API Overview</button>
+                <button class="rail-link" data-guide="chaining">CLI &amp; @layer Chaining</button>
+                <button class="rail-link" data-guide="mcp">MCP Server Config</button>
+            </div>
+
+            <div class="rail-section-title">Filter Tools</div>
+            <div id="availability-pills" class="filter-pills" role="group" aria-label="Filter by network availability">
+                <button class="filter-pill active" data-filter="all">All</button>
+                <button class="filter-pill" data-filter="offline">Offline</button>
+                <button class="filter-pill" data-filter="live">Live API</button>
+            </div>
+
+            <div class="rail-section-title">Toolboxes (14)</div>
+            <div id="category-nav"></div>
+        </aside>
+
+        <main id="main-pane" class="main-pane" tabindex="-1"></main>
+
+        <aside class="right-panel" aria-label="Code Examples and Parameter Builder">
+            <div class="code-card">
+                <div class="code-card-header">
+                    <div class="code-tabs" role="tablist" aria-label="Code snippet format">
+                        <button class="code-tab active" data-lang="cli" role="tab" aria-selected="true">CLI</button>
+                        <button class="code-tab" data-lang="python" role="tab" aria-selected="false">Python</button>
+                        <button class="code-tab" data-lang="mcp" role="tab" aria-selected="false">MCP</button>
+                        <button class="code-tab" data-lang="prompt" role="tab" aria-selected="false">Prompt</button>
+                    </div>
+                    <button id="copy-snippet-btn" class="copy-code-btn" aria-label="Copy code snippet">Copy</button>
+                </div>
+                <div class="code-card-body">
+                    <pre id="code-snippet-pre">Loading API catalog...</pre>
+                </div>
+            </div>
+
+            <div id="param-builder-card" class="builder-card">
+                <div class="builder-header">
+                    <h3>Customize Snippet</h3>
+                    <button id="reset-params-btn" class="reset-btn">Reset</button>
+                </div>
+                <div id="param-builder-fields"></div>
+                <div id="param-builder-hint" class="builder-hint"></div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="assets/tools-catalog.js"></script>
+    <script>
+        (function () {
+            const catalog = window.HUMBOLDT_TOOLS_CATALOG || {
+                version: "0.8.0",
+                tool_count: 0,
+                offline_count: 0,
+                live_api_count: 0,
+                featured_tools: [],
+                categories: [],
+                tools: []
+            };
+
+            const toolMap = new Map(catalog.tools.map((t) => [t.name, t]));
+            const categoryMap = new Map(catalog.categories.map((c) => [c.name, c]));
+
+            const state = {
+                mode: "guide", // "guide" | "tool" | "search"
+                guideId: "overview",
+                activeTool: catalog.tools[0] ? catalog.tools[0].name : null,
+                filter: "all", // "all" | "offline" | "live"
+                search: "",
+                lang: "cli", // "cli" | "python" | "mcp" | "prompt"
+                customArgs: {},
+                collapsedCats: new Set()
+            };
+
+            const mainPane = document.getElementById("main-pane");
+            const categoryNav = document.getElementById("category-nav");
+            const searchInput = document.getElementById("api-search");
+            const searchKbd = document.getElementById("search-kbd");
+            const searchClear = document.getElementById("search-clear");
+            const snippetPre = document.getElementById("code-snippet-pre");
+            const builderCard = document.getElementById("param-builder-card");
+            const builderFields = document.getElementById("param-builder-fields");
+            const builderHint = document.getElementById("param-builder-hint");
+            const leftRail = document.getElementById("left-rail");
+            const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+
+            document.getElementById("version-pill").textContent =
+                `API Reference · v${catalog.version} · ${catalog.tool_count} Tools`;
+
+            function esc(str) {
+                return String(str == null ? "" : str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function matchesAvailability(tool) {
+                if (state.filter === "offline") return !tool.internet_required;
+                if (state.filter === "live") return Boolean(tool.internet_required);
+                return true;
+            }
+
+            function matchesSearch(tool, q) {
+                if (!q) return true;
+                const hay = [
+                    tool.name,
+                    tool.category,
+                    tool.description,
+                    tool.prompt,
+                    ...(tool.parameters || []).map((p) => `${p.name} ${p.description}`)
+                ]
+                    .join(" ")
+                    .toLowerCase();
+                return hay.includes(q.toLowerCase());
+            }
+
+            function filteredTools() {
+                const q = state.search.trim();
+                return catalog.tools.filter((t) => matchesAvailability(t) && matchesSearch(t, q));
+            }
+
+            function updateAvailabilityCounts() {
+                const pills = document.querySelectorAll("#availability-pills .filter-pill");
+                const counts = {
+                    all: catalog.tool_count,
+                    offline: catalog.offline_count,
+                    live: catalog.live_api_count
+                };
+                const labels = {
+                    all: `All (${counts.all})`,
+                    offline: `Offline (${counts.offline})`,
+                    live: `Live API (${counts.live})`
+                };
+                pills.forEach((btn) => {
+                    const f = btn.dataset.filter;
+                    btn.textContent = labels[f];
+                    btn.classList.toggle("active", state.filter === f);
+                });
+            }
+
+            function renderSidebar() {
+                document.querySelectorAll(".rail-link[data-guide]").forEach((el) => {
+                    el.classList.toggle(
+                        "active",
+                        state.mode === "guide" && state.guideId === el.dataset.guide
+                    );
+                });
+
+                const allowed = new Set(filteredTools().map((t) => t.name));
+                const html = catalog.categories
+                    .map((cat) => {
+                        const visibleNames = cat.tools.filter((n) => allowed.has(n));
+                        if (visibleNames.length === 0) return "";
+                        const isCollapsed = !state.search.trim() && state.collapsedCats.has(cat.slug);
+                        const itemsHtml = visibleNames
+                            .map((tname) => {
+                                const t = toolMap.get(tname);
+                                const isActive = state.mode === "tool" && state.activeTool === tname;
+                                const dotCls = t.internet_required ? "dot-live" : "dot-offline";
+                                return `<button class="tool-nav-item ${isActive ? "active" : ""}" data-tool="${esc(tname)}" title="${esc(tname)}">
+                                    <span class="tname">${esc(tname)}</span>
+                                    <span class="dot-ind ${dotCls}" title="${t.internet_required ? "Live API" : "Offline"}"></span>
+                                </button>`;
+                            })
+                            .join("");
+
+                        return `<div class="cat-group">
+                            <button class="cat-toggle" data-cat-toggle="${esc(cat.slug)}" aria-expanded="${!isCollapsed}">
+                                <span>${esc(cat.name)}</span>
+                                <span class="cat-count">${visibleNames.length}</span>
+                            </button>
+                            <div class="cat-tools ${isCollapsed ? "collapsed" : ""}">${itemsHtml}</div>
+                        </div>`;
+                    })
+                    .join("");
+
+                categoryNav.innerHTML =
+                    html || `<p style="padding:8px 10px; font-size:0.82rem; color:var(--text-muted);">No matching tools.</p>`;
+            }
+
+            function signatureFor(tool) {
+                const parts = (tool.parameters || []).map((p) => {
+                    const reqMark = p.required ? "" : "?";
+                    const base = `${p.name}${reqMark}: ${p.raw_type}`;
+                    return p.has_default ? `${base} = ${JSON.stringify(p.default)}` : base;
+                });
+                return `${tool.name}(${parts.join(", ")})`;
+            }
+
+            function initCustomArgs(tool) {
+                state.customArgs = JSON.parse(JSON.stringify(tool.example_args || {}));
+            }
+
+            function buildCustomSnippets(tool) {
+                const args = state.customArgs || {};
+                const argsKeys = Object.keys(args);
+                const mcpPayload = {
+                    jsonrpc: "2.0",
+                    id: 1,
+                    method: "tools/call",
+                    params: { name: tool.name, arguments: args }
+                };
+
+                // CLI snippet
+                let cliSnippet = tool.snippets ? tool.snippets.cli : `geoai run-tool ${tool.name}`;
+                const formatted = [];
+                let quoteFallback = false;
+                for (const k of argsKeys) {
+                    const v = args[k];
+                    if (v === undefined || v === null) continue;
+                    const s = typeof v === "string" ? v : JSON.stringify(v);
+                    if (s.includes('"') || s.includes("\n") || s.length > 180) {
+                        quoteFallback = true;
+                        break;
+                    }
+                    formatted.push(`--arg "${k}=${s}"`);
+                }
+
+                if (tool.category === "Spatial Harness Layer Management") {
+                    cliSnippet = tool.snippets.cli;
+                } else if (argsKeys.length === 0) {
+                    cliSnippet = `geoai run-tool ${tool.name}`;
+                } else if (quoteFallback) {
+                    cliSnippet = tool.args_file
+                        ? `geoai run-tool ${tool.name} --args-file ${tool.args_file}`
+                        : `# Values contain quotes or large arrays — pass via JSON file:\ngeoai run-tool ${tool.name} --args-file args.json`;
+                } else {
+                    cliSnippet = `geoai run-tool ${tool.name} ${formatted.join(" ")}`.trim();
+                }
+
+                // Python snippet
+                let pySnippet;
+                if (quoteFallback && tool.args_file) {
+                    pySnippet =
+                        `import json\nfrom tool_registry import create_registry\n\n` +
+                        `with open("${tool.args_file}", "r", encoding="utf-8") as f:\n` +
+                        `    args = json.load(f)\n\nreg = create_registry()\nprint(reg.invoke("${tool.name}", args))`;
+                } else {
+                    pySnippet =
+                        `from tool_registry import create_registry\n\nreg = create_registry()\n` +
+                        `result = reg.invoke("${tool.name}", ${JSON.stringify(args, null, 2)})\nprint(result)`;
+                }
+
+                return {
+                    cli: cliSnippet,
+                    python: pySnippet,
+                    mcp: JSON.stringify(mcpPayload, null, 2),
+                    prompt: tool.prompt
+                };
+            }
+
+            function updateCodePanel() {
+                document.querySelectorAll(".code-tab").forEach((btn) => {
+                    const active = btn.dataset.lang === state.lang;
+                    btn.classList.toggle("active", active);
+                    btn.setAttribute("aria-selected", String(active));
+                });
+
+                if (state.mode === "tool" && toolMap.has(state.activeTool)) {
+                    const tool = toolMap.get(state.activeTool);
+                    const snippets = buildCustomSnippets(tool);
+                    snippetPre.textContent = snippets[state.lang] || "";
+                    return;
+                }
+
+                // Overview / Chaining / MCP quickstart snippets
+                const guideSnippets = {
+                    cli:
+                        `# 1. Install Humboldt GeoAI (Python 3.10+)\n` +
+                        `pip install "git+https://github.com/sounny/humboldtgeoai.git"\n\n` +
+                        `# 2. List all ${catalog.tool_count} tools\ngeoai list-tools\n\n` +
+                        `# 3. Chain @layers in a persistent workspace\n` +
+                        `geoai --workspace ./.geoai_layers run-tool buffer_geometry \\\n` +
+                        `  --arg "geojson=examples/strasbourg_tram_stops.geojson" \\\n` +
+                        `  --arg "distance_meters=500" --save-as tram_500m --compact`,
+                    python:
+                        `from tool_registry import create_registry\n\n` +
+                        `reg = create_registry()\n` +
+                        `print("Registered tools:", len(reg.list_tool_names()))\n\n` +
+                        `solar = reg.invoke("calculate_solar_position", {"lat": 48.5734, "lon": 7.7521})\n` +
+                        `print(solar)`,
+                    mcp: JSON.stringify(
+                        {
+                            mcpServers: {
+                                "humboldt-geoai": {
+                                    command: "geoai-mcp",
+                                    args: ["--workspace", "/absolute/path/to/geoai_layers"]
+                                }
+                            }
+                        },
+                        null,
+                        2
+                    ),
+                    prompt:
+                        "Search Sentinel-2 STAC imagery over Strasbourg, compute solar elevation, and inspect any open USGS M4.5+ earthquakes this week."
+                };
+                snippetPre.textContent = guideSnippets[state.lang] || guideSnippets.cli;
+            }
+
+            function renderParamBuilder() {
+                if (state.mode !== "tool" || !toolMap.has(state.activeTool)) {
+                    builderCard.style.display = "none";
+                    return;
+                }
+                const tool = toolMap.get(state.activeTool);
+                const params = tool.parameters || [];
+                builderCard.style.display = "block";
+
+                if (params.length === 0) {
+                    builderFields.innerHTML = `<p style="font-size:0.82rem; color:var(--text-muted);">This endpoint takes no parameters.</p>`;
+                    builderHint.textContent = "";
+                    return;
+                }
+
+                builderFields.innerHTML = params
+                    .map((p) => {
+                        const fieldId = `builder-${p.name}`;
+                        const cur = state.customArgs[p.name] !== undefined
+                            ? state.customArgs[p.name]
+                            : (p.has_default ? p.default : "");
+                        const reqLabel = p.required ? "required" : p.raw_type;
+
+                        if (p.enum && Array.isArray(p.enum)) {
+                            const opts = p.enum
+                                .map((ev) => `<option value="${esc(ev)}" ${String(cur) === String(ev) ? "selected" : ""}>${esc(ev)}</option>`)
+                                .join("");
+                            return `<div class="builder-field">
+                                <label for="${esc(fieldId)}"><span>${esc(p.name)}</span><span>${esc(reqLabel)}</span></label>
+                                <select id="${esc(fieldId)}" data-param="${esc(p.name)}" data-ptype="${esc(p.raw_type)}">${opts}</select>
+                            </div>`;
+                        }
+                        if (p.raw_type === "boolean") {
+                            const boolStr = String(Boolean(cur));
+                            return `<div class="builder-field">
+                                <label for="${esc(fieldId)}"><span>${esc(p.name)}</span><span>boolean</span></label>
+                                <select id="${esc(fieldId)}" data-param="${esc(p.name)}" data-ptype="boolean">
+                                    <option value="true" ${boolStr === "true" ? "selected" : ""}>true</option>
+                                    <option value="false" ${boolStr === "false" ? "selected" : ""}>false</option>
+                                </select>
+                            </div>`;
+                        }
+                        const displayVal = typeof cur === "string" ? cur : (cur === "" ? "" : JSON.stringify(cur));
+                        return `<div class="builder-field">
+                            <label for="${esc(fieldId)}"><span>${esc(p.name)}</span><span>${esc(reqLabel)}</span></label>
+                            <input id="${esc(fieldId)}" type="text" data-param="${esc(p.name)}" data-ptype="${esc(p.raw_type)}" value="${esc(displayVal)}" placeholder="${esc(p.description.slice(0, 60))}">
+                        </div>`;
+                    })
+                    .join("");
+
+                builderHint.textContent = "Edit any parameter above to regenerate CLI, Python, and MCP snippets live.";
+            }
+
+            function renderGuidePane() {
+                if (state.guideId === "chaining") {
+                    mainPane.innerHTML = `
+                        <div class="breadcrumb"><button data-go-guide="overview">API Reference</button> <span>/</span> <span>CLI &amp; @layer Chaining</span></div>
+                        <h1 class="doc-h1">CLI &amp; Stateful @layer Workspace Chaining</h1>
+                        <p class="doc-lead">Pass GeoJSON outputs cleanly between spatial operations without copying coordinates or overflowing LLM context windows.</p>
+                        <div class="callout-note"><strong>Quote-Free Cross-Shell Flags:</strong> Every CLI tool accepts repeatable <code>--arg "key=value"</code> flags (parsed identically in PowerShell, cmd, bash, and zsh) or large payloads via <code>--args-file path.json</code>.</div>
+                        <h2 class="section-h2">Chaining Pattern</h2>
+                        <table class="param-table">
+                            <thead><tr><th>Flag / Handle</th><th>Behavior</th></tr></thead>
+                            <tbody>
+                                <tr><td class="param-name">--workspace &lt;dir&gt;</td><td>Persists saved GeoJSON layers on disk across separate shell invocations.</td></tr>
+                                <tr><td class="param-name">--save-as &lt;name&gt;</td><td>Names the output layer handle (e.g. <code>@tram_500m</code>).</td></tr>
+                                <tr><td class="param-name">@last</td><td>Special handle always pointing to the most recently stored GeoJSON layer.</td></tr>
+                                <tr><td class="param-name">--compact</td><td>Returns metadata, feature count, bbox, and sample attributes instead of raw multi-megabyte GeoJSON.</td></tr>
+                            </tbody>
+                        </table>
+                        <h2 class="section-h2">Layer Management Endpoints</h2>
+                        <div class="chip-wrap" style="margin-top:12px;">
+                            ${["list_layers", "inspect_layer", "export_layer", "clear_layers"]
+                                .map((n) => `<button class="tool-chip-btn" data-open-tool="${esc(n)}">${esc(n)}()</button>`)
+                                .join("")}
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (state.guideId === "mcp") {
+                    mainPane.innerHTML = `
+                        <div class="breadcrumb"><button data-go-guide="overview">API Reference</button> <span>/</span> <span>MCP Server Config</span></div>
+                        <h1 class="doc-h1">Model Context Protocol (JSON-RPC 2.0)</h1>
+                        <p class="doc-lead">Expose all ${catalog.tool_count} geospatial tools (plus custom <code>GEOAI_PLUGIN_MODULES</code>) over stdio to Claude Desktop, Cursor, VS Code, Gemini CLI, or Antigravity.</p>
+                        <div class="callout-note"><strong>Important:</strong> Always pass an absolute directory path to <code>--workspace</code> in GUI MCP client configs so layers save predictably regardless of client launch CWD.</div>
+                        <h2 class="section-h2">Server Endpoints</h2>
+                        <div class="param-table-wrap">
+                            <table class="param-table">
+                                <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="param-name">initialize</td><td>Negotiates protocol version and reports server instructions &amp; version (${esc(catalog.version)}).</td></tr>
+                                    <tr><td class="param-name">tools/list</td><td>Returns all ${catalog.tool_count}+ JSON Schemas matching OpenAI function-calling definitions.</td></tr>
+                                    <tr><td class="param-name">tools/call</td><td>Executes any tool, storing GeoJSON outputs in <code>@layer</code> handles (compact summary by default; pass <code>--raw-geojson</code> to disable).</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Overview mode
+                const dirCardsHtml = catalog.categories
+                    .map((cat) => {
+                        const chips = cat.tools
+                            .map((tname) => {
+                                const t = toolMap.get(tname);
+                                const star = t && t.featured ? "★ " : "";
+                                return `<button class="tool-chip-btn ${t && t.featured ? "featured" : ""}" data-open-tool="${esc(tname)}">${star}${esc(tname)}</button>`;
+                            })
+                            .join("");
+                        return `<div class="dir-card">
+                            <h3><span>${esc(cat.name)}</span><span class="cat-count">${cat.count}</span></h3>
+                            <p>${esc(cat.description)}</p>
+                            <div class="chip-wrap">${chips}</div>
+                        </div>`;
+                    })
+                    .join("");
+
+                mainPane.innerHTML = `
+                    <div class="breadcrumb"><span>Humboldt GeoAI</span> <span>/</span> <span>API Reference v${esc(catalog.version)}</span></div>
+                    <h1 class="doc-h1">Humboldt GeoAI Tool API Reference</h1>
+                    <p class="doc-lead">Complete parameter schemas, CLI flags, Python signatures, and MCP JSON-RPC contracts for all <strong>${catalog.tool_count} registered geospatial tools</strong> across 12 toolboxes. Auto-generated directly from <code>tool_registry.py</code>.</p>
+
+                    <div class="stat-grid">
+                        <div class="stat-card"><div class="stat-val">${catalog.tool_count}</div><div class="stat-lbl">Registered Tools</div></div>
+                        <div class="stat-card"><div class="stat-val">${catalog.offline_count}</div><div class="stat-lbl">Offline Zero-Key</div></div>
+                        <div class="stat-card"><div class="stat-val">${catalog.live_api_count}</div><div class="stat-lbl">Live Open APIs</div></div>
+                        <div class="stat-card"><div class="stat-val">${catalog.categories.length}</div><div class="stat-lbl">Toolboxes</div></div>
+                    </div>
+
+                    <div class="callout-note">
+                        <strong>Pick any method from the left sidebar or directory below</strong> to inspect parameters and customize live CLI, Python, and MCP snippets. Starred (★) tools match the Top 6 showcase on <a href="index.html#tools">the homepage</a>.
+                    </div>
+
+                    <h2 class="section-h2">Toolbox Directory (${catalog.tool_count} Methods)</h2>
+                    <div class="dir-grid">${dirCardsHtml}</div>
+                `;
+            }
+
+            function renderToolPane(toolName) {
+                const tool = toolMap.get(toolName);
+                if (!tool) {
+                    renderGuidePane();
+                    return;
+                }
+
+                const idx = catalog.tools.findIndex((t) => t.name === toolName);
+                const prevTool = idx > 0 ? catalog.tools[idx - 1] : null;
+                const nextTool = idx >= 0 && idx < catalog.tools.length - 1 ? catalog.tools[idx + 1] : null;
+
+                const badges = [
+                    tool.internet_required
+                        ? `<span class="badge badge-live">LIVE OPEN API</span>`
+                        : `<span class="badge badge-offline">OFFLINE · ZERO KEY</span>`
+                ];
+                if (tool.layer_aware) {
+                    badges.push(`<span class="badge badge-layer">@layer Chainable</span>`);
+                }
+                if (tool.featured) {
+                    badges.push(`<span class="badge badge-featured">★ Top 6 Flagship</span>`);
+                }
+                if (tool.browser_playground) {
+                    badges.push(`<a class="badge badge-live" href="index.html#playground" style="text-decoration:none;">⚡ Browser Playground Ready →</a>`);
+                }
+
+                const params = tool.parameters || [];
+                const paramsHtml = params.length
+                    ? `<div class="param-table-wrap"><table class="param-table">
+                        <thead><tr><th>Parameter</th><th>Type &amp; Constraints</th><th>Description</th></tr></thead>
+                        <tbody>
+                            ${params
+                                .map((p) => {
+                                    const reqPill = p.required
+                                        ? `<span class="req-tag req-yes">required</span>`
+                                        : `<span class="req-tag req-no">optional</span>`;
+                                    const defHtml = p.has_default
+                                        ? `<div class="default-chip">default: <code>${esc(JSON.stringify(p.default))}</code></div>`
+                                        : "";
+                                    const enumHtml =
+                                        p.enum && Array.isArray(p.enum)
+                                            ? `<div class="enum-list">${p.enum.map((e) => `<span class="enum-chip">${esc(e)}</span>`).join("")}</div>`
+                                            : "";
+                                    return `<tr>
+                                        <td><div class="param-name">${esc(p.name)}</div>${reqPill}</td>
+                                        <td><span class="type-chip">${esc(p.raw_type)}</span>${defHtml}${enumHtml}</td>
+                                        <td>${esc(p.description)}</td>
+                                    </tr>`;
+                                })
+                                .join("")}
+                        </tbody>
+                    </table></div>`
+                    : `<p style="color:var(--text-muted); font-style:italic;">No parameters required.</p>`;
+
+                const noteHtml = tool.usage_note
+                    ? `<div class="callout-note"><strong>Usage note:</strong> ${esc(tool.usage_note)}</div>`
+                    : "";
+
+                const argsFileHtml = tool.args_file
+                    ? `<p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:16px;">Sample input dataset: <a href="${esc(tool.args_file)}" target="_blank" rel="noopener"><code>${esc(tool.args_file)}</code></a></p>`
+                    : "";
+
+                const schemaJson = JSON.stringify(tool.input_schema, null, 2);
+
+                mainPane.innerHTML = `
+                    <div class="breadcrumb">
+                        <button data-go-guide="overview">API Reference</button>
+                        <span>/</span>
+                        <span>${esc(tool.category)}</span>
+                        <span>/</span>
+                        <span><code>${esc(tool.name)}</code></span>
+                    </div>
+
+                    <h1 class="doc-h1 mono">${esc(tool.name)}</h1>
+                    <div class="badge-row">${badges.join("")}</div>
+
+                    <div class="signature-bar">
+                        <span>${esc(signatureFor(tool))}</span>
+                        <button class="reset-btn" data-copy-permalink="${esc(tool.name)}">Copy Link</button>
+                    </div>
+
+                    <p class="doc-lead">${esc(tool.description)}</p>
+                    ${noteHtml}
+                    ${argsFileHtml}
+
+                    <h2 class="section-h2">Request Parameters (${params.length})</h2>
+                    ${paramsHtml}
+
+                    <details class="schema-details">
+                        <summary>
+                            <span>Raw MCP / OpenAI JSON Schema (<code>inputSchema</code>)</span>
+                            <button type="button" class="reset-btn" data-copy-schema>Copy JSON</button>
+                        </summary>
+                        <pre id="raw-schema-pre" class="schema-pre">${esc(schemaJson)}</pre>
+                    </details>
+
+                    <div class="pager-row">
+                        ${prevTool
+                            ? `<button class="pager-btn prev" data-open-tool="${esc(prevTool.name)}"><span class="pager-label">← Previous</span><span class="pager-name">${esc(prevTool.name)}</span></button>`
+                            : `<div></div>`}
+                        ${nextTool
+                            ? `<button class="pager-btn next" data-open-tool="${esc(nextTool.name)}"><span class="pager-label">Next →</span><span class="pager-name">${esc(nextTool.name)}</span></button>`
+                            : `<div></div>`}
+                    </div>
+                `;
+            }
+
+            function renderSearchPane() {
+                const matches = filteredTools();
+                const q = state.search.trim();
+                const cards = matches
+                    .map((t) => {
+                        const dotCls = t.internet_required ? "badge-live" : "badge-offline";
+                        const netTxt = t.internet_required ? "LIVE API" : "OFFLINE";
+                        return `<button class="dir-card" data-open-tool="${esc(t.name)}" style="text-align:left; cursor:pointer; width:100%;">
+                            <h3><span style="font-family:var(--font-mono); color:var(--accent-blue);">${esc(t.name)}</span><span class="badge ${dotCls}">${netTxt}</span></h3>
+                            <p style="margin-bottom:6px;">${esc(t.description)}</p>
+                            <span style="font-size:0.75rem; color:var(--text-muted);">${esc(t.category)} · ${(t.parameters || []).length} params</span>
+                        </button>`;
+                    })
+                    .join("");
+
+                mainPane.innerHTML = `
+                    <div class="breadcrumb"><button data-go-guide="overview">API Reference</button> <span>/</span> <span>Search Results</span></div>
+                    <h1 class="doc-h1">${matches.length} Matching Tool${matches.length === 1 ? "" : "s"}</h1>
+                    <p class="doc-lead">Filtered by query <code>${esc(q)}</code> (${esc(state.filter)}).</p>
+                    <div class="dir-grid">${cards || "<p>No matching tools found. Try clearing your filter or search query.</p>"}</div>
+                `;
+            }
+
+            function renderAll() {
+                updateAvailabilityCounts();
+                renderSidebar();
+                if (state.mode === "search") {
+                    renderSearchPane();
+                } else if (state.mode === "tool") {
+                    renderToolPane(state.activeTool);
+                } else {
+                    renderGuidePane();
+                }
+                renderParamBuilder();
+                updateCodePanel();
+            }
+
+            function navigateToTool(toolName, pushHash = true) {
+                if (!toolMap.has(toolName)) return;
+                state.mode = "tool";
+                state.activeTool = toolName;
+                const tool = toolMap.get(toolName);
+                state.collapsedCats.delete(tool.category_slug);
+                initCustomArgs(tool);
+                if (pushHash) {
+                    history.replaceState(null, "", `#${encodeURIComponent(toolName)}`);
+                }
+                renderAll();
+                leftRail.classList.remove("open");
+                mobileMenuBtn.setAttribute("aria-expanded", "false");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            function navigateToGuide(guideId, pushHash = true) {
+                state.mode = "guide";
+                state.guideId = guideId;
+                if (pushHash) {
+                    history.replaceState(null, "", `#${guideId}`);
+                }
+                renderAll();
+                leftRail.classList.remove("open");
+                mobileMenuBtn.setAttribute("aria-expanded", "false");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            function handleHashRoute() {
+                const rawHash = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim();
+                if (!rawHash || rawHash === "overview" || rawHash === "chaining" || rawHash === "mcp") {
+                    navigateToGuide(rawHash || "overview", false);
+                    return;
+                }
+                if (toolMap.has(rawHash)) {
+                    navigateToTool(rawHash, false);
+                    return;
+                }
+                navigateToGuide("overview", false);
+            }
+
+            // Event Listeners
+            leftRail.addEventListener("click", (e) => {
+                const guideBtn = e.target.closest("[data-guide]");
+                if (guideBtn) {
+                    navigateToGuide(guideBtn.dataset.guide);
+                    return;
+                }
+                const pillBtn = e.target.closest("[data-filter]");
+                if (pillBtn) {
+                    state.filter = pillBtn.dataset.filter;
+                    renderAll();
+                    return;
+                }
+                const catBtn = e.target.closest("[data-cat-toggle]");
+                if (catBtn) {
+                    const slug = catBtn.dataset.catToggle;
+                    if (state.collapsedCats.has(slug)) state.collapsedCats.delete(slug);
+                    else state.collapsedCats.add(slug);
+                    renderSidebar();
+                    return;
+                }
+                const toolBtn = e.target.closest("[data-tool]");
+                if (toolBtn) {
+                    navigateToTool(toolBtn.dataset.tool);
+                }
+            });
+
+            mainPane.addEventListener("click", (e) => {
+                const openBtn = e.target.closest("[data-open-tool]");
+                if (openBtn) {
+                    navigateToTool(openBtn.dataset.openTool);
+                    return;
+                }
+                const guideBtn = e.target.closest("[data-go-guide]");
+                if (guideBtn) {
+                    navigateToGuide(guideBtn.dataset.goGuide);
+                    return;
+                }
+                const copyLinkBtn = e.target.closest("[data-copy-permalink]");
+                if (copyLinkBtn) {
+                    const url = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(copyLinkBtn.dataset.copyPermalink)}`;
+                    navigator.clipboard.writeText(url).then(() => {
+                        const prev = copyLinkBtn.textContent;
+                        copyLinkBtn.textContent = "Copied!";
+                        setTimeout(() => (copyLinkBtn.textContent = prev), 1400);
+                    });
+                    return;
+                }
+                const copySchemaBtn = e.target.closest("[data-copy-schema]");
+                if (copySchemaBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const pre = document.getElementById("raw-schema-pre");
+                    if (pre) {
+                        navigator.clipboard.writeText(pre.textContent).then(() => {
+                            const prev = copySchemaBtn.textContent;
+                            copySchemaBtn.textContent = "Copied!";
+                            setTimeout(() => (copySchemaBtn.textContent = prev), 1400);
+                        });
+                    }
+                }
+            });
+
+            document.querySelectorAll(".code-tab").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    state.lang = btn.dataset.lang;
+                    updateCodePanel();
+                });
+            });
+
+            document.getElementById("copy-snippet-btn").addEventListener("click", function () {
+                navigator.clipboard.writeText(snippetPre.textContent).then(() => {
+                    const orig = this.textContent;
+                    this.textContent = "Copied!";
+                    setTimeout(() => (this.textContent = orig), 1400);
+                });
+            });
+
+            document.getElementById("reset-params-btn").addEventListener("click", () => {
+                if (state.mode === "tool" && toolMap.has(state.activeTool)) {
+                    initCustomArgs(toolMap.get(state.activeTool));
+                    renderParamBuilder();
+                    updateCodePanel();
+                }
+            });
+
+            builderFields.addEventListener("input", (e) => {
+                const el = e.target;
+                const pname = el.dataset.param;
+                if (!pname) return;
+                const ptype = el.dataset.ptype;
+                const raw = el.value;
+
+                if (raw === "") {
+                    delete state.customArgs[pname];
+                } else if (ptype === "boolean") {
+                    state.customArgs[pname] = raw === "true";
+                } else if (ptype === "number" || ptype === "integer") {
+                    const parsed = Number(raw);
+                    state.customArgs[pname] = Number.isFinite(parsed) ? parsed : raw;
+                } else if (ptype === "array" || ptype === "object" || ptype === "any") {
+                    try {
+                        state.customArgs[pname] = JSON.parse(raw);
+                    } catch (_) {
+                        state.customArgs[pname] = raw;
+                    }
+                } else {
+                    state.customArgs[pname] = raw;
+                }
+                updateCodePanel();
+            });
+
+            function syncSearchUi() {
+                const hasQ = Boolean(searchInput.value.trim());
+                searchKbd.style.display = hasQ ? "none" : "inline-block";
+                searchClear.style.display = hasQ ? "inline-block" : "none";
+            }
+
+            searchInput.addEventListener("input", () => {
+                state.search = searchInput.value;
+                syncSearchUi();
+                if (state.search.trim()) {
+                    state.mode = "search";
+                } else if (state.mode === "search") {
+                    handleHashRoute();
+                    return;
+                }
+                renderAll();
+            });
+
+            searchClear.addEventListener("click", () => {
+                searchInput.value = "";
+                state.search = "";
+                syncSearchUi();
+                handleHashRoute();
+                searchInput.focus();
+            });
+
+            document.addEventListener("keydown", (e) => {
+                const inInput = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
+                if ((e.key === "/" && !inInput) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+                    e.preventDefault();
+                    searchInput.focus();
+                    searchInput.select();
+                }
+            });
+
+            mobileMenuBtn.addEventListener("click", () => {
+                const next = !leftRail.classList.contains("open");
+                leftRail.classList.toggle("open", next);
+                mobileMenuBtn.setAttribute("aria-expanded", String(next));
+            });
+
+            // Shared Light/Dark Theme
+            let currentTheme = localStorage.getItem("humboldt-theme") || "light";
+            document.documentElement.setAttribute("data-theme", currentTheme);
+            document.getElementById("theme-toggle").addEventListener("click", () => {
+                currentTheme = currentTheme === "light" ? "dark" : "light";
+                document.documentElement.setAttribute("data-theme", currentTheme);
+                localStorage.setItem("humboldt-theme", currentTheme);
+            });
+
+            window.addEventListener("hashchange", handleHashRoute);
+            handleHashRoute();
+            syncSearchUi();
+        })();
+    </script>
+</body>
+</html>

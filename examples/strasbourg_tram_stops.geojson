@@ -1,0 +1,2659 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7491613,
+          48.5588303
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "366C",
+        "gtfs:stop_id:FR-GES-CTS": "LYCOU_03",
+        "name": "Lyc\u00e9e Couffignal",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "366C",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "osm_id": 30478702,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7525989,
+          48.5631086
+        ]
+      },
+      "properties": {
+        "alt_name": "Krimmeri",
+        "gtfs:stop_code:FR-GES-CTS": "319A",
+        "gtfs:stop_id:FR-GES-CTS": "KRIMM_07",
+        "gtfs:stop_name:FR-GES-CTS": "Krimmeri",
+        "name": "Krimmeri Stade de la Meinau",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "319A",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "osm_id": 30478709,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7534122,
+          48.5748266
+        ]
+      },
+      "properties": {
+        "alt_name": "Etoile Bourse",
+        "gtfs:stop_code:FR-GES-CTS": "186E",
+        "gtfs:stop_id:FR-GES-CTS": "ETOIL_01",
+        "gtfs:stop_name:FR-GES-CTS": "Etoile Bourse",
+        "name": "\u00c9toile Bourse",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "186E",
+        "ref:IFOPT": "fr:24067:1301",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30478727,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7501149,
+          48.5780731
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "520A",
+        "gtfs:stop_id:FR-GES-CTS": "PTHOP_03",
+        "name": "Porte de l'H\u00f4pital",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "520A",
+        "ref:IFOPT": "fr:24067:1144",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30478738,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7422722,
+          48.5852715
+        ]
+      },
+      "properties": {
+        "alt_name": "Ancienne Synagogue / Les Halles",
+        "gtfs:stop_code:FR-GES-CTS": "30A",
+        "gtfs:stop_id:FR-GES-CTS": "ANSYN_01",
+        "gtfs:stop_name:FR-GES-CTS": "Ancienne Synagogue / Les Halles",
+        "name": "Ancienne Synagogue Les Halles",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "30A",
+        "ref:IFOPT": "fr:24067:1300",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30478776,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7351989,
+          48.5849738
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "230C",
+        "gtfs:stop_id:FR-GES-CTS": "GACEN_09",
+        "level": "-4",
+        "name": "Gare Centrale",
+        "name:de": "Hauptbahnhof",
+        "name:ru": "\u0416\u0415\u041b\u0415\u0417\u041d\u041e\u0414\u041e\u0420\u041e\u0416\u041d\u042b\u0419 \u0412\u041e\u041a\u0417\u0410\u041b \u0421\u0422\u0420\u0410\u0421\u0411\u0423\u0420\u0413",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "passenger_information_display": "realtime",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "230C",
+        "ref:IFOPT": "fr:24067:1284",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre;mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q801473",
+        "osm_id": 30478830,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7152362,
+          48.5901366
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "157A",
+        "gtfs:stop_id:FR-GES-CTS": "DUALS_01",
+        "name": "Ducs d'Alsace",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "157A",
+        "ref:IFOPT": "fr:24067:1285",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wikidata": "Q106963865",
+        "osm_id": 30480758,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7202296,
+          48.5915552
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "597C",
+        "gtfs:stop_id:FR-GES-CTS": "STFLO_03",
+        "name": "Saint Florent",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "597C",
+        "ref:IFOPT": "fr:24067:323",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wikidata": "Q106963938",
+        "osm_id": 30480789,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7249064,
+          48.5918313
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "550E",
+        "gtfs:stop_id:FR-GES-CTS": "ROTON_05",
+        "name": "Rotonde",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "550E",
+        "ref:IFOPT": "fr:24067:59",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "tram": "yes",
+        "wikidata": "Q106963935",
+        "osm_id": 30480833,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7262557,
+          48.5678008
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "175C",
+        "gtfs:stop_id:FR-GES-CTS": "ELSAU_03",
+        "name": "Elsau",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "175C",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre ; mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "osm_id": 30484569,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7271459,
+          48.5744635
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "410C",
+        "gtfs:stop_id:FR-GES-CTS": "MOVER_03",
+        "name": "Montagne Verte",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "410C",
+        "route_ref": "B;C",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre ; mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "osm_id": 30484607,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7339786,
+          48.5778524
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "375C",
+        "gtfs:stop_id:FR-GES-CTS": "MAARM_04",
+        "name": "Mus\u00e9e d'Art Moderne",
+        "name:en": "Museum of Modern Art",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "375C",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30484617,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.73659,
+          48.5823842
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "193A",
+        "gtfs:stop_id:FR-GES-CTS": "FANAG_01",
+        "name": "Faubourg National Gare Centrale",
+        "name:de": "Wei\u00dfenthurmstra\u00dfe",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "old_name": "Faubourg National",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "193A",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre;mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "osm_id": 30484634,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7559609,
+          48.5902649
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "451A",
+        "gtfs:stop_id:FR-GES-CTS": "PACON_01",
+        "name": "Parc du Contades",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "451A",
+        "source": "Direction G\u00e9n\u00e9rale des Finances Publiques - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30485261,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7577736,
+          48.5940899
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "368C",
+        "gtfs:stop_id:FR-GES-CTS": "LYKLE_05",
+        "name": "Lyc\u00e9e Kl\u00e9ber",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "368C",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30485264,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7606367,
+          48.5985775
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "657A",
+        "gtfs:stop_id:FR-GES-CTS": "WACKE_05",
+        "name": "Wacken",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "657A",
+        "route_ref": "B;E",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30485271,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.759363,
+          48.6049911
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "228A",
+        "gtfs:stop_id:FR-GES-CTS": "FUGLA_01",
+        "name": "Futura Glaci\u00e8re",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "228A",
+        "source": "Direction G\u00e9n\u00e9rale des Finances Publiques - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30485287,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7545999,
+          48.6007447
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "530A",
+        "gtfs:stop_id:FR-GES-CTS": "RIAAR_03",
+        "name": "Rives de l'Aar",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "530A",
+        "source": "Direction G\u00e9n\u00e9rale des Finances Publiques - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30485288,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7272441,
+          48.5747293
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "410D",
+        "gtfs:stop_id:FR-GES-CTS": "MOVER_04",
+        "name": "Montagne Verte",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "410D",
+        "route_ref": "B;C",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre ; mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "osm_id": 30486001,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.763958,
+          48.5828039
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "638B",
+        "gtfs:stop_id:FR-GES-CTS": "UNIVE_02",
+        "name": "Universit\u00e9",
+        "name:de": "Universit\u00e4t",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "638B",
+        "route_ref": "C;E;F",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30486837,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7689548,
+          48.5814423
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "438F",
+        "gtfs:stop_id:FR-GES-CTS": "OBSER_06",
+        "local_ref": "C,E,F",
+        "name": "Observatoire",
+        "name:de": "Sternwarte",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "438F",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 30486843,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7768388,
+          48.5686278
+        ]
+      },
+      "properties": {
+        "bench": "yes",
+        "bin": "yes",
+        "gtfs:stop_code:FR-GES-CTS": "32E",
+        "gtfs:stop_id:FR-GES-CTS": "ARBRI_06",
+        "name": "Aristide Briand",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "32E",
+        "ref:IFOPT": "fr:24067:9805",
+        "shelter": "yes",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre ; mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 49759742,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.766887,
+          48.5993479
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "464B",
+        "gtfs:stop_id:FR-GES-CTS": "PARLE_02",
+        "name": "Parlement Europ\u00e9en",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "464B",
+        "source": "Direction G\u00e9n\u00e9rale des Finances Publiques - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-11-23",
+        "tram": "yes",
+        "osm_id": 206168830,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7780266,
+          48.5979837
+        ]
+      },
+      "properties": {
+        "alt_name": "Boecklin",
+        "gtfs:stop_code:FR-GES-CTS": "57B",
+        "gtfs:stop_id:FR-GES-CTS": "BOECK_02",
+        "gtfs:stop_name:FR-GES-CTS": "Boecklin",
+        "name": "B\u0153cklin",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "57B",
+        "start_date": "2007-11-23",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 207024039,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7201519,
+          48.5662001
+        ]
+      },
+      "properties": {
+        "ele": "197",
+        "gtfs:stop_code:FR-GES-CTS": "412A",
+        "gtfs:stop_id:FR-GES-CTS": "MSCHO_01",
+        "name": "Martin Schongauer",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "412A",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre ; mise \u00e0 jour : 2009",
+        "start_date": "2008-05-23",
+        "tram": "yes",
+        "osm_id": 244193031,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7516531,
+          48.5685409
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "573A",
+        "gtfs:stop_id:FR-GES-CTS": "SCHLU_01",
+        "name": "Schluthfeld",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "573A",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 266572349,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7667232,
+          48.5737411
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "664B",
+        "gtfs:stop_id:FR-GES-CTS": "WICHU_02",
+        "name": "Winston Churchill",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "664B",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 269697096,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7634998,
+          48.5701622
+        ]
+      },
+      "properties": {
+        "alt_name": "Landsberg (C & E)",
+        "gtfs:stop_code:FR-GES-CTS": "329B",
+        "gtfs:stop_id:FR-GES-CTS": "LANDS_07",
+        "gtfs:stop_name:FR-GES-CTS": "Landsberg",
+        "name": "Landsberg",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "329B",
+        "ref:IFOPT": "fr:24067:840",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 269697098,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7643967,
+          48.5613831
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "420B",
+        "gtfs:stop_id:FR-GES-CTS": "GRAVI_02",
+        "name": "Gravi\u00e8re Stade de la Meinau",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "old_name": "Gravi\u00e8re",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "420B",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "osm_id": 269849416,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7694878,
+          48.5644168
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "367B",
+        "gtfs:stop_id:FR-GES-CTS": "LYJMO_02",
+        "name": "Lyc\u00e9e Jean Monnet",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "367B",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "osm_id": 269849417,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.758314,
+          48.5843562
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "233A",
+        "gtfs:stop_id:FR-GES-CTS": "GALLI_03",
+        "name": "Gallia",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "233A",
+        "ref_name": "Strasbourg Gallia",
+        "route_ref": "C;E;F",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre;mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 411894701,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7622931,
+          48.569853
+        ]
+      },
+      "properties": {
+        "alt_name": "Landsberg (D & E)",
+        "gtfs:stop_code:FR-GES-CTS": "329C",
+        "gtfs:stop_id:FR-GES-CTS": "LANDS_06",
+        "gtfs:stop_name:FR-GES-CTS": "Landsberg",
+        "name": "Landsberg",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "329C",
+        "ref:IFOPT": "fr:24067:840",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 470330162,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7492715,
+          48.5847082
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "67A",
+        "gtfs:stop_id:FR-GES-CTS": "BROGL_01",
+        "name": "Broglie",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "67A",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre ; mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 490251813,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7688957,
+          48.5813404
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "438E",
+        "gtfs:stop_id:FR-GES-CTS": "OBSER_05",
+        "local_ref": "C,E,F",
+        "name": "Observatoire",
+        "name:de": "Sternwarte",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "438E",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 495627315,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7639002,
+          48.5827009
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "638A",
+        "gtfs:stop_id:FR-GES-CTS": "UNIVE_01",
+        "name": "Universit\u00e9",
+        "name:de": "Universit\u00e4t",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "638A",
+        "route_ref": "C;E;F",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 495627317,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7694458,
+          48.5783872
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "185D",
+        "gtfs:stop_id:FR-GES-CTS": "ESPLA_04",
+        "name": "Esplanade",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "185D",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "osm_id": 602228079,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7356487,
+          48.5857915
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "230G",
+        "gtfs:stop_id:FR-GES-CTS": "GACEN_11",
+        "name": "Gare Centrale",
+        "name:de": "Hauptbahnhof",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "230G",
+        "start_date": "2010-11-27",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q3095498",
+        "wikipedia": "fr:Gare Centrale (tramway de Strasbourg)",
+        "osm_id": 1031906734,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7739588,
+          48.5961949
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "156D",
+        "gtfs:stop_id:FR-GES-CTS": "DRHOM_04",
+        "name": "Droits de l'Homme",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "156D",
+        "route_ref": "E",
+        "start_date": "2007-11-23",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1177220464,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7314751,
+          48.5759002
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "323C",
+        "gtfs:stop_id:FR-GES-CTS": "LAITE_03",
+        "name": "Laiterie",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "323C",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "osm_id": 1245210272,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7722326,
+          48.5672078
+        ]
+      },
+      "properties": {
+        "alt_name": "Jean Jaures",
+        "gtfs:stop_code:FR-GES-CTS": "298B",
+        "gtfs:stop_id:FR-GES-CTS": "JAURE_02",
+        "gtfs:stop_name:FR-GES-CTS": "Jean Jaures",
+        "name": "Jean Jaur\u00e8s",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "298B",
+        "ref:IFOPT": "fr:24067:9806",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1352190837,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7492012,
+          48.5847123
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "67B",
+        "gtfs:stop_id:FR-GES-CTS": "BROGL_02",
+        "name": "Broglie",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "67B",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre ; mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1356159214,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7583311,
+          48.5843778
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "233B",
+        "gtfs:stop_id:FR-GES-CTS": "GALLI_04",
+        "name": "Gallia",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "233B",
+        "ref_name": "Strasbourg Gallia",
+        "route_ref": "C;E;F",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre;mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1356159219,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7577355,
+          48.5940878
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "368D",
+        "gtfs:stop_id:FR-GES-CTS": "LYKLE_06",
+        "name": "Lyc\u00e9e Kl\u00e9ber",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "368D",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1356159227,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.755925,
+          48.5902727
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "451B",
+        "gtfs:stop_id:FR-GES-CTS": "PACON_02",
+        "name": "Parc du Contades",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "451B",
+        "source": "Direction G\u00e9n\u00e9rale des Finances Publiques - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1356159231,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7537178,
+          48.5864159
+        ]
+      },
+      "properties": {
+        "bus": "no",
+        "gtfs:stop_code:FR-GES-CTS": "527C",
+        "gtfs:stop_id:FR-GES-CTS": "REPUB_05",
+        "name": "R\u00e9publique",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "527C",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre;mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1356159235,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7592708,
+          48.6050337
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "228B",
+        "gtfs:stop_id:FR-GES-CTS": "FUGLA_02",
+        "name": "Futura Glaci\u00e8re",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "228B",
+        "source": "Direction G\u00e9n\u00e9rale des Finances Publiques - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1357118369,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7545593,
+          48.6007456
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "530B",
+        "gtfs:stop_id:FR-GES-CTS": "RIAAR_04",
+        "name": "Rives de l'Aar",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "530B",
+        "source": "Direction G\u00e9n\u00e9rale des Finances Publiques - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1357118463,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.760598,
+          48.5985834
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "657B",
+        "gtfs:stop_id:FR-GES-CTS": "WACKE_06",
+        "name": "Wacken",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "657B",
+        "route_ref": "B;E",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1357118484,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7694695,
+          48.5644327
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "367A",
+        "gtfs:stop_id:FR-GES-CTS": "LYJMO_01",
+        "name": "Lyc\u00e9e Jean Monnet",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "367A",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "osm_id": 1357434896,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7643726,
+          48.561393
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "420A",
+        "gtfs:stop_id:FR-GES-CTS": "GRAVI_01",
+        "name": "Gravi\u00e8re Stade de la Meinau",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "old_name": "Gravi\u00e8re",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "420A",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "osm_id": 1357434898,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7694083,
+          48.5783877
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "185C",
+        "gtfs:stop_id:FR-GES-CTS": "ESPLA_03",
+        "name": "Esplanade",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "185C",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1357499175,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7722123,
+          48.5671869
+        ]
+      },
+      "properties": {
+        "alt_name": "Jean Jaures",
+        "gtfs:stop_code:FR-GES-CTS": "298A",
+        "gtfs:stop_id:FR-GES-CTS": "JAURE_01",
+        "gtfs:stop_name:FR-GES-CTS": "Jean Jaures",
+        "name": "Jean Jaur\u00e8s",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "298A",
+        "ref:IFOPT": "fr:24067:9806",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1357499190,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7639126,
+          48.5693729
+        ]
+      },
+      "properties": {
+        "alt_name": "Landsberg (C & D)",
+        "gtfs:stop_code:FR-GES-CTS": "329A",
+        "gtfs:stop_id:FR-GES-CTS": "LANDS_05",
+        "gtfs:stop_name:FR-GES-CTS": "Landsberg",
+        "name": "Landsberg",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "329A",
+        "ref:IFOPT": "fr:24067:840",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1357499209,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7666836,
+          48.5737449
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "664A",
+        "gtfs:stop_id:FR-GES-CTS": "WICHU_01",
+        "name": "Winston Churchill",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "664A",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1357499219,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.773989,
+          48.5962137
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "156C",
+        "gtfs:stop_id:FR-GES-CTS": "DRHOM_03",
+        "name": "Droits de l'Homme",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "156C",
+        "route_ref": "E",
+        "start_date": "2007-11-23",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1360182330,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7780236,
+          48.5980121
+        ]
+      },
+      "properties": {
+        "alt_name": "Boecklin",
+        "gtfs:stop_code:FR-GES-CTS": "57A",
+        "gtfs:stop_id:FR-GES-CTS": "BOECK_01",
+        "gtfs:stop_name:FR-GES-CTS": "Boecklin",
+        "name": "B\u0153cklin",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "57A",
+        "start_date": "2007-11-23",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1360182429,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.742248,
+          48.5852926
+        ]
+      },
+      "properties": {
+        "alt_name": "Ancienne Synagogue / Les Halles",
+        "gtfs:stop_code:FR-GES-CTS": "30B",
+        "gtfs:stop_id:FR-GES-CTS": "ANSYN_02",
+        "gtfs:stop_name:FR-GES-CTS": "Ancienne Synagogue / Les Halles",
+        "name": "Ancienne Synagogue Les Halles",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "30B",
+        "ref:IFOPT": "fr:24067:1300",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1387235786,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.715226,
+          48.5901621
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "157B",
+        "gtfs:stop_id:FR-GES-CTS": "DUALS_02",
+        "name": "Ducs d'Alsace",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "157B",
+        "ref:IFOPT": "fr:24067:1285",
+        "source": "bing",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wikidata": "Q106963865",
+        "osm_id": 1387235801,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7352284,
+          48.585004
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "230D",
+        "gtfs:stop_id:FR-GES-CTS": "GACEN_10",
+        "level": "-4",
+        "name": "Gare Centrale",
+        "name:de": "Hauptbahnhof",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "passenger_information_display": "realtime",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "230D",
+        "ref:IFOPT": "fr:24067:1284",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre;mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q801473",
+        "osm_id": 1387235817,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7462392,
+          48.5815292
+        ]
+      },
+      "properties": {
+        "alt_name": "Langstross/Grand Rue",
+        "gtfs:stop_code:FR-GES-CTS": "322A",
+        "gtfs:stop_id:FR-GES-CTS": "LAGRR_01",
+        "gtfs:stop_name:FR-GES-CTS": "Langstross/Grand Rue",
+        "name": "Langstross Grand'Rue",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "322A",
+        "ref:IFOPT": "fr:24067:1283",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1387235825,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.746288,
+          48.5815306
+        ]
+      },
+      "properties": {
+        "alt_name": "Langstross/Grand Rue",
+        "gtfs:stop_code:FR-GES-CTS": "322B",
+        "gtfs:stop_id:FR-GES-CTS": "LAGRR_02",
+        "gtfs:stop_name:FR-GES-CTS": "Langstross/Grand Rue",
+        "name": "Langstross Grand'Rue",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "322B",
+        "ref:IFOPT": "fr:24067:1283",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1387235832,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7445348,
+          48.5840189
+        ]
+      },
+      "properties": {
+        "amenity": "shelter",
+        "departures_board": "realtime_multiline",
+        "gtfs:stop_code:FR-GES-CTS": "275A",
+        "gtfs:stop_id:FR-GES-CTS": "HOFER_13",
+        "name": "Homme de Fer",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "275A",
+        "ref:IFOPT": "fr:24067:259",
+        "shelter": "yes",
+        "shelter_type": "roof",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q3139758",
+        "wikipedia": "fr:Homme de Fer (tramway de Strasbourg)",
+        "osm_id": 1387235838,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7445709,
+          48.5840295
+        ]
+      },
+      "properties": {
+        "amenity": "shelter",
+        "departures_board": "realtime_multiline",
+        "gtfs:stop_code:FR-GES-CTS": "275B",
+        "gtfs:stop_id:FR-GES-CTS": "HOFER_14",
+        "name": "Homme de Fer",
+        "name:ru": "\u0416\u0435\u043b\u0435\u0437\u043d\u043e\u0433\u043e \u0427\u0435\u043b\u043e\u0432\u0435\u043a\u0430",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "275B",
+        "ref:IFOPT": "fr:24067:259",
+        "shelter": "yes",
+        "shelter_type": "roof",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q3139758",
+        "wikipedia": "fr:Homme de Fer (tramway de Strasbourg)",
+        "osm_id": 1387235839,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7249101,
+          48.5918694
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "550F",
+        "gtfs:stop_id:FR-GES-CTS": "ROTON_06",
+        "name": "Rotonde",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "550F",
+        "ref:IFOPT": "fr:24067:59",
+        "source": "bing",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wikidata": "Q106963935",
+        "osm_id": 1387235840,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7202155,
+          48.5915805
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "597D",
+        "gtfs:stop_id:FR-GES-CTS": "STFLO_04",
+        "name": "Saint Florent",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "597D",
+        "ref:IFOPT": "fr:24067:323",
+        "source": "bing",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wikidata": "Q106963938",
+        "osm_id": 1387235841,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7555579,
+          48.5715254
+        ]
+      },
+      "properties": {
+        "alt_name": "Etoile Polygone",
+        "gtfs:stop_code:FR-GES-CTS": "189B",
+        "gtfs:stop_id:FR-GES-CTS": "ETPOL_02",
+        "gtfs:stop_name:FR-GES-CTS": "Etoile Polygone",
+        "name": "\u00c9toile Polygone",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "189B",
+        "ref:IFOPT": "fr:24067:1302",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1998-08-31",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1387236865,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.755566,
+          48.5715506
+        ]
+      },
+      "properties": {
+        "alt_name": "Etoile Polygone",
+        "gtfs:stop_code:FR-GES-CTS": "189A",
+        "gtfs:stop_id:FR-GES-CTS": "ETPOL_01",
+        "gtfs:stop_name:FR-GES-CTS": "Etoile Polygone",
+        "name": "\u00c9toile Polygone",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "189A",
+        "ref:IFOPT": "fr:24067:1302",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1998-08-31",
+        "toilets:wheelchair": "no",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1387236866,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7768551,
+          48.5686068
+        ]
+      },
+      "properties": {
+        "bench": "yes",
+        "bin": "yes",
+        "gtfs:stop_code:FR-GES-CTS": "32D",
+        "gtfs:stop_id:FR-GES-CTS": "ARBRI_05",
+        "name": "Aristide Briand",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "32D",
+        "ref:IFOPT": "fr:24067:9805",
+        "shelter": "yes",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre ; mise \u00e0 jour : 2009",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1394502608,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7516871,
+          48.5685363
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "573B",
+        "gtfs:stop_id:FR-GES-CTS": "SCHLU_02",
+        "name": "Schluthfeld",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "573B",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1395773869,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7492013,
+          48.5588096
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "366D",
+        "gtfs:stop_id:FR-GES-CTS": "LYCOU_04",
+        "name": "Lyc\u00e9e Couffignal",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "366D",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "osm_id": 1395773874,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7547072,
+          48.5864853
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "527D",
+        "gtfs:stop_id:FR-GES-CTS": "REPUB_06",
+        "name": "R\u00e9publique",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "527D",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1446298787,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7550162,
+          48.5858938
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "527E",
+        "gtfs:stop_id:FR-GES-CTS": "REPUB_07",
+        "name": "R\u00e9publique",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "527E",
+        "start_date": "2007-08-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1446298811,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7448247,
+          48.5843348
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "275C",
+        "gtfs:stop_id:FR-GES-CTS": "HOFER_04",
+        "name": "Homme de Fer",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "275C",
+        "ref:IFOPT": "fr:24067:259",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q3139758",
+        "wikipedia": "fr:Homme de Fer (tramway de Strasbourg)",
+        "osm_id": 1472431328,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7526447,
+          48.5631143
+        ]
+      },
+      "properties": {
+        "alt_name": "Krimmeri",
+        "gtfs:stop_code:FR-GES-CTS": "319B",
+        "gtfs:stop_id:FR-GES-CTS": "KRIMM_08",
+        "gtfs:stop_name:FR-GES-CTS": "Krimmeri",
+        "name": "Krimmeri Stade de la Meinau",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "319B",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "osm_id": 1473101942,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7501357,
+          48.578096
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "520B",
+        "gtfs:stop_id:FR-GES-CTS": "PTHOP_04",
+        "name": "Porte de l'H\u00f4pital",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "520B",
+        "ref:IFOPT": "fr:24067:1144",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre. Mise \u00e0 jour : 2009",
+        "start_date": "1994-11-25",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1652708028,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7402224,
+          48.5833808
+        ]
+      },
+      "properties": {
+        "alt_name": "Vieux March\u00e9 au Vins",
+        "gtfs:stop_code:FR-GES-CTS": "24A",
+        "gtfs:stop_id:FR-GES-CTS": "ALWIN_01",
+        "gtfs:stop_name:FR-GES-CTS": "Alt Winm\u00e4rik-Vieux March\u00e9 aux Vins",
+        "name": "Alt Winm\u00e4rik",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "24A",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1652815279,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7401856,
+          48.5833957
+        ]
+      },
+      "properties": {
+        "alt_name": "Vieux March\u00e9 au Vins",
+        "gtfs:stop_code:FR-GES-CTS": "24B",
+        "gtfs:stop_id:FR-GES-CTS": "ALWIN_02",
+        "gtfs:stop_name:FR-GES-CTS": "Alt Winm\u00e4rik-Vieux March\u00e9 aux Vins",
+        "name": "Alt Winm\u00e4rik",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "24B",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "osm_id": 1652832906,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7365703,
+          48.5824088
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "193B",
+        "gtfs:stop_id:FR-GES-CTS": "FANAG_02",
+        "name": "Faubourg National Gare Centrale",
+        "name:de": "Wei\u00dfenthurmstra\u00dfe",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "old_name": "Faubourg National",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "193B",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre;mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "osm_id": 1652838145,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7262714,
+          48.5678235
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "175D",
+        "gtfs:stop_id:FR-GES-CTS": "ELSAU_04",
+        "name": "Elsau",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "175D",
+        "source": "cadastre-dgi-fr source : Direction G\u00e9n\u00e9rale des Imp\u00f4ts - Cadastre ; mise \u00e0 jour : 2009",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "osm_id": 1652846733,
+        "osm_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          7.7448265,
+          48.584364
+        ]
+      },
+      "properties": {
+        "gtfs:stop_code:FR-GES-CTS": "275D",
+        "gtfs:stop_id:FR-GES-CTS": "HOFER_05",
+        "name": "Homme de Fer",
+        "network": "Compagnie des Transports Strasbourgeois",
+        "network:short": "CTS",
+        "network:wikidata": "Q2990068",
+        "network:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "operator": "Compagnie des Transports Strasbourgeois",
+        "operator:short": "CTS",
+        "operator:wikidata": "Q2990068",
+        "operator:wikipedia": "fr:Compagnie des transports strasbourgeois",
+        "public_transport": "stop_position",
+        "railway": "tram_stop",
+        "ref": "275D",
+        "ref:IFOPT": "fr:24067:259",
+        "start_date": "2000-09-01",
+        "tram": "yes",
+        "wheelchair": "yes",
+        "wikidata": "Q3139758",
+        "wikipedia": "fr:Homme de Fer (tramway de Strasbourg)",
+        "osm_id": 1653025496,
+        "osm_type": "node"
+      }
+    }
+  ],
+  "properties": {
+    "operation": "query_osm_features",
+    "data_source": "https://overpass.kumi.systems/api/interpreter",
+    "amenity_or_tag": "railway=tram_stop",
+    "feature_count": 80,
+    "search_radius_meters": 3000.0
+  }
+}
