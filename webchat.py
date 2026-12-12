@@ -9,13 +9,13 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from layer_store import get_default_store
-from llm_config import resolve_llm_config, resolve_model
+from llm_config import resolve_llm_config
 from tool_registry import DEFAULT_TOOL_COORD_PARSERS, create_registry, parse_tool_args
 
 LLM_CFG = resolve_llm_config()
 BASE_URL = LLM_CFG.base_url
 API_KEY = LLM_CFG.api_key
-MODEL_NAME = resolve_model()
+MODEL_NAME = LLM_CFG.model
 
 try:
     import folium
@@ -197,6 +197,15 @@ def _default_map_html() -> str:
         return ""
 
 
+def _invoke_tool_call(tool_name: str, raw_arguments: Any) -> str:
+    """Invoke a tool from raw LLM arguments, reporting malformed JSON as a tool error message."""
+    try:
+        parsed_args = parse_tool_args(raw_arguments)
+    except ValueError as exc:
+        return f"Error running {tool_name}: {exc}"
+    return registry.invoke(tool_name, parsed_args, compact_layers=True) or ""
+
+
 def _request_completion(client, messages: List[Dict[str, Any]]):
     try:
         return client.chat.completions.create(
@@ -281,9 +290,8 @@ def respond(
             )
             for tc in tool_calls:
                 tool_name = tc.function.name
-                parsed_args = parse_tool_args(tc.function.arguments)
                 logs.append(f"INFO: Invoking {tool_name}...")
-                output = registry.invoke(tool_name, parsed_args, compact_layers=True) or ""
+                output = _invoke_tool_call(tool_name, tc.function.arguments)
                 latest_data = output
                 rendered = _render_tool_output_to_map(tool_name, output)
                 if rendered:
@@ -302,9 +310,8 @@ def respond(
         legacy_call = getattr(msg, "function_call", None)
         if legacy_call:
             tool_name = legacy_call.name
-            parsed_args = parse_tool_args(legacy_call.arguments)
             logs.append(f"INFO: Invoking {tool_name}...")
-            output = registry.invoke(tool_name, parsed_args, compact_layers=True) or ""
+            output = _invoke_tool_call(tool_name, legacy_call.arguments)
             latest_data = output
             rendered = _render_tool_output_to_map(tool_name, output)
             if rendered:

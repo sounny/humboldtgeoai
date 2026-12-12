@@ -11,7 +11,7 @@ from validation import format_invalid_notes, parse_coordinate_pairs
 
 
 def dd_to_dms_value(dd: float):
-    """Convert a decimal degree value to DMS components with float seconds."""
+    """Convert a decimal degree value to DMS components (signed float degrees, int minutes, float seconds)."""
     sign = -1.0 if math.copysign(1.0, dd) < 0 else 1.0
     abs_dd = abs(dd)
     total_seconds = abs_dd * 3600.0
@@ -28,8 +28,7 @@ def dd_to_dms_value(dd: float):
         minutes = 0
         deg += 1
 
-    final_deg = float(deg) * sign if deg == 0 else int(deg * sign)
-    return final_deg, minutes, seconds
+    return float(deg) * sign, minutes, seconds
 
 
 def format_dms(deg: float, minutes: int, seconds: float, is_lat: bool, *, is_negative: bool | None = None) -> str:

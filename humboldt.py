@@ -12,7 +12,13 @@ from typing import Any, Dict
 
 from agent_harness import HumboldtAgent, OpenAICompatibleClient
 from layer_store import LayerStore, get_default_store, set_default_store
-from llm_config import PROVIDER_PRESETS, resolve_api_key, resolve_base_url, resolve_llm_config, resolve_model
+from llm_config import (
+    PROVIDER_PRESETS,
+    resolve_api_key,
+    resolve_base_url,
+    resolve_llm_config,
+    resolve_model,
+)
 from tool_registry import create_registry
 
 

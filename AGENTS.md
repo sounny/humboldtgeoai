@@ -237,9 +237,9 @@ Keep entries concise but informative. Include the date and a brief description o
 - Captured 11 live Chromium screenshots via `scripts/capture_workbench_screenshots.py` into `assets/guide/` and published `guide.html` + `docs/WORKBENCH_GUIDE.md` linked from `index.html`, `workbench.html`, and `README.md`.
 
 ### 2026-12-12 - Main CI Fixes Recovered from Local Work
-- Restored `humboldt.build_parser()` (parser with defaults resolved at build time) and added `resolve_model` / `resolve_base_url` / `resolve_api_key` helpers to `llm_config.py` (env `OPENAI_*` / `HUMBOLDT_MODEL`, falling back to the Foundry local defaults); wired the same resolved defaults into `geoai_cli` chat flags and `webchat.MODEL_NAME`.
-- Restored `math.copysign` sign handling in `dd2dms.py` so `-0.0` and sub-degree negative values keep their S/W direction.
-- Restored tool-name validation in `ToolRegistry.register_tool`, `ValueError("Invalid JSON: ...")` in `parse_tool_args`, and raw-string wrapping plus error reporting in `ToolRegistry.invoke` in `tool_registry.py`.
+- Restored `humboldt.build_parser()` (parser with defaults resolved at build time) and added `resolve_model` / `resolve_base_url` / `resolve_api_key` helpers to `llm_config.py` (env `OPENAI_*` / `HUMBOLDT_MODEL`, falling back to the Foundry local defaults); `geoai chat` flags advertise the resolved defaults, but `llm_config.explicit_or_none` turns an untouched default back into `None` before `resolve_llm_config`, so `--provider auto/gemini` autodetection and provider preset models still work. `webchat.MODEL_NAME` is `LLM_CFG.model`; a custom base URL equal to the Foundry preset now defaults to the Foundry model.
+- Restored `math.copysign` sign handling in `dd2dms.py` so `-0.0` and sub-degree negative values keep their S/W direction; `dd_to_dms_value` always returns float degrees.
+- Restored tool-name validation in `ToolRegistry.register_tool`, `ValueError("Invalid JSON: ...")` in `parse_tool_args`, and raw-string wrapping plus error reporting in `ToolRegistry.invoke` in `tool_registry.py`; `webchat._invoke_tool_call` reports malformed tool-call JSON as a tool error instead of raising.
 - Restored the broad `\bfor\s+...` fallback in `webchat.infer_location` and a guarded module-level `folium` import in `webchat.py`.
 - **Technical Notes**: Changes were recovered from the maintainer's uncommitted local working tree and transplanted hunk-by-hunk onto current main; `humboldt.main()`'s harness parser (provider presets, `--workspace`) is unchanged.
 
