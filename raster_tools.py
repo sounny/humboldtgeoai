@@ -4,6 +4,7 @@ Recreates ArcGIS Image Analyst capabilities on open standards (NumPy, Requests):
 - calculate_spectral_indices: Multispectral band math for NDVI, NDWI, NBR, EVI, SAVI, NDBI, MNDWI, and NDSI.
 - calculate_change_detection: Bi-temporal raster change (difference, percent change, dNBR burn severity, dNDVI).
 - search_stac_imagery: Queries live open STAC catalogs (Earth Search / AWS) for Sentinel-2 & Landsat COGs.
+- read_raster / describe_raster: Real GeoTIFF/COG ingest via GDAL (rasterio, optional 'raster' extra).
 
 Never returns fabricated STAC items or dead placeholder S3 URLs on failure.
 """
@@ -290,6 +291,93 @@ def calculate_change_detection(
             "anomaly_pct": round((anomaly_count / delta.size) * 100.0, 2),
             "classification": classification,
             "sample_center_3x3": delta[:3, :3].round(3).tolist(),
+        },
+        indent=2,
+    )
+
+
+def read_raster(source: str, band: int = 1) -> Dict[str, Any]:
+    """Open a raster dataset with GDAL (via rasterio) and return its pixels plus profile.
+
+    This is the GDAL-backed ingest path for real raster files: `source` may be a
+    local GeoTIFF/COG path or any URL GDAL can open (HTTPS COGs, ``/vsicurl/``,
+    ``/vsis3/`` and similar virtual file system paths).
+
+    Requires the optional ``raster`` extra (``pip install geoaiagents[raster]``);
+    rasterio is imported lazily so the rest of this module works without it.
+
+    Returns a dict with:
+    - ``array``: 2D NumPy array of the requested band's pixel values.
+    - ``profile``: JSON-safe metadata dict with driver, width, height, shape
+      ([rows, cols]), band count, dtype, CRS (string or None), affine transform
+      as ``[a, b, c, d, e, f]``, nodata (float or None) and bounds
+      ([left, bottom, right, top]).
+    """
+    try:
+        import rasterio
+    except ImportError as exc:
+        raise ImportError(
+            "read_raster requires the optional 'rasterio' dependency. "
+            "Install it with 'pip install geoaiagents[raster]' or 'pip install rasterio'."
+        ) from exc
+
+    if not source:
+        raise ValueError("source must be a non-empty raster path or URL.")
+
+    with rasterio.open(source) as dataset:
+        if not 1 <= band <= dataset.count:
+            raise ValueError(
+                f"band {band} is out of range for a dataset with {dataset.count} band(s)."
+            )
+        array = dataset.read(band)
+        transform = dataset.transform
+        profile: Dict[str, Any] = {
+            "driver": dataset.driver,
+            "width": int(dataset.width),
+            "height": int(dataset.height),
+            "shape": [int(dataset.height), int(dataset.width)],
+            "count": int(dataset.count),
+            "dtype": str(dataset.dtypes[band - 1]),
+            "crs": dataset.crs.to_string() if dataset.crs is not None else None,
+            "transform": [
+                float(transform.a),
+                float(transform.b),
+                float(transform.c),
+                float(transform.d),
+                float(transform.e),
+                float(transform.f),
+            ],
+            "nodata": None if dataset.nodata is None else float(dataset.nodata),
+            "bounds": [float(value) for value in dataset.bounds],
+        }
+
+    return {"array": array, "profile": profile}
+
+
+def describe_raster(source: str, band: int = 1) -> str:
+    """ArcGIS Equivalent: Raster -> Properties / Describe.
+
+    Tool-style JSON wrapper around :func:`read_raster`: returns the raster
+    profile plus summary statistics for one band, without exposing raw pixels.
+    """
+    try:
+        result = read_raster(source, band=band)
+    except Exception as exc:
+        return json.dumps({"error": f"Could not read raster '{source}': {exc}"}, indent=2)
+
+    array = result["array"]
+    return json.dumps(
+        {
+            "operation": "describe_raster",
+            "source": source,
+            "band": band,
+            "profile": result["profile"],
+            "statistics": {
+                "mean": round(float(np.mean(array)), 4),
+                "min": round(float(np.min(array)), 4),
+                "max": round(float(np.max(array)), 4),
+                "std": round(float(np.std(array)), 4),
+            },
         },
         indent=2,
     )

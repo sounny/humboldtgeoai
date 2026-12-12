@@ -241,6 +241,11 @@ Keep entries concise but informative. Include the date and a brief description o
 - Derived real Kilimanjaro summit mask (`examples/args/edt_kilimanjaro_summit.json`), resample, and hypsometric arg files from `kilimanjaro_dem_32x32.json`; cached all 12 tools in `geo_cache.py`; expanded `harness_benchmark_prompts.json` to 138 prompts (`Recall@12=1.0`, `Recall@5=1.0`, `Top1=1.0`, `MRR=1.0` baseline & final); regenerated `TOOLS.md` and `assets/tools-catalog.{json,js}`.
 - Added `tests/test_vector_cartography_tools.py` and `tests/test_analysis_extras_tools.py`, updated tool totals (`126 -> 138`) across HTML/JS/docs/tests, added Analytical Parity tables in `README.md`, `docs/WORKBENCH_GUIDE.md`, and `guide.html`, and refreshed Workbench guide screenshots.
 
+### 2026-12-12 - GDAL-Backed Raster Ingest (`raster_tools.py`)
+- Added `read_raster` (returns the band array plus a JSON-safe profile: driver, shape, dtype, CRS, transform, nodata, bounds) and the tool-style JSON wrapper `describe_raster` to `raster_tools.py`, implemented with rasterio (GDAL) and a lazy import so the module still loads without it.
+- Declared rasterio as a new optional `raster` extra in `pyproject.toml` (also added to `all`) and in `requirements.txt`; the reader is a library function, not a registered LLM tool, so TOOLS.md is unchanged.
+- Added `tests/test_raster_tools_gdal.py` (4 tests, tiny GeoTIFF round-trip). Full suite: 1720 passed / 68 failed, failure set identical to the origin/main baseline (68 pre-existing failures, no regressions).
+
 
 
 
