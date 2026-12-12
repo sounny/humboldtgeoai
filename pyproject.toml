@@ -55,6 +55,9 @@ web = [
 dev = [
     "pytest>=8.0",
 ]
+terrio = [
+    "terrio>=0.13.1,<0.14",
+]
 all = [
     "openai>=1.0",
     "geopy>=2.0",

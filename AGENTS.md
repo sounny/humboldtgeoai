@@ -241,6 +241,11 @@ Keep entries concise but informative. Include the date and a brief description o
 - Derived real Kilimanjaro summit mask (`examples/args/edt_kilimanjaro_summit.json`), resample, and hypsometric arg files from `kilimanjaro_dem_32x32.json`; cached all 12 tools in `geo_cache.py`; expanded `harness_benchmark_prompts.json` to 138 prompts (`Recall@12=1.0`, `Recall@5=1.0`, `Top1=1.0`, `MRR=1.0` baseline & final); regenerated `TOOLS.md` and `assets/tools-catalog.{json,js}`.
 - Added `tests/test_vector_cartography_tools.py` and `tests/test_analysis_extras_tools.py`, updated tool totals (`126 -> 138`) across HTML/JS/docs/tests, added Analytical Parity tables in `README.md`, `docs/WORKBENCH_GUIDE.md`, and `guide.html`, and refreshed Workbench guide screenshots.
 
+### 2026-12-12 - Spike: terrio (Pure-Rust I/O) Conformance Evaluation
+- Added an optional `terrio` extra in `pyproject.toml` (`terrio>=0.13.1,<0.14`, pinned because terrio is pre-1.0) and `tests/test_terrio_conformance.py`; no runtime code imports terrio and default behaviour is unchanged.
+- Findings (terrio 0.13.1, scratch venv): installs cleanly from PyPI with only numpy/attrs/affine (no GDAL/C dependencies). `terrio.open_raster(path).read()` returns a NumPy array shaped (bands, rows, cols); `.crs` is an "EPSG:32633"-style string; `.transform` is a GDAL-order 6-tuple, NOT rasterio's Affine order - compare via `Affine.to_gdal()` semantics, never raw tuples.
+- Conformance: terrio round-trips a tiny GeoTIFF exactly (values, dtype, CRS, transform, nodata) and reads a rasterio-written GeoTIFF with identical values/metadata (2 tests pass with terrio installed; the module skips cleanly without it).
+
 
 
 
