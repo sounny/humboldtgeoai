@@ -153,3 +153,33 @@ def resolve_llm_config(
         api_key=PROVIDER_PRESETS["ollama"]["default_api_key"],
         model=model or env_model or PROVIDER_PRESETS["ollama"]["default_model"],
     )
+
+
+def resolve_model(model: Optional[str] = None) -> str:
+    """Resolve the model name from an explicit value, env vars, or the local (foundry) default."""
+    if model:
+        return model
+    load_dotenv()
+    return (
+        os.getenv("OPENAI_MODEL")
+        or os.getenv("HUMBOLDT_MODEL")
+        or PROVIDER_PRESETS["foundry"]["default_model"]
+    )
+
+
+def resolve_base_url(base_url: Optional[str] = None) -> str:
+    """Resolve the OpenAI-compatible base URL from an explicit value, env vars, or the local default."""
+    if base_url:
+        return base_url
+    load_dotenv()
+    return os.getenv("OPENAI_BASE_URL") or PROVIDER_PRESETS["foundry"]["base_url"]
+
+
+def resolve_api_key(api_key: Optional[str] = None) -> str:
+    """Resolve the API key from an explicit value, env vars, or the local default."""
+    if api_key:
+        return api_key
+    load_dotenv()
+    return os.getenv("OPENAI_API_KEY") or PROVIDER_PRESETS["foundry"].get(
+        "default_api_key", "unused"
+    )

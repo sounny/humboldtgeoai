@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 
 from validation import format_invalid_notes, parse_coordinate_pairs
@@ -11,7 +12,7 @@ from validation import format_invalid_notes, parse_coordinate_pairs
 
 def dd_to_dms_value(dd: float):
     """Convert a decimal degree value to DMS components with float seconds."""
-    sign = -1 if dd < 0 else 1
+    sign = -1.0 if math.copysign(1.0, dd) < 0 else 1.0
     abs_dd = abs(dd)
     total_seconds = abs_dd * 3600.0
     deg = int(total_seconds // 3600)
@@ -27,17 +28,18 @@ def dd_to_dms_value(dd: float):
         minutes = 0
         deg += 1
 
-    return deg * sign, minutes, seconds
+    final_deg = float(deg) * sign if deg == 0 else int(deg * sign)
+    return final_deg, minutes, seconds
 
 
-def format_dms(deg: int, minutes: int, seconds: float, is_lat: bool, *, is_negative: bool | None = None) -> str:
+def format_dms(deg: float, minutes: int, seconds: float, is_lat: bool, *, is_negative: bool | None = None) -> str:
     """Format DMS components into a string with two decimal places for seconds."""
-    negative = (deg < 0) if is_negative is None else is_negative
+    negative = (math.copysign(1.0, deg) < 0) if is_negative is None else is_negative
     if is_lat:
         direction = "S" if negative else "N"
     else:
         direction = "W" if negative else "E"
-    return f"{abs(deg)}°{minutes:02d}'{seconds:05.2f}\" {direction}"
+    return f"{abs(int(deg))}°{minutes:02d}'{seconds:05.2f}\" {direction}"
 
 
 def convert_dd_to_dms(coordinates_str: str) -> str:
@@ -47,8 +49,8 @@ def convert_dd_to_dms(coordinates_str: str) -> str:
     for lat_dd, lon_dd in pairs:
         lat_d, lat_m, lat_s = dd_to_dms_value(lat_dd)
         lon_d, lon_m, lon_s = dd_to_dms_value(lon_dd)
-        lat_dms = format_dms(lat_d, lat_m, lat_s, True, is_negative=(lat_dd < 0))
-        lon_dms = format_dms(lon_d, lon_m, lon_s, False, is_negative=(lon_dd < 0))
+        lat_dms = format_dms(lat_d, lat_m, lat_s, True, is_negative=(math.copysign(1.0, lat_dd) < 0))
+        lon_dms = format_dms(lon_d, lon_m, lon_s, False, is_negative=(math.copysign(1.0, lon_dd) < 0))
         rows.append((lat_dd, lon_dd, lat_dms, lon_dms))
 
     table = [

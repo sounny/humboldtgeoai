@@ -153,6 +153,12 @@ class ToolRegistry:
         parameters: Dict[str, Any],
         handler: ToolHandler,
     ) -> None:
+        if not isinstance(name, str):
+            raise ValueError(f"Tool name must be a string, got {type(name)}")
+        if not name or not name.strip():
+            raise ValueError("Tool name must be a non-empty string")
+        if name in self._tools:
+            raise ValueError(f"Tool '{name}' is already registered")
         self._tools[name] = ToolDefinition(
             name=name,
             description=description,
@@ -203,7 +209,16 @@ class ToolRegistry:
         tool = self._tools.get(tool_name)
         if not tool:
             return None
-        parsed = parse_tool_args(raw_args)
+        if isinstance(raw_args, str) and raw_args:
+            stripped_args = raw_args.strip()
+            if not (stripped_args.startswith("{") or stripped_args.startswith("[")):
+                reqs = tool.parameters.get("required", [])
+                if len(reqs) == 1:
+                    raw_args = {reqs[0]: raw_args}
+        try:
+            parsed = parse_tool_args(raw_args)
+        except ValueError as exc:
+            return f"Error running {tool_name}: {exc}"
         requested_save_as = save_as or parsed.get("save_as")
         try:
             output = tool.handler(parsed)
@@ -273,8 +288,8 @@ def parse_tool_args(raw_args: Any) -> Dict[str, Any]:
         try:
             parsed = json.loads(raw_args or "{}")
             return parsed if isinstance(parsed, dict) else {}
-        except json.JSONDecodeError:
-            return {}
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid JSON: {exc}") from exc
     return {}
 
 

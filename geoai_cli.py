@@ -14,7 +14,7 @@ from geo_cache import ToolResponseCache
 from harness_eval import format_eval_summary, run_harness_eval
 from harness_optimizer import run_self_improvement_loop
 from layer_store import LayerStore, get_default_store, set_default_store
-from llm_config import PROVIDER_PRESETS, resolve_llm_config
+from llm_config import PROVIDER_PRESETS, resolve_api_key, resolve_base_url, resolve_llm_config, resolve_model
 from mcp_server import run_mcp_server
 from tool_registry import create_registry
 from workbench_server import DEFAULT_HOST, DEFAULT_PORT, run_workbench_server
@@ -179,9 +179,9 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="LLM provider preset (auto detects OpenAI, Gemini, OpenRouter, or Ollama).",
     )
-    chat.add_argument("--base-url", default=None, help="OpenAI-compatible API base URL.")
-    chat.add_argument("--api-key", default=None, help="API key.")
-    chat.add_argument("--model", default=None, help="Model name.")
+    chat.add_argument("--base-url", default=resolve_base_url(), help="OpenAI-compatible API base URL.")
+    chat.add_argument("--api-key", default=resolve_api_key(), help="API key.")
+    chat.add_argument("--model", default=resolve_model(), help="Model name.")
     chat.add_argument(
         "--max-steps",
         type=int,

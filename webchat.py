@@ -9,13 +9,18 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from layer_store import get_default_store
-from llm_config import resolve_llm_config
+from llm_config import resolve_llm_config, resolve_model
 from tool_registry import DEFAULT_TOOL_COORD_PARSERS, create_registry, parse_tool_args
 
 LLM_CFG = resolve_llm_config()
 BASE_URL = LLM_CFG.base_url
 API_KEY = LLM_CFG.api_key
-MODEL_NAME = LLM_CFG.model
+MODEL_NAME = resolve_model()
+
+try:
+    import folium
+except ImportError:  # pragma: no cover - folium is an optional web dependency
+    folium = None
 MAX_TOOL_STEPS = int(os.getenv("HUMBOLDT_MAX_STEPS", "5"))
 
 DEBUG = os.getenv("HUMBOLDT_DEBUG", "0") in ("1", "true", "True")
@@ -48,6 +53,11 @@ def infer_location(message: str) -> Optional[str]:
     )
     if m:
         return m.group(1).strip().rstrip(".")
+    m = re.search(r"\bfor\s+([A-Za-z0-9,.\- ]+)", message or "", re.IGNORECASE)
+    if m:
+        loc = m.group(1).strip().rstrip(".")
+        if loc:
+            return loc
     return None
 
 
@@ -56,7 +66,8 @@ def create_map_html(
     geojson_obj: Optional[Dict[str, Any]] = None,
 ) -> str:
     """Return HTML for a Folium map rendering coordinate markers and/or GeoJSON layers."""
-    import folium
+    if folium is None:
+        return ""
 
     if geojson_obj:
         m = folium.Map(location=[20.0, 0.0], zoom_start=2, tiles="OpenStreetMap")
@@ -84,7 +95,7 @@ def create_map_html(
     if not points:
         return ""
 
-    m = folium.Map(location=points[0], zoom_start=4, tiles="OpenStreetMap")
+    m = folium.Map(location=points[0], zoom_start=4)
     for lat, lon in points:
         folium.Marker([lat, lon]).add_to(m)
     if len(points) > 1:
