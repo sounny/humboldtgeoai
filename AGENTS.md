@@ -254,6 +254,11 @@ Keep entries concise but informative. Include the date and a brief description o
 - Findings (terrio 0.13.1, scratch venv): installs cleanly from PyPI with only numpy/attrs/affine (no GDAL/C dependencies). `terrio.open_raster(path).read()` returns a NumPy array shaped (bands, rows, cols); `.crs` is an "EPSG:32633"-style string; `.transform` is a GDAL-order 6-tuple, NOT rasterio's Affine order - compare via `Affine.to_gdal()` semantics, never raw tuples.
 - Conformance: terrio round-trips a tiny GeoTIFF exactly (values, dtype, CRS, transform, nodata) and reads a rasterio-written GeoTIFF with identical values/metadata (2 tests pass with terrio installed; the module skips cleanly without it).
 
+### 2026-12-12 - GDAL-Backed Raster Ingest (`raster_tools.py`)
+- Added `read_raster` (returns the band array plus a JSON-safe profile: driver, shape, dtype, CRS, transform, nodata, bounds) and the tool-style JSON wrapper `describe_raster` to `raster_tools.py`, implemented with rasterio (GDAL) and a lazy import so the module still loads without it.
+- Declared rasterio only as an optional `raster` extra in `pyproject.toml` (deliberately NOT in `requirements.txt` or the `all` extra: it is a heavy binary GDAL dependency and the import is lazy; install with `pip install rasterio` or the `raster` extra). `read_raster` now masks NoData/non-finite cells (NaN-aware, `numpy.ma`) and `describe_raster` computes statistics on valid cells only and returns JSON-safe values (NaN nodata is reported as `null`); the reader is a library function, not a registered LLM tool, so TOOLS.md is unchanged.
+- Added `tests/test_raster_tools_gdal.py` (tiny GeoTIFF round-trip plus NoData masking and NaN-nodata tests; skipped when rasterio is absent).
+
 
 
 
