@@ -259,9 +259,8 @@ Keep entries concise but informative. Include the date and a brief description o
 - Declared rasterio only as an optional `raster` extra in `pyproject.toml` (deliberately NOT in `requirements.txt` or the `all` extra: it is a heavy binary GDAL dependency and the import is lazy; install with `pip install rasterio` or the `raster` extra). `read_raster` now masks NoData/non-finite cells (NaN-aware, `numpy.ma`) and `describe_raster` computes statistics on valid cells only and returns JSON-safe values (NaN nodata is reported as `null`); the reader is a library function, not a registered LLM tool, so TOOLS.md is unchanged.
 - Added `tests/test_raster_tools_gdal.py` (tiny GeoTIFF round-trip plus NoData masking and NaN-nodata tests; skipped when rasterio is absent).
 
-
-
-
-
-
-
+### 2026-12-12 - PR Backlog Cleanup and Consolidated Jules Test PR
+- Triaged 213 open PRs: closed 154 low-value Jules "property sweep" PRs (skip-only placeholders, empty, conflicting or duplicate), merged the real fixes and features (#1541, #1540, #1539 and 11 clean test PRs), and folded the useful tests of the remaining test PRs into one consolidated PR.
+- Policy for consolidated tests: keep only tests that pass without `skip`/`xfail`. Dozens of Jules tests were `xfail` "bug" probes asserting debatable behaviour (bool/set/tuple arguments must raise, case-insensitive tool names, length limits, and so on); they were dropped rather than merged as permanent xfails.
+- Fixed `file_loaders.load_csv` to ignore a leading UTF-8 BOM, and corrected the stale `test_load_kml_two_points_and_empty_document` expectation: `load_geojson` returns an `Error parsing GeoJSON: ...` message plus an empty table for bad JSON, it does not raise.
+- Observation: `.env` is tracked in git (it sets `OPENAI_BASE_URL` to the local Foundry endpoint) and several config tests depend on it being loaded from the repo root.

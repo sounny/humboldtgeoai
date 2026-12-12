@@ -1,3 +1,4 @@
+import copy
 import pytest
 from unittest.mock import MagicMock
 from types import SimpleNamespace
@@ -39,3 +40,19 @@ def test_dict_list_subclass():
 
     response = call_llm_with_retry(client, model='m', messages=my_list, extra_arg=my_ord_dict, max_retries=3)
     assert response == expected_response
+
+
+def test_deepcopy_llm_response():
+    client = MagicMock()
+    expected_response = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='ok'))])
+    client.chat.completions.create.return_value = expected_response
+
+    response = call_llm_with_retry(client, model='m', messages=[], max_retries=3)
+
+    cp = copy.deepcopy(response)
+
+    assert cp == response
+
+    cp.choices[0].message.content = "changed"
+
+    assert response.choices[0].message.content == "ok"

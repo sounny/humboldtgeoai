@@ -138,3 +138,16 @@ def test_dd_to_dms_roundtrip(val):
     sign = -1.0 if math.copysign(1.0, d) < 0 else 1.0
     reconstructed = sign * (abs(d) + m / 60.0 + s / 3600.0)
     assert abs(val - reconstructed) <= 1e-6
+
+
+class MyStr(str):
+    pass
+
+
+def test_convert_dd_to_dms_str():
+    assert "45°00\'00.00\" N" in convert_dd_to_dms(MyStr("45.0, 90.0"))
+
+
+def test_negative_zero_dd_to_dms_value():
+    res = dd_to_dms_value(-0.0)
+    assert res == (-0.0, 0, 0.0)

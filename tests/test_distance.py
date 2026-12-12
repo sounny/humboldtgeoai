@@ -133,3 +133,15 @@ def test_haversine_km_monotonic_increase():
         d = _haversine_km(0, 0, 0, lon)
         assert d > prev_d
         prev_d = d
+
+
+class MyStr(str):
+    pass
+
+
+def test_calculate_distance_str_subclass():
+    text = MyStr("40.7128,-74.0060,51.5074,-0.1278")
+    result = calculate_distance(text)
+    assert "40.7128" in result
+    assert "51.5074" in result
+    assert "Distance (km)" in result
