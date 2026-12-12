@@ -112,3 +112,6 @@ def test_parse_coordinate_pairs_nul():
     assert pairs == []
     assert len(invalid) == 1
     assert invalid[0] == ("10,20\x00", "Not a number")
+
+def test_is_valid_lat_lon_negative_zero():
+    assert is_valid_lat_lon(-0.0, -0.0) is True
