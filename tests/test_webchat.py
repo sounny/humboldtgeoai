@@ -1,4 +1,5 @@
 import pytest
+import webchat
 from webchat import parse_distance_table
 
 def test_parse_distance_table_locking_header_only_empty():
@@ -57,3 +58,10 @@ Some text
 |---|---|---|---|
 | 48.8 | 2.3 | 51.5 | -0.1 |"""
     assert parse_distance_table(table_with_unclosed) == [(48.8, 2.3), (51.5, -0.1)]
+
+
+def test_webchat_string_nul():
+    assert webchat.infer_location("for \x00") is None
+    assert webchat.extract_map_coords("tool", "table\x00data") == []
+    assert webchat.parse_distance_table("table\x00data") == []
+    assert webchat.parse_table_coordinates("table\x00data", 1, 2) == []

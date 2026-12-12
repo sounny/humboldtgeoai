@@ -94,10 +94,10 @@ def load_kml(kml: str) -> str:
 def load_csv(csv_text: str) -> str:
     """Parse CSV text with latitude/longitude columns and return a coordinate table."""
     coords: List[Tuple[float, float]] = []
-    if not (csv_text or "").strip():
+    if not (csv_text or "").lstrip("\ufeff").strip():
         return _table(coords)
 
-    reader = csv.DictReader(io.StringIO(csv_text.strip()))
+    reader = csv.DictReader(io.StringIO(csv_text.lstrip("\ufeff").strip()))
     if not reader.fieldnames:
         return _table(coords)
 

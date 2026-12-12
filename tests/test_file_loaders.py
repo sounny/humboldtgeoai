@@ -1,6 +1,6 @@
 import json
 import pytest
-from file_loaders import load_geojson, load_kml
+from file_loaders import fetch_geo_boundaries, load_csv, load_geojson, load_kml
 
 def test_multipolygon_helper():
     try:
@@ -67,7 +67,8 @@ def test_load_kml_two_points_and_empty_document():
     assert res_empty.startswith("| Latitude | Longitude |")
 
     res_bad = load_geojson('{bad')
-    assert res_bad.startswith("| Latitude | Longitude |")
+    assert res_bad.startswith("Error parsing GeoJSON")
+    assert "| Latitude | Longitude |" in res_bad
 
 def test_load_geojson_feature_collection_one_point():
     fc = '{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[2.35,48.85]},"properties":{}}]}'
@@ -93,3 +94,34 @@ def test_wrap_features_geojson():
     fc = wrap_features(features)
     assert fc["type"] == "FeatureCollection"
     assert len(fc["features"]) == 2
+
+
+def test_load_geojson_unknown_kwargs():
+    with pytest.raises(TypeError):
+        load_geojson('{}', unknown=True)
+
+
+def test_load_kml_unknown_kwargs():
+    with pytest.raises(TypeError):
+        load_kml('<kml></kml>', misspelled=True)
+
+
+def test_load_csv_unknown_kwargs():
+    with pytest.raises(TypeError):
+        load_csv('lat,lon\n0,0', missing_kwarg=1)
+
+
+def test_fetch_geo_boundaries_unknown_kwargs(mocker):
+    mocker.patch("file_loaders.requests.get")
+    with pytest.raises(TypeError):
+        fetch_geo_boundaries('USA', adm='ADM1', unknown_arg='test')
+
+def test_load_csv_strips_utf8_bom(tmp_path):
+    csv_file = tmp_path / "bom.csv"
+    csv_file.write_text("lat,lon\n1.0,2.0\n3.0,4.0", encoding="utf-8-sig")
+
+    res = load_csv(csv_file.read_text(encoding="utf-8"))
+
+    assert "\ufeff" not in res
+    assert "| 1.0 | 2.0 |" in res
+    assert "| 3.0 | 4.0 |" in res

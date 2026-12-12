@@ -49,3 +49,29 @@ def test_get_coordinates_first_result_on_multiple_candidates(mocker):
     assert addr == "First Place"
     assert lat == 40.0
     assert lon == -70.0
+
+
+def test_parse_locations_bad_kwarg(mocker):
+    import geocode
+    with pytest.raises(TypeError):
+        geocode.parse_locations("Test", bad_kwarg=True)
+
+
+def test_main_bad_kwarg(mocker):
+    import geocode
+    mocker.patch("builtins.input", side_effect=["exit"])
+    with pytest.raises(TypeError):
+        geocode.main(bad_kwarg=True)
+
+
+def test_get_coordinates_frozenset(mocker):
+    import geocode
+    # Mock network calls to geocode API to avoid actual HTTP requests
+    mock_resp = mocker.Mock()
+    mock_resp.status = 200
+    mock_resp.data = b'[]'
+    mock_resp.getheaders.return_value = {}
+    mocker.patch('urllib3.connectionpool.HTTPConnectionPool.urlopen', return_value=mock_resp)
+
+    res = geocode.get_coordinates("Mockville", bounding_box=frozenset({"1", "2", "3", "4"}))
+    assert res == (None, None, None)
