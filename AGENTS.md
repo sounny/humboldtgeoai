@@ -241,6 +241,7 @@ Keep entries concise but informative. Include the date and a brief description o
 - Restored `math.copysign` sign handling in `dd2dms.py` so `-0.0` and sub-degree negative values keep their S/W direction; `dd_to_dms_value` always returns float degrees.
 - Restored tool-name validation in `ToolRegistry.register_tool`, `ValueError("Invalid JSON: ...")` in `parse_tool_args`, and raw-string wrapping plus error reporting in `ToolRegistry.invoke` in `tool_registry.py`; `webchat._invoke_tool_call` reports malformed tool-call JSON as a tool error instead of raising.
 - Restored the broad `\bfor\s+...` fallback in `webchat.infer_location` and a guarded module-level `folium` import in `webchat.py`.
+- Added `ignore-words-list` to `.codespellrc` (domain terms: Slippy tiles, stream gage, TE landscape metric, etc.) so the repo-wide `codespell` check passes.
 - **Technical Notes**: Changes were recovered from the maintainer's uncommitted local working tree and transplanted hunk-by-hunk onto current main; `humboldt.main()`'s harness parser (provider presets, `--workspace`) is unchanged.
 
 ### 2026-12-11 - ArcPy, PyQGIS & Rust GIS Analytical Parity Expansion (126 -> 138 Tools)
