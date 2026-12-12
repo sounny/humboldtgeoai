@@ -16,6 +16,11 @@ LLM_CFG = resolve_llm_config()
 BASE_URL = LLM_CFG.base_url
 API_KEY = LLM_CFG.api_key
 MODEL_NAME = LLM_CFG.model
+
+try:
+    import folium
+except ImportError:  # pragma: no cover - folium is an optional web dependency
+    folium = None
 MAX_TOOL_STEPS = int(os.getenv("HUMBOLDT_MAX_STEPS", "5"))
 
 DEBUG = os.getenv("HUMBOLDT_DEBUG", "0") in ("1", "true", "True")
@@ -48,6 +53,11 @@ def infer_location(message: str) -> Optional[str]:
     )
     if m:
         return m.group(1).strip().rstrip(".")
+    m = re.search(r"\bfor\s+([A-Za-z0-9,.\- ]+)", message or "", re.IGNORECASE)
+    if m:
+        loc = m.group(1).strip().rstrip(".")
+        if loc:
+            return loc
     return None
 
 
@@ -56,7 +66,8 @@ def create_map_html(
     geojson_obj: Optional[Dict[str, Any]] = None,
 ) -> str:
     """Return HTML for a Folium map rendering coordinate markers and/or GeoJSON layers."""
-    import folium
+    if folium is None:
+        return ""
 
     if geojson_obj:
         m = folium.Map(location=[20.0, 0.0], zoom_start=2, tiles="OpenStreetMap")
@@ -84,7 +95,7 @@ def create_map_html(
     if not points:
         return ""
 
-    m = folium.Map(location=points[0], zoom_start=4, tiles="OpenStreetMap")
+    m = folium.Map(location=points[0], zoom_start=4)
     for lat, lon in points:
         folium.Marker([lat, lon]).add_to(m)
     if len(points) > 1:
@@ -186,6 +197,15 @@ def _default_map_html() -> str:
         return ""
 
 
+def _invoke_tool_call(tool_name: str, raw_arguments: Any) -> str:
+    """Invoke a tool from raw LLM arguments, reporting malformed JSON as a tool error message."""
+    try:
+        parsed_args = parse_tool_args(raw_arguments)
+    except ValueError as exc:
+        return f"Error running {tool_name}: {exc}"
+    return registry.invoke(tool_name, parsed_args, compact_layers=True) or ""
+
+
 def _request_completion(client, messages: List[Dict[str, Any]]):
     try:
         return client.chat.completions.create(
@@ -270,9 +290,8 @@ def respond(
             )
             for tc in tool_calls:
                 tool_name = tc.function.name
-                parsed_args = parse_tool_args(tc.function.arguments)
                 logs.append(f"INFO: Invoking {tool_name}...")
-                output = registry.invoke(tool_name, parsed_args, compact_layers=True) or ""
+                output = _invoke_tool_call(tool_name, tc.function.arguments)
                 latest_data = output
                 rendered = _render_tool_output_to_map(tool_name, output)
                 if rendered:
@@ -291,9 +310,8 @@ def respond(
         legacy_call = getattr(msg, "function_call", None)
         if legacy_call:
             tool_name = legacy_call.name
-            parsed_args = parse_tool_args(legacy_call.arguments)
             logs.append(f"INFO: Invoking {tool_name}...")
-            output = registry.invoke(tool_name, parsed_args, compact_layers=True) or ""
+            output = _invoke_tool_call(tool_name, legacy_call.arguments)
             latest_data = output
             rendered = _render_tool_output_to_map(tool_name, output)
             if rendered:

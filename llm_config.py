@@ -116,11 +116,14 @@ def resolve_llm_config(
     env_openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
 
     if base_url or env_base_url:
+        custom_url = base_url or env_base_url
+        foundry = PROVIDER_PRESETS["foundry"]
+        is_foundry = custom_url.rstrip("/") == foundry["base_url"].rstrip("/")
         return LLMConfig(
             provider="custom",
-            base_url=base_url or env_base_url,
+            base_url=custom_url,
             api_key=api_key or env_openai_key or "unused",
-            model=model or env_model or "gpt-4o-mini",
+            model=model or env_model or (foundry["default_model"] if is_foundry else "gpt-4o-mini"),
         )
 
     if api_key or (env_openai_key and env_openai_key.lower() != "unused"):
@@ -153,3 +156,38 @@ def resolve_llm_config(
         api_key=PROVIDER_PRESETS["ollama"]["default_api_key"],
         model=model or env_model or PROVIDER_PRESETS["ollama"]["default_model"],
     )
+
+
+def resolve_model(model: Optional[str] = None) -> str:
+    """Resolve the model name from an explicit value, env vars, or the local (foundry) default."""
+    if model:
+        return model
+    load_dotenv()
+    return (
+        os.getenv("OPENAI_MODEL")
+        or os.getenv("HUMBOLDT_MODEL")
+        or PROVIDER_PRESETS["foundry"]["default_model"]
+    )
+
+
+def resolve_base_url(base_url: Optional[str] = None) -> str:
+    """Resolve the OpenAI-compatible base URL from an explicit value, env vars, or the local default."""
+    if base_url:
+        return base_url
+    load_dotenv()
+    return os.getenv("OPENAI_BASE_URL") or PROVIDER_PRESETS["foundry"]["base_url"]
+
+
+def resolve_api_key(api_key: Optional[str] = None) -> str:
+    """Resolve the API key from an explicit value, env vars, or the local default."""
+    if api_key:
+        return api_key
+    load_dotenv()
+    return os.getenv("OPENAI_API_KEY") or PROVIDER_PRESETS["foundry"].get(
+        "default_api_key", "unused"
+    )
+
+
+def explicit_or_none(value: Optional[str], default: str) -> Optional[str]:
+    """Return None when an argparse value is just the advertised default, so provider autodetection still applies."""
+    return None if value is None or value == default else value

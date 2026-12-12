@@ -12,7 +12,13 @@ from typing import Any, Dict
 
 from agent_harness import HumboldtAgent, OpenAICompatibleClient
 from layer_store import LayerStore, get_default_store, set_default_store
-from llm_config import PROVIDER_PRESETS, resolve_llm_config
+from llm_config import (
+    PROVIDER_PRESETS,
+    resolve_api_key,
+    resolve_base_url,
+    resolve_llm_config,
+    resolve_model,
+)
 from tool_registry import create_registry
 
 
@@ -124,6 +130,44 @@ def _request_completion(client, model: str, messages: list, tool_registry):
             function_call="auto",
             max_tokens=1200,
         )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Build and return the argument parser for Humboldt."""
+    parser = argparse.ArgumentParser(description="Interactive GeoAI agent")
+    parser.add_argument(
+        "--base-url",
+        default=resolve_base_url(),
+        help="OpenAI API base URL",
+    )
+    parser.add_argument(
+        "--api-key",
+        default=resolve_api_key(),
+        help="OpenAI API key",
+    )
+    parser.add_argument(
+        "--model",
+        default=resolve_model(),
+        help="Model name to use",
+    )
+    parser.add_argument(
+        "--skip-deps",
+        action="store_true",
+        help="Skip automatic dependency checking and installation",
+    )
+    parser.add_argument(
+        "--max-steps",
+        type=int,
+        default=int(os.getenv("HUMBOLDT_MAX_STEPS", 3)),
+        help="Max consecutive tool calls before stopping (default: 3)",
+    )
+    parser.add_argument(
+        "--debug",
+        action="store_true",
+        default=os.getenv("HUMBOLDT_DEBUG", "0") in ("1", "true", "True"),
+        help="Enable debug logging",
+    )
+    return parser
 
 
 def main() -> None:
