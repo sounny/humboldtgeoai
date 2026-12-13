@@ -83,6 +83,9 @@ geoai serve --host 127.0.0.1 --port 8765
 Verified `geoai serve` options:
 - `--host HOST`: Bind address for the local workbench bridge (default: `127.0.0.1`).
 - `--port PORT`: Port for the local workbench bridge (default: `8765`).
+- `--allow-origin ORIGIN`: Also accept this exact browser origin (repeatable, for example `http://localhost:8000` when you serve `workbench.html` yourself). Wildcards are refused.
+
+The bridge is locked down by default: it only answers requests whose `Host` is a loopback name, only allows CORS from `https://humboldt.sounny.com` and its own loopback origins, requires `Content-Type: application/json` on POST, and requires a per-run bearer token on every endpoint except `GET /api/health`. `geoai serve` prints the token at startup; set `GEOAI_BRIDGE_TOKEN` to choose your own. See [SECURITY.md](../SECURITY.md).
 
 ### Step B: Configure `.env` for local `geoai chat` / bridge `/api/chat`
 
@@ -98,7 +101,7 @@ Verified `geoai serve` options:
 
 ### Step C: Connect the Bridge & Switch to Local Python (138)
 
-In the Workbench, select **Local Python (138)** (or click the topbar status pill) and click **Connect**. When online, the pill turns green (`Local Bridge: 138 Tools`) and unlocks **Hybrid BYO LLM** tool routing as well:
+In the Workbench, select **Local Python (138)** (or click the topbar status pill), paste the bridge token printed by `geoai serve` into the **Token** field, and click **Connect**. When online, the pill turns green (`Local Bridge: 138 Tools`) and unlocks **Hybrid BYO LLM** tool routing as well:
 
 ![Local Python Bridge connected to 138 tools](../assets/guide/08-bridge-connected.png)
 
@@ -133,6 +136,7 @@ Inside **Local Python (138)** mode:
 
 ## 10. Troubleshooting
 
+- **Bridge asks for a token (401 in the log)**: paste the token printed by `geoai serve` (or your `GEOAI_BRIDGE_TOKEN`) into the Token field. A 403 means the page origin is not allowed; restart with `geoai serve --allow-origin <origin>`.
 - **Bridge shows `Local Bridge: Offline`**: Start `geoai serve --port 8765`, verify the Bridge URL matches `http://127.0.0.1:8765`, and click **Connect**. If accessing from `https://humboldt.sounny.com` in Chromium, allow Private Network Access if prompted or open `workbench.html` via local HTTP.
 - **Missing API key error**: Browser Engine and all 16 browser presets work without a key. For BYO LLM, paste an OpenAI (`sk-...`), OpenRouter (`sk-or-...`), or Google AI Studio (`AIza...`) key. For server-side Local Python chat, set an API key in `.env` as shown in Section 7.
 - **Tool badge says `CLI/Local`**: NumPy, Shapely, PySAL, raster/hydrology, OpenFEMA, and USGS 3DEP tools execute in Python. Connect `geoai serve` or copy the `geoai run-tool ...` CLI command.

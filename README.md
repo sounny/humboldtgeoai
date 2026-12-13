@@ -19,6 +19,8 @@ pip install -e .
 geoai serve --port 8765
 ```
 
+`geoai serve` prints a one-time bridge token; paste it into the workbench **Token** field. The bridge only accepts loopback `Host` headers, allows CORS only from `https://humboldt.sounny.com` and its own loopback origins (add more with `--allow-origin http://localhost:8000`), and requires `Content-Type: application/json`. Tools that write files (for example `export_layer`) are confined to the workspace; pass `--allow-paths` (or set `GEOAI_ALLOW_PATHS=1`) to lift that. See [SECURITY.md](SECURITY.md).
+
 ## Quick Start (3 Steps)
 
 1. **Requirement:** Python **3.10 or newer**.

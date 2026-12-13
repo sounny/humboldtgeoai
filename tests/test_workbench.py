@@ -11,12 +11,14 @@ from pathlib import Path
 from layer_store import LayerStore
 from workbench_server import create_workbench_server
 
+BRIDGE_TOKEN = "unit-test-bridge-token-0123456789"
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _http_json(url: str, method: str = "GET", payload: dict | None = None) -> tuple[int, dict]:
     body = None
-    headers = {"Origin": "https://humboldt.sounny.com"}
+    headers = {"Origin": "https://humboldt.sounny.com", "Authorization": f"Bearer {BRIDGE_TOKEN}"}
     if payload is not None:
         body = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
@@ -30,7 +32,7 @@ def _http_json(url: str, method: str = "GET", payload: dict | None = None) -> tu
 
 def test_workbench_server_endpoints_and_layer_chaining(tmp_path):
     store = LayerStore(workspace_dir=str(tmp_path))
-    server = create_workbench_server(host="127.0.0.1", port=0, layer_store=store)
+    server = create_workbench_server(host="127.0.0.1", port=0, layer_store=store, token=BRIDGE_TOKEN)
     port = server.server_address[1]
     base_url = f"http://127.0.0.1:{port}"
     thread = threading.Thread(target=server.serve_forever, daemon=True)

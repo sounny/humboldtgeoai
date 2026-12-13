@@ -104,6 +104,7 @@ py-modules = [
     "harness_optimizer",
     "hazard_tools",
     "humboldt",
+    "install_requirements",
     "landscape_metrics_tools",
     "layer_store",
     "live_context_tools",

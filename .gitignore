@@ -14,6 +14,8 @@ dist/
 # Virtual environment
 .env/
 .env
+.env.*
+!.env.example
 .venv/
 
 # IDE / editor directories and files

@@ -14,6 +14,7 @@ import pytest
 
 import geocode
 import layer_store
+import tool_common
 
 _LOOPBACK_NAMES = {"localhost", "::1"}
 
@@ -37,6 +38,7 @@ def _isolate_global_state(monkeypatch):
     saved_env = dict(os.environ)
     monkeypatch.setattr(layer_store, "_DEFAULT_STORE", None)
     geocode.clear_geocode_cache()
+    monkeypatch.setitem(tool_common._PATH_POLICY, "opt_out", False)
     try:
         yield
     finally:

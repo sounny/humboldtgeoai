@@ -17,8 +17,13 @@ echo "Installing packages from $REQUIREMENTS_FILE..."
 while IFS= read -r line; do
     # Skip empty lines and comments
     if [[ -n "$line" && ! "$line" =~ ^[[:space:]]*# ]]; then
+        # Refuse pip options (-r, -e, --index-url ...), URLs and paths coming from the requirements file
+        if [[ "$line" =~ ^[[:space:]]*- || "$line" == *"://"* || "$line" == *"@"* || "$line" =~ ^[[:space:]]*[./~] ]]; then
+            echo "Skipping unsafe requirement line: $line" >&2
+            continue
+        fi
         echo "Installing: $line"
-        pip install "$line"
+        pip install -- "$line"
         if [ $? -eq 0 ]; then
             echo "✓ Successfully installed $line"
         else

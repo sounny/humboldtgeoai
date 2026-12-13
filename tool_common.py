@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import json
 import math
-from typing import Any, Dict, List, Optional
+import os
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
 from pyproj import Geod
@@ -17,7 +19,12 @@ from shapely.geometry import MultiPolygon, Polygon
 from shapely.ops import orient
 
 __all__ = [
+    "ALLOW_PATHS_ENV",
+    "PathConfinementError",
     "error_json",
+    "paths_unrestricted",
+    "set_paths_unrestricted",
+    "safe_output_path",
     "features_of",
     "to_float",
     "json_safe",
@@ -33,6 +40,60 @@ __all__ = [
 MAX_GRID_ELEMS = 400_000
 MIN_GRID_DIM = 2
 EARTH_RADIUS_KM = 6371.0088
+
+ALLOW_PATHS_ENV = "GEOAI_ALLOW_PATHS"
+_TRUTHY = {"1", "true", "yes", "on"}
+
+
+class PathConfinementError(ValueError):
+    """Raised when an output path would land outside the permitted base directory."""
+
+
+_PATH_POLICY = {"opt_out": False}
+
+
+def set_paths_unrestricted(enabled: bool = True) -> None:
+    """Process-wide opt-out of path confinement, used by the `--allow-paths` CLI flags."""
+    _PATH_POLICY["opt_out"] = bool(enabled)
+
+
+def paths_unrestricted() -> bool:
+    """True when the operator opted out of path confinement (`--allow-paths` or GEOAI_ALLOW_PATHS=1)."""
+    return _PATH_POLICY["opt_out"] or os.environ.get(ALLOW_PATHS_ENV, "").strip().lower() in _TRUTHY
+
+
+def safe_output_path(
+    path: Union[str, "os.PathLike[str]"],
+    base_dir: Optional[Union[str, "os.PathLike[str]"]] = None,
+    *,
+    allow_any: Optional[bool] = None,
+) -> Path:
+    """Resolve a user-supplied output path and confine it to `base_dir`.
+
+    Relative paths are interpreted against `base_dir` (default: the current working directory). The result is
+    fully resolved (symlinks and `..` collapsed) and must stay inside the resolved `base_dir`, otherwise
+    `PathConfinementError` is raised. `allow_any=True`, or GEOAI_ALLOW_PATHS=1 when `allow_any` is None,
+    skips the confinement check and only normalizes the path.
+    """
+    raw = os.fspath(path)
+    if not raw.strip():
+        raise PathConfinementError("Output path is empty.")
+    if "\x00" in raw:
+        raise PathConfinementError("Output path contains a NUL byte.")
+    base = Path(base_dir if base_dir is not None else Path.cwd()).resolve()
+    candidate = Path(raw).expanduser()
+    if not candidate.is_absolute():
+        candidate = base / candidate
+    resolved = candidate.resolve()
+    unrestricted = paths_unrestricted() if allow_any is None else allow_any
+    if unrestricted:
+        return resolved
+    if resolved != base and base not in resolved.parents:
+        raise PathConfinementError(
+            f"Output path '{raw}' resolves outside the allowed directory '{base}'. "
+            "Use a path inside the workspace (--workspace / GEOAI_LAYER_DIR) or start with --allow-paths."
+        )
+    return resolved
 
 
 def error_json(message: str, **extra: Any) -> str:

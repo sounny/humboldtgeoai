@@ -32,6 +32,7 @@ from llm_config import (
     resolve_model,
 )
 from mcp_server import run_mcp_server
+from tool_common import set_paths_unrestricted
 from tool_registry import create_registry
 from workbench_server import DEFAULT_HOST, DEFAULT_PORT, run_workbench_server
 
@@ -118,6 +119,15 @@ def _build_parser() -> argparse.ArgumentParser:
         "--workspace",
         default=os.getenv("GEOAI_LAYER_DIR") or None,
         help="Directory to persist @layer GeoJSON files across commands.",
+    )
+
+    parser.add_argument(
+        "--allow-paths",
+        action="store_true",
+        help=(
+            "Let tools write files anywhere (default: output paths must stay inside the workspace, "
+            "or the current directory when no workspace is set)."
+        ),
     )
 
     subparsers = parser.add_subparsers(dest="command")
@@ -228,6 +238,17 @@ def _build_parser() -> argparse.ArgumentParser:
         "--host",
         default=DEFAULT_HOST,
         help=f"Bind address for the local workbench bridge (default: {DEFAULT_HOST}).",
+    )
+    serve_cmd.add_argument(
+        "--allow-origin",
+        action="append",
+        default=[],
+        metavar="ORIGIN",
+        help=(
+            "Also accept this exact browser origin, for example http://localhost:8000 when serving workbench.html "
+            "locally (repeatable; wildcards are refused). A per-run bearer token is printed at startup; "
+            "set GEOAI_BRIDGE_TOKEN to choose it."
+        ),
     )
     serve_cmd.add_argument(
         "--port",
@@ -573,6 +594,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     raw_argv = sys.argv[1:] if argv is None else list(argv)
     args = parser.parse_args(_normalize_argv(raw_argv))
 
+    if args.allow_paths:
+        set_paths_unrestricted(True)
+
     if args.command == "mcp":
         return run_mcp_server(workspace=args.workspace, compact_layers=not args.raw_geojson)
 
@@ -581,7 +605,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             level=logging.DEBUG if args.debug else logging.INFO,
             format="%(levelname)s: %(message)s",
         )
-        return run_workbench_server(host=args.host, port=args.port, workspace=args.workspace)
+        try:
+            return run_workbench_server(
+                host=args.host, port=args.port, workspace=args.workspace, allow_origins=args.allow_origin
+            )
+        except ValueError as exc:
+            parser.error(str(exc))
 
     logging.basicConfig(
         level=logging.DEBUG if args.debug else logging.INFO,

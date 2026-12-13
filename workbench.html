@@ -1387,6 +1387,7 @@
                     <div style="font-weight:700; margin-bottom:4px;">Local Python Harness Bridge (All 138 Tools)</div>
                     <div style="display:flex; gap:5px; margin-bottom:5px; flex-wrap:wrap;">
                         <input id="local-bridge-url" class="field-input" style="flex:1; min-width:130px;" type="text" aria-label="Local bridge URL">
+                        <input id="local-bridge-token" class="field-input" style="flex:1; min-width:130px;" type="password" autocomplete="off" spellcheck="false" placeholder="Bridge token from geoai serve" aria-label="Local bridge token">
                         <button class="mini-btn" onclick="pingLocalBridge(true)">Connect</button>
                         <button class="mini-btn" onclick="runLocalHarnessEval()" title="Audit schemas, BM25 routing, and cache">Audit</button>
                         <button class="mini-btn" onclick="previewLocalRoute()" title="Preview Top-12 routed tools for current prompt">Route</button>
@@ -1558,7 +1559,7 @@
                     <section id="help-trouble" class="help-pane">
                         <h3>Troubleshooting</h3>
                         <ul>
-                            <li><strong>Local Bridge Offline / CORS Error:</strong> Start the server locally with <code>pip install -e . &amp;&amp; geoai serve --port 8765</code>. Confirm the Bridge URL matches <code>http://127.0.0.1:8765</code> and click <strong>Connect</strong>. If Chromium Private Network Access blocks localhost from an HTTPS origin, allow local network access or serve <code>workbench.html</code> locally.</li>
+                            <li><strong>Local Bridge Offline / CORS Error:</strong> Start the server locally with <code>pip install -e . &amp;&amp; geoai serve --port 8765</code>. Confirm the Bridge URL matches <code>http://127.0.0.1:8765</code>, paste the bridge token that <code>geoai serve</code> prints at startup into the token field, and click <strong>Connect</strong>. Pages served from other origins need <code>geoai serve --allow-origin ORIGIN</code>. If Chromium Private Network Access blocks localhost from an HTTPS origin, allow local network access or serve <code>workbench.html</code> locally.</li>
                             <li><strong>Missing API Key:</strong> Browser Engine needs no key. BYO LLM requires an OpenAI (<code>sk-...</code>), OpenRouter (<code>sk-or-...</code>), or Google AI Studio (<code>AIza...</code>) key. Local Python chat reads your repository <code>.env</code> provider settings (see <code>llm_config.py</code>).</li>
                             <li><strong>Tools Requiring the Bridge:</strong> NumPy, PySAL, Shapely, raster, hydrology, OpenFEMA, and USGS 3DEP tools run in Python and show <code>CLI/Local</code> until <code>geoai serve</code> is connected.</li>
                         </ul>
@@ -1634,6 +1635,7 @@
             theme: localStorage.getItem('humboldt-theme') || 'light',
             bridgeUrl: ['http:', '//127.0.0.1:8765'].join(''),
             bridgeConnected: false,
+            bridgeToken: sessionStorage.getItem('humboldt_bridge_token') || '',
             layers: [],
             activeLayerHandle: null,
             layerSeq: 0,
@@ -1916,7 +1918,7 @@
             renderLayerStack();
             renderInspector();
             if (state.bridgeConnected) {
-                try { await fetch(`${state.bridgeUrl}/api/layers`, { method: 'DELETE' }); } catch (e) {}
+                try { await bridgeFetch(`${state.bridgeUrl}/api/layers`, { method: 'DELETE' }); } catch (e) {}
             }
             appendLog('SUCCESS', 'Cleared all spatial layers.');
         }
@@ -2406,15 +2408,50 @@
             }
         }
 
+        function bridgeFetch(url, options = {}) {
+            const headers = Object.assign({}, options.headers || {});
+            if (state.bridgeToken) headers['Authorization'] = `Bearer ${state.bridgeToken}`;
+            return fetch(url, Object.assign({}, options, { headers }));
+        }
+
+        function setBridgeOffline(pill, textEl, label) {
+            state.bridgeConnected = false;
+            pill.classList.remove('connected');
+            textEl.innerText = label;
+            renderCatalogList();
+            return false;
+        }
+
         async function pingLocalBridge(verbose = false) {
             const urlInput = document.getElementById('local-bridge-url');
             if (urlInput && urlInput.value.trim()) state.bridgeUrl = urlInput.value.trim().replace(/\/+$/, '');
+            const tokenInput = document.getElementById('local-bridge-token');
+            if (tokenInput && tokenInput.value.trim()) {
+                state.bridgeToken = tokenInput.value.trim();
+                sessionStorage.setItem('humboldt_bridge_token', state.bridgeToken);
+            }
             const pill = document.getElementById('bridge-status-pill');
             const textEl = document.getElementById('bridge-status-text');
             try {
-                const resp = await fetch(`${state.bridgeUrl}/api/health`, { signal: AbortSignal.timeout(4000) });
+                const resp = await bridgeFetch(`${state.bridgeUrl}/api/health`, { signal: AbortSignal.timeout(4000) });
                 if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
                 const data = await resp.json();
+                if (data.auth_required) {
+                    if (!state.bridgeToken) {
+                        if (verbose) appendLog('ERROR', 'The local bridge needs its token. Paste the token printed by "geoai serve" into the bridge token field and click Connect.');
+                        setBridgeHint(false);
+                        return setBridgeOffline(pill, textEl, 'Local Bridge: Token needed');
+                    }
+                    const authResp = await bridgeFetch(`${state.bridgeUrl}/api/layers`);
+                    if (authResp.status === 401) {
+                        state.bridgeToken = '';
+                        sessionStorage.removeItem('humboldt_bridge_token');
+                        if (verbose) appendLog('ERROR', 'The local bridge rejected the token. Paste the token printed by the current "geoai serve" run.');
+                        setBridgeHint(false);
+                        return setBridgeOffline(pill, textEl, 'Local Bridge: Token needed');
+                    }
+                    if (!authResp.ok) throw new Error(`HTTP ${authResp.status}`);
+                }
                 state.bridgeConnected = true;
                 try { localStorage.setItem('humboldt_bridge_seen', '1'); } catch (e) {}
                 setBridgeHint(false);
@@ -2424,13 +2461,9 @@
                 renderCatalogList();
                 return true;
             } catch (err) {
-                state.bridgeConnected = false;
                 setBridgeHint(true);
-                pill.classList.remove('connected');
-                textEl.innerText = 'Local Bridge: Offline';
-                if (verbose) appendLog('ERROR', `Local bridge unreachable at ${state.bridgeUrl}. Start it locally with: geoai serve`);
-                renderCatalogList();
-                return false;
+                if (verbose) appendLog('ERROR', `Local bridge unreachable or blocked at ${state.bridgeUrl}. Start it locally with: geoai serve (use --allow-origin ORIGIN if this page is served from another origin).`);
+                return setBridgeOffline(pill, textEl, 'Local Bridge: Offline');
             }
         }
 
@@ -2439,7 +2472,7 @@
                 appendLog('ERROR', 'Local bridge is offline. Run "geoai serve" locally to push layers.');
                 return false;
             }
-            const resp = await fetch(`${state.bridgeUrl}/api/layers/upload`, {
+            const resp = await bridgeFetch(`${state.bridgeUrl}/api/layers/upload`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: layer.handle.slice(1), geojson: layer.geojson })
@@ -2457,7 +2490,7 @@
             const quiet = Boolean(options.quiet);
             const t0 = performance.now();
             if (!quiet) appendLog('TOOL', `Local Python -> ${toolName}(${JSON.stringify(args).slice(0, 140)})`);
-            const resp = await fetch(`${state.bridgeUrl}/api/invoke`, {
+            const resp = await bridgeFetch(`${state.bridgeUrl}/api/invoke`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ tool: toolName, args, save_as: saveAs })
@@ -2862,7 +2895,7 @@
             await syncUnsyncedLayersToBridge();
             appendLog('TOOL', 'Routing top-12 tools via Local Python HumboldtAgent (/api/chat)...');
             try {
-                const resp = await fetch(`${state.bridgeUrl}/api/chat`, {
+                const resp = await bridgeFetch(`${state.bridgeUrl}/api/chat`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -2914,7 +2947,7 @@
             }
             appendLog('TOOL', 'Running live harness 138-tool audit (/api/eval)...');
             try {
-                const resp = await fetch(`${state.bridgeUrl}/api/eval`);
+                const resp = await bridgeFetch(`${state.bridgeUrl}/api/eval`);
                 const rep = await resp.json();
                 const sa = rep.schema_audit, rt = rep.routing_eval, ar = rep.arg_repair_eval, wf = rep.e2e_workflows, ce = rep.cache_eval || {};
                 appendLog(
@@ -2935,7 +2968,7 @@
             const q = document.getElementById('agent-prompt').value.trim() || 'Analyze flood risk and earthquakes near Strasbourg';
             appendLog('TOOL', `Previewing BM25 Top-12 routing for: "${q}"`);
             try {
-                const resp = await fetch(`${state.bridgeUrl}/api/route?q=${encodeURIComponent(q)}&top_k=12`);
+                const resp = await bridgeFetch(`${state.bridgeUrl}/api/route?q=${encodeURIComponent(q)}&top_k=12`);
                 const data = await resp.json();
                 appendLog('SUCCESS', `Top-12 routed tools: ${(data.tools || []).map(t => t.name).join(', ')}`);
             } catch (err) {
@@ -2951,7 +2984,7 @@
             }
             appendLog('TOOL', 'Running regression-gated closed-loop optimizer (/api/optimize)...');
             try {
-                const resp = await fetch(`${state.bridgeUrl}/api/optimize`, {
+                const resp = await bridgeFetch(`${state.bridgeUrl}/api/optimize`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ apply: true, max_rounds: 3 })
@@ -3196,6 +3229,8 @@
         window.addEventListener('DOMContentLoaded', () => {
             applyTheme(state.theme);
             document.getElementById('local-bridge-url').value = state.bridgeUrl;
+            const tokenField = document.getElementById('local-bridge-token');
+            if (tokenField && state.bridgeToken) tokenField.value = state.bridgeToken;
 
             map = L.map('map', { center: [48.5234, 7.7381], zoom: 4, zoomControl: true });
             baseTileLayer = createBaseTileLayer(state.theme === 'dark' ? 'dark' : 'light').addTo(map);

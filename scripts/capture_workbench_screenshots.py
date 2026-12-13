@@ -61,7 +61,14 @@ def capture_all(out_dir: Path) -> List[Path]:
 
     with tempfile.TemporaryDirectory(prefix="humboldt_guide_") as tmpdir:
         store = LayerStore(workspace_dir=tmpdir)
-        bridge = create_workbench_server(host="127.0.0.1", port=0, layer_store=store)
+        bridge_token = "screenshot-bridge-token-0123456789"
+        bridge = create_workbench_server(
+            host="127.0.0.1",
+            port=0,
+            layer_store=store,
+            token=bridge_token,
+            allow_origins=[f"http://127.0.0.1:{static_port}"],
+        )
         bridge_port = int(bridge.server_address[1])
         bridge_thread = threading.Thread(target=bridge.serve_forever, daemon=True)
         bridge_thread.start()
@@ -101,24 +108,26 @@ def capture_all(out_dir: Path) -> List[Path]:
                     # Point page at the live workbench_server bridge and wait for any initial 8765 probe to settle
                     page.wait_for_timeout(500)
                     page.evaluate(
-                        """async (url) => {
+                        """async ([url, token]) => {
                             state.bridgeUrl = url;
+                            state.bridgeToken = token;
                             const el = document.getElementById('local-bridge-url');
                             if (el) el.value = url;
                             await pingLocalBridge(false);
                         }""",
-                        bridge_url,
+                        [bridge_url, bridge_token],
                     )
                     _settle_map(page, 2200)
                     # Ensure live bridge pill stays connected after initial load settle
                     page.evaluate(
-                        """async (url) => {
+                        """async ([url, token]) => {
                             state.bridgeUrl = url;
+                            state.bridgeToken = token;
                             const el = document.getElementById('local-bridge-url');
                             if (el) el.value = url;
                             await pingLocalBridge(false);
                         }""",
-                        bridge_url,
+                        [bridge_url, bridge_token],
                     )
                     page.wait_for_selector("#bridge-status-pill.connected", timeout=5000)
 

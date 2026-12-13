@@ -30,6 +30,8 @@ from layer_store import LayerStore
 from tool_registry import create_registry
 from workbench_server import create_workbench_server
 
+BRIDGE_TOKEN = "unit-test-bridge-token-0123456789"
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -55,7 +57,7 @@ class _ScriptedClient:
 
 def _http_json(url: str, method: str = "GET", payload: Dict[str, Any] | None = None) -> tuple[int, Dict[str, Any]]:
     body = None
-    headers = {"Origin": "https://humboldt.sounny.com"}
+    headers = {"Origin": "https://humboldt.sounny.com", "Authorization": f"Bearer {BRIDGE_TOKEN}"}
     if payload is not None:
         body = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
@@ -259,7 +261,7 @@ def test_closed_loop_optimizer_and_trace_mining(tmp_path):
 
 def test_workbench_server_eval_route_optimize_and_chat_endpoints(tmp_path):
     store = LayerStore(workspace_dir=str(tmp_path))
-    server = create_workbench_server(host="127.0.0.1", port=0, layer_store=store)
+    server = create_workbench_server(host="127.0.0.1", port=0, layer_store=store, token=BRIDGE_TOKEN)
     server.workbench_chat_client = _ScriptedClient(
         [
             {

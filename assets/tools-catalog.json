@@ -21780,7 +21780,7 @@
           "has_default": false,
           "default": null,
           "enum": null,
-          "description": "Destination file path"
+          "description": "Destination file path inside the workspace (relative paths resolve there); suffix must be .geojson, .json, .kml, .csv, .wkt or .html"
         },
         {
           "name": "format",
@@ -21833,7 +21833,7 @@
           },
           "output_path": {
             "type": "string",
-            "description": "Destination file path"
+            "description": "Destination file path inside the workspace (relative paths resolve there); suffix must be .geojson, .json, .kml, .csv, .wkt or .html"
           },
           "format": {
             "type": "string",
