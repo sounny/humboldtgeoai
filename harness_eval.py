@@ -18,7 +18,7 @@ _TOP_PREVIEW = 5
 _MIN_WORD_LEN = 2
 _MS_PER_SEC = 1000.0
 _REPO_ROOT = Path(__file__).resolve().parent
-_BENCHMARK_PATH = _REPO_ROOT / "harness_benchmark_prompts.json"
+_BENCHMARK_PATH = _REPO_ROOT / "geoai_data" / "harness_benchmark_prompts.json"
 
 
 def load_routing_benchmark(path: Optional[Path] = None) -> List[Tuple[str, str]]:
@@ -371,12 +371,24 @@ def _check_json_ok(raw: Optional[str]) -> Tuple[bool, str]:
     return True, "ok"
 
 
+_FIXTURES_SKIPPED = "example fixtures (examples/) are not part of the installed package; run from a source checkout"
+
+
+def _fixtures_available() -> bool:
+    return (_REPO_ROOT / "examples" / "args").is_dir()
+
+
 def _load_json_args(rel_path: str) -> Dict[str, Any]:
     return json.loads((_REPO_ROOT / rel_path).read_text(encoding="utf-8"))
 
 
 def evaluate_e2e_workflows(registry: Optional[ToolRegistry] = None) -> Dict[str, Any]:
     """Run real offline geospatial workflows on empirical repo fixtures."""
+    if not _fixtures_available():
+        return {
+            "workflow_count": 0, "passed": 0, "pass_rate": 0.0, "total_ms": 0.0, "results": [],
+            "skipped": _FIXTURES_SKIPPED,
+        }
     reg = registry or create_registry()
     store = LayerStore()
     set_default_store(store)
@@ -480,6 +492,11 @@ def evaluate_e2e_workflows(registry: Optional[ToolRegistry] = None) -> Dict[str,
 
 def evaluate_cache_speedup(registry: Optional[ToolRegistry] = None) -> Dict[str, Any]:
     """Verify TTL cache miss->hit behavior and speedup on deterministic workflows."""
+    if not _fixtures_available():
+        return {
+            "workloads": 0, "warm_hits": 0, "cold_ms": 0.0, "warm_ms": 0.0, "speedup_factor": 0.0,
+            "cache_stats": {}, "skipped": _FIXTURES_SKIPPED,
+        }
     reg = registry or create_registry()
     cache = ToolResponseCache()
     workloads = [
@@ -560,12 +577,17 @@ def format_eval_summary(report: Dict[str, Any]) -> str:
         f"missing_param_desc={sa['missing_param_descriptions']}, bad_req={sa['invalid_required_fields']}"
     )
     e2e_line = (
-        f"E2E workflows: {e2e['passed']}/{e2e['workflow_count']} "
-        f"({e2e['pass_rate']:.2%}, {e2e['total_ms']} ms)"
+        f"E2E workflows: skipped ({e2e['skipped']})"
+        if e2e.get("skipped")
+        else f"E2E workflows: {e2e['passed']}/{e2e['workflow_count']} ({e2e['pass_rate']:.2%}, {e2e['total_ms']} ms)"
     )
     cache_line = (
-        f"Cache speedup: {ce.get('warm_hits', 0)}/{ce.get('workloads', 0)} hits "
-        f"({ce.get('cold_ms', 0)} ms -> {ce.get('warm_ms', 0)} ms, {ce.get('speedup_factor', 0)}x)"
+        "Cache speedup: skipped (fixtures not installed)"
+        if ce.get("skipped")
+        else (
+            f"Cache speedup: {ce.get('warm_hits', 0)}/{ce.get('workloads', 0)} hits "
+            f"({ce.get('cold_ms', 0)} ms -> {ce.get('warm_ms', 0)} ms, {ce.get('speedup_factor', 0)}x)"
+        )
     )
     return "\n".join(
         [

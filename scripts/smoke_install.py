@@ -91,7 +91,7 @@ def _check_mcp(venv: Path, work: Path, expected_version: str) -> None:
         {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
         {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {
             "name": "calculate_distance",
-            "arguments": {"lat1": 0.0, "lon1": 0.0, "lat2": 0.0, "lon2": 1.0}}},
+            "arguments": {"coordinates": "0,0,0,1"}}},
     ]
     proc = _run([_bin(venv, "geoai-mcp")], work, timeout=120, input_text="\n".join(json.dumps(r) for r in requests) + "\n")
     replies = {}
@@ -108,7 +108,7 @@ def _check_mcp(venv: Path, work: Path, expected_version: str) -> None:
     if not tools:
         raise SmokeFailure("geoai-mcp tools/list returned no tools")
     call = replies[3]["result"]
-    if call.get("isError") or "111" not in json.dumps(call):
+    if call.get("isError") or "111.20" not in json.dumps(call):
         raise SmokeFailure(f"calculate_distance round trip looks wrong: {json.dumps(call)[:400]}")
     print(f"ok  geoai-mcp initialize, tools/list ({len(tools)} listed) and tools/call")
 
@@ -124,7 +124,7 @@ def _check_eval(venv: Path, work: Path) -> None:
 
 def _check_bridge(venv: Path, work: Path) -> None:
     port = BRIDGE_PORT_RANGE_START + os.getpid() % 1000
-    token = "smoke-token"
+    token = "smoke-bridge-token-0123456789"
     server = subprocess.Popen(
         [_bin(venv, "geoai"), "serve", "--port", str(port)],
         cwd=str(work), env={**_clean_env(), "GEOAI_BRIDGE_TOKEN": token}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",

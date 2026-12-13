@@ -156,7 +156,7 @@ geoai optimize --apply
 
 ## Self-Improving Agent Harness (`agent_harness.py`, `harness_optimizer.py`, `geo_cache.py`)
 
-Humboldt loads externalized domain knowledge from `harness_knowledge.json`, routes queries dynamically via BM25 instead of stuffing all 138 schemas into every prompt, normalizes all parameter JSON Schemas at registration (`0` missing types or descriptions), repairs parameter aliases/types/enums (`"500"` -> `500`, `"ROUND"` -> `"round"`, `lat` -> `latitude`), injects live `@layer` context, caches deterministic responses in SQLite/LRU TTL (`geo_cache.py`), supports mid-loop `discover_tools(query)`, and runs OpenAI/Gemini/OpenRouter/Ollama/Foundry Local via zero-dependency HTTP (`POST /chat/completions`) and localhost `POST /api/chat`, `GET`/`POST /api/route`, `GET /api/eval`, and `POST /api/optimize`.
+Humboldt loads externalized domain knowledge from `geoai_data/harness_knowledge.json`, routes queries dynamically via BM25 instead of stuffing all 138 schemas into every prompt, normalizes all parameter JSON Schemas at registration (`0` missing types or descriptions), repairs parameter aliases/types/enums (`"500"` -> `500`, `"ROUND"` -> `"round"`, `lat` -> `latitude`), injects live `@layer` context, caches deterministic responses in SQLite/LRU TTL (`geo_cache.py`), supports mid-loop `discover_tools(query)`, and runs OpenAI/Gemini/OpenRouter/Ollama/Foundry Local via zero-dependency HTTP (`POST /chat/completions`) and localhost `POST /api/chat`, `GET`/`POST /api/route`, `GET /api/eval`, and `POST /api/optimize`.
 
 ## Use Inside AI Apps (MCP)
 

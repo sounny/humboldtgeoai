@@ -248,7 +248,7 @@ def test_closed_loop_optimizer_and_trace_mining(tmp_path):
     assert lessons["failed_tools"]["buffer_geometry"] == 1
 
     knowledge_copy = tmp_path / "knowledge.json"
-    base_k = json.loads((REPO_ROOT / "harness_knowledge.json").read_text(encoding="utf-8"))
+    base_k = json.loads((REPO_ROOT / "geoai_data" / "harness_knowledge.json").read_text(encoding="utf-8"))
     base_k["tool_keywords"] = {}
     knowledge_copy.write_text(json.dumps(base_k, indent=2), encoding="utf-8")
 
