@@ -11,6 +11,7 @@ from typing import Any, Dict
 
 from agent_harness import HumboldtAgent, OpenAICompatibleClient
 from geo_cache import ToolResponseCache
+from geoai_version import get_version
 from harness_eval import format_eval_summary, run_harness_eval
 from harness_optimizer import run_self_improvement_loop
 from layer_store import LayerStore, get_default_store, set_default_store
@@ -47,6 +48,11 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="geoai",
         description="GeoAI CLI, Spatial Harness, LLM Chat, and stdio MCP Server.",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"geoai {get_version()}",
     )
     parser.add_argument(
         "--debug",
@@ -147,7 +153,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     serve_cmd = subparsers.add_parser(
         "serve",
-        help="Start local HTTP bridge so https://humboldt.sounny.com/workbench.html can run all 138 tools.",
+        help="Start local HTTP bridge so https://humboldt.sounny.com/workbench.html can run every registered tool.",
     )
     serve_cmd.add_argument(
         "--host",

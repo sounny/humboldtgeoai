@@ -2,8 +2,9 @@
 directly from tool_registry.create_registry().
 
 Usage:
-    python scripts/generate_tools_md.py          # write TOOLS.md + web JSON/JS catalogs
-    python scripts/generate_tools_md.py --check  # exit 1 if any generated artifact is stale
+    python scripts/generate_tools_md.py          # write TOOLS.md + web JSON/JS catalogs, fix stated counts
+    python scripts/generate_tools_md.py --check  # exit 1 if any generated artifact or stated
+                                                 # version / tool count (README, web pages, pyproject) is stale
 """
 
 from __future__ import annotations
@@ -19,6 +20,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from geoai_version import read_pyproject_version
+from scripts import doc_facts
 from tool_registry import ToolDefinition, create_registry
 
 CATEGORY_DESCRIPTIONS: Dict[str, str] = {
@@ -1137,12 +1140,10 @@ def build_tools_markdown() -> str:
 
 
 def _read_project_version() -> str:
-    pyproject_path = REPO_ROOT / "pyproject.toml"
-    if pyproject_path.is_file():
-        m = re.search(r'^version\s*=\s*"([^"]+)"', pyproject_path.read_text(encoding="utf-8"), re.M)
-        if m:
-            return m.group(1)
-    return "0.5.0"
+    version = read_pyproject_version()
+    if not version:
+        raise RuntimeError("Could not read the version from pyproject.toml")
+    return version
 
 
 def _resolve_example_args(tool_name: str, ex: Dict[str, Any]) -> Dict[str, Any]:
@@ -1345,6 +1346,7 @@ def main() -> int:
         f"window.HUMBOLDT_TOOLS_CATALOG = {json.dumps(catalog, separators=(',', ':'), ensure_ascii=False)};\n"
     )
 
+    facts = doc_facts.Facts(catalog["version"], catalog["tool_count"], len(CATEGORY_ORDER))
     targets = [
         (REPO_ROOT / "TOOLS.md", rendered_md),
         (REPO_ROOT / "assets" / "tools-catalog.json", rendered_json),
@@ -1352,12 +1354,21 @@ def main() -> int:
     ]
 
     if args.check:
-        ok = all(_check_or_write(path, content, check_only=True) for path, content in targets)
-        if not ok:
+        ok = all([_check_or_write(path, content, check_only=True) for path, content in targets])
+        drifts = doc_facts.find_drift(facts=facts)
+        for drift in drifts:
+            print(drift.render(), file=sys.stderr)
+        if drifts:
+            print("Run: python scripts/generate_tools_md.py", file=sys.stderr)
+        if not ok or drifts:
             return 1
-        print("TOOLS.md, assets/tools-catalog.json, and assets/tools-catalog.js are up to date.")
+        print(
+            "TOOLS.md, assets/tools-catalog.{json,js}, and every stated version / tool count are up to date."
+        )
         return 0
 
+    for rel in doc_facts.apply_facts(facts=facts):
+        print(f"Updated stated version / tool count in {rel}")
     for path, content in targets:
         _check_or_write(path, content, check_only=False)
         print(f"Wrote {path} ({len(content.splitlines())} lines)")

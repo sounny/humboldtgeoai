@@ -43,3 +43,10 @@ python3 -m pytest
 ## Where Tests Live
 
 All tests are located in the `tests/` directory at the root of the repository.
+
+## Version and tool count
+
+Both numbers have one source and must never be edited by hand in docs or web pages.
+
+- The version lives only in `pyproject.toml`. At runtime `geoai_version.get_version()` reads it from a source checkout and falls back to the installed package metadata. Change it with `python scripts/bump_version.py 0.9.0` (or `patch`, `minor`, `major`), which also regenerates the derived docs.
+- The tool count comes from the live registry (`tool_registry.create_registry()`). Static pages and READMEs that state it are rewritten by `python scripts/generate_tools_md.py` and verified by `python scripts/generate_tools_md.py --check`, which CI runs. The check fails with a file and line for every stale version, tool count or category count.

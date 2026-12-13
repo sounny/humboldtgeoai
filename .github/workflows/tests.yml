@@ -36,6 +36,9 @@ jobs:
       - name: Mypy
         run: mypy
 
+      - name: Generated docs, version and tool count in sync
+        run: python scripts/generate_tools_md.py --check
+
   test:
     runs-on: ubuntu-latest
     strategy:

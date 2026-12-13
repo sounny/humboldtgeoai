@@ -116,7 +116,7 @@ def run_self_improvement_loop(
     max_rounds: int = _DEFAULT_MAX_ROUNDS,
     apply: bool = False,
 ) -> Dict[str, Any]:
-    """Run regression-gated hill climbing over harness_knowledge.json on 120 tools."""
+    """Run regression-gated hill climbing over harness_knowledge.json over every registered tool."""
     reg = registry or create_registry()
     k_path = Path(knowledge_path) if knowledge_path else DEFAULT_KNOWLEDGE_PATH
     benchmark = load_routing_benchmark()
