@@ -1,4 +1,4 @@
 {
   "image": "mcr.microsoft.com/devcontainers/python:3",
-  "postCreateCommand": "pip install -e ".[dev,all]""
+  "postCreateCommand": "pip install -e '.[dev,all]'"
 }
