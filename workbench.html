@@ -2949,10 +2949,10 @@
             try {
                 const resp = await bridgeFetch(`${state.bridgeUrl}/api/eval`);
                 const rep = await resp.json();
-                const sa = rep.schema_audit, rt = rep.routing_eval, ar = rep.arg_repair_eval, wf = rep.e2e_workflows, ce = rep.cache_eval || {};
+                const sa = rep.schema_audit, rt = rep.routing_eval, rh = (rep.routing_heldout || {}).paraphrase || {}, ar = rep.arg_repair_eval, wf = rep.e2e_workflows, ce = rep.cache_eval || {};
                 appendLog(
                     'SUCCESS',
-                    `Audit: ${sa.tool_count} tools | gaps=${sa.missing_param_types}/${sa.missing_param_descriptions} | Top-${rt.top_k} Recall=${rt.recall_at_k}, Top1=${rt.top1_accuracy}, MRR=${rt.mrr} (-${rt.token_reduction_pct}% tokens) | Repair=${ar.passed}/${ar.case_count} | Workflows=${wf.passed}/${wf.workflow_count} | Cache=${ce.speedup_factor || 0}x`
+                    `Audit: ${sa.tool_count} tools | gaps=${sa.missing_param_types}/${sa.missing_param_descriptions} | Top-${rt.top_k} train Recall=${rt.recall_at_k}, Top1=${rt.top1_accuracy}, MRR=${rt.mrr} (-${rt.token_reduction_pct}% tokens) | held-out Recall=${rh.recall_at_k}, Top1=${rh.top1_accuracy}, MRR=${rh.mrr} | Repair=${ar.passed}/${ar.case_count} | Workflows=${wf.passed}/${wf.workflow_count} | Cache=${ce.speedup_factor || 0}x`
                 );
             } catch (err) {
                 appendLog('ERROR', `Audit failed: ${err.message}`);

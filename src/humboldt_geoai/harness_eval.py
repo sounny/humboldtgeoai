@@ -20,16 +20,33 @@ _MS_PER_SEC = 1000.0
 _PACKAGE_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _PACKAGE_DIR.parents[1]
 _BENCHMARK_PATH = _PACKAGE_DIR / "data" / "harness_benchmark_prompts.json"
+_HELDOUT_PATH = _PACKAGE_DIR / "data" / "harness_heldout_prompts.json"
 
 
 def load_routing_benchmark(path: Optional[Path] = None) -> List[Tuple[str, str]]:
-    """Load the 138-prompt benchmark mapping queries to all 138 registered tools."""
+    """Load the train benchmark (one prompt per tool). The optimizer tunes against this set only."""
     target = Path(path) if path else _BENCHMARK_PATH
     rows = json.loads(target.read_text(encoding="utf-8"))
     return [(str(prompt), str(tool)) for prompt, tool in rows]
 
 
 ROUTING_BENCHMARK: List[Tuple[str, str]] = load_routing_benchmark()
+
+
+def load_heldout_benchmark(path: Optional[Path] = None) -> Dict[str, Any]:
+    """Load the held-out routing set that is never used for tuning.
+
+    Returns ``paraphrases`` (prompt, tool), ``multi_tool`` (prompt, tools that must all be reachable),
+    ``ambiguous`` (prompt, tools of which any is acceptable) and ``negative`` (prompts that need no tool).
+    """
+    target = Path(path) if path else _HELDOUT_PATH
+    raw = json.loads(target.read_text(encoding="utf-8"))
+    return {
+        "paraphrases": [(str(prompt), str(tool)) for prompt, tool in raw.get("paraphrases") or []],
+        "multi_tool": [(str(row["prompt"]), [str(t) for t in row["expected"]]) for row in raw.get("multi_tool") or []],
+        "ambiguous": [(str(row["prompt"]), [str(t) for t in row["acceptable"]]) for row in raw.get("ambiguous") or []],
+        "negative": [str(prompt) for prompt in raw.get("negative") or []],
+    }
 
 
 def audit_tool_schemas(registry: Optional[ToolRegistry] = None) -> Dict[str, Any]:
@@ -160,6 +177,93 @@ def evaluate_tool_routing(
         "misses": misses,
         "suboptimal_count": len(suboptimal),
         "suboptimal": suboptimal,
+    }
+
+
+def _rate(numerator: float, denominator: int) -> float:
+    return round(numerator / denominator, 4) if denominator else 0.0
+
+
+def _auc(positive_scores: Sequence[float], negative_scores: Sequence[float]) -> float:
+    """Probability that a random positive prompt outscores a random negative one (ties count half)."""
+    if not positive_scores or not negative_scores:
+        return 0.0
+    wins = 0.0
+    for pos in positive_scores:
+        for neg in negative_scores:
+            wins += 1.0 if pos > neg else 0.5 if pos == neg else 0.0
+    return round(wins / (len(positive_scores) * len(negative_scores)), 4)
+
+
+def evaluate_heldout_routing(
+    router_fn: Optional[Callable[[str, ToolRegistry, int], List[ToolDefinition]]] = None,
+    registry: Optional[ToolRegistry] = None,
+    top_k: int = _DEFAULT_TOP_K,
+    benchmark: Optional[Dict[str, Any]] = None,
+    score_fn: Optional[Callable[[str], float]] = None,
+) -> Dict[str, Any]:
+    """Score routing on prompts the optimizer never saw.
+
+    ``paraphrases`` use the same metrics as the train set. ``multi_tool`` prompts need every listed tool inside the
+    top-K. ``ambiguous`` prompts accept any of several tools. ``negative`` prompts need no tool; when ``score_fn``
+    (top-1 router score) is given, reports how well that score separates real requests from negatives (AUC).
+    """
+    reg = registry or create_registry()
+    fn = router_fn or _naive_substring_router
+    data = benchmark or load_heldout_benchmark()
+
+    paraphrase = evaluate_tool_routing(router_fn=fn, registry=reg, top_k=top_k, benchmark=data["paraphrases"])
+
+    multi_rows: List[Dict[str, Any]] = []
+    coverage_sum = 0.0
+    for prompt, expected in data["multi_tool"]:
+        names = [t.name for t in fn(prompt, reg, top_k)]
+        found = [tool for tool in expected if tool in names]
+        coverage_sum += len(found) / len(expected)
+        multi_rows.append({"prompt": prompt, "expected": expected, "missing": [t for t in expected if t not in names]})
+    multi_total = len(multi_rows)
+    multi_complete = sum(1 for row in multi_rows if not row["missing"])
+
+    amb_top1 = 0
+    amb_any = 0
+    amb_misses: List[Dict[str, Any]] = []
+    for prompt, acceptable in data["ambiguous"]:
+        names = [t.name for t in fn(prompt, reg, top_k)]
+        if names and names[0] in acceptable:
+            amb_top1 += 1
+        if any(tool in names for tool in acceptable):
+            amb_any += 1
+        else:
+            amb_misses.append({"prompt": prompt, "acceptable": acceptable, "top_predicted": names[:_TOP_PREVIEW]})
+    amb_total = len(data["ambiguous"])
+
+    negative: Dict[str, Any] = {"prompt_count": len(data["negative"]), "skipped": "no router score available"}
+    if score_fn is not None:
+        positive_scores = [score_fn(prompt) for prompt, _ in data["paraphrases"]]
+        negative_scores = [score_fn(prompt) for prompt in data["negative"]]
+        negative = {
+            "prompt_count": len(negative_scores),
+            "auc": _auc(positive_scores, negative_scores),
+            "mean_negative_score": round(sum(negative_scores) / len(negative_scores), 3) if negative_scores else 0.0,
+            "mean_positive_score": round(sum(positive_scores) / len(positive_scores), 3) if positive_scores else 0.0,
+        }
+
+    return {
+        "split": "heldout",
+        "paraphrase": paraphrase,
+        "multi_tool": {
+            "prompt_count": multi_total,
+            "all_tools_in_top_k": _rate(multi_complete, multi_total),
+            "mean_coverage": _rate(coverage_sum, multi_total),
+            "incomplete": [row for row in multi_rows if row["missing"]],
+        },
+        "ambiguous": {
+            "prompt_count": amb_total,
+            "top1_acceptable": _rate(amb_top1, amb_total),
+            "any_acceptable_in_top_k": _rate(amb_any, amb_total),
+            "misses": amb_misses,
+        },
+        "negative": negative,
     }
 
 
@@ -540,25 +644,61 @@ def run_harness_eval(
     router_fn: Optional[Callable[[str, ToolRegistry, int], List[ToolDefinition]]] = None,
     validator_fn: Optional[Callable[[ToolRegistry, LayerStore, str, Any], Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """Run all empirical harness audits (schema, 138-tool routing, repair, E2E, cache)."""
+    """Run all empirical harness audits (schema, train and held-out routing, repair, E2E, cache)."""
     reg = registry or create_registry()
+    score_fn: Optional[Callable[[str], float]] = None
     if router_fn is None or validator_fn is None:
         try:
             from humboldt_geoai import agent_harness
 
-            router_fn = router_fn or agent_harness.route_tools
+            router = agent_harness.ToolRouter(reg)
+            if router_fn is None:
+
+                def router_fn(query: str, _reg: ToolRegistry, k: int) -> List[ToolDefinition]:
+                    return router.select_tools(query, top_k=k)
+
+                score_fn = router.top_score
             validator_fn = validator_fn or agent_harness.validate_and_repair_call
         except ImportError:
             router_fn = router_fn or _naive_substring_router
             validator_fn = validator_fn or _baseline_validator
 
+    train_routing = evaluate_tool_routing(router_fn=router_fn, registry=reg, top_k=top_k)
+    train_routing["split"] = "train"
     return {
         "schema_audit": audit_tool_schemas(reg),
-        "routing_eval": evaluate_tool_routing(router_fn=router_fn, registry=reg, top_k=top_k),
+        "routing_eval": train_routing,
+        "routing_heldout": evaluate_heldout_routing(router_fn=router_fn, registry=reg, top_k=top_k, score_fn=score_fn),
         "arg_repair_eval": evaluate_arg_validation_and_repair(validator_fn=validator_fn, registry=reg),
         "e2e_workflows": evaluate_e2e_workflows(reg),
         "cache_eval": evaluate_cache_speedup(reg),
     }
+
+
+def _format_heldout_lines(held: Optional[Dict[str, Any]]) -> List[str]:
+    if not held:
+        return []
+    para = held["paraphrase"]
+    multi = held["multi_tool"]
+    amb = held["ambiguous"]
+    neg = held["negative"]
+    lines = [
+        f"Routing HELD-OUT paraphrases ({para['benchmark_size']} prompts, never tuned on): "
+        f"Recall@{para['top_k']}={para['recall_at_k']:.4f}, Recall@5={para['recall_at_5']:.4f}, "
+        f"Top1={para['top1_accuracy']:.4f}, MRR={para['mrr']:.4f}",
+        f"Held-out multi-tool ({multi['prompt_count']} prompts): all tools in top-{para['top_k']}="
+        f"{multi['all_tools_in_top_k']:.4f}, mean coverage={multi['mean_coverage']:.4f}",
+        f"Held-out ambiguous ({amb['prompt_count']} prompts): top1 acceptable={amb['top1_acceptable']:.4f}, "
+        f"any acceptable in top-{para['top_k']}={amb['any_acceptable_in_top_k']:.4f}",
+    ]
+    if neg.get("skipped"):
+        lines.append(f"Held-out negatives ({neg['prompt_count']} prompts): skipped ({neg['skipped']})")
+    else:
+        lines.append(
+            f"Held-out negatives ({neg['prompt_count']} prompts): score AUC={neg['auc']:.4f} "
+            f"(mean top score {neg['mean_negative_score']} vs {neg['mean_positive_score']} for real requests)"
+        )
+    return lines
 
 
 def format_eval_summary(report: Dict[str, Any]) -> str:
@@ -569,7 +709,8 @@ def format_eval_summary(report: Dict[str, Any]) -> str:
     e2e = report["e2e_workflows"]
     ce = report.get("cache_eval") or {}
     rt_line = (
-        f"Routing Top-{rt['top_k']} ({rt['benchmark_size']} tools): Recall@K={rt['recall_at_k']:.4f}, "
+        f"Routing train Top-{rt['top_k']} ({rt['benchmark_size']} prompts, tuned on): "
+        f"Recall@K={rt['recall_at_k']:.4f}, "
         f"Recall@5={rt['recall_at_5']:.4f}, Top1={rt['top1_accuracy']:.4f}, MRR={rt['mrr']:.4f}, "
         f"Tokens=~{rt['avg_routed_est_tokens']} (-{rt['token_reduction_pct']}%)"
     )
@@ -590,11 +731,13 @@ def format_eval_summary(report: Dict[str, Any]) -> str:
             f"({ce.get('cold_ms', 0)} ms -> {ce.get('warm_ms', 0)} ms, {ce.get('speedup_factor', 0)}x)"
         )
     )
+    held_lines = _format_heldout_lines(report.get("routing_heldout"))
     return "\n".join(
         [
             f"Tools: {sa['tool_count']} | Full schema tokens: ~{sa['est_tokens']} ({sa['schema_bytes']} B)",
             sa_line,
             rt_line,
+            *held_lines,
             f"Arg validation & coercion: {ar['passed']}/{ar['case_count']} ({ar['pass_rate']:.2%})",
             e2e_line,
             cache_line,
