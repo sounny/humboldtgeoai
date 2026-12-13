@@ -4,14 +4,16 @@ This directory contains the test suite for the project.
 
 ## How to run the tests
 
-1. Ensure all dependencies (including testing tools like `pytest`, `pytest-cov`, `pytest-timeout`, and `pytest-mock`) are installed:
+1. Install the package with the development and optional extras (editable, so tests import the checkout in `src/humboldt_geoai`):
    ```bash
-   pip install -r requirements.txt
+   pip install -e ".[dev,all]"
    ```
-2. Run the tests by appending the current directory to `PYTHONPATH` from the repository root:
+2. Run the tests from the repository root (`pytest.ini` puts `src/` on the import path):
    ```bash
-   export PYTHONPATH=$PYTHONPATH:$(pwd) && python3 -m pytest tests/
+   python -m pytest -q
    ```
+
+Meta-tests that scan source files read `src/humboldt_geoai/`; the top-level modules directly under `src/` are deprecated import shims covered by `tests/test_legacy_shims.py`.
 
 ## Network Policy
 

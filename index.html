@@ -1746,7 +1746,7 @@
 <span class="terminal-cmd">pip install</span> <span style="color: #FCD34D;">"git+https://github.com/sounny/humboldtgeoai.git"</span>
 
 <span class="terminal-comment"># Optional: add AI terminal chat ([llm]) or Gradio WebChat ([web])</span>
-<span class="terminal-cmd">pip install</span> <span style="color: #FCD34D;">"geoaiagents[all] @ git+https://github.com/sounny/humboldtgeoai.git"</span>
+<span class="terminal-cmd">pip install</span> <span style="color: #FCD34D;">"humboldt-geoai[all] @ git+https://github.com/sounny/humboldtgeoai.git"</span>
 
 <span class="terminal-comment"># Verify installation and list all 138 registered tools</span>
 <span class="terminal-cmd">geoai list-tools</span>
@@ -3031,7 +3031,7 @@
                 utm: 'Detect UTM zone for 48.5234, 7.7381',
                 climate: 'Weather forecast for Strasbourg, France',
                 geojson: 'Load sample GeoJSON vector features',
-                plugin: 'Reviewing plugins/example_plugin.py contract'
+                plugin: 'Reviewing humboldt_geoai/plugins/example_plugin.py contract'
             };
             const p = prompts[toolKey];
             if (p) {
@@ -3040,7 +3040,7 @@
                 if (toolKey === 'geojson') {
                     loadSamplePolygon();
                 } else if (toolKey === 'plugin') {
-                    appendLog('INFO', 'Plugin schema: plugins.example_plugin register_tools(registry)');
+                    appendLog('INFO', 'Plugin schema: humboldt_geoai.plugins.example_plugin register_tools(registry)');
                 } else {
                     executeAgentPrompt();
                 }
