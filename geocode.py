@@ -11,8 +11,12 @@ import json
 import logging
 import os
 import re
+import threading
 import time
-from typing import Optional, Tuple
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from typing import Callable, Dict, Optional, Tuple
 
 import requests
 
@@ -21,20 +25,176 @@ from validation import format_invalid_notes, parse_coordinate_pairs
 logger = logging.getLogger(__name__)
 
 NOMINATIM_USER_AGENT = "Humboldt-GeoAI/2.7 (https://github.com/sounny/humboldtgeoai)"
-_LAST_NOMINATIM_CALL = 0.0
+DEFAULT_MAX_WORKERS = 4
+_CACHE_MAX_ENTRIES = 512
+
+
+class RateLimiter:
+    """Thread-safe limiter that hands out one request slot every ``interval`` seconds.
+
+    Slots are reserved under a lock and slept off outside it, so any number of threads share one
+    schedule and the spacing between request starts never drops below ``interval``.
+    """
+
+    def __init__(
+        self,
+        interval: float = 1.0,
+        *,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.interval = interval
+        self._clock = clock
+        self._sleep = sleep
+        self._lock = threading.Lock()
+        self._next_slot = 0.0
+
+    def acquire(self, interval: Optional[float] = None) -> None:
+        step = self.interval if interval is None else interval
+        with self._lock:
+            now = self._clock()
+            slot = max(now, self._next_slot)
+            self._next_slot = slot + step
+        delay = slot - now
+        if delay > 0:
+            self._sleep(delay)
+
+
+_NOMINATIM_LIMITER = RateLimiter(1.0)
 
 
 def _throttle_nominatim(min_delay_seconds: float = 1.0) -> None:
-    """Enforce Nominatim's 1 request/second usage policy across calls."""
-    global _LAST_NOMINATIM_CALL
-    elapsed = time.monotonic() - _LAST_NOMINATIM_CALL
-    if _LAST_NOMINATIM_CALL > 0.0 and elapsed < min_delay_seconds:
-        time.sleep(min_delay_seconds - elapsed)
-    _LAST_NOMINATIM_CALL = time.monotonic()
+    """Block until the shared limiter grants a slot (Nominatim allows 1 request/second)."""
+    _NOMINATIM_LIMITER.acquire(min_delay_seconds)
+
+
+@dataclass(frozen=True)
+class GeocodeResult:
+    """Outcome of one lookup. ``error`` is set when the provider failed (as opposed to no match)."""
+
+    address: Optional[str]
+    latitude: Optional[float]
+    longitude: Optional[float]
+    error: Optional[str] = None
+
+
+_CACHE: "OrderedDict[tuple, GeocodeResult]" = OrderedDict()
+_CACHE_LOCK = threading.Lock()
+
+
+def clear_geocode_cache() -> None:
+    """Forget every cached successful lookup."""
+    with _CACHE_LOCK:
+        _CACHE.clear()
+
+
+def _cache_get(key: tuple) -> Optional[GeocodeResult]:
+    with _CACHE_LOCK:
+        hit = _CACHE.get(key)
+        if hit is not None:
+            _CACHE.move_to_end(key)
+        return hit
+
+
+def _cache_put(key: tuple, result: GeocodeResult) -> None:
+    with _CACHE_LOCK:
+        _CACHE[key] = result
+        _CACHE.move_to_end(key)
+        while len(_CACHE) > _CACHE_MAX_ENTRIES:
+            _CACHE.popitem(last=False)
 
 
 def _escape_md_cell(value: str) -> str:
     return str(value).replace("|", "\\|").replace("\n", " ")
+
+
+def _nominatim_search(
+    query: str,
+    *,
+    timeout: float = 5.0,
+    bounding_box: Optional[Tuple[float, float, float, float]] = None,
+    language: str = "en",
+) -> GeocodeResult:
+    """Run one Nominatim search (geopy when installed, REST otherwise). Not rate limited."""
+    try:
+        from geopy.geocoders import Nominatim  # type: ignore
+
+        geolocator = Nominatim(user_agent=NOMINATIM_USER_AGENT, timeout=timeout)
+        location = geolocator.geocode(
+            query,
+            language=language,
+            viewbox=bounding_box,
+            bounded=bool(bounding_box),
+        )
+        if location:
+            return GeocodeResult(location.address, float(location.latitude), float(location.longitude))
+        return GeocodeResult(None, None, None)
+    except ImportError:
+        logger.debug("geopy is not installed; using the direct Nominatim REST fallback")
+    except Exception as exc:
+        return GeocodeResult(None, None, None, error=f"{type(exc).__name__}: {exc}")
+
+    params = {
+        "q": query,
+        "format": "json",
+        "limit": 1,
+        "accept-language": language,
+    }
+    if bounding_box and len(bounding_box) == 4:
+        west, south, east, north = bounding_box
+        params["viewbox"] = f"{west},{north},{east},{south}"
+        params["bounded"] = 1
+
+    try:
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params=params,
+            headers={"User-Agent": NOMINATIM_USER_AGENT, "Accept": "application/json"},
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        results = resp.json()
+        if results:
+            hit = results[0]
+            return GeocodeResult(hit.get("display_name"), float(hit["lat"]), float(hit["lon"]))
+    except Exception as exc:
+        return GeocodeResult(None, None, None, error=f"{type(exc).__name__}: {exc}")
+    return GeocodeResult(None, None, None)
+
+
+def lookup_location(
+    location_query: str,
+    *,
+    timeout: float = 5.0,
+    bounding_box: Optional[Tuple[float, float, float, float]] = None,
+    language: str = "en",
+) -> GeocodeResult:
+    """Geocode one string, using the in-process cache and the shared Nominatim rate limiter.
+
+    Cache hits return immediately without taking a rate-limit slot. Only successful matches are
+    cached, so a transient provider error is retried on the next call.
+    """
+    query = (location_query or "").strip()
+    if not query:
+        return GeocodeResult(None, None, None)
+
+    try:
+        key: Optional[tuple] = (query.casefold(), language, tuple(bounding_box) if bounding_box else None)
+        hash(key)
+    except TypeError:
+        key = None
+    if key is not None:
+        cached = _cache_get(key)
+        if cached is not None:
+            return cached
+
+    _throttle_nominatim(1.0)
+    result = _nominatim_search(
+        query, timeout=timeout, bounding_box=bounding_box, language=language
+    )
+    if key is not None and result.error is None and result.latitude is not None:
+        _cache_put(key, result)
+    return result
 
 
 def get_coordinates(
@@ -61,58 +221,12 @@ def get_coordinates(
     -------
     tuple
         ``(matched_address, latitude, longitude)`` if found, else ``(None, None, None)``.
+        Use :func:`lookup_location` to tell "no match" apart from a provider error.
     """
-    query = (location_query or "").strip()
-    if not query:
-        return None, None, None
-
-    _throttle_nominatim(1.0)
-
-    try:
-        from geopy.geocoders import Nominatim  # type: ignore
-
-        geolocator = Nominatim(user_agent=NOMINATIM_USER_AGENT, timeout=timeout)
-        location = geolocator.geocode(
-            query,
-            language=language,
-            viewbox=bounding_box,
-            bounded=bool(bounding_box),
-        )
-        if location:
-            return location.address, float(location.latitude), float(location.longitude)
-        return None, None, None
-    except ImportError:
-        logger.debug("geopy is not installed; using the direct Nominatim REST fallback")
-    except Exception:
-        return None, None, None
-
-    # Direct Nominatim REST fallback when geopy is not installed
-    params = {
-        "q": query,
-        "format": "json",
-        "limit": 1,
-        "accept-language": language,
-    }
-    if bounding_box and len(bounding_box) == 4:
-        west, south, east, north = bounding_box
-        params["viewbox"] = f"{west},{north},{east},{south}"
-        params["bounded"] = 1
-
-    try:
-        resp = requests.get(
-            "https://nominatim.openstreetmap.org/search",
-            params=params,
-            headers={"User-Agent": NOMINATIM_USER_AGENT, "Accept": "application/json"},
-            timeout=timeout,
-        )
-        resp.raise_for_status()
-        results = resp.json()
-        if results:
-            hit = results[0]
-            return hit.get("display_name"), float(hit["lat"]), float(hit["lon"])
-    except Exception:
-        return None, None, None
-    return None, None, None
+    result = lookup_location(
+        location_query, timeout=timeout, bounding_box=bounding_box, language=language
+    )
+    return result.address, result.latitude, result.longitude
 
 
 def parse_locations(locations_str: str) -> list[str]:
@@ -149,7 +263,7 @@ def _reverse_single(lat: float, lon: float, *, timeout: float = 5.0, language: s
         resp.raise_for_status()
         data = resp.json()
         return data.get("display_name") or "Not found"
-    except Exception:
+    except (requests.RequestException, ValueError, AttributeError):
         return "Not found"
 
 
@@ -172,15 +286,39 @@ def reverse_geocode_coordinates(
     return "\n".join(table) + format_invalid_notes(invalid_entries)
 
 
-def geocode_locations(locations_str: str) -> str:
-    """Geocode multiple locations and return a markdown-formatted table."""
+def geocode_locations(locations_str: str, *, max_workers: int = DEFAULT_MAX_WORKERS) -> str:
+    """Geocode multiple locations and return a markdown-formatted table.
+
+    Rows keep the input order. Lookups run on a small thread pool, but every network request goes
+    through the shared 1 request/second Nominatim limiter, so concurrency only overlaps cache hits
+    and waiting. Duplicate inputs are looked up once. A failed lookup becomes an ``Error: ...`` row
+    with empty coordinates; other rows are unaffected and no coordinates are ever invented.
+    """
     locations = parse_locations(locations_str)
+    unique = list(dict.fromkeys(locations))
+
+    def run(loc: str) -> GeocodeResult:
+        try:
+            return lookup_location(loc)
+        except Exception as exc:
+            return GeocodeResult(None, None, None, error=f"{type(exc).__name__}: {exc}")
+
+    workers = max(1, min(int(max_workers), len(unique) or 1))
+    if workers == 1:
+        results: Dict[str, GeocodeResult] = {loc: run(loc) for loc in unique}
+    else:
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="geocode") as pool:
+            results = dict(zip(unique, pool.map(run, unique)))
+
     rows = []
     for loc in locations:
-        address, lat, lon = get_coordinates(loc)
-        addr_disp = _escape_md_cell(address) if address else "Not found"
-        lat_disp = "" if lat is None else f"{lat:.6f}"
-        lon_disp = "" if lon is None else f"{lon:.6f}"
+        res = results[loc]
+        if res.error:
+            addr_disp = f"Error: {_escape_md_cell(res.error)}"
+        else:
+            addr_disp = _escape_md_cell(res.address) if res.address else "Not found"
+        lat_disp = "" if res.latitude is None else f"{res.latitude:.6f}"
+        lon_disp = "" if res.longitude is None else f"{res.longitude:.6f}"
         rows.append((_escape_md_cell(loc), addr_disp, lat_disp, lon_disp))
 
     table = [

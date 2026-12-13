@@ -6,6 +6,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Optional
+from urllib.parse import urlparse
 
 
 @dataclass(frozen=True)
@@ -191,3 +192,35 @@ def resolve_api_key(api_key: Optional[str] = None) -> str:
 def explicit_or_none(value: Optional[str], default: str) -> Optional[str]:
     """Return None when an argparse value is just the advertised default, so provider autodetection still applies."""
     return None if value is None or value == default else value
+
+
+_KEY_REQUIRED_PROVIDERS = ("openai", "gemini", "openrouter")
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
+_PLACEHOLDER_KEYS = {"", "unused"}
+
+
+def missing_api_key_message(cfg: LLMConfig) -> Optional[str]:
+    """Return a how-to-fix message when ``cfg`` needs an API key but has none, else None.
+
+    Hosted providers (openai, gemini, openrouter) and custom remote endpoints need a real key;
+    local providers (ollama, foundry) and custom loopback endpoints do not.
+    """
+    if (cfg.api_key or "").strip().lower() not in _PLACEHOLDER_KEYS:
+        return None
+    if cfg.provider in _KEY_REQUIRED_PROVIDERS:
+        env_name = PROVIDER_PRESETS[cfg.provider]["env_key"]
+    elif cfg.provider == "custom":
+        host = (urlparse(cfg.base_url).hostname or "").lower()
+        if host in _LOCAL_HOSTS:
+            return None
+        env_name = "OPENAI_API_KEY"
+    else:
+        return None
+    return (
+        f"No API key for provider '{cfg.provider}' ({cfg.base_url}).\n"
+        "Set one in any of these ways:\n"
+        f"  1. Environment variable:  export {env_name}=<your key>\n"
+        f"  2. .env file:             copy .env.example to .env and set {env_name}=<your key>\n"
+        "  3. Command-line flag:     --api-key <your key>\n"
+        "No key? Run a local model instead: --provider ollama (or --provider foundry)."
+    )

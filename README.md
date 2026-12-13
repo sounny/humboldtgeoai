@@ -112,6 +112,15 @@ Inspect any tool's exact parameters before running it:
 geoai describe-tool buffer_geometry
 ```
 
+`run-tool` checks your arguments against the tool schema before running it. A misspelled parameter, a missing required one, or a wrong type exits with status 2 and prints the tool's parameters plus a hint on stderr. Find tools by keyword or category, and use `-` to read any value from stdin:
+
+```bash
+geoai list-tools --search "elevation"
+geoai list-tools --category "Surface & Terrain" --json
+echo "48.8566, 2.3522" | geoai dms -
+geoai dms --coords=-33.9,151.2          # values that start with a minus sign
+```
+
 ### Chaining Layers with `--workspace` and `@layer`
 
 Pass `--workspace` to persist GeoJSON outputs between commands, `--save-as` to name a layer, and `@layer` (or `@last`) in downstream commands instead of copying raw coordinates (using the real datasets in [examples/](examples/README.md)):

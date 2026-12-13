@@ -111,6 +111,8 @@ from terrain_tools import (
     elevation_transect_profile,
     fetch_elevation_grid,
 )
+from tool_categories import CATEGORIES as TOOL_CATEGORIES
+from tool_categories import CATEGORY_ORDER, DEFAULT_CATEGORY
 from vector_tools import (
     aggregate_points_in_polygons,
     buffer_geometry,
@@ -137,6 +139,7 @@ class ToolDefinition:
     description: str
     parameters: Dict[str, Any]
     handler: ToolHandler
+    category: Optional[str] = None
 
 
 class ToolRegistry:
@@ -152,6 +155,7 @@ class ToolRegistry:
         description: str,
         parameters: Dict[str, Any],
         handler: ToolHandler,
+        category: Optional[str] = None,
     ) -> None:
         if not isinstance(name, str):
             raise ValueError(f"Tool name must be a string, got {type(name)}")
@@ -164,6 +168,7 @@ class ToolRegistry:
             description=description,
             parameters=normalize_parameters_schema(name, parameters),
             handler=handler,
+            category=category,
         )
 
     def list_tool_names(self) -> List[str]:
@@ -171,6 +176,45 @@ class ToolRegistry:
 
     def get_tool(self, tool_name: str) -> Optional[ToolDefinition]:
         return self._tools.get(tool_name)
+
+    def category_of(self, tool: ToolDefinition) -> str:
+        """Return the tool's declared category, else the built-in assignment, else a default."""
+        return tool.category or TOOL_CATEGORIES.get(tool.name, DEFAULT_CATEGORY)
+
+    def list_categories(self) -> List[str]:
+        """Return the categories in use, built-in ordering first."""
+        used = {self.category_of(tool) for tool in self._tools.values()}
+        ordered = [cat for cat in CATEGORY_ORDER if cat in used]
+        return ordered + sorted(used - set(ordered))
+
+    def list_tools(
+        self, *, search: Optional[str] = None, category: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        """List tools as ``{name, description, category, parameters}`` dicts in registration order.
+
+        ``search`` keeps tools whose name or description contains every whitespace-separated term
+        (case-insensitive). ``category`` keeps tools whose category equals the value
+        (case-insensitive), or contains it when no category matches exactly.
+        """
+        terms = (search or "").lower().split()
+        wanted = (category or "").strip().lower()
+        entries = [
+            {
+                "name": tool.name,
+                "description": tool.description,
+                "category": self.category_of(tool),
+                "parameters": tool.parameters,
+            }
+            for tool in self._tools.values()
+        ]
+        if wanted:
+            exact = [e for e in entries if e["category"].lower() == wanted]
+            entries = exact or [e for e in entries if wanted in e["category"].lower()]
+        if terms:
+            entries = [
+                e for e in entries if all(t in f"{e['name']} {e['description']}".lower() for t in terms)
+            ]
+        return entries
 
     def openai_functions(self) -> List[Dict[str, Any]]:
         """Return legacy OpenAI `functions` schema list."""

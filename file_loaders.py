@@ -19,8 +19,31 @@ def _table(coords: List[Tuple[float, float]]) -> str:
     return "\n".join(lines)
 
 
+MAX_GEOJSON_DEPTH = 64
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _skip_note(null_geometries: int, invalid_positions: int) -> str:
+    parts = []
+    if null_geometries:
+        parts.append(f"{null_geometries} feature(s) with null geometry")
+    if invalid_positions:
+        parts.append(f"{invalid_positions} invalid position(s)")
+    return f"\n\n_Skipped: {', '.join(parts)}._" if parts else ""
+
+
 def load_geojson(geojson: str) -> str:
-    """Parse GeoJSON text or `@layer` handle and return a markdown table of coordinate pairs."""
+    """Parse GeoJSON text or `@layer` handle and return a markdown table of coordinate pairs.
+
+    Every position of every geometry becomes one row: a ``MultiPoint`` is exploded into one row per
+    point, ``GeometryCollection`` members are visited recursively, and line/polygon vertices are
+    listed in order. Features with a null or missing geometry are counted, not listed, and invalid
+    positions (non-numeric, boolean or out of WGS84 range) are skipped; both counts are reported in
+    a trailing ``_Skipped: ..._`` note. Nesting deeper than ``MAX_GEOJSON_DEPTH`` is an error.
+    """
     coords: List[Tuple[float, float]] = []
     try:
         from validation import load_geojson_input
@@ -29,41 +52,50 @@ def load_geojson(geojson: str) -> str:
     except Exception as exc:
         return f"Error parsing GeoJSON: {exc}\n\n" + _table(coords)
 
-    def extract(obj) -> None:
+    null_geometries = 0
+    invalid_positions = 0
+    stack: List[Tuple[object, int]] = [(data, 0)]
+    while stack:
+        obj, depth = stack.pop()
+        if depth > MAX_GEOJSON_DEPTH:
+            return (
+                f"Error parsing GeoJSON: nesting deeper than {MAX_GEOJSON_DEPTH} levels.\n\n"
+                + _table([])
+            )
+        children: List[object] = []
         if isinstance(obj, dict):
             gtype = obj.get("type")
-            if gtype == "Point":
-                c = obj.get("coordinates", [])
-                if len(c) >= 2 and isinstance(c[0], (int, float)) and isinstance(c[1], (int, float)):
-                    lon, lat = float(c[0]), float(c[1])
+            if gtype == "FeatureCollection":
+                for feat in obj.get("features") or []:
+                    if isinstance(feat, dict) and feat.get("geometry") is None:
+                        null_geometries += 1
+                    elif isinstance(feat, dict):
+                        children.append(feat.get("geometry"))
+            elif gtype == "Feature":
+                if obj.get("geometry") is None:
+                    null_geometries += 1
+                else:
+                    children.append(obj.get("geometry"))
+            elif gtype == "GeometryCollection" or "geometries" in obj:
+                children.extend(obj.get("geometries") or [])
+            elif "coordinates" in obj:
+                children.append(obj.get("coordinates"))
+        elif isinstance(obj, list):
+            if len(obj) >= 2 and not isinstance(obj[0], (list, dict)):
+                if _is_number(obj[0]) and _is_number(obj[1]):
+                    lon, lat = float(obj[0]), float(obj[1])
                     if is_valid_lat_lon(lat, lon):
                         coords.append((lat, lon))
-            elif gtype == "FeatureCollection":
-                for feat in obj.get("features", []):
-                    if isinstance(feat, dict):
-                        extract(feat.get("geometry"))
-            elif gtype == "Feature":
-                extract(obj.get("geometry"))
-            elif "coordinates" in obj:
-                extract(obj.get("coordinates"))
-            elif "geometries" in obj:
-                for geom in obj.get("geometries", []):
-                    extract(geom)
-        elif isinstance(obj, list):
-            if (
-                len(obj) >= 2
-                and isinstance(obj[0], (int, float))
-                and isinstance(obj[1], (int, float))
-            ):
-                lon, lat = float(obj[0]), float(obj[1])
-                if is_valid_lat_lon(lat, lon):
-                    coords.append((lat, lon))
+                    else:
+                        invalid_positions += 1
+                else:
+                    invalid_positions += 1
             else:
-                for item in obj:
-                    extract(item)
+                children.extend(obj)
+        for child in reversed(children):
+            stack.append((child, depth + 1))
 
-    extract(data)
-    return _table(coords)
+    return _table(coords) + _skip_note(null_geometries, invalid_positions)
 
 
 def load_kml(kml: str) -> str:
