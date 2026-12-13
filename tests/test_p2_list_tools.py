@@ -96,6 +96,6 @@ def test_cli_list_tools_unknown_category_exits_2_and_names_valid_ones(capsys):
 def test_mcp_tools_list_uses_registry_listing():
     from mcp_server import HumboldtMCPServer
 
-    server = HumboldtMCPServer(registry=_toy_registry())
+    server = HumboldtMCPServer(registry=_toy_registry(), profile="full")
     names = [t["name"] for t in server.list_tools_payload()["tools"]]
-    assert names == ["alpha_tool", "beta_tool"]
+    assert names == ["alpha_tool", "beta_tool", "search_tools", "describe_tool"]

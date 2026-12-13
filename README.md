@@ -160,9 +160,19 @@ Humboldt loads externalized domain knowledge from `harness_knowledge.json`, rout
 
 ## Use Inside AI Apps (MCP)
 
-Humboldt includes a zero-dependency JSON-RPC 2.0 stdio MCP server exposing all **138 tools** (plus plugins) and `@layer` chaining.
+Humboldt includes a zero-dependency JSON-RPC 2.0 stdio MCP server for all **138 tools** (plus plugins) with `@layer` chaining.
 
-If `geoai-mcp` is on your PATH (always use an **absolute path** for `--workspace` because GUI apps start MCP servers from arbitrary working directories):
+Sending every schema on each `tools/list` costs about 92 KB (roughly 23k tokens), so the server lists a small **core** profile by default: 15 flagship tools plus two meta tools, `search_tools` and `describe_tool`, in about 9 KB. Every other tool stays callable by name through `tools/call`, and `search_tools` finds them by keyword.
+
+| Profile | Lists | `tools/list` size | Select with |
+|---|---|---|---|
+| `core` (default) | 15 flagship tools + `search_tools` + `describe_tool` | about 9 KB | nothing, or `--profile core` |
+| `full` | all 138 tools + 2 meta tools | about 100 KB | `--profile full` or `GEOAI_MCP_PROFILE=full` |
+| toolsets | the toolsets you name (`core`, `io`, `vector`, `geodesy`, `stats`, `terrain`, `network`, `raster`, `live`, `offline`, `layers`, `other`) | varies | `--toolsets core,terrain` or `GEOAI_MCP_TOOLSETS=core,terrain` |
+
+Tools carry MCP annotations (`readOnlyHint`, `openWorldHint` for live-network tools, `destructiveHint` for `clear_layers`), results include `structuredContent` for JSON output, failed calls return `isError: true` with a repair hint, and stored `@layer` handles are readable as `layer://<name>` resources.
+
+If `geoai-mcp` is on your PATH (always use an **absolute path** for `--workspace` because GUI apps start MCP servers from arbitrary working directories), the default **core** profile:
 
 ```json
 {
@@ -170,6 +180,19 @@ If `geoai-mcp` is on your PATH (always use an **absolute path** for `--workspace
     "humboldt-geoai": {
       "command": "geoai-mcp",
       "args": ["--workspace", "/absolute/path/to/geoai_layers"]
+    }
+  }
+}
+```
+
+The **full** profile (every tool listed, larger context cost):
+
+```json
+{
+  "mcpServers": {
+    "humboldt-geoai": {
+      "command": "geoai-mcp",
+      "args": ["--profile", "full", "--workspace", "/absolute/path/to/geoai_layers"]
     }
   }
 }

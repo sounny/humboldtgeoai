@@ -31,7 +31,7 @@ from llm_config import (
     resolve_llm_config,
     resolve_model,
 )
-from mcp_server import run_mcp_server
+from mcp_server import add_profile_arguments, run_mcp_server
 from tool_common import set_paths_unrestricted
 from tool_registry import create_registry
 from workbench_server import DEFAULT_HOST, DEFAULT_PORT, run_workbench_server
@@ -229,6 +229,7 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Return raw GeoJSON payloads instead of compact @layer summaries.",
     )
+    add_profile_arguments(mcp_cmd)
 
     serve_cmd = subparsers.add_parser(
         "serve",
@@ -598,7 +599,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         set_paths_unrestricted(True)
 
     if args.command == "mcp":
-        return run_mcp_server(workspace=args.workspace, compact_layers=not args.raw_geojson)
+        return run_mcp_server(
+            workspace=args.workspace,
+            compact_layers=not args.raw_geojson,
+            profile=args.profile,
+            toolsets=args.toolsets,
+        )
 
     if args.command == "serve":
         logging.basicConfig(
