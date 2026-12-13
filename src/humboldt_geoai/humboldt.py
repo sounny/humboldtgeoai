@@ -86,7 +86,7 @@ def check_and_install_dependencies() -> None:
                     if e.stderr:
                         print(f"Error details: {e.stderr}")
                     print("\nAutomatic installation failed. Install manually:")
-                    print('  pip install "geoaiagents[llm]"')
+                    print('  pip install "humboldt-geoai[llm]"')
                     print("  or: pip install -r requirements.txt")
                     sys.exit(1)
 
