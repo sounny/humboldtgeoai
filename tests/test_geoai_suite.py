@@ -31,6 +31,7 @@ import geodesy_tools
 import hazard_tools
 import layer_store
 import llm_config
+import mcp_profiles
 import mcp_server
 import network_routing
 import osm_harvesting
@@ -491,7 +492,7 @@ def test_mcp_stdio_server_protocol_and_layer_chaining(tmp_path):
     # Notification produced no response -> 6 responses for IDs 1..6
     assert [r["id"] for r in responses] == [1, 2, 3, 4, 5, 6]
     assert responses[0]["result"]["serverInfo"]["name"] == "humboldt-geoai"
-    assert len(responses[2]["result"]["tools"]) == 138
+    assert len(responses[2]["result"]["tools"]) == len(mcp_profiles.CORE_TOOLS) + 2
 
     buf_payload = json.loads(responses[3]["result"]["content"][0]["text"])
     assert buf_payload["layer_handle"] == "@mcp_buf"
