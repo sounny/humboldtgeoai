@@ -390,7 +390,10 @@ def slippy_tile_convert(
         if total > MAX_TILES_PER_BBOX:
             return json.dumps(
                 {
-                    "error": f"Requested bbox covers {total} tiles at zoom {z} (max {MAX_TILES_PER_BBOX}). Lower zoom or narrow bbox."
+                    "error": (
+                        f"Requested bbox covers {total} tiles at zoom {z} (max {MAX_TILES_PER_BBOX}). "
+                        "Lower zoom or narrow bbox."
+                    )
                 }
             )
         features = []

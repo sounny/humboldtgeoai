@@ -1,14 +1,69 @@
+import sys
+import types
+
 import pytest
+import geocode
 from geocode import get_coordinates, reverse_geocode_coordinates, parse_locations
 
+
+@pytest.fixture(autouse=True)
+def no_throttle(mocker):
+    """Skip the real 1 request/second sleep so tests stay fast and offline."""
+    mocker.patch("geocode._throttle_nominatim")
+    yield
+
+
+def _install_fake_geopy(mocker, nominatim_cls):
+    fake_module = types.ModuleType("geopy.geocoders")
+    fake_module.Nominatim = nominatim_cls
+    mocker.patch.dict(sys.modules, {"geopy": types.ModuleType("geopy"), "geopy.geocoders": fake_module})
+
+
+def _hide_geopy(mocker):
+    mocker.patch.dict(sys.modules, {"geopy": None, "geopy.geocoders": None})
+
+
+class _FakeNominatim:
+    def __init__(self, **kwargs):
+        pass
+
+
+class _FailingNominatim(_FakeNominatim):
+    def geocode(self, *args, **kwargs):
+        raise TimeoutError("Mocked timeout")
+
+    def reverse(self, *args, **kwargs):
+        raise TimeoutError("Mocked timeout")
+
+
+class _Location:
+    def __init__(self, address, lat, lon):
+        self.address, self.latitude, self.longitude = address, lat, lon
+
+
+class _FirstHitNominatim(_FakeNominatim):
+    def geocode(self, query, **kwargs):
+        return _Location("First Place", 40.0, -70.0)
+
+
+def _forbid_network(mocker):
+    _install_fake_geopy(mocker, _FailingNominatim)
+    mocker.patch("geocode.requests.get", side_effect=AssertionError("No network calls allowed"))
+
+
 def test_get_coordinates_timeout_or_error(mocker):
-    # Mock _geocode_limiter to raise an exception
-    mocker.patch("geocode._geocode_limiter", side_effect=Exception("Mocked timeout"))
-    result = get_coordinates("Some location")
-    assert result == (None, None, None)
+    _install_fake_geopy(mocker, _FailingNominatim)
+    assert get_coordinates("Some location") == (None, None, None)
+
+
+def test_get_coordinates_rest_fallback_error(mocker):
+    _hide_geopy(mocker)
+    mocker.patch("geocode.requests.get", side_effect=TimeoutError("Mocked timeout"))
+    assert get_coordinates("Some location") == (None, None, None)
+
 
 def test_reverse_geocode_timeout_or_error(mocker):
-    mocker.patch("geocode._reverse_limiter", side_effect=Exception("Mocked timeout"))
+    _install_fake_geopy(mocker, _FailingNominatim)
     result = reverse_geocode_coordinates("40.0, -70.0")
     assert "| 40.0 | -70.0 | Not found |" in result
 
@@ -19,36 +74,35 @@ def test_reverse_geocode_invalid_inputs():
     assert "100, 200" in result
 
 def test_parse_locations_mixed_delimiters_and_tabs_not_newline_only(mocker):
-    mocker.patch("geocode._geocode_limiter", side_effect=AssertionError("No network calls allowed"))
-    mocker.patch("geocode._reverse_limiter", side_effect=AssertionError("No network calls allowed"))
+    _forbid_network(mocker)
     assert parse_locations('Paris; London\nBerlin') == ['Paris', 'London', 'Berlin']
     assert parse_locations('  Tokyo  ;  ') == ['Tokyo']
     assert parse_locations('Lyon\tMarseille') == ['Lyon\tMarseille']
     assert parse_locations('   ') == []
 
 def test_reverse_geocode_out_of_range_skipped_notes(mocker):
-    mocker.patch("geocode._reverse_limiter", side_effect=AssertionError("No network calls allowed"))
+    _forbid_network(mocker)
     result = reverse_geocode_coordinates("91,0")
     assert "| Latitude | Longitude | Address |" in result
     assert "91,0" in result
     assert "_Skipped" in result or "Skipped" in result
 
-def test_get_coordinates_first_result_on_multiple_candidates(mocker):
-    import geocode
-    mock_response = [
-        {"place_id": 1, "lat": "40.0", "lon": "-70.0", "display_name": "First Place", "importance": 0.9, "class": "place", "type": "city"},
-        {"place_id": 2, "lat": "41.0", "lon": "-71.0", "display_name": "Second Place", "importance": 0.8, "class": "place", "type": "city"}
-    ]
-    # Mock network calls to geocode API
-    mocker.patch.object(geocode._geolocator.adapter, "get_json", return_value=mock_response)
-    mocker.patch.object(geocode._geolocator.adapter, "get_text", return_value=mock_response)
-    # Mock time.sleep to bypass RateLimiter delays
-    mocker.patch("time.sleep")
-
+def test_get_coordinates_first_result_on_multiple_candidates_geopy(mocker):
+    _install_fake_geopy(mocker, _FirstHitNominatim)
     addr, lat, lon = geocode.get_coordinates("Mockville")
-    assert addr == "First Place"
-    assert lat == 40.0
-    assert lon == -70.0
+    assert (addr, lat, lon) == ("First Place", 40.0, -70.0)
+
+
+def test_get_coordinates_first_result_on_multiple_candidates_rest(mocker):
+    _hide_geopy(mocker)
+    response = mocker.Mock()
+    response.json.return_value = [
+        {"place_id": 1, "lat": "40.0", "lon": "-70.0", "display_name": "First Place"},
+        {"place_id": 2, "lat": "41.0", "lon": "-71.0", "display_name": "Second Place"},
+    ]
+    mocker.patch("geocode.requests.get", return_value=response)
+    addr, lat, lon = geocode.get_coordinates("Mockville")
+    assert (addr, lat, lon) == ("First Place", 40.0, -70.0)
 
 
 def test_parse_locations_bad_kwarg(mocker):

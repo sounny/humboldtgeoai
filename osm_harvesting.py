@@ -306,7 +306,9 @@ def query_air_quality(
     params = {
         "latitude": lat,
         "longitude": lon,
-        "current": "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,dust,uv_index,european_aqi,us_aqi",
+        "current": (
+            "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,dust,uv_index,european_aqi,us_aqi"
+        ),
         "hourly": "pm2_5,pm10,nitrogen_dioxide,ozone,european_aqi,us_aqi",
         "forecast_days": fdays,
         "timezone": "auto",

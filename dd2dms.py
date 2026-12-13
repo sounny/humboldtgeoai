@@ -6,6 +6,7 @@ import argparse
 import json
 import math
 import os
+from typing import Any
 
 from validation import format_invalid_notes, parse_coordinate_pairs
 
@@ -89,12 +90,12 @@ def main() -> None:
         "You are a coordinate converter. The user provides decimal-degree latitude and longitude. "
         "Your job is to call the function to convert them to DMS and return a markdown table."
     )
-    messages = [
+    messages: Any = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_input},
     ]
 
-    functions = [
+    functions: Any = [
         {
             "name": "convert_dd_to_dms",
             "description": "Convert decimal-degree coordinates to DMS table",
@@ -116,8 +117,9 @@ def main() -> None:
     )
     message = response.choices[0].message
 
-    if getattr(message, "function_call", None):
-        fn_args = json.loads(message.function_call.arguments)
+    function_call = getattr(message, "function_call", None)
+    if function_call:
+        fn_args = json.loads(function_call.arguments)
         print(convert_dd_to_dms(fn_args["coordinates"]))
     else:
         print(message.content or convert_dd_to_dms(user_input))

@@ -24,10 +24,6 @@ except ImportError:  # pragma: no cover - folium is an optional web dependency
 MAX_TOOL_STEPS = int(os.getenv("HUMBOLDT_MAX_STEPS", "5"))
 
 DEBUG = os.getenv("HUMBOLDT_DEBUG", "0") in ("1", "true", "True")
-logging.basicConfig(
-    level=logging.DEBUG if DEBUG else logging.INFO,
-    format="%(levelname)s: %(message)s",
-)
 
 SYSTEM_PROMPT = (
     "You are a GeoAI Agent who is an expert GIS and Remote Sensing Analyst, "
@@ -375,6 +371,11 @@ def reset_session():
 
 def main() -> None:
     import gradio as gr
+
+    logging.basicConfig(
+        level=logging.DEBUG if DEBUG else logging.INFO,
+        format="%(levelname)s: %(message)s",
+    )
 
     initial_map = _default_map_html()
     with gr.Blocks(title="Humboldt GeoAI WebChat") as demo:

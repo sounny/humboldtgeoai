@@ -15,9 +15,9 @@ def call_llm_with_retry(client, max_retries=3, **kwargs):
             return response
         except Exception as e:
             if attempt == max_retries - 1:
-                logging.exception(f"LLM call failed after {max_retries} attempts: {e}")
+                logging.exception("LLM call failed after %s attempts: %s", max_retries, e)
                 raise ValueError(f"LLM call failed after {max_retries} attempts: {e}") from e
-            logging.warning(f"LLM call failed on attempt {attempt + 1}: {e}. Retrying...", exc_info=True)
+            logging.warning("LLM call failed on attempt %s: %s. Retrying...", attempt + 1, e, exc_info=True)
             time.sleep(1)
 
     raise ValueError(f"LLM call failed after {max_retries} attempts")

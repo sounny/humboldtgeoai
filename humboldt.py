@@ -248,7 +248,8 @@ def main() -> None:
     )
 
     print(
-        f"Hi, I'm Humboldt ({len(tool_registry.list_tool_names())} tools | provider={cfg.provider} | model={cfg.model}).\n"
+        f"Hi, I'm Humboldt ({len(tool_registry.list_tool_names())} tools | "
+        f"provider={cfg.provider} | model={cfg.model}).\n"
         "Commands: /tools, /layers, /geocode, /reverse, /dms, /distance, or 'exit'."
     )
     if args.debug:

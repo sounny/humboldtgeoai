@@ -5,7 +5,7 @@ from __future__ import annotations
 import heapq
 import json
 import math
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
 from pyproj import Geod, Transformer

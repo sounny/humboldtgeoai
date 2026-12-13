@@ -9,9 +9,9 @@ import pytest
 
 rasterio = pytest.importorskip("rasterio", reason="rasterio (geoaiagents[raster]) is not installed")
 
-from rasterio.transform import from_origin  # noqa: E402
+from rasterio.transform import from_origin
 
-from raster_tools import describe_raster, read_raster  # noqa: E402
+from raster_tools import describe_raster, read_raster
 
 VALUES = np.array([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], dtype=np.uint16)
 TRANSFORM = from_origin(500000.0, 4649776.0, 10.0, 10.0)

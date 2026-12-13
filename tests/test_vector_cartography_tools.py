@@ -75,10 +75,13 @@ def test_line_intersections_eliminate_slivers_and_merge_layers(tmp_path):
     assert inter["properties"]["intersection_count"] >= 4
     assert "error" in json.loads(line_intersections(TRAM_PATH))
 
-    elim = json.loads(eliminate_sliver_polygons(HEX_PATH, max_area_m2=866025.403784, mode="longest_border"))
+    # Every hex cell is a 1 km grid cell of about 866025.4 m2 in UTM, so a threshold just under
+    # the nominal area eliminates nothing. A threshold equal to the nominal area is a float-noise
+    # coin toss and is deliberately avoided; elimination is pinned by the analytic test below.
+    elim = json.loads(eliminate_sliver_polygons(HEX_PATH, max_area_m2=860000.0, mode="longest_border"))
     assert elim["properties"]["input_count"] == 77
-    assert elim["properties"]["eliminated_count"] == 14
-    assert elim["properties"]["remaining_count"] == 63
+    assert elim["properties"]["eliminated_count"] == 0
+    assert elim["properties"]["remaining_count"] == 77
     assert "error" in json.loads(eliminate_sliver_polygons(HEX_PATH, max_area_m2=-10.0))
 
     store.save_layer(json.loads(Path(CATHEDRAL_PATH).read_text(encoding="utf-8")), name="cath", source_tool="fixture")
@@ -86,3 +89,59 @@ def test_line_intersections_eliminate_slivers_and_merge_layers(tmp_path):
     assert merged["properties"]["feature_count"] == 81
     assert merged["features"][0]["properties"]["src"] == "@cath"
     assert "error" in json.loads(merge_layers([]))
+
+
+def _utm31_rect_to_lonlat_ring(x0, y0, x1, y1):
+    from pyproj import Transformer
+
+    inv = Transformer.from_crs("EPSG:32631", "EPSG:4326", always_xy=True)
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    return [list(inv.transform(x, y)) for x, y in corners]
+
+
+def test_eliminate_sliver_polygons_analytic_strip():
+    """Hand-computed case in UTM zone 31N metres (central meridian 3 E, easting 500000).
+
+    A 1000 x 1000 m block, a 10 x 1000 m sliver on its east side (area 10000 m2, shared border 1000 m)
+    and a 100 x 100 m square on its west side (area 10000 m2, shared border 100 m). With a 20000 m2
+    threshold both small polygons merge into the block: 2 eliminated, 1 remaining, area 1,020,000 m2.
+    """
+    base_x, base_y = 500000.0, 5400000.0
+    rects = {
+        "block": (base_x, base_y, base_x + 1000.0, base_y + 1000.0),
+        "sliver": (base_x + 1000.0, base_y, base_x + 1010.0, base_y + 1000.0),
+        "tiny": (base_x - 100.0, base_y, base_x, base_y + 100.0),
+    }
+    fc = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"name": name},
+                "geometry": {"type": "Polygon", "coordinates": [_utm31_rect_to_lonlat_ring(*bounds)]},
+            }
+            for name, bounds in rects.items()
+        ],
+    }
+    for mode in ("largest_neighbor", "longest_border"):
+        out = json.loads(eliminate_sliver_polygons(fc, max_area_m2=20000.0, mode=mode))
+        props = out["properties"]
+        assert props["utm_epsg"] == 32631
+        assert props["input_count"] == 3
+        assert props["eliminated_count"] == 2
+        assert props["remaining_count"] == 1
+        survivor = out["features"][0]
+        assert survivor["properties"]["name"] == "block"
+        assert survivor["properties"]["merged_sliver_count"] == 2
+
+        from pyproj import Transformer
+        from shapely.geometry import shape
+        from shapely.ops import transform as shapely_transform
+
+        fwd = Transformer.from_crs("EPSG:4326", "EPSG:32631", always_xy=True)
+        area_m2 = shapely_transform(fwd.transform, shape(survivor["geometry"])).area
+        assert abs(area_m2 - 1_020_000.0) < 1.0
+
+    unchanged = json.loads(eliminate_sliver_polygons(fc, max_area_m2=5000.0))
+    assert unchanged["properties"]["eliminated_count"] == 0
+    assert unchanged["properties"]["remaining_count"] == 3

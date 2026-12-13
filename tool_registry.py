@@ -222,7 +222,7 @@ class ToolRegistry:
         requested_save_as = save_as or parsed.get("save_as")
         try:
             output = tool.handler(parsed)
-        except Exception as exc:  # noqa: BLE001 - report and continue
+        except Exception as exc:
             logging.error("Tool '%s' failed: %s", tool_name, exc)
             return f"Error running {tool_name}: {exc}"
 
@@ -2028,5 +2028,5 @@ def _load_plugins(registry: ToolRegistry) -> None:
                     "Plugin module '%s' has no callable register_tools(registry)",
                     module_name,
                 )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logging.warning("Failed to load plugin module '%s': %s", module_name, exc)

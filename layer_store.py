@@ -8,12 +8,15 @@ passing megabytes of raw coordinates through prompt tokens.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger(__name__)
 
 
 _SAFE_LAYER_NAME = re.compile(r"[^A-Za-z0-9_\-]")
@@ -118,7 +121,7 @@ def is_geojson_layer_payload(obj: Any) -> bool:
     gtype = obj.get("type")
     if gtype == "FeatureCollection":
         feats = obj.get("features")
-        return isinstance(feats, list) and len(feats) > 0
+        return isinstance(feats, list) and bool(feats)
     if gtype == "Feature":
         return isinstance(obj.get("geometry"), dict)
     return False
@@ -260,8 +263,8 @@ class LayerStore:
             if meta and meta.get("file_path"):
                 try:
                     Path(meta["file_path"]).unlink(missing_ok=True)
-                except OSError:
-                    pass
+                except OSError as exc:
+                    logger.debug("Could not delete layer file %s: %s", meta["file_path"], exc)
             if self._last_layer == key:
                 self._last_layer = next(reversed(self._layers), None)
             return f"@{key}"
@@ -273,8 +276,8 @@ class LayerStore:
                 if meta.get("file_path"):
                     try:
                         Path(meta["file_path"]).unlink(missing_ok=True)
-                    except OSError:
-                        pass
+                    except OSError as exc:
+                        logger.debug("Could not delete layer file %s: %s", meta["file_path"], exc)
             self._layers.clear()
             self._meta.clear()
             self._last_layer = None

@@ -12,12 +12,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import layer_store  # noqa: E402
-import live_space_geo_tools as lsg  # noqa: E402
-import rs_timeseries_tools as rst  # noqa: E402
-import urban_carto_tools as uct  # noqa: E402
-import workflow_tools as wt  # noqa: E402
-from tool_registry import ToolRegistry  # noqa: E402
+import layer_store
+import live_space_geo_tools as lsg
+import rs_timeseries_tools as rst
+import urban_carto_tools as uct
+import workflow_tools as wt
+from tool_registry import ToolRegistry
 
 EXAMPLES = REPO_ROOT / "examples"
 ARGS = EXAMPLES / "args"

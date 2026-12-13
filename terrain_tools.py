@@ -533,7 +533,9 @@ def analyze_terrain_hydrology(
     )
 
 
-def _fetch_dem_elevations(pts_latlon: List[Tuple[float, float]], timeout_seconds: float) -> Tuple[Optional[List[float]], Optional[str], List[str]]:
+def _fetch_dem_elevations(
+    pts_latlon: List[Tuple[float, float]], timeout_seconds: float
+) -> Tuple[Optional[List[float]], Optional[str], List[str]]:
     errors: List[str] = []
     try:
         resp = requests.get(

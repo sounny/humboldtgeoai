@@ -17,8 +17,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import live_environment_tools as let  # noqa: E402
-import live_environment_us_tools as leus  # noqa: E402
+import live_environment_tools as let
+import live_environment_us_tools as leus
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "live_environment_tools"
 JSON_TYPES = {"string", "integer", "number", "boolean", "array", "object"}

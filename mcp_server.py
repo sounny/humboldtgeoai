@@ -120,8 +120,8 @@ class HumboldtMCPServer:
                     parsed = json.loads(text)
                     if isinstance(parsed, dict) and "error" in parsed and len(parsed) <= 3:
                         is_error = True
-                except json.JSONDecodeError:
-                    pass
+                except json.JSONDecodeError as exc:
+                    logging.debug("Tool output is not a JSON error payload: %s", exc)
 
             return _jsonrpc_result(
                 req_id,
@@ -147,7 +147,7 @@ class HumboldtMCPServer:
                     resp = self.handle_request(msg)
             except json.JSONDecodeError as exc:
                 resp = _jsonrpc_error(None, -32700, f"Parse error: {exc}")
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 logging.exception("Unexpected MCP server error")
                 resp = _jsonrpc_error(None, -32603, f"Internal error: {exc}")
 

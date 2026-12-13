@@ -23,8 +23,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from layer_store import LayerStore  # noqa: E402
-from workbench_server import create_workbench_server  # noqa: E402
+from layer_store import LayerStore
+from workbench_server import create_workbench_server
 
 
 def _free_port() -> int:
@@ -47,7 +47,7 @@ def _wait_for_port(port: int, timeout: float = 10.0) -> None:
 def _settle_map(page: Page, ms: int = 1200) -> None:
     try:
         page.wait_for_load_state("networkidle", timeout=4000)
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
     page.wait_for_timeout(ms)
 

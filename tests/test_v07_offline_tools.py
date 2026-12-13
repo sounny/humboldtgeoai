@@ -13,15 +13,15 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import attribute_tools  # noqa: E402
-import geometry_design_tools  # noqa: E402
-import geostatistics_tools  # noqa: E402
-import landscape_metrics_tools  # noqa: E402
-import planetary_grid_tools  # noqa: E402
-import raster_analysis_tools  # noqa: E402
-import safe_expression  # noqa: E402
-import spatial_relationships_tools  # noqa: E402
-from tool_registry import ToolRegistry  # noqa: E402
+import attribute_tools
+import geometry_design_tools
+import geostatistics_tools
+import landscape_metrics_tools
+import planetary_grid_tools
+import raster_analysis_tools
+import safe_expression
+import spatial_relationships_tools
+from tool_registry import ToolRegistry
 
 EXAMPLES = REPO_ROOT / "examples"
 HEX_PATH = str(EXAMPLES / "strasbourg_hex_grid_1km.geojson")

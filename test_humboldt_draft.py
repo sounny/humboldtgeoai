@@ -1,3 +1,5 @@
+"""Early draft tests for humboldt.py helper functions (root level; slated for relocation in P5)."""
+
 import pytest
 from unittest.mock import patch, MagicMock
 import humboldt

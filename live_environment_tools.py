@@ -494,8 +494,6 @@ def register_tools(registry: Any) -> None:
     maybe = {"lat": _prop("number", "Latitude (use together with lon)."),
              "lon": _prop("number", "Longitude (use together with lat).")}
     names = {"type": "array", "items": {"type": "string"}}
-    bbox = {"type": "array", "items": {"type": "number"}, "minItems": BBOX_LENGTH, "maxItems": BBOX_LENGTH,
-            "description": "[min_lon, min_lat, max_lon, max_lat], at most 25 square degrees."}
     _register(
         registry, "query_historical_weather",
         "Daily historical weather for a point from the Open-Meteo ERA5 archive (1940 to a few days ago): temperature, "

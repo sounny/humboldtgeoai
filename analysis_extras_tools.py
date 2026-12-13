@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 from pyproj import Transformer
-from shapely.geometry import LineString, MultiLineString, Point, Polygon, mapping, shape
+from shapely.geometry import LineString, MultiLineString, Point, mapping, shape
 from shapely.ops import transform as shapely_transform, unary_union
 from shapely.strtree import STRtree
 
