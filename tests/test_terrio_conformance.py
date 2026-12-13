@@ -1,7 +1,7 @@
 """Conformance spike: terrio (pure-Rust geospatial I/O) vs GDAL/rasterio.
 
 Evaluation only. terrio is pre-1.0 and an optional dependency
-(``pip install geoaiagents[terrio]``); nothing in the package imports it at
+(``pip install humboldt-geoai[terrio]``); nothing in the package imports it at
 runtime and default behaviour is unchanged. Both tests skip cleanly when
 terrio is not installed.
 """
@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-terrio = pytest.importorskip("terrio", reason="terrio (geoaiagents[terrio]) is not installed")
+terrio = pytest.importorskip("terrio", reason="terrio (humboldt-geoai[terrio]) is not installed")
 
 VALUES = np.array([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], dtype=np.uint16)
 # GDAL-order geotransform: (origin_x, pixel_width, rotation_x, origin_y, rotation_y, pixel_height).

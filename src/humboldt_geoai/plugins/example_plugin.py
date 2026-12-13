@@ -1,7 +1,7 @@
 """Example plugin module for GeoAI tool registration.
 
 Enable by setting:
-    export GEOAI_PLUGIN_MODULES=plugins.example_plugin
+    export GEOAI_PLUGIN_MODULES=humboldt_geoai.plugins.example_plugin
 """
 
 

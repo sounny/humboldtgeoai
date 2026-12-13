@@ -8,19 +8,6 @@ Autonomous spatial agent harness with **138 open-source GIS, geodesy, remote sen
 [![Tool Reference](https://img.shields.io/badge/Tool%20Reference-138%20Tools-10b981?style=for-the-badge)](TOOLS.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
 
-### Full-Screen Spatial Workbench & Hybrid 138-Tool Bridge
-
-Open the full-screen `100vw x 100vh` GIS workspace at **[https://humboldt.sounny.com/workbench.html](https://humboldt.sounny.com/workbench.html)** (`workbench.html`, with an 8-tab `?` Help Center, first-visit tour, `Ctrl+K` Command Palette, collapsible tool-call cards, and step-by-step **[Illustrated Guide](guide.html)** / **[docs/WORKBENCH_GUIDE.md](docs/WORKBENCH_GUIDE.md)**) to stack multiple `@layer` outputs, draw Points/Lines/Polygons, drag-and-drop GeoJSON/KML/CSV files, run live browser feeds, and execute hybrid **BYO LLM** workflows that automatically merge top-12 `/api/route` Python tools with the 16 browser tools when connected.
-
-To unlock all **138 Python tools** directly inside the browser workbench via localhost HTTP:
-
-```bash
-pip install -e .
-geoai serve --port 8765
-```
-
-`geoai serve` prints a one-time bridge token; paste it into the workbench **Token** field. The bridge only accepts loopback `Host` headers, allows CORS only from `https://humboldt.sounny.com` and its own loopback origins (add more with `--allow-origin http://localhost:8000`), and requires `Content-Type: application/json`. Tools that write files (for example `export_layer`) are confined to the workspace; pass `--allow-paths` (or set `GEOAI_ALLOW_PATHS=1`) to lift that. See [SECURITY.md](SECURITY.md).
-
 ## Quick Start (3 Steps)
 
 1. **Requirement:** Python **3.10 or newer**.
@@ -44,6 +31,26 @@ geoai serve --port 8765
 | **AI chat in terminal (`humboldt`)** | `[llm]` extra + one LLM key (or local Ollama) | `humboldt --provider gemini` |
 | **Inside an AI app via MCP (`geoai-mcp`)** | Core install + MCP client (Claude, Cursor, VS Code, Antigravity) | Configure `geoai-mcp` (see [Use Inside AI Apps (MCP)](#use-inside-ai-apps-mcp)) |
 | **Python library** | Core install | `python -c "import humboldt_geoai.tool_registry as tr; print(len(tr.create_registry().list_tool_names()))"` |
+
+## Design Principles
+
+- **Honest failure.** Tools never fabricate data. When an upstream API is down or returns nothing, the tool returns an explicit error payload instead of a plausible fallback.
+- **One registry.** Every tool is registered once with a JSON Schema; the CLI, chat agent, MCP server and browser bridge all read from it. See [docs/architecture.md](docs/architecture.md).
+- **`@layer` store.** GeoJSON results are stored under handles (`@tram_500m`, `@last`), so a model passes a handle to the next tool instead of copying coordinates through its context.
+- **Small context cost.** A router sends a few relevant schemas, and the MCP server lists a 138 tool `core` profile by default.
+- **One source of truth.** The version lives in `pyproject.toml` and the tool count in the registry; a CI check fails when a doc or page states a stale number.
+
+## Documentation
+
+| | |
+|---|---|
+| [docs/index.md](docs/index.md) | Index of everything below, plus design principles and troubleshooting |
+| [docs/architecture.md](docs/architecture.md) | Registry, layer store, router, front ends |
+| [docs/mcp.md](docs/mcp.md) | MCP profiles and client configuration (Claude Desktop, Cursor, VS Code, Antigravity) |
+| [docs/writing-a-tool.md](docs/writing-a-tool.md) | Add your own tool as a plugin |
+| [TOOLS.md](TOOLS.md) | Generated reference for every tool |
+| [CHANGELOG.md](CHANGELOG.md) | Release history |
+| [SECURITY.md](SECURITY.md) | Threat model and how to report a vulnerability |
 
 ## Install Options
 
@@ -96,11 +103,11 @@ Console commands installed: `geoai`, `humboldt`, `geoai-mcp`, `geoai-web`.
 
 The library is the `humboldt_geoai` package under `src/` (for example `humboldt_geoai.tool_registry`); the web pages (`index.html`, `workbench.html`, `guide.html`, `reference.html`) stay at the repository root for GitHub Pages. Module names in this README (for example `vector_tools.py`) refer to modules inside `src/humboldt_geoai/`.
 
-The distribution was renamed from `geoaiagents` to `humboldt-geoai`; command names and tool names are unchanged. If you installed the old name, run `pip uninstall geoaiagents` first, because both distributions install the same console scripts. The old flat imports (`import geocode`, `import plugins.example_plugin`) still work for one minor release through deprecation shims that emit a `DeprecationWarning` and are removed in 0.10; use `import humboldt_geoai.geocode` instead.
+The distribution was renamed from `geoaiagents` to `humboldt-geoai`; command names and tool names are unchanged. **If you installed the old name, uninstall it and reinstall:** `pip uninstall geoaiagents`, then `pip install "git+https://github.com/sounny/humboldtgeoai.git"`. Both distributions install the same console scripts, so leaving the old one in place causes conflicts. The old flat imports (`import geocode`, `import plugins.example_plugin`) still work in 0.9 through deprecation shims that emit a `DeprecationWarning`; the shims are removed in 0.10, so use `import humboldt_geoai.geocode` instead.
 
 ## Running Tools from the Command Line
 
-Use `--arg "key=value"` so your commands work identically in PowerShell, cmd, bash, and zsh without nested quote escaping. Wrap each `--arg` in double quotes — values that are valid JSON (numbers, booleans, arrays) are parsed automatically, and everything else stays a string:
+Use `--arg "key=value"` so your commands work identically in PowerShell, cmd, bash, and zsh without nested quote escaping. Wrap each `--arg` in double quotes. Values that are valid JSON (numbers, booleans, arrays) are parsed automatically, and everything else stays a string:
 
 ```bash
 geoai run-tool detect_optimal_utm --arg "latitude=48.5818885" --arg "longitude=7.7510521"
@@ -153,32 +160,44 @@ geoai --workspace ./.geoai_layers run-tool export_layer \
 geoai --workspace ./.geoai_layers layers
 geoai --workspace ./.geoai_layers layers --clear
 
-# Audit schemas, BM25 top-K tool routing (-89.8% schema tokens), arg coercion/repair, E2E workflows, and TTL cache
+# Audit schemas, train and held-out tool routing, arg coercion/repair, E2E workflows, and TTL cache
 geoai eval
 
 # Run closed-loop regression-gated optimization over harness_knowledge.json
 geoai optimize --apply
 ```
 
-## Self-Improving Agent Harness (`agent_harness.py`, `harness_optimizer.py`, `geo_cache.py`)
+## Routing Quality (`geoai eval`)
 
-Humboldt loads externalized domain knowledge from `humboldt_geoai/data/harness_knowledge.json`, routes queries dynamically via BM25 instead of stuffing all 138 schemas into every prompt, normalizes all parameter JSON Schemas at registration (`0` missing types or descriptions), repairs parameter aliases/types/enums (`"500"` -> `500`, `"ROUND"` -> `"round"`, `lat` -> `latitude`), injects live `@layer` context, caches deterministic responses in SQLite/LRU TTL (`geo_cache.py`), supports mid-loop `discover_tools(query)`, and runs OpenAI/Gemini/OpenRouter/Ollama/Foundry Local via zero-dependency HTTP (`POST /chat/completions`) and localhost `POST /api/chat`, `GET`/`POST /api/route`, `GET /api/eval`, and `POST /api/optimize`.
+Humboldt does not send all 138 schemas on every model call. A BM25 router with geospatial synonyms (`agent_harness.py`, knowledge in `humboldt_geoai/data/harness_knowledge.json`) selects the top 12, which cuts schema tokens by about 91%. Arguments are repaired before a call (`"500"` to `500`, `"ROUND"` to `"round"`, `lat` to `latitude`), live `@layer` context is injected into the prompt, and deterministic responses are cached (`geo_cache.py`). `geoai optimize` hill-climbs the knowledge file, so the prompts it tunes on must not be used to judge it. `geoai eval` therefore reports two splits:
+
+| Split | Prompts | Recall@12 | Recall@5 | Top-1 | MRR |
+|---|---|---|---|---|---|
+| Train (tuned on by `geoai optimize`) | 138 | 1.00 | 1.00 | 1.00 | 1.00 |
+| **Held-out paraphrases** (never tuned on) | 135 | **0.81** | 0.72 | **0.51** | 0.60 |
+
+The held-out set (`humboldt_geoai/data/harness_heldout_prompts.json`) also has 13 multi-tool prompts (all needed tools in the top 12 for 92%), 15 ambiguous prompts with several acceptable tools (any acceptable tool in the top 12 for 73%), and 20 prompts that no tool should answer (score AUC 0.92 against real requests). The train line only shows that the optimizer fits its data; **quote the held-out numbers** when judging routing. They are measured with `geoai eval` on v0.9.0 and move whenever tools or knowledge change.
+
+```bash
+geoai eval              # schema audit, train and held-out routing, arg repair, workflows, cache
+geoai optimize --apply  # regression-gated tuning of harness_knowledge.json (train prompts only)
+```
+
+## Browser Workbench and Local Bridge
+
+Open the full-screen `100vw x 100vh` GIS workspace at **[https://humboldt.sounny.com/workbench.html](https://humboldt.sounny.com/workbench.html)** (`workbench.html`, with an 8-tab `?` Help Center, first-visit tour, `Ctrl+K` Command Palette, collapsible tool-call cards, and step-by-step **[Illustrated Guide](guide.html)** / **[docs/WORKBENCH_GUIDE.md](docs/WORKBENCH_GUIDE.md)**) to stack multiple `@layer` outputs, draw Points/Lines/Polygons, drag-and-drop GeoJSON/KML/CSV files, run live browser feeds, and execute hybrid **BYO LLM** workflows that automatically merge top-12 `/api/route` Python tools with the 16 browser tools when connected.
+
+To unlock all **138 Python tools** directly inside the browser workbench via localhost HTTP, install Humboldt (see below) and run:
+
+```bash
+geoai serve --port 8765
+```
+
+`geoai serve` prints a one-time bridge token; paste it into the workbench **Token** field. The bridge only accepts loopback `Host` headers, allows CORS only from `https://humboldt.sounny.com` and its own loopback origins (add more with `--allow-origin http://localhost:8000`), and requires `Content-Type: application/json`. Tools that write files (for example `export_layer`) are confined to the workspace; pass `--allow-paths` (or set `GEOAI_ALLOW_PATHS=1`) to lift that. See [SECURITY.md](SECURITY.md).
 
 ## Use Inside AI Apps (MCP)
 
-Humboldt includes a zero-dependency JSON-RPC 2.0 stdio MCP server for all **138 tools** (plus plugins) with `@layer` chaining.
-
-Sending every schema on each `tools/list` costs about 92 KB (roughly 23k tokens), so the server lists a small **core** profile by default: 15 flagship tools plus two meta tools, `search_tools` and `describe_tool`, in about 9 KB. Every other tool stays callable by name through `tools/call`, and `search_tools` finds them by keyword.
-
-| Profile | Lists | `tools/list` size | Select with |
-|---|---|---|---|
-| `core` (default) | 15 flagship tools + `search_tools` + `describe_tool` | about 9 KB | nothing, or `--profile core` |
-| `full` | all 138 tools + 2 meta tools | about 100 KB | `--profile full` or `GEOAI_MCP_PROFILE=full` |
-| toolsets | the toolsets you name (`core`, `io`, `vector`, `geodesy`, `stats`, `terrain`, `network`, `raster`, `live`, `offline`, `layers`, `other`) | varies | `--toolsets core,terrain` or `GEOAI_MCP_TOOLSETS=core,terrain` |
-
-Tools carry MCP annotations (`readOnlyHint`, `openWorldHint` for live-network tools, `destructiveHint` for `clear_layers`), results include `structuredContent` for JSON output, failed calls return `isError: true` with a repair hint, and stored `@layer` handles are readable as `layer://<name>` resources.
-
-If `geoai-mcp` is on your PATH (always use an **absolute path** for `--workspace` because GUI apps start MCP servers from arbitrary working directories), the default **core** profile:
+`geoai-mcp` is a zero-dependency stdio MCP server for all **138 tools** (plus plugins) with `@layer` chaining. By default it lists a small `core` profile (15 flagship tools plus `search_tools` and `describe_tool`, about 9 KB instead of 92 KB); every other tool stays callable by name. Add it to your client (use an absolute path for `--workspace`):
 
 ```json
 {
@@ -191,52 +210,7 @@ If `geoai-mcp` is on your PATH (always use an **absolute path** for `--workspace
 }
 ```
 
-The **full** profile (every tool listed, larger context cost):
-
-```json
-{
-  "mcpServers": {
-    "humboldt-geoai": {
-      "command": "geoai-mcp",
-      "args": ["--profile", "full", "--workspace", "/absolute/path/to/geoai_layers"]
-    }
-  }
-}
-```
-
-Or without the console script, using the absolute path to the Python interpreter of the environment where Humboldt is installed:
-
-**Windows:**
-```json
-{
-  "mcpServers": {
-    "humboldt-geoai": {
-      "command": "C:\\path\\to\\venv\\Scripts\\python.exe",
-      "args": ["-m", "humboldt_geoai.mcp_server", "--workspace", "C:\\path\\to\\geoai_layers"]
-    }
-  }
-}
-```
-
-**macOS / Linux:**
-```json
-{
-  "mcpServers": {
-    "humboldt-geoai": {
-      "command": "/path/to/venv/bin/python",
-      "args": ["-m", "humboldt_geoai.mcp_server", "--workspace", "/path/to/geoai_layers"]
-    }
-  }
-}
-```
-
-Where to add this configuration:
-- **Claude Desktop:** **%APPDATA%\Claude\claude_desktop_config.json** (Windows) or **~/Library/Application Support/Claude/claude_desktop_config.json** (macOS)
-- **Cursor:** **~/.cursor/mcp.json** (or **.cursor/mcp.json** in your project)
-- **VS Code:** **.vscode/mcp.json** in your workspace (or user settings under **mcp.servers**)
-- **Antigravity:** Open **Manage MCP Servers** in the Antigravity settings / sidecar config and paste the server entry
-
-Restart your AI app after saving, then ask: *"List your Humboldt tools."*
+Profiles (`--profile full`, `--toolsets core,terrain`), per-client file locations (Claude Desktop, Cursor, VS Code, Antigravity), interpreter based entries for Windows and macOS/Linux, and the annotation and resource details are in **[docs/mcp.md](docs/mcp.md)**. Restart your app, then ask: *"List your Humboldt tools."*
 
 ## AI Chat Setup
 
@@ -259,6 +233,15 @@ geoai chat --provider gemini
 geoai chat --provider ollama --model llama3.2
 humboldt --provider openai --model gpt-4o-mini --workspace ./.geoai_layers
 ```
+
+## Troubleshooting (`geoai doctor`)
+
+```bash
+geoai doctor            # Python, dependencies, LLM settings (no keys printed), network probes, MCP self-test
+geoai doctor --offline  # skip the network probes
+```
+
+It exits with status 1 only for a missing core dependency, a broken registry or a failed MCP round trip; an unreachable upstream service is a warning. Please paste the output into bug reports.
 
 ## Tool Overview
 
@@ -300,7 +283,7 @@ The 12 newest offline analytical tools (`vector_cartography_tools.py`, `analysis
 
 ## Extending with Plugins
 
-Create a Python module exposing `register_tools(registry)` (see `src/humboldt_geoai/plugins/example_plugin.py`), then enable it with `GEOAI_PLUGIN_MODULES`:
+Create a Python module exposing `register_tools(registry)` and enable it with `GEOAI_PLUGIN_MODULES`. The step-by-step tutorial, a complete plugin in under 15 lines, is [docs/writing-a-tool.md](docs/writing-a-tool.md); the bundled starter is `src/humboldt_geoai/plugins/example_plugin.py`.
 
 ```bash
 export GEOAI_PLUGIN_MODULES=humboldt_geoai.plugins.example_plugin
@@ -313,6 +296,10 @@ geoai list-tools
 make test        # or: python -m pytest -q
 make check       # ruff, mypy, generated-docs drift check and tests
 ```
+
+## Citing
+
+Citation metadata is in [CITATION.cff](CITATION.cff); GitHub shows a "Cite this repository" button from it.
 
 ## License
 

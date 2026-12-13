@@ -320,7 +320,7 @@ def read_raster(source: str, band: int = 1) -> Dict[str, Any]:
     local GeoTIFF/COG path or any URL GDAL can open (HTTPS COGs, ``/vsicurl/``,
     ``/vsis3/`` and similar virtual file system paths).
 
-    Requires the optional ``raster`` extra (``pip install geoaiagents[raster]``);
+    Requires the optional ``raster`` extra (``pip install humboldt-geoai[raster]``);
     rasterio is imported lazily so the rest of this module works without it.
 
     Returns a dict with:
@@ -336,7 +336,7 @@ def read_raster(source: str, band: int = 1) -> Dict[str, Any]:
     except ImportError as exc:
         raise ImportError(
             "read_raster requires the optional 'rasterio' dependency. "
-            "Install it with 'pip install geoaiagents[raster]' or 'pip install rasterio'."
+            "Install it with 'pip install humboldt-geoai[raster]' or 'pip install rasterio'."
         ) from exc
 
     if not source:

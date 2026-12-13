@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pytest
 
-rasterio = pytest.importorskip("rasterio", reason="rasterio (geoaiagents[raster]) is not installed")
+rasterio = pytest.importorskip("rasterio", reason="rasterio (humboldt-geoai[raster]) is not installed")
 
 from rasterio.transform import from_origin
 
