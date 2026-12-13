@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest a tool, option or workflow
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task or the frustration, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen?
+      description: For a new tool, give the inputs, the output you expect, and the data source if it is a live API (keyless sources preferred).
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: geoai doctor output (optional)
+      description: Helpful when the request depends on your environment or on a network service.
+      render: text
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed API keys, tokens and private data from everything pasted above.
+          required: true
