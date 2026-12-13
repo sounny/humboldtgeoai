@@ -110,7 +110,9 @@ def test_file_loaders_geojson_kml_csv():
 
 def test_geocode_zero_coordinate_not_dropped(monkeypatch):
     # Regression: Equator/Prime Meridian (0.0, 0.0) must not be treated as falsy ""
-    monkeypatch.setattr(geocode, "get_coordinates", lambda loc: ("Null Island", 0.0, 0.0))
+    monkeypatch.setattr(
+        geocode, "lookup_location", lambda loc: geocode.GeocodeResult("Null Island", 0.0, 0.0)
+    )
     table = geocode.geocode_locations("Null Island")
     assert "0.000000" in table
 

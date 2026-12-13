@@ -12,6 +12,7 @@ import socket
 
 import pytest
 
+import geocode
 import layer_store
 
 _LOOPBACK_NAMES = {"localhost", "::1"}
@@ -35,9 +36,11 @@ def _isolate_global_state(monkeypatch):
     """Reset process-wide singletons and restore os.environ after each test."""
     saved_env = dict(os.environ)
     monkeypatch.setattr(layer_store, "_DEFAULT_STORE", None)
+    geocode.clear_geocode_cache()
     try:
         yield
     finally:
+        geocode.clear_geocode_cache()
         os.environ.clear()
         os.environ.update(saved_env)
         layer_store._DEFAULT_STORE = None
