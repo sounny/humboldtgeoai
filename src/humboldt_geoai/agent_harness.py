@@ -242,13 +242,8 @@ class ToolRouter:
             score += idf * ((freq * (_BM25_K1 + 1.0)) / (freq + _BM25_K1 * dl_norm))
         return score + self._domain_boost(name, query_lower)
 
-    def select_tools(
-        self,
-        query: str,
-        top_k: int = _DEFAULT_TOP_K,
-        pinned: Optional[Iterable[str]] = None,
-    ) -> List[Any]:
-        """Return top-K relevant ToolDefinitions plus optional pinned tool names."""
+    def score_tools(self, query: str) -> List[Tuple[float, Any]]:
+        """Return every registered tool with its routing score, best first."""
         q_tokens = _tokenize(query)
         q_lower = (query or "").lower()
         scored: List[Tuple[float, Any]] = []
@@ -258,6 +253,21 @@ class ToolRouter:
                 continue
             scored.append((self._score_tool(name, q_tokens, q_lower), tool))
         scored.sort(key=lambda item: (-item[0], item[1].name))
+        return scored
+
+    def top_score(self, query: str) -> float:
+        """Routing score of the best matching tool (0.0 when nothing matches)."""
+        scored = self.score_tools(query)
+        return scored[0][0] if scored else 0.0
+
+    def select_tools(
+        self,
+        query: str,
+        top_k: int = _DEFAULT_TOP_K,
+        pinned: Optional[Iterable[str]] = None,
+    ) -> List[Any]:
+        """Return top-K relevant ToolDefinitions plus optional pinned tool names."""
+        scored = self.score_tools(query)
 
         selected: List[Any] = []
         seen: Set[str] = set()

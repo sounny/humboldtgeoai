@@ -15,6 +15,7 @@ def test_eval_skips_fixture_workflows_when_examples_missing(monkeypatch):
 
 def test_packaged_data_files_exist():
     assert harness_eval._BENCHMARK_PATH.is_file()
+    assert harness_eval._HELDOUT_PATH.is_file()
     from humboldt_geoai.agent_harness import DEFAULT_KNOWLEDGE_PATH
 
     assert DEFAULT_KNOWLEDGE_PATH.is_file()

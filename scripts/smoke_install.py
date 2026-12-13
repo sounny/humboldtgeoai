@@ -119,7 +119,13 @@ def _check_eval(venv: Path, work: Path) -> None:
     routing = report["routing_eval"]
     if routing["benchmark_size"] < MIN_TOOLS or routing["top1_accuracy"] < 0.9:
         raise SmokeFailure(f"routing benchmark or knowledge file not packaged correctly: {json.dumps(routing)}")
-    print(f"ok  geoai eval (routing top1={routing['top1_accuracy']}, benchmark={routing['benchmark_size']})")
+    heldout = report.get("routing_heldout", {}).get("paraphrase", {})
+    if heldout.get("benchmark_size", 0) < MIN_TOOLS:
+        raise SmokeFailure(f"held-out routing benchmark not packaged correctly: {json.dumps(heldout)[:400]}")
+    print(
+        f"ok  geoai eval (train top1={routing['top1_accuracy']}, benchmark={routing['benchmark_size']}, "
+        f"heldout top1={heldout['top1_accuracy']}, heldout={heldout['benchmark_size']})"
+    )
 
 
 def _check_bridge(venv: Path, work: Path) -> None:
