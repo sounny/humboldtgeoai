@@ -13,10 +13,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import geoai_version
-import mcp_server
-import tool_registry
-import workbench_server
+from humboldt_geoai import geoai_version
+from humboldt_geoai import mcp_server
+from humboldt_geoai import tool_registry
+from humboldt_geoai import workbench_server
 from scripts import bump_version, doc_facts, generate_tools_md
 
 FACTS = doc_facts.Facts(version="9.8.7", tool_count=138, category_count=14)
@@ -84,7 +84,7 @@ def test_mcp_instructions_follow_registry_size():
 
 
 def test_health_endpoint_reports_live_version_and_tool_count():
-    from layer_store import LayerStore
+    from humboldt_geoai.layer_store import LayerStore
 
     registry = tool_registry.create_registry()
     status, payload = workbench_server._handle_get_request(registry, LayerStore(), "/api/health")
@@ -94,7 +94,7 @@ def test_health_endpoint_reports_live_version_and_tool_count():
 
 
 def test_cli_version_flag(capsys):
-    import geoai_cli
+    from humboldt_geoai import geoai_cli
 
     with pytest.raises(SystemExit) as exc:
         geoai_cli._build_parser().parse_args(["--version"])

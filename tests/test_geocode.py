@@ -2,14 +2,14 @@ import sys
 import types
 
 import pytest
-import geocode
-from geocode import get_coordinates, reverse_geocode_coordinates, parse_locations
+from humboldt_geoai import geocode
+from humboldt_geoai.geocode import get_coordinates, reverse_geocode_coordinates, parse_locations
 
 
 @pytest.fixture(autouse=True)
 def no_throttle(mocker):
     """Skip the real 1 request/second sleep so tests stay fast and offline."""
-    mocker.patch("geocode._throttle_nominatim")
+    mocker.patch("humboldt_geoai.geocode._throttle_nominatim")
     yield
 
 
@@ -48,7 +48,7 @@ class _FirstHitNominatim(_FakeNominatim):
 
 def _forbid_network(mocker):
     _install_fake_geopy(mocker, _FailingNominatim)
-    mocker.patch("geocode.requests.get", side_effect=AssertionError("No network calls allowed"))
+    mocker.patch("humboldt_geoai.geocode.requests.get", side_effect=AssertionError("No network calls allowed"))
 
 
 def test_get_coordinates_timeout_or_error(mocker):
@@ -58,7 +58,7 @@ def test_get_coordinates_timeout_or_error(mocker):
 
 def test_get_coordinates_rest_fallback_error(mocker):
     _hide_geopy(mocker)
-    mocker.patch("geocode.requests.get", side_effect=TimeoutError("Mocked timeout"))
+    mocker.patch("humboldt_geoai.geocode.requests.get", side_effect=TimeoutError("Mocked timeout"))
     assert get_coordinates("Some location") == (None, None, None)
 
 
@@ -100,26 +100,26 @@ def test_get_coordinates_first_result_on_multiple_candidates_rest(mocker):
         {"place_id": 1, "lat": "40.0", "lon": "-70.0", "display_name": "First Place"},
         {"place_id": 2, "lat": "41.0", "lon": "-71.0", "display_name": "Second Place"},
     ]
-    mocker.patch("geocode.requests.get", return_value=response)
+    mocker.patch("humboldt_geoai.geocode.requests.get", return_value=response)
     addr, lat, lon = geocode.get_coordinates("Mockville")
     assert (addr, lat, lon) == ("First Place", 40.0, -70.0)
 
 
 def test_parse_locations_bad_kwarg(mocker):
-    import geocode
+    from humboldt_geoai import geocode
     with pytest.raises(TypeError):
         geocode.parse_locations("Test", bad_kwarg=True)
 
 
 def test_main_bad_kwarg(mocker):
-    import geocode
+    from humboldt_geoai import geocode
     mocker.patch("builtins.input", side_effect=["exit"])
     with pytest.raises(TypeError):
         geocode.main(bad_kwarg=True)
 
 
 def test_get_coordinates_frozenset(mocker):
-    import geocode
+    from humboldt_geoai import geocode
     # Mock network calls to geocode API to avoid actual HTTP requests
     mock_resp = mocker.Mock()
     mock_resp.status = 200

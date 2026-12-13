@@ -7,10 +7,10 @@ import os
 
 import pytest
 
-from layer_store import LayerStore, set_default_store
-import tool_common
-from tool_common import ALLOW_PATHS_ENV, PathConfinementError, paths_unrestricted, safe_output_path
-from tool_registry import create_registry
+from humboldt_geoai.layer_store import LayerStore, set_default_store
+from humboldt_geoai import tool_common
+from humboldt_geoai.tool_common import ALLOW_PATHS_ENV, PathConfinementError, paths_unrestricted, safe_output_path
+from humboldt_geoai.tool_registry import create_registry
 
 POINT_LAYER = {
     "type": "FeatureCollection",
@@ -126,7 +126,7 @@ def test_export_layer_allow_paths_env_restores_old_behaviour(tmp_path, monkeypat
 
 
 def test_cli_allow_paths_flag_sets_the_opt_out(monkeypatch, tmp_path):
-    import geoai_cli
+    from humboldt_geoai import geoai_cli
 
     monkeypatch.delenv(ALLOW_PATHS_ENV, raising=False)
     monkeypatch.setitem(tool_common._PATH_POLICY, "opt_out", False)
@@ -136,7 +136,7 @@ def test_cli_allow_paths_flag_sets_the_opt_out(monkeypatch, tmp_path):
 
 
 def test_cli_serve_rejects_wildcard_allow_origin(monkeypatch):
-    import geoai_cli
+    from humboldt_geoai import geoai_cli
 
     monkeypatch.setattr("sys.argv", ["geoai", "serve", "--port", "0", "--allow-origin", "*"])
     with pytest.raises(SystemExit) as exc:

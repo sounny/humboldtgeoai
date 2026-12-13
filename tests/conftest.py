@@ -12,9 +12,13 @@ import socket
 
 import pytest
 
-import geocode
-import layer_store
-import tool_common
+# Subprocess based tests (python -m humboldt_geoai...) must import the checkout even without an install.
+_SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
+os.environ["PYTHONPATH"] = os.pathsep.join(filter(None, [_SRC, os.environ.get("PYTHONPATH")]))
+
+from humboldt_geoai import geocode
+from humboldt_geoai import layer_store
+from humboldt_geoai import tool_common
 
 _LOOPBACK_NAMES = {"localhost", "::1"}
 

@@ -50,7 +50,7 @@ def import_time_basicconfig_calls(tree: ast.Module) -> list[int]:
 
 def test_no_logging_basicconfig_at_import_time():
     errors = []
-    for filepath in sorted(glob("*.py") + glob("plugins/*.py")):
+    for filepath in sorted(glob("src/humboldt_geoai/*.py") + glob("src/humboldt_geoai/plugins/*.py")):
         with open(filepath, "r", encoding="utf-8") as handle:
             tree = ast.parse(handle.read(), filename=filepath)
         for lineno in import_time_basicconfig_calls(tree):

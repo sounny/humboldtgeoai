@@ -9,7 +9,7 @@ def test_no_type_equality_comparison():
     Ensure top-level .py modules and plugins/*.py do not compare using type(x) == Y or type(x) is Y.
     They should use isinstance() instead.
     """
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     offenders = []
 
     for filepath in files:

@@ -1,5 +1,5 @@
 import pytest
-from distance import _parse_distance_pairs, _haversine_km, calculate_distance
+from humboldt_geoai.distance import _parse_distance_pairs, _haversine_km, calculate_distance
 
 def test_parse_distance_pairs():
     text = "0,0,10,10\n91,0,0,0\nabc,123,0,0\n10, 20, 30, 40"
@@ -119,7 +119,7 @@ def test_calculate_distance_identical_and_invalid():
 
 def test_azimuth_to_cardinal():
     try:
-        from distance import azimuth_to_cardinal
+        from humboldt_geoai.distance import azimuth_to_cardinal
     except ImportError:
         pytest.xfail("Helper azimuth_to_cardinal is missing")
     assert azimuth_to_cardinal(0) == 'N'

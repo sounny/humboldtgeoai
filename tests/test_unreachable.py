@@ -42,7 +42,7 @@ def test_no_unreachable_code_after_control_flow():
     """
     # Find all relevant python files
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    py_files = glob.glob(os.path.join(base_dir, "*.py")) + glob.glob(os.path.join(base_dir, "plugins", "*.py"))
+    py_files = glob.glob(os.path.join(base_dir, "src", "humboldt_geoai", "*.py")) + glob.glob(os.path.join(base_dir, "src", "humboldt_geoai", "plugins", "*.py"))
 
     all_offenders = []
     for f in py_files:

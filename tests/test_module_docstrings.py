@@ -13,8 +13,8 @@ ALLOWLIST = {
 
 def test_module_docstrings():
     # Gather all top-level .py files and plugins/*.py files
-    top_level_files = glob.glob("*.py")
-    plugin_files = glob.glob("plugins/*.py")
+    top_level_files = glob.glob("src/humboldt_geoai/*.py")
+    plugin_files = glob.glob("src/humboldt_geoai/plugins/*.py")
     all_files = top_level_files + plugin_files
 
     missing_docstrings = []

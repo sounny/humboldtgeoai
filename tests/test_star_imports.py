@@ -8,7 +8,7 @@ def test_no_star_imports():
     """
     allowlist = []  # Add files here if they need an exception (e.g., 'plugins/old_plugin.py')
 
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     offenders = []
     parse_failures = []
 

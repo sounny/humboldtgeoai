@@ -41,7 +41,7 @@ def test_no_empty_except_handlers():
     Test that no top-level or plugin python files contain `except Exception:` or bare `except:`
     handlers whose body is only `pass` or `...`.
     """
-    python_files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    python_files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     offenders = []
 
     for filepath in python_files:

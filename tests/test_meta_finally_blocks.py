@@ -12,12 +12,12 @@ def test_no_control_flow_in_finally():
 
     files_to_check = []
     # Top-level python files
-    for p in project_root.iterdir():
+    for p in (project_root / "src" / "humboldt_geoai").iterdir():
         if p.is_file() and p.suffix == '.py':
             files_to_check.append(p)
 
     # Plugins python files
-    plugins_dir = project_root / 'plugins'
+    plugins_dir = project_root / "src" / "humboldt_geoai" / "plugins"
     if plugins_dir.is_dir():
         for p in plugins_dir.iterdir():
             if p.is_file() and p.suffix == '.py':

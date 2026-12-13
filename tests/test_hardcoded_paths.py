@@ -13,7 +13,7 @@ def is_hardcoded_path(s):
     return False
 
 def test_no_hardcoded_paths():
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
 
     allowlist = {
         # file_name: set_of_strings

@@ -12,8 +12,8 @@ ALLOWLIST = {
 def get_python_files():
     root_dir = Path(__file__).parent.parent
 
-    top_level_files = list(root_dir.glob("*.py"))
-    plugin_files = list(root_dir.glob("plugins/*.py"))
+    top_level_files = list(root_dir.glob("src/humboldt_geoai/*.py"))
+    plugin_files = list(root_dir.glob("src/humboldt_geoai/plugins/*.py"))
 
     return top_level_files + plugin_files
 

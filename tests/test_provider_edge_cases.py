@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from tool_registry import parse_tool_args, create_registry
-import humboldt
-import geoai_cli
+from humboldt_geoai.tool_registry import parse_tool_args, create_registry
+from humboldt_geoai import humboldt
+from humboldt_geoai import geoai_cli
 
 def test_parse_tool_args_malformed():
     """Test that malformed JSON from a provider is handled gracefully."""
@@ -66,8 +66,8 @@ def _endless_tool_call_completion(coordinates):
 def test_max_steps_exhaustion_humboldt(mocker, capsys):
     """Humboldt stops after --max-steps tool rounds and still prints a final line."""
     fake, calls = _endless_tool_call_completion("48.8566, 2.3522")
-    mocker.patch("agent_harness.OpenAICompatibleClient.create_completion", fake)
-    mocker.patch("humboldt.check_and_install_dependencies")
+    mocker.patch("humboldt_geoai.agent_harness.OpenAICompatibleClient.create_completion", fake)
+    mocker.patch("humboldt_geoai.humboldt.check_and_install_dependencies")
     mocker.patch("builtins.input", side_effect=["find Paris", "exit"])
     mocker.patch("sys.argv", ["humboldt.py", "--max-steps", "2"])
 
@@ -81,7 +81,7 @@ def test_max_steps_exhaustion_humboldt(mocker, capsys):
 def test_max_steps_exhaustion_geoai_cli(mocker, capsys):
     """geoai chat stops after --max-steps tool rounds and still prints a final line."""
     fake, calls = _endless_tool_call_completion("51.5074, -0.1278")
-    mocker.patch("agent_harness.OpenAICompatibleClient.create_completion", fake)
+    mocker.patch("humboldt_geoai.agent_harness.OpenAICompatibleClient.create_completion", fake)
     mocker.patch("builtins.input", side_effect=["find London", "exit"])
     mocker.patch("sys.argv", ["geoai_cli.py", "chat", "--max-steps", "1"])
 
@@ -94,7 +94,7 @@ def test_max_steps_exhaustion_geoai_cli(mocker, capsys):
 
 def test_malformed_response_missing_choices(mocker):
     """Test that missing choices triggers a retry/failure."""
-    from llm_utils import call_llm_with_retry
+    from humboldt_geoai.llm_utils import call_llm_with_retry
 
     mock_client = mocker.MagicMock()
     mock_resp = mocker.MagicMock()
@@ -111,7 +111,7 @@ def test_malformed_response_missing_choices(mocker):
 
 def test_malformed_response_missing_message(mocker):
     """Test that missing message in choices triggers a retry/failure."""
-    from llm_utils import call_llm_with_retry
+    from humboldt_geoai.llm_utils import call_llm_with_retry
 
     mock_client = mocker.MagicMock()
 

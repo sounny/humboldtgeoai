@@ -5,8 +5,8 @@ import pytest
 
 def get_python_files():
     base_dir = os.path.dirname(os.path.dirname(__file__))
-    top_level_files = glob.glob(os.path.join(base_dir, "*.py"))
-    plugin_files = glob.glob(os.path.join(base_dir, "plugins", "*.py"))
+    top_level_files = glob.glob(os.path.join(base_dir, "src", "humboldt_geoai", "*.py"))
+    plugin_files = glob.glob(os.path.join(base_dir, "src", "humboldt_geoai", "plugins", "*.py"))
     return top_level_files + plugin_files
 
 @pytest.mark.parametrize("filepath", get_python_files())

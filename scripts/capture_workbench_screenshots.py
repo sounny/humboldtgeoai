@@ -22,10 +22,12 @@ from playwright.sync_api import Page, sync_playwright
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from layer_store import LayerStore
-from tool_registry import create_registry
-from workbench_server import create_workbench_server
+from humboldt_geoai.layer_store import LayerStore
+from humboldt_geoai.tool_registry import create_registry
+from humboldt_geoai.workbench_server import create_workbench_server
 
 
 def _free_port() -> int:

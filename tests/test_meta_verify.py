@@ -8,7 +8,7 @@ ALLOWLIST = []
 
 def test_no_verify_false_in_calls():
     # Gather top-level .py files and plugins/*.py
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
 
     offenders = []
 

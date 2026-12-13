@@ -47,5 +47,6 @@ def test_agents_md_paths_exist(file_path):
     if not os.path.exists(agents_path):
         pytest.skip("AGENTS.md not found")
 
-    if not os.path.exists(file_path):
+    package_roots = ("", os.path.join("src", "humboldt_geoai"), os.path.join("src", "humboldt_geoai", "data"))
+    if not any(os.path.exists(os.path.join(root, file_path)) for root in package_roots):
         pytest.xfail(f"Missing referenced file in AGENTS.md: {file_path}")

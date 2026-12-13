@@ -8,8 +8,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from layer_store import LayerStore
-from workbench_server import create_workbench_server
+from humboldt_geoai.layer_store import LayerStore
+from humboldt_geoai.workbench_server import create_workbench_server
 
 BRIDGE_TOKEN = "unit-test-bridge-token-0123456789"
 

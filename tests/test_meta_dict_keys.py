@@ -11,7 +11,7 @@ def test_no_keys_in_membership():
     Test that top-level .py modules and plugins/*.py do not contain "x in d.keys()" membership tests.
     """
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    files = glob.glob(os.path.join(project_root, "*.py")) + glob.glob(os.path.join(project_root, "plugins", "*.py"))
+    files = glob.glob(os.path.join(project_root, "src", "humboldt_geoai", "*.py")) + glob.glob(os.path.join(project_root, "src", "humboldt_geoai", "plugins", "*.py"))
 
     offenders = []
 

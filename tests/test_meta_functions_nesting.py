@@ -8,7 +8,7 @@ def test_no_functions_nested_more_than_two_levels_deep():
     functions nested more than two levels deep inside other functions.
     This is enforced by an AST-based pytest meta-test using an allowlist for existing offenders.
     """
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
 
     # Filter files to exclude tests
     files = [f for f in files if not f.startswith('test_')]

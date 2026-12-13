@@ -9,8 +9,8 @@ ALLOWLIST = []
 def get_python_files():
     """Get all top-level .py files and .py files in plugins/ directory."""
     root_dir = Path(__file__).parent.parent
-    files = list(root_dir.glob("*.py"))
-    plugins_dir = root_dir / "plugins"
+    files = list(root_dir.glob("src/humboldt_geoai/*.py"))
+    plugins_dir = root_dir / "src" / "humboldt_geoai" / "plugins"
     if plugins_dir.exists():
         files.extend(list(plugins_dir.glob("*.py")))
     return files

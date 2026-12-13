@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-import geoai_cli
+from humboldt_geoai import geoai_cli
 
 
 class _Stdin(io.StringIO):
@@ -229,7 +229,7 @@ def test_chat_with_local_provider_or_key_starts(extra, clean_env, stdin, capsys,
 
 
 def test_humboldt_repl_without_key_fails_fast(clean_env, monkeypatch, capsys):
-    import humboldt
+    from humboldt_geoai import humboldt
 
     monkeypatch.setattr(sys, "argv", ["humboldt", "--provider", "openai"])
     monkeypatch.setattr("builtins.input", lambda _prompt="": (_ for _ in ()).throw(AssertionError("prompted")))

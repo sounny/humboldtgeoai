@@ -5,7 +5,7 @@ import sys
 
 # Ensure root directory is in sys.path if not already, to allow importing webchat
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-import webchat
+from humboldt_geoai import webchat
 
 @pytest.fixture
 def clean_env():

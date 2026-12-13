@@ -7,7 +7,7 @@ ALLOWLIST = set()
 
 def get_python_files():
     """Return a list of all top-level .py files and .py files in plugins/."""
-    return glob.glob('*.py') + glob.glob('plugins/*.py')
+    return glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
 
 @pytest.mark.parametrize("filepath", get_python_files())
 def test_no_walrus_in_comprehensions(filepath):

@@ -12,11 +12,11 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List
 
-import geo_cache
+from humboldt_geoai import geo_cache
 
-from agent_harness import HumboldtAgent, ToolRouter, validate_and_repair_call
-from geo_cache import ToolResponseCache, is_cacheable_tool
-from harness_eval import (
+from humboldt_geoai.agent_harness import HumboldtAgent, ToolRouter, validate_and_repair_call
+from humboldt_geoai.geo_cache import ToolResponseCache, is_cacheable_tool
+from humboldt_geoai.harness_eval import (
     audit_tool_schemas,
     evaluate_arg_validation_and_repair,
     evaluate_cache_speedup,
@@ -25,10 +25,10 @@ from harness_eval import (
     load_routing_benchmark,
     run_harness_eval,
 )
-from harness_optimizer import mine_trace_lessons, run_self_improvement_loop
-from layer_store import LayerStore
-from tool_registry import create_registry
-from workbench_server import create_workbench_server
+from humboldt_geoai.harness_optimizer import mine_trace_lessons, run_self_improvement_loop
+from humboldt_geoai.layer_store import LayerStore
+from humboldt_geoai.tool_registry import create_registry
+from humboldt_geoai.workbench_server import create_workbench_server
 
 BRIDGE_TOKEN = "unit-test-bridge-token-0123456789"
 
@@ -248,7 +248,7 @@ def test_closed_loop_optimizer_and_trace_mining(tmp_path):
     assert lessons["failed_tools"]["buffer_geometry"] == 1
 
     knowledge_copy = tmp_path / "knowledge.json"
-    base_k = json.loads((REPO_ROOT / "geoai_data" / "harness_knowledge.json").read_text(encoding="utf-8"))
+    base_k = json.loads((REPO_ROOT / "src" / "humboldt_geoai" / "data" / "harness_knowledge.json").read_text(encoding="utf-8"))
     base_k["tool_keywords"] = {}
     knowledge_copy.write_text(json.dumps(base_k, indent=2), encoding="utf-8")
 
@@ -340,7 +340,7 @@ def test_workbench_server_eval_route_optimize_and_chat_endpoints(tmp_path):
 
 def test_geoai_cli_eval_and_optimize_json():
     proc_eval = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "geoai_cli.py"), "eval", "--json"],
+        [sys.executable, "-m", "humboldt_geoai.geoai_cli", "eval", "--json"],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
@@ -353,7 +353,7 @@ def test_geoai_cli_eval_and_optimize_json():
     assert run_harness_eval()["e2e_workflows"]["passed"] >= 6
 
     proc_opt = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "geoai_cli.py"), "optimize", "--json"],
+        [sys.executable, "-m", "humboldt_geoai.geoai_cli", "optimize", "--json"],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,

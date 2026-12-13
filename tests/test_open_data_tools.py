@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import open_data_tools
-from layer_store import LayerStore, set_default_store
-from open_data_tools import (
+from humboldt_geoai import open_data_tools
+from humboldt_geoai.layer_store import LayerStore, set_default_store
+from humboldt_geoai.open_data_tools import (
     calculate_line_sinuosity_metrics,
     query_country_profile,
     query_fema_disaster_declarations,
@@ -15,7 +15,7 @@ from open_data_tools import (
     query_usgs_point_elevation,
     spatiotemporal_dbscan,
 )
-from tool_registry import create_registry
+from humboldt_geoai.tool_registry import create_registry
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 

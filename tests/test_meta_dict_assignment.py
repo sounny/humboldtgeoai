@@ -8,8 +8,8 @@ ALLOWLIST = {}
 
 def get_python_files():
     """Get all top-level .py files and .py files in plugins/ directory."""
-    top_level_files = glob.glob("*.py")
-    plugin_files = glob.glob("plugins/*.py")
+    top_level_files = glob.glob("src/humboldt_geoai/*.py")
+    plugin_files = glob.glob("src/humboldt_geoai/plugins/*.py")
     return top_level_files + plugin_files
 
 def check_dict_assignments(filepath):

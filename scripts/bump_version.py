@@ -21,8 +21,10 @@ from typing import Optional
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from geoai_version import read_pyproject_version
+from humboldt_geoai.geoai_version import read_pyproject_version
 
 _SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 _PYPROJECT_VERSION = re.compile(r'^(version\s*=\s*")[^"]+(")', re.MULTILINE)

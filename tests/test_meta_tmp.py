@@ -25,12 +25,12 @@ def test_no_tmp_string_literals():
             pass
 
     # Check top-level python files
-    for filepath in base_dir.glob('*.py'):
+    for filepath in base_dir.glob('src/humboldt_geoai/*.py'):
         if filepath.is_file():
             check_file(filepath)
 
     # Check python files in plugins
-    plugins_dir = base_dir / 'plugins'
+    plugins_dir = base_dir / "src" / "humboldt_geoai" / "plugins"
     if plugins_dir.is_dir():
         for filepath in plugins_dir.glob('*.py'):
             if filepath.is_file():

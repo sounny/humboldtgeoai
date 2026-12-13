@@ -5,7 +5,7 @@ import os
 ALLOWLIST = []
 
 def test_no_mutable_defaults():
-    files = [f for f in glob.glob("*.py") if not f.startswith("test_")] + glob.glob("plugins/*.py")
+    files = [f for f in glob.glob("src/humboldt_geoai/*.py") if not f.startswith("test_")] + glob.glob("src/humboldt_geoai/plugins/*.py")
     offenders = []
 
     for filepath in files:

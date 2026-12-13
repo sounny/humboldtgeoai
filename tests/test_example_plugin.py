@@ -1,7 +1,8 @@
 import pytest
-import plugins.example_plugin
-from plugins.example_plugin import register_tools
-from tool_registry import ToolRegistry
+from humboldt_geoai import plugins
+import humboldt_geoai.plugins.example_plugin
+from humboldt_geoai.plugins.example_plugin import register_tools
+from humboldt_geoai.tool_registry import ToolRegistry
 
 class MockRegistry:
     def __init__(self):

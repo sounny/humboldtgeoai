@@ -7,7 +7,7 @@ ALLOWLIST = {
 }
 
 def test_no_mutable_class_attributes():
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     errors = []
 

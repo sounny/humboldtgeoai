@@ -4,10 +4,10 @@ import os
 def test_top_level_docstrings():
     modules = ["dd2dms", "distance", "file_loaders", "geocode", "humboldt", "llm_utils", "tool_registry", "validation"]
     allowlist = {
-        "dd2dms.main",
-        "distance.main",
-        "humboldt.build_parser",
-        "humboldt.main"
+        "humboldt_geoai.dd2dms.main",
+        "humboldt_geoai.distance.main",
+        "humboldt_geoai.humboldt.build_parser",
+        "humboldt_geoai.humboldt.main"
     }
 
     missing_docstrings = []

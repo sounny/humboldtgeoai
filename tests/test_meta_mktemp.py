@@ -8,7 +8,7 @@ import pytest
 ALLOWLIST = set()
 
 def get_target_files():
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
     # Filter out test files and files in the allowlist
     files = [f for f in files if f not in ALLOWLIST and not os.path.basename(f).startswith('test_')]
     return files

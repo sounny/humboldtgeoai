@@ -3,7 +3,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from webchat import infer_location
+from humboldt_geoai.webchat import infer_location
 
 def test_infer_location_empty():
     assert infer_location("") is None

@@ -1,6 +1,6 @@
 import pytest
 import math
-from validation import is_valid_lat_lon, parse_coordinate_pairs, format_invalid_notes
+from humboldt_geoai.validation import is_valid_lat_lon, parse_coordinate_pairs, format_invalid_notes
 
 def test_is_valid_lat_lon():
     assert is_valid_lat_lon(0, 0) is True
@@ -91,7 +91,7 @@ def test_parse_coordinate_pairs_space_separated_locked():
 
 def test_swap_axis_order():
     try:
-        from validation import swap_axis_order
+        from humboldt_geoai.validation import swap_axis_order
     except ImportError:
         pytest.xfail("swap_axis_order helper is missing")
 

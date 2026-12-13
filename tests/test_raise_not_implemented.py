@@ -8,7 +8,7 @@ ALLOWLIST = set()
 
 def test_no_raise_not_implemented():
     root_dir = Path(__file__).resolve().parent.parent
-    py_files = list(root_dir.glob("*.py")) + list((root_dir / "plugins").glob("*.py"))
+    py_files = list(root_dir.glob("src/humboldt_geoai/*.py")) + list(root_dir.glob("src/humboldt_geoai/plugins/*.py"))
 
     offenders = []
 

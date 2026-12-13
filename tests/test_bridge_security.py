@@ -11,8 +11,8 @@ import threading
 
 import pytest
 
-from layer_store import LayerStore
-from workbench_server import create_workbench_server
+from humboldt_geoai.layer_store import LayerStore
+from humboldt_geoai.workbench_server import create_workbench_server
 
 TOKEN = "test-token-0123456789abcdef"
 EVIL = "https://evil.example"

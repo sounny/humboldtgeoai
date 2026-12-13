@@ -12,7 +12,7 @@ MAX_BLIND_EXCEPT_EXCEPTION = 46
 
 
 def _handlers(base_dir: Path):
-    py_files = sorted(base_dir.glob("*.py")) + sorted((base_dir / "plugins").glob("*.py"))
+    py_files = sorted(base_dir.glob("src/humboldt_geoai/*.py")) + sorted(base_dir.glob("src/humboldt_geoai/plugins/*.py"))
     for file_path in py_files:
         tree = ast.parse(file_path.read_text(encoding="utf-8"), filename=str(file_path))
         for node in ast.walk(tree):

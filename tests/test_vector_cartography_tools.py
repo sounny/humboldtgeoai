@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from layer_store import LayerStore, set_default_store
-from tool_registry import create_registry
-from vector_cartography_tools import (
+from humboldt_geoai.layer_store import LayerStore, set_default_store
+from humboldt_geoai.tool_registry import create_registry
+from humboldt_geoai.vector_cartography_tools import (
     eliminate_sliver_polygons,
     line_intersections,
     merge_layers,

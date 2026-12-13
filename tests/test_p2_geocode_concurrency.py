@@ -6,7 +6,7 @@ import threading
 
 import pytest
 
-import geocode
+from humboldt_geoai import geocode
 
 
 class FakeClock:

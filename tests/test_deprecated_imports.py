@@ -15,10 +15,10 @@ ALLOWLIST = {
 
 def get_target_files():
     # Top-level .py files
-    top_level_files = glob.glob("*.py")
+    top_level_files = glob.glob("src/humboldt_geoai/*.py")
 
     # Files in plugins/ directory
-    plugin_files = glob.glob("plugins/*.py")
+    plugin_files = glob.glob("src/humboldt_geoai/plugins/*.py")
 
     return top_level_files + plugin_files
 

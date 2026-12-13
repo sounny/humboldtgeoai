@@ -13,8 +13,8 @@ from typing import Any, Dict, List
 
 import pytest
 
-import live_context_tools as lct
-from validation import haversine_km
+from humboldt_geoai import live_context_tools as lct
+from humboldt_geoai.validation import haversine_km
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "live_context_tools"
 CLAMP_PROBE = 10**6

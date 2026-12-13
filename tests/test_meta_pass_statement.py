@@ -7,7 +7,7 @@ import pytest
 ALLOWLIST = set()
 
 def get_python_files():
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     return [f for f in files if os.path.basename(f) not in ALLOWLIST]
 
 @pytest.mark.parametrize("filepath", get_python_files())

@@ -3,7 +3,7 @@ import glob
 import sys
 
 def test_no_bool_comparison():
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     # Pre-calculated allowlist for current offenders
     allowlist = {}

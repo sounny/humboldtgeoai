@@ -3,7 +3,7 @@ import glob
 import pytest
 
 def test_no_not_in_expressions_in_top_level_modules():
-    files_to_check = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files_to_check = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
     offenders = set()
     allowlist = set() # Add files to allowlist if necessary
 

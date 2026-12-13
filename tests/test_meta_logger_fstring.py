@@ -11,7 +11,7 @@ def test_no_new_fstring_loggers():
     Meta-test to ensure no new usages of f-strings are introduced as the
     first argument to logger or logging calls (.debug, .info, .warning, .error, .exception).
     """
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     total_offenses = 0
     baseline = sum(ALLOWLIST.values())

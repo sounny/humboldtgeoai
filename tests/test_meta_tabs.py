@@ -10,7 +10,7 @@ def test_no_tab_indentation():
     Parses every top-level .py module and plugins/*.py with ast and fails on .py files
     whose indentation uses tab characters, with an allowlist for current offenders.
     """
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     offenders = []
 
     for filename in files:

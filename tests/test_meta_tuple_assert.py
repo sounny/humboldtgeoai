@@ -7,7 +7,7 @@ from pathlib import Path
 ALLOWLIST = {}
 
 def get_python_files():
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     return [Path(f) for f in files]
 
 def test_no_tuple_asserts():

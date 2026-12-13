@@ -6,8 +6,8 @@ ALLOWLIST = set()
 
 def test_no_duplicate_function_or_method_names():
     # Find all top-level .py files and plugins/*.py files
-    top_level_files = glob.glob("*.py")
-    plugin_files = glob.glob("plugins/*.py")
+    top_level_files = glob.glob("src/humboldt_geoai/*.py")
+    plugin_files = glob.glob("src/humboldt_geoai/plugins/*.py")
     files_to_check = top_level_files + plugin_files
 
     duplicates = []
