@@ -2,7 +2,8 @@
 
 ``pyproject.toml`` is the only place the version is written. At runtime:
 
-1. In a source checkout (``pyproject.toml`` two levels above this package, at the repository root) the version is read from it, so an
+1. In a source checkout (``pyproject.toml`` two levels above this package, at the repository root) the version is
+   read from it, so an
    editable install never reports stale metadata after a version bump.
 2. Otherwise the installed distribution metadata (``importlib.metadata``) is used.
 3. If neither is available the sentinel ``UNKNOWN_VERSION`` is returned.

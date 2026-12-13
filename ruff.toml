@@ -20,20 +20,20 @@ max-complexity = 36
 
 [lint.per-file-ignores]
 # Command line entry points and installer scripts print to the terminal on purpose.
-"humboldt.py" = ["T201"]
-"geoai_cli.py" = ["T201"]
-"geocode.py" = ["T201", "PLW0603"]
-"distance.py" = ["T201"]
-"dd2dms.py" = ["T201"]
-"install_requirements.py" = ["T201"]
+"src/humboldt_geoai/humboldt.py" = ["T201"]
+"src/humboldt_geoai/geoai_cli.py" = ["T201"]
+"src/humboldt_geoai/geocode.py" = ["T201", "PLW0603"]
+"src/humboldt_geoai/distance.py" = ["T201"]
+"src/humboldt_geoai/dd2dms.py" = ["T201"]
+"src/humboldt_geoai/install_requirements.py" = ["T201"]
 "scripts/*.py" = ["T201", "E402"]
 # Process-wide singletons guarded by a lock or documented as module state.
-"layer_store.py" = ["PLW0603"]
+"src/humboldt_geoai/layer_store.py" = ["PLW0603"]
 # Generated catalogs and long fixture tables are not worth wrapping.
 "scripts/generate_tools_md.py" = ["E501"]
 "scripts/smoke_install.py" = ["E501"]
 # Schema descriptions and HTML/JS templates are long single-line strings.
-"tool_registry.py" = ["E501"]
-"conversion_tools.py" = ["E501"]
+"src/humboldt_geoai/tool_registry.py" = ["E501"]
+"src/humboldt_geoai/conversion_tools.py" = ["E501"]
 # Tests keep path setup before imports and tolerate unused imports used for availability checks.
 "tests/*.py" = ["E501", "C901", "E402", "E701", "F401", "F541", "F811", "F841"]
