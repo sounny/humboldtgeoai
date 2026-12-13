@@ -13,7 +13,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spatial Workbench | Humboldt GeoAI</title>
     <meta name="description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 138 Humboldt Python tools.">
+    <link rel="canonical" href="https://humboldt.sounny.com/workbench.html">
+    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#090D16" media="(prefers-color-scheme: dark)">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Humboldt GeoAI">
+    <meta property="og:title" content="Spatial Workbench | Humboldt GeoAI">
+    <meta property="og:description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 138 Humboldt Python tools.">
+    <meta property="og:url" content="https://humboldt.sounny.com/workbench.html">
+    <meta property="og:image" content="https://humboldt.sounny.com/assets/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Humboldt GeoAI spatial workbench showing a map with Strasbourg tram stops, a layer stack and an attribute table.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Spatial Workbench | Humboldt GeoAI">
+    <meta name="twitter:description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 138 Humboldt Python tools.">
+    <meta name="twitter:image" content="https://humboldt.sounny.com/assets/social-preview.png">
+    <link rel="icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +50,7 @@
             --text-primary: #0F172A;
             --text-secondary: #475569;
             --text-muted: #64748B;
-            --brand-primary: #0284C7;
+            --brand-primary: #0369A1;
             --brand-secondary: #6366F1;
             --brand-accent: #EA580C;
             --brand-emerald: #059669;
@@ -85,6 +104,49 @@
         :focus-visible {
             outline: 2px solid var(--brand-primary);
             outline-offset: 2px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .skip-link {
+            position: absolute;
+            left: 8px;
+            top: -64px;
+            z-index: 3000;
+            padding: 8px 14px;
+            background: var(--brand-primary);
+            color: #FFFFFF;
+            border-radius: 6px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .skip-link:focus { top: 8px; }
+
+        .bridge-hint {
+            margin-top: 6px;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+        .bridge-hint p { margin: 0 0 5px; }
+        .bridge-hint .cmd-row { display: flex; gap: 5px; align-items: center; }
+        .bridge-hint .cmd-row code {
+            flex: 1;
+            min-width: 0;
+            font-family: var(--font-mono);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 3px 7px;
         }
 
         /* Top App Bar */
@@ -1161,7 +1223,9 @@
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="app-topbar">
+        <h1 class="sr-only">Humboldt Spatial Workbench</h1>
         <div class="brand-group">
             <a href="index.html" class="brand-link" title="Back to Humboldt GeoAI Home">
                 <img src="assets/humboldt-icon.svg" alt="" width="28" height="28" style="display:block; border-radius:6px;">
@@ -1176,13 +1240,13 @@
             <button id="mode-local" class="mode-pill" aria-label="Local Python (138)" onclick="setMode('local')"><span class="lbl-full">Local Python (138)</span><span class="lbl-short">Local</span></button>
         </div>
 
-        <button id="bridge-status-pill" class="bridge-dot" onclick="pingLocalBridge(true)" title="Check connection to local geoai serve HTTP bridge">
+        <button id="bridge-status-pill" class="bridge-dot" type="button" onclick="pingLocalBridge(true)" title="Check connection to local geoai serve HTTP bridge">
             <span class="dot-indicator"></span>
             <span id="bridge-status-text">Local Bridge: Offline</span>
         </button>
 
         <div class="topbar-controls">
-            <label for="basemap-select" class="sr-only" style="position:absolute;left:-9999px;">Basemap</label>
+            <label for="basemap-select" class="sr-only">Basemap</label>
             <select id="basemap-select" class="ctrl-select" aria-label="Basemap layer" onchange="switchBaseLayer(this.value)">
                 <option value="light">Esri Light Gray</option>
                 <option value="dark">Esri Dark Gray</option>
@@ -1236,7 +1300,7 @@
         </aside>
 
         <!-- Center Map + Bottom Drawer -->
-        <main class="center-column">
+        <main id="main-content" class="center-column" tabindex="-1">
             <div class="map-stage" id="map-stage">
                 <div id="map"></div>
                 <div id="drop-overlay" class="drop-overlay">Drop GeoJSON, KML, or CSV file to add @layer</div>
@@ -1329,6 +1393,13 @@
                         <button class="mini-btn" onclick="runLocalOptimize()" title="Run regression-gated closed-loop optimizer">Optimize</button>
                     </div>
                     <div class="cli-snippet">pip install -e . &amp;&amp; geoai serve</div>
+                    <div id="bridge-offline-hint" class="bridge-hint">
+                        <p>The bridge runs on your machine and is optional: browser mode works without it. Start it to unlock all 138 Python tools.</p>
+                        <div class="cmd-row">
+                            <code id="bridge-cmd">geoai serve</code>
+                            <button class="mini-btn" type="button" onclick="copyBridgeCommand()">Copy</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="preset-strip" aria-label="Quick Geospatial Presets">
@@ -2320,16 +2391,33 @@
         }
 
         // Local Python Bridge Client
+        function setBridgeHint(offline) {
+            const hint = document.getElementById('bridge-offline-hint');
+            if (hint) hint.style.display = offline ? 'block' : 'none';
+        }
+
+        async function copyBridgeCommand() {
+            const cmd = document.getElementById('bridge-cmd').innerText;
+            try {
+                await navigator.clipboard.writeText(cmd);
+                appendLog('SUCCESS', `Copied "${cmd}" to clipboard.`);
+            } catch (e) {
+                appendLog('INFO', `Run this in a terminal: ${cmd}`);
+            }
+        }
+
         async function pingLocalBridge(verbose = false) {
             const urlInput = document.getElementById('local-bridge-url');
             if (urlInput && urlInput.value.trim()) state.bridgeUrl = urlInput.value.trim().replace(/\/+$/, '');
             const pill = document.getElementById('bridge-status-pill');
             const textEl = document.getElementById('bridge-status-text');
             try {
-                const resp = await fetch(`${state.bridgeUrl}/api/health`);
+                const resp = await fetch(`${state.bridgeUrl}/api/health`, { signal: AbortSignal.timeout(4000) });
                 if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
                 const data = await resp.json();
                 state.bridgeConnected = true;
+                try { localStorage.setItem('humboldt_bridge_seen', '1'); } catch (e) {}
+                setBridgeHint(false);
                 pill.classList.add('connected');
                 textEl.innerText = `Local Bridge: ${data.tool_count} Tools`;
                 if (verbose) appendLog('SUCCESS', `Connected to local Python bridge (${data.tool_count} tools, v${data.version}).`);
@@ -2337,6 +2425,7 @@
                 return true;
             } catch (err) {
                 state.bridgeConnected = false;
+                setBridgeHint(true);
                 pill.classList.remove('connected');
                 textEl.innerText = 'Local Bridge: Offline';
                 if (verbose) appendLog('ERROR', `Local bridge unreachable at ${state.bridgeUrl}. Start it locally with: geoai serve`);
@@ -3151,7 +3240,10 @@
             });
 
             initCatalogRunner();
-            pingLocalBridge(false);
+            // A closed port always logs a console error, so only probe on load once the user has connected before.
+            let seenBridge = false;
+            try { seenBridge = localStorage.getItem('humboldt_bridge_seen') === '1'; } catch (e) {}
+            if (seenBridge) pingLocalBridge(false);
             renderInspector();
             applyCompactPanelDefaults();
             COMPACT_MQ.addEventListener('change', () => {

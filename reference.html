@@ -13,7 +13,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>API Reference (138 Tools) | Humboldt GeoAI</title>
     <meta name="description" content="Complete interactive API, CLI, Python, and MCP reference for all 138 geospatial and remote sensing tools in Humboldt GeoAI.">
+    <link rel="canonical" href="https://humboldt.sounny.com/reference.html">
+    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#090D16" media="(prefers-color-scheme: dark)">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Humboldt GeoAI">
+    <meta property="og:title" content="API Reference (138 Tools) | Humboldt GeoAI">
+    <meta property="og:description" content="Complete interactive API, CLI, Python, and MCP reference for all 138 geospatial and remote sensing tools in Humboldt GeoAI.">
+    <meta property="og:url" content="https://humboldt.sounny.com/reference.html">
+    <meta property="og:image" content="https://humboldt.sounny.com/assets/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Humboldt GeoAI spatial workbench showing a map with Strasbourg tram stops, a layer stack and an attribute table.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="API Reference (138 Tools) | Humboldt GeoAI">
+    <meta name="twitter:description" content="Complete interactive API, CLI, Python, and MCP reference for all 138 geospatial and remote sensing tools in Humboldt GeoAI.">
+    <meta name="twitter:image" content="https://humboldt.sounny.com/assets/social-preview.png">
+    <link rel="icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,10 +53,10 @@
 
             --text-primary: #0F172A;
             --text-secondary: #475569;
-            --text-muted: #64748B;
+            --text-muted: #566579;
             --text-code: #E2E8F0;
 
-            --accent-blue: #1A73E8;
+            --accent-blue: #1967D2;
             --accent-blue-soft: rgba(26, 115, 232, 0.10);
             --accent-sky: #0284C7;
             --accent-emerald: #059669;
@@ -267,7 +286,7 @@
             gap: 6px;
             font-size: 0.85rem;
             font-weight: 700;
-            background: var(--brand-primary);
+            background: var(--accent-blue);
             color: #FFFFFF;
             padding: 6px 12px;
             border-radius: 8px;
@@ -1012,6 +1031,51 @@
             }
         }
 
+        .skip-link {
+            position: absolute;
+            left: 12px;
+            top: -64px;
+            z-index: 2000;
+            padding: 10px 16px;
+            background: var(--accent-blue);
+            color: #FFFFFF;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .skip-link:focus { top: 12px; }
+
+        @media (max-width: 520px) {
+            .topbar {
+                padding: 0 10px;
+                gap: 8px;
+            }
+            .topbar-left {
+                gap: 6px;
+            }
+            .brand-link span,
+            .theme-label,
+            .top-nav-link {
+                display: none;
+            }
+            .search-wrap {
+                flex: 1 1 0;
+                min-width: 0;
+            }
+            .topbar-right {
+                flex-shrink: 0;
+            }
+            .search-kbd {
+                display: none;
+            }
+            .search-input {
+                padding-right: 30px;
+            }
+            .topbar-right {
+                gap: 6px;
+            }
+        }
+
         @media (max-width: 860px) {
             .mobile-menu-btn {
                 display: inline-flex;
@@ -1047,10 +1111,11 @@
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main-pane">Skip to main content</a>
     <header class="topbar">
         <div class="topbar-left">
             <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle API navigation" aria-expanded="false">☰</button>
-            <a href="index.html" class="brand-link">
+            <a href="index.html" class="brand-link" aria-label="Humboldt GeoAI home">
                 <img src="assets/humboldt-icon.svg" alt="" width="32" height="32" style="display:block; border-radius:7px;">
                 <span>Humboldt GeoAI</span>
             </a>
@@ -1068,7 +1133,7 @@
             <a href="workbench.html" class="top-nav-cta">🖥️ Workbench</a>
             <a href="assets/tools-catalog.json" class="top-nav-link hide-mobile" target="_blank" rel="noopener">JSON Schema</a>
             <a href="https://github.com/sounny/humboldtgeoai" class="top-nav-link" target="_blank" rel="noopener">GitHub</a>
-            <button id="theme-toggle" class="icon-btn" aria-label="Toggle color theme">🌓 Theme</button>
+            <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme"><span aria-hidden="true">🌓</span><span class="theme-label"> Theme</span></button>
         </nav>
     </header>
 
@@ -1301,7 +1366,7 @@
                 } else if (quoteFallback) {
                     cliSnippet = tool.args_file
                         ? `geoai run-tool ${tool.name} --args-file ${tool.args_file}`
-                        : `# Values contain quotes or large arrays — pass via JSON file:\ngeoai run-tool ${tool.name} --args-file args.json`;
+                        : `# Values contain quotes or large arrays, pass via JSON file:\ngeoai run-tool ${tool.name} --args-file args.json`;
                 } else {
                     cliSnippet = `geoai run-tool ${tool.name} ${formatted.join(" ")}`.trim();
                 }
