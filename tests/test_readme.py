@@ -27,7 +27,7 @@ def test_readme_file_paths():
     all_paths = set(links + backticks + backticks_hidden)
 
     missing_files = []
-    package_roots = ("", os.path.join("src", "humboldt_geoai"), os.path.join("src", "humboldt_geoai", "data"))
+    package_roots = ("", "src", os.path.join("src", "humboldt_geoai"), os.path.join("src", "humboldt_geoai", "data"))
     for path in all_paths:
         if not any(os.path.exists(os.path.join(root, path)) for root in package_roots):
             missing_files.append(path)

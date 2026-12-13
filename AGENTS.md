@@ -229,7 +229,7 @@ Keep entries concise but informative. Include the date and a brief description o
   - Built BM25 + geospatial synonym `ToolRouter` with domain boosts (reaching Recall@12=1.0000, MRR=1.0000, -89.7% routed schema tokens).
   - Added pre-execution `validate_and_repair_call` (auto-aliasing + `@layer`/enum/type/required hints, 10/10 pass rate), mid-loop `discover_tools`, JSONL trace logging, and zero-dependency `OpenAICompatibleClient`.
 - Unified `HumboldtAgent` across `geoai_cli.py` (added `geoai eval`), `humboldt.py`, and `workbench_server.py` (`GET /api/eval`, `GET /api/route`, `POST /api/chat`), and wired Local Python agent chat + Harness Audit UI into `workbench.html`.
-- Regenerated `TOOLS.md` and `assets/tools-catalog.{json,js}`, updated `ideas.md`, `README.md`, `pyproject.toml`, and added `tests/test_agent_harness.py`.
+- Regenerated `TOOLS.md` and `assets/tools-catalog.{json,js}`, updated `docs/ideas.md`, `README.md`, `pyproject.toml`, and added `tests/test_agent_harness.py`.
 
 ### 2026-12-11 - Closed-Loop Self-Improvement (`harness_optimizer.py`, `geo_cache.py`) & Full Workbench Sync
 - Externalized routing knowledge into `harness_knowledge.json` (`synonyms`, `tool_keywords`, `boost_rules`, `param_aliases`) and expanded `harness_eval.py` + `harness_benchmark_prompts.json` to **100% 120-tool coverage** plus **15 arg repair/coercion cases** and TTL cache benchmarking.
