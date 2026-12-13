@@ -227,6 +227,7 @@ def test_search_and_describe_tools_reach_unlisted_tools():
             _call(4, "describe_tool", {"name": "calculate_viewshed_grid"}),
             _call(5, "describe_tool", {"name": "calculate_viewshed"}),
             _call(6, "search_tools", {"toolset": "nope"}),
+            _call(7, "search_tools", {"toolset": "core", "top_k": 25}),
         ]
     )
     results = by_id[1]["result"]["structuredContent"]["results"]
@@ -246,6 +247,10 @@ def test_search_and_describe_tools_reach_unlisted_tools():
     assert by_id[5]["result"]["isError"] is True
     assert "calculate_viewshed_grid" in _text(by_id[5])
     assert by_id[6]["result"]["isError"] is True
+
+    core = by_id[7]["result"]["structuredContent"]["results"]
+    assert {r["name"] for r in core} == set(mcp_profiles.CORE_TOOLS)
+    assert all(r["listed"] for r in core)
 
 
 def test_layers_are_exposed_as_resources(tmp_path):

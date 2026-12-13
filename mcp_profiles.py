@@ -101,6 +101,13 @@ def toolset_of_category(category: str) -> str:
     return CATEGORY_TOOLSETS.get(category, OTHER_TOOLSET)
 
 
+def in_toolset(name: str, category: str, toolset: str) -> bool:
+    """True when a tool belongs to ``toolset`` (``core`` is the flagship list, others follow categories)."""
+    if toolset == "core":
+        return name in CORE_TOOLS
+    return toolset_of_category(category) == toolset
+
+
 def parse_toolsets(value: Optional[str]) -> List[str]:
     """Split a comma separated toolset string into validated, de-duplicated names."""
     names: List[str] = []

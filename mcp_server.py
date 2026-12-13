@@ -44,6 +44,7 @@ from mcp_profiles import (
     ProfileError,
     annotations_for,
     describe_selection,
+    in_toolset,
     resolve_selection,
     select_listed_names,
     short_description,
@@ -248,7 +249,7 @@ class HumboldtMCPServer:
         else:
             ranked = list(entries)
         if toolset:
-            ranked = [n for n in ranked if toolset_of_category(entries[n]["category"]) == toolset]
+            ranked = [n for n in ranked if in_toolset(n, entries[n]["category"], toolset)]
         listed = set(self._listed)
         results = []
         for name in ranked[:top_k]:
