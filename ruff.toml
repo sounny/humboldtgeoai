@@ -31,6 +31,7 @@ max-complexity = 36
 "layer_store.py" = ["PLW0603"]
 # Generated catalogs and long fixture tables are not worth wrapping.
 "scripts/generate_tools_md.py" = ["E501"]
+"scripts/smoke_install.py" = ["E501"]
 # Schema descriptions and HTML/JS templates are long single-line strings.
 "tool_registry.py" = ["E501"]
 "conversion_tools.py" = ["E501"]

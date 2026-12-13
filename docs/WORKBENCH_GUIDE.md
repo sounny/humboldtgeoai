@@ -119,7 +119,7 @@ Inside **Local Python (138)** mode:
 
 ![Live 138-tool harness Audit readout](../assets/guide/10-eval-results.png)
 
-- **Optimize** (`POST /api/optimize` or `geoai optimize --apply [--max-rounds 5] [--json]`): Runs regression-gated hill-climbing over `harness_knowledge.json` to refine keyword routing weights while preventing regressions.
+- **Optimize** (`POST /api/optimize` or `geoai optimize --apply [--max-rounds 5] [--json]`): Runs regression-gated hill-climbing over `geoai_data/harness_knowledge.json` to refine keyword routing weights while preventing regressions.
 
 ---
 

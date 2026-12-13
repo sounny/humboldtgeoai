@@ -17,7 +17,7 @@ import requests
 from geo_cache import ToolResponseCache, is_cacheable_tool
 from layer_store import LayerStore, get_default_store, is_geojson_layer_payload
 
-DEFAULT_KNOWLEDGE_PATH = Path(__file__).resolve().parent / "harness_knowledge.json"
+DEFAULT_KNOWLEDGE_PATH = Path(__file__).resolve().parent / "geoai_data" / "harness_knowledge.json"
 _DEFAULT_TOP_K = 12
 _DEFAULT_MAX_STEPS = 6
 _DISCOVER_LIMIT_DEFAULT = 8
