@@ -1,10 +1,10 @@
 import json
 import pytest
-from file_loaders import fetch_geo_boundaries, load_csv, load_geojson, load_kml
+from humboldt_geoai.file_loaders import fetch_geo_boundaries, load_csv, load_geojson, load_kml
 
 def test_multipolygon_helper():
     try:
-        from file_loaders import multipolygon_helper
+        from humboldt_geoai.file_loaders import multipolygon_helper
     except ImportError:
         pytest.xfail("MultiPolygon helper is missing")
 
@@ -86,7 +86,7 @@ def test_load_geojson_empty_feature_collection_no_numeric_row():
 def test_wrap_features_geojson():
     import pytest
     try:
-        from file_loaders import wrap_features
+        from humboldt_geoai.file_loaders import wrap_features
     except ImportError:
         pytest.xfail("wrap_features helper is missing from file_loaders")
 
@@ -112,7 +112,7 @@ def test_load_csv_unknown_kwargs():
 
 
 def test_fetch_geo_boundaries_unknown_kwargs(mocker):
-    mocker.patch("file_loaders.requests.get")
+    mocker.patch("humboldt_geoai.file_loaders.requests.get")
     with pytest.raises(TypeError):
         fetch_geo_boundaries('USA', adm='ADM1', unknown_arg='test')
 

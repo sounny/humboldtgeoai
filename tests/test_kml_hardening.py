@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from file_loaders import load_kml
+from humboldt_geoai.file_loaders import load_kml
 
 KML_NS = """<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document>

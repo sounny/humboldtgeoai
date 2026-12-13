@@ -22,29 +22,29 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import conversion_tools
-import dd2dms
-import distance
-import file_loaders
-import geocode
-import geodesy_tools
-import hazard_tools
-import layer_store
-import llm_config
-import mcp_profiles
-import mcp_server
-import network_routing
-import osm_harvesting
-import pysal_stats_tools
-import raster_hydro_grid_tools
-import raster_tools
-import spatial_analysis_tools
-import spatial_stats
-import terrain_tools
-import tool_registry
-import turf_geometry_tools
-import validation
-import vector_tools
+from humboldt_geoai import conversion_tools
+from humboldt_geoai import dd2dms
+from humboldt_geoai import distance
+from humboldt_geoai import file_loaders
+from humboldt_geoai import geocode
+from humboldt_geoai import geodesy_tools
+from humboldt_geoai import hazard_tools
+from humboldt_geoai import layer_store
+from humboldt_geoai import llm_config
+from humboldt_geoai import mcp_profiles
+from humboldt_geoai import mcp_server
+from humboldt_geoai import network_routing
+from humboldt_geoai import osm_harvesting
+from humboldt_geoai import pysal_stats_tools
+from humboldt_geoai import raster_hydro_grid_tools
+from humboldt_geoai import raster_tools
+from humboldt_geoai import spatial_analysis_tools
+from humboldt_geoai import spatial_stats
+from humboldt_geoai import terrain_tools
+from humboldt_geoai import tool_registry
+from humboldt_geoai import turf_geometry_tools
+from humboldt_geoai import validation
+from humboldt_geoai import vector_tools
 
 
 # ---------------------------------------------------------------------------
@@ -326,7 +326,7 @@ def test_conversion_kml_escaping_and_leaflet_xss_safety():
     assert "function escapeHtml" in html_out
     assert "cartocdn.com" not in html_out
     assert "cartocdn.com" not in (REPO_ROOT / "index.html").read_text(encoding="utf-8")
-    assert "CartoDB" not in (REPO_ROOT / "webchat.py").read_text(encoding="utf-8")
+    assert "CartoDB" not in (REPO_ROOT / "src" / "humboldt_geoai" / "webchat.py").read_text(encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -537,16 +537,19 @@ def test_llm_config_dotenv_and_provider_detection(tmp_path, monkeypatch):
 
 def test_pyproject_metadata_and_modules_valid():
     data = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert data["project"]["name"] == "geoaiagents"
+    assert data["project"]["name"] == "humboldt-geoai"
     scripts = data["project"]["scripts"]
     assert {"geoai", "humboldt", "geoai-web", "geoai-mcp"}.issubset(scripts.keys())
-    for mod in data["tool"]["setuptools"]["py-modules"]:
-        assert (REPO_ROOT / f"{mod}.py").is_file(), f"Missing module listed in pyproject.toml: {mod}.py"
+    for target in scripts.values():
+        module, _, attr = target.partition(":")
+        assert module.startswith("humboldt_geoai."), target
+        assert (REPO_ROOT / "src" / Path(*module.split(".")).with_suffix(".py")).is_file(), target
+        assert attr == "main"
 
 
 def test_cli_list_describe_and_run_tool(tmp_path):
     r_list = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "geoai_cli.py"), "list-tools"],
+        [sys.executable, "-m", "humboldt_geoai.geoai_cli", "list-tools"],
         capture_output=True,
         text=True,
         check=True,
@@ -555,7 +558,7 @@ def test_cli_list_describe_and_run_tool(tmp_path):
     assert "export_layer" in r_list.stdout
 
     r_desc = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "geoai_cli.py"), "describe-tool", "detect_optimal_utm"],
+        [sys.executable, "-m", "humboldt_geoai.geoai_cli", "describe-tool", "detect_optimal_utm"],
         capture_output=True,
         text=True,
         check=True,
@@ -566,7 +569,7 @@ def test_cli_list_describe_and_run_tool(tmp_path):
     r_run = subprocess.run(
         [
             sys.executable,
-            str(REPO_ROOT / "geoai_cli.py"),
+            "-m", "humboldt_geoai.geoai_cli",
             "--workspace",
             str(tmp_path),
             "run-tool",
@@ -585,7 +588,7 @@ def test_cli_list_describe_and_run_tool(tmp_path):
     r_kv = subprocess.run(
         [
             sys.executable,
-            str(REPO_ROOT / "geoai_cli.py"),
+            "-m", "humboldt_geoai.geoai_cli",
             "run-tool",
             "detect_optimal_utm",
             "--arg",
@@ -602,7 +605,7 @@ def test_cli_list_describe_and_run_tool(tmp_path):
     r_str = subprocess.run(
         [
             sys.executable,
-            str(REPO_ROOT / "geoai_cli.py"),
+            "-m", "humboldt_geoai.geoai_cli",
             "run-tool",
             "geohash_convert",
             "--arg",
@@ -622,7 +625,7 @@ def test_cli_list_describe_and_run_tool(tmp_path):
     r_file = subprocess.run(
         [
             sys.executable,
-            str(REPO_ROOT / "geoai_cli.py"),
+            "-m", "humboldt_geoai.geoai_cli",
             "run-tool",
             "detect_optimal_utm",
             "--args-file",
@@ -642,7 +645,7 @@ def test_cli_list_describe_and_run_tool(tmp_path):
     r_bad = subprocess.run(
         [
             sys.executable,
-            str(REPO_ROOT / "geoai_cli.py"),
+            "-m", "humboldt_geoai.geoai_cli",
             "run-tool",
             "detect_optimal_utm",
             "--arg",
@@ -656,7 +659,7 @@ def test_cli_list_describe_and_run_tool(tmp_path):
     # Test real CLI MCP subprocess round-trip
     mcp_in = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}) + "\n"
     r_mcp = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "geoai_cli.py"), "mcp"],
+        [sys.executable, "-m", "humboldt_geoai.geoai_cli", "mcp"],
         input=mcp_in,
         capture_output=True,
         text=True,

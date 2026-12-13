@@ -51,6 +51,8 @@ warnings.warn(
 sys.modules[__name__] = import_module("{target}")
 '''
 
+FILE_SUFFIXES = {"py", "sh", "json", "md", "txt", "toml", "html", "js", "yml", "yaml", "geojson", "csv", "kml"}
+
 # Callables whose first positional string argument names a module.
 MODULE_NAME_CALLS = {"import_module", "reload", "find_spec", "__import__"}
 
@@ -166,7 +168,7 @@ class _Rewriter(ast.NodeVisitor):
         dotted = match.group(2)
         if dotted is None and not bare_ok:
             return
-        if value.endswith(".py"):
+        if value.rsplit(".", 1)[-1] in FILE_SUFFIXES:
             return
         segment = self._segment(node)
         if segment.count(value) != 1:
@@ -250,9 +252,6 @@ def step_shims() -> None:
     plugins.mkdir(exist_ok=True)
     (plugins / "__init__.py").write_text(
         SHIM_DOC.format(name="plugins", target=f"{PACKAGE}.plugins"), encoding="utf-8"
-    )
-    (plugins / "example_plugin.py").write_text(
-        SHIM_DOC.format(name="plugins.example_plugin", target=f"{PACKAGE}.plugins.example_plugin"), encoding="utf-8"
     )
     print(f"wrote {len(modules)} module shims and the plugins shim package under src/")
 

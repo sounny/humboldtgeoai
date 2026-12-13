@@ -20,7 +20,7 @@ class FStringChecker(ast.NodeVisitor):
 
 def get_python_files():
     root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    files = glob.glob(os.path.join(root_dir, "*.py")) + glob.glob(os.path.join(root_dir, "plugins", "*.py"))
+    files = glob.glob(os.path.join(root_dir, "src", "humboldt_geoai", "*.py")) + glob.glob(os.path.join(root_dir, "src", "humboldt_geoai", "plugins", "*.py"))
 
     # We want to use relative paths for the allowlist to be clean and stable
     rel_files = [os.path.relpath(f, root_dir) for f in files if os.path.isfile(f)]

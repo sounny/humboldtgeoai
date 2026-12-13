@@ -1,6 +1,6 @@
 import pytest
-import webchat
-from webchat import parse_distance_table
+from humboldt_geoai import webchat
+from humboldt_geoai.webchat import parse_distance_table
 
 def test_parse_distance_table_locking_header_only_empty():
     assert parse_distance_table('| A | B | C | D |\n|---|---|---|---|') == []
@@ -8,7 +8,7 @@ def test_parse_distance_table_locking_header_only_empty():
     table = '| Lat1 | Lon1 | Lat2 | Lon2 |\n|---|---|---|---|\n| 48.8 | 2.3 | 51.5 | -0.1 |'
     assert parse_distance_table(table) == [(48.8, 2.3), (51.5, -0.1)]
 
-from webchat import parse_table_coordinates, create_map_html
+from humboldt_geoai.webchat import parse_table_coordinates, create_map_html
 import re
 
 def test_create_map_html_markers_and_skips_invalid_locking_markers():

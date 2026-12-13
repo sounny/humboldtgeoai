@@ -3,18 +3,18 @@ import sys
 
 def test_plugins_package_imports_cleanly():
     """Test that the plugins package can be imported without side effects that raise."""
-    if "plugins" in sys.modules:
-        del sys.modules["plugins"]
+    if "humboldt_geoai.plugins" in sys.modules:
+        del sys.modules["humboldt_geoai.plugins"]
 
     try:
-        import plugins
+        from humboldt_geoai import plugins
     except Exception as e:
         pytest.fail(f"Importing plugins raised an unexpected exception: {e}")
 
 def test_example_plugin_importable():
     """Test that the example_plugin can be imported from plugins."""
     try:
-        from plugins import example_plugin
+        from humboldt_geoai.plugins import example_plugin
     except Exception as e:
         pytest.xfail(f"Importing example_plugin from plugins failed: {e}")
 
@@ -23,8 +23,8 @@ def test_plugins_no_side_effects(monkeypatch):
     import socket
     import builtins
     from unittest import mock
-    if "plugins" in sys.modules:
-        del sys.modules["plugins"]
+    if "humboldt_geoai.plugins" in sys.modules:
+        del sys.modules["humboldt_geoai.plugins"]
 
     network_calls = []
     file_writes = []
@@ -43,7 +43,7 @@ def test_plugins_no_side_effects(monkeypatch):
 
     monkeypatch.setattr(builtins, "open", mock_open)
 
-    import plugins
+    from humboldt_geoai import plugins
 
     if network_calls or file_writes:
         pytest.fail(f"Importing plugins had side effects: network_calls={network_calls}, file_writes={file_writes}")

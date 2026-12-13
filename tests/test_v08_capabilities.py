@@ -12,12 +12,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import layer_store
-import live_space_geo_tools as lsg
-import rs_timeseries_tools as rst
-import urban_carto_tools as uct
-import workflow_tools as wt
-from tool_registry import ToolRegistry
+from humboldt_geoai import layer_store
+from humboldt_geoai import live_space_geo_tools as lsg
+from humboldt_geoai import rs_timeseries_tools as rst
+from humboldt_geoai import urban_carto_tools as uct
+from humboldt_geoai import workflow_tools as wt
+from humboldt_geoai.tool_registry import ToolRegistry
 
 EXAMPLES = REPO_ROOT / "examples"
 ARGS = EXAMPLES / "args"

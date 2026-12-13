@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-import geoai_cli
-from tool_registry import ToolRegistry, create_registry
+from humboldt_geoai import geoai_cli
+from humboldt_geoai.tool_registry import ToolRegistry, create_registry
 
 
 @pytest.fixture(scope="module")
@@ -94,7 +94,7 @@ def test_cli_list_tools_unknown_category_exits_2_and_names_valid_ones(capsys):
 
 
 def test_mcp_tools_list_uses_registry_listing():
-    from mcp_server import HumboldtMCPServer
+    from humboldt_geoai.mcp_server import HumboldtMCPServer
 
     server = HumboldtMCPServer(registry=_toy_registry(), profile="full")
     names = [t["name"] for t in server.list_tools_payload()["tools"]]

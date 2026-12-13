@@ -7,8 +7,8 @@ from typing import Any, Dict, List
 
 import pytest
 
-from agent_harness import HumboldtAgent
-from tool_registry import create_registry
+from humboldt_geoai.agent_harness import HumboldtAgent
+from humboldt_geoai.tool_registry import create_registry
 
 
 class _Client:

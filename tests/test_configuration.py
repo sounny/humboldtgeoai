@@ -8,7 +8,7 @@ def test_humboldt_cli_args(mocker):
     # Mocking os.environ to test default arguments
     env_vars = {"PATH": os.environ.get("PATH", "")}
     with patch.dict(os.environ, env_vars, clear=True):
-        import humboldt
+        from humboldt_geoai import humboldt
         parser = humboldt.build_parser()
         args = parser.parse_args([])
         assert args.base_url == "http://localhost:5272/v1/"
@@ -24,7 +24,7 @@ def test_humboldt_cli_args_with_env(mocker):
         "PATH": os.environ.get("PATH", "")
     }
     with patch.dict(os.environ, env_vars, clear=True):
-        import humboldt
+        from humboldt_geoai import humboldt
         import importlib
         importlib.reload(humboldt)
         parser = humboldt.build_parser()
@@ -41,7 +41,7 @@ def test_geoai_cli_args_with_env(mocker):
         "PATH": os.environ.get("PATH", "")
     }
     with patch.dict(os.environ, env_vars, clear=True):
-        import geoai_cli
+        from humboldt_geoai import geoai_cli
         parser = geoai_cli._build_parser()
         args = parser.parse_args(["chat"])
         assert args.base_url == "https://api.openai.com/v1/"
@@ -56,7 +56,7 @@ def test_webchat_env(mocker):
         "PATH": os.environ.get("PATH", "")
     }
     with patch.dict(os.environ, env_vars, clear=True):
-        import webchat
+        from humboldt_geoai import webchat
         import importlib
         importlib.reload(webchat)
         assert webchat.BASE_URL == "https://custom.api/v1/"
@@ -68,7 +68,7 @@ def test_plugin_loading_with_env(mocker):
     # Mock a fake plugin module to test if the registry loads it
     import sys
     from types import ModuleType
-    import tool_registry
+    from humboldt_geoai import tool_registry
 
     mock_plugin = ModuleType("fake_plugin")
 
@@ -99,7 +99,7 @@ def test_plugin_loading_with_env(mocker):
     del sys.modules["fake_plugin"]
 
 def test_humboldt_parser_behavior():
-    import humboldt
+    from humboldt_geoai import humboldt
     parser = humboldt.build_parser()
 
     # Assert it returns an ArgumentParser

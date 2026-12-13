@@ -6,7 +6,7 @@ import pytest
 ALLOWLIST = []
 
 def get_python_files():
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     # exclude meta files and test files
     return [f for f in files if not f.startswith("test_") and f != "conftest.py" and f != "pytest.ini"]
 

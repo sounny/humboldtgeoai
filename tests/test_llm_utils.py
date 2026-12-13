@@ -2,7 +2,7 @@ import copy
 import pytest
 from unittest.mock import MagicMock
 from types import SimpleNamespace
-from llm_utils import call_llm_with_retry
+from humboldt_geoai.llm_utils import call_llm_with_retry
 import collections
 
 def test_call_llm_with_retry_immediate_success():

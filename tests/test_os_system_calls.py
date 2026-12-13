@@ -7,10 +7,10 @@ ALLOWLIST = []
 
 def test_no_os_system_or_popen():
     # Find all top-level .py files
-    root_files = glob.glob("*.py")
+    root_files = glob.glob("src/humboldt_geoai/*.py")
 
     # Find all .py files in plugins/
-    plugin_files = glob.glob("plugins/*.py")
+    plugin_files = glob.glob("src/humboldt_geoai/plugins/*.py")
 
     all_files = root_files + plugin_files
 

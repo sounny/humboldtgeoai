@@ -1,6 +1,6 @@
 import sys
 import pytest
-from geoai_cli import _read_value_or_stdin, main
+from humboldt_geoai.geoai_cli import _read_value_or_stdin, main
 
 import subprocess
 
@@ -8,7 +8,7 @@ def test_version_flags():
     pytest.xfail("geoai_cli.py missing --version and -V arguments")
     for flag in ["--version", "-V"]:
         result = subprocess.run(
-            [sys.executable, "geoai_cli.py", flag],
+            [sys.executable, "-m", "humboldt_geoai.geoai_cli", flag],
             capture_output=True,
             text=True
         )
@@ -44,7 +44,7 @@ def test_cli_help(mocker, capsys):
 
 def test_unknown_subcommand():
     result = subprocess.run(
-        [sys.executable, "geoai_cli.py", "unknown-command"],
+        [sys.executable, "-m", "humboldt_geoai.geoai_cli", "unknown-command"],
         capture_output=True,
         text=True
     )

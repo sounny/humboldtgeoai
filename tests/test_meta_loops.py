@@ -8,7 +8,7 @@ def test_unused_loop_vars():
     whose target variable is never referenced in the loop body (not underscore-prefixed)
     and if the total grows beyond the current count, with an allowlist for current offenders.
     """
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
 
     allowlist = {} # Current offenders allowlist
     current_offenders = {}

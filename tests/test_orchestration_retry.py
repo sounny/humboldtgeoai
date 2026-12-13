@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock, patch
-from llm_utils import call_llm_with_retry
+from humboldt_geoai.llm_utils import call_llm_with_retry
 
 def test_call_llm_with_retry_success():
     client = MagicMock()

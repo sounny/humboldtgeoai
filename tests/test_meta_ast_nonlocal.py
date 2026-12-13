@@ -14,7 +14,7 @@ def test_no_new_nonlocal_statements():
     total_allowed = sum(allowlist.values())
 
     # Collect all top-level .py files and plugins/*.py files
-    target_files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    target_files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     total_nonlocal = 0
     file_counts = {}

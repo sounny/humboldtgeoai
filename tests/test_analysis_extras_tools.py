@@ -6,7 +6,7 @@ import json
 import math
 from pathlib import Path
 
-from analysis_extras_tools import (
+from humboldt_geoai.analysis_extras_tools import (
     central_tendency_metrics,
     euclidean_distance_raster,
     hypsometric_analysis,
@@ -14,7 +14,7 @@ from analysis_extras_tools import (
     raster_aggregate_resample,
     tabulate_intersection,
 )
-from tool_registry import create_registry
+from humboldt_geoai.tool_registry import create_registry
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TRAM_PATH = str(REPO_ROOT / "examples" / "strasbourg_tram_stops.geojson")

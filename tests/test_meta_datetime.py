@@ -9,7 +9,7 @@ def test_no_tz_naive_datetime_now():
     datetime.utcnow() or datetime.now() calls without a tz argument,
     with an allowlist for current offenders.
     """
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
     offenders = []
 
     for f in files:

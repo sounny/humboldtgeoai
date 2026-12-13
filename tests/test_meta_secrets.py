@@ -3,8 +3,8 @@ import os
 import pytest
 
 # Paths to search for python files
-ROOT_DIR = "."
-PLUGINS_DIR = "plugins"
+ROOT_DIR = "src/humboldt_geoai"
+PLUGINS_DIR = "src/humboldt_geoai/plugins"
 
 # Common secret prefixes to search for
 SECRET_PREFIXES = ('AKIA', 'AIza', 'sk-', 'ghp_', 'xox')
@@ -17,8 +17,8 @@ def get_python_files():
     """Yields all top-level .py files and .py files in plugins/."""
     # Top-level .py files
     for entry in os.listdir(ROOT_DIR):
-        if entry.endswith('.py') and os.path.isfile(entry):
-            yield entry
+        if entry.endswith('.py') and os.path.isfile(os.path.join(ROOT_DIR, entry)):
+            yield os.path.join(ROOT_DIR, entry)
 
     # plugins/ .py files
     if os.path.exists(PLUGINS_DIR):

@@ -10,8 +10,8 @@ ALLOWLIST = {
 }
 
 def get_python_files():
-    top_level_files = glob.glob("*.py")
-    plugin_files = glob.glob("plugins/*.py")
+    top_level_files = glob.glob("src/humboldt_geoai/*.py")
+    plugin_files = glob.glob("src/humboldt_geoai/plugins/*.py")
     return sorted(top_level_files + plugin_files)
 
 @pytest.mark.parametrize("filepath", get_python_files())

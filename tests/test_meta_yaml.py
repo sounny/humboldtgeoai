@@ -12,8 +12,8 @@ def test_no_unsafe_yaml_load():
     """
     # Collect top-level .py and plugins/*.py files
     files_to_check = []
-    files_to_check.extend(glob.glob("*.py"))
-    files_to_check.extend(glob.glob("plugins/*.py"))
+    files_to_check.extend(glob.glob("src/humboldt_geoai/*.py"))
+    files_to_check.extend(glob.glob("src/humboldt_geoai/plugins/*.py"))
 
     offenders = []
 

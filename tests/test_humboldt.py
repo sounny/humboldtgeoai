@@ -1,16 +1,16 @@
 import pytest
 import sys
 from unittest.mock import patch, MagicMock
-from humboldt import main
+from humboldt_geoai.humboldt import main
 
 @pytest.mark.xfail(reason="Humboldt calls LLM for empty or whitespace-only input instead of a no-op")
 def test_humboldt_empty_input(mocker, capsys):
-    mocker.patch('humboldt.check_and_install_dependencies')
+    mocker.patch('humboldt_geoai.humboldt.check_and_install_dependencies')
     mocker.patch('openai.OpenAI')
 
     mock_input = mocker.patch('builtins.input', side_effect=['', '   ', 'exit'])
 
-    mock_call_llm = mocker.patch('humboldt.call_llm_with_retry')
+    mock_call_llm = mocker.patch('humboldt_geoai.humboldt.call_llm_with_retry')
 
     # We also need to mock sys.argv
     mocker.patch('sys.argv', ['humboldt.py'])

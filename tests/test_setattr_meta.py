@@ -12,7 +12,7 @@ def test_no_setattr_builtin_type():
     project_root = Path(__file__).parent.parent
 
     # Gather files
-    files_to_check = list(project_root.glob('*.py')) + list(project_root.glob('plugins/*.py'))
+    files_to_check = list(project_root.glob('src/humboldt_geoai/*.py')) + list(project_root.glob('src/humboldt_geoai/plugins/*.py'))
 
     for file_path in files_to_check:
         with open(file_path, 'r', encoding='utf-8') as f:

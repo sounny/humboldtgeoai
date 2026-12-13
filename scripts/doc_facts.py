@@ -22,8 +22,10 @@ from typing import Dict, List, Optional, Pattern, Tuple
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from geoai_version import read_pyproject_version
+from humboldt_geoai.geoai_version import read_pyproject_version
 
 TEXT_FILES: Tuple[str, ...] = (
     "README.md",
@@ -79,7 +81,7 @@ class Drift:
 def load_facts() -> Facts:
     """Read the version from pyproject.toml and the counts from the live registry."""
     from scripts import generate_tools_md
-    from tool_registry import create_registry
+    from humboldt_geoai.tool_registry import create_registry
 
     version = read_pyproject_version()
     if not version:

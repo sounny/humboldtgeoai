@@ -19,11 +19,13 @@ from typing import Any, Dict, List
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from geoai_version import read_pyproject_version
+from humboldt_geoai.geoai_version import read_pyproject_version
 from scripts import doc_facts
-from tool_categories import CATEGORIES, CATEGORY_ORDER
-from tool_registry import ToolDefinition, create_registry
+from humboldt_geoai.tool_categories import CATEGORIES, CATEGORY_ORDER
+from humboldt_geoai.tool_registry import ToolDefinition, create_registry
 
 CATEGORY_DESCRIPTIONS: Dict[str, str] = {
     "Core GIS & Data I/O": "Geocoding, coordinate formatting, great-circle distance, GeoJSON/KML/CSV parsing, and geoBoundaries country/admin polygon harvesting.",

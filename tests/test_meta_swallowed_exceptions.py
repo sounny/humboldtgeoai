@@ -9,7 +9,7 @@ def test_no_swallowed_exceptions():
     Test that top-level .py modules and plugins/*.py do not have except handlers
     that silently swallow errors (e.g. only contain `pass` or `...`).
     """
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
     offenders = []
 
     for filepath in files:

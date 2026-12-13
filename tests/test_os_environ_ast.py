@@ -52,7 +52,7 @@ class OsEnvironVisitor(ast.NodeVisitor):
 
 
 def test_no_os_environ_modifications_outside_main():
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     all_violations = {}
 
     for filepath in files_to_check:

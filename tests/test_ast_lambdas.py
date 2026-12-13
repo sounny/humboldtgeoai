@@ -5,7 +5,7 @@ def test_no_lambda_assignments():
     """Ensure lambda expressions are not assigned directly to names."""
     allowlist = {}
 
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     errors = []
 

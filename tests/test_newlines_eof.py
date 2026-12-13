@@ -7,7 +7,7 @@ def test_single_newline_eof():
     """
     Meta-test to ensure all top-level and plugins/*.py files end with exactly one newline.
     """
-    python_files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    python_files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     offenders = []
 
     for filepath in python_files:

@@ -4,7 +4,7 @@ import glob
 ALLOWLIST = []
 
 def test_open_called_inside_with_statement():
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
     offenders = []
 
     class OpenVisitor(ast.NodeVisitor):

@@ -15,8 +15,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import mcp_profiles
-import tool_registry
+from humboldt_geoai import mcp_profiles
+from humboldt_geoai import tool_registry
 
 DEFAULT_TOOLS_LIST_BUDGET_BYTES = 15 * 1024
 SESSION_TIMEOUT_S = 120
@@ -29,7 +29,7 @@ def _server_command() -> List[str]:
         candidate = scripts / name
         if candidate.exists():
             return [str(candidate)]
-    return [sys.executable, str(REPO_ROOT / "mcp_server.py")]
+    return [sys.executable, "-m", "humboldt_geoai.mcp_server"]
 
 
 def _request(req_id: int, method: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:

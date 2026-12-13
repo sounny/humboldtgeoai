@@ -7,9 +7,9 @@ ALLOWLIST = {}
 
 def get_python_files():
     # Top-level .py files
-    files = glob.glob("*.py")
+    files = glob.glob("src/humboldt_geoai/*.py")
     # plugins/*.py files
-    files.extend(glob.glob("plugins/*.py"))
+    files.extend(glob.glob("src/humboldt_geoai/plugins/*.py"))
     # filter files
     return [f for f in files if os.path.isfile(f)]
 

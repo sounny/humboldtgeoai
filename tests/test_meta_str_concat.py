@@ -48,7 +48,7 @@ class StringConcatVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
 def test_no_new_string_concat_in_loops():
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     total_offenders = 0
     total_allowed = sum(ALLOWLIST.values())

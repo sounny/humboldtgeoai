@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "geoaiagents"
+name = "humboldt-geoai"
 version = "0.8.0"
 description = "Humboldt GeoAI: autonomous geospatial agent harness, 138 open GIS/RS tools, CLI, and stdio MCP server."
 readme = "README.md"
@@ -79,72 +79,17 @@ Homepage = "https://humboldt.sounny.com/"
 Repository = "https://github.com/sounny/humboldtgeoai"
 
 [project.scripts]
-geoai = "geoai_cli:main"
-humboldt = "humboldt:main"
-geoai-web = "webchat:main"
-geoai-mcp = "mcp_server:main"
+geoai = "humboldt_geoai.geoai_cli:main"
+humboldt = "humboldt_geoai.humboldt:main"
+geoai-web = "humboldt_geoai.webchat:main"
+geoai-mcp = "humboldt_geoai.mcp_server:main"
 
-[tool.setuptools]
-py-modules = [
-    "agent_harness",
-    "analysis_extras_tools",
-    "attribute_tools",
-    "conversion_tools",
-    "dd2dms",
-    "distance",
-    "file_loaders",
-    "geo_cache",
-    "geoai_cli",
-    "geoai_version",
-    "geocode",
-    "geodesy_tools",
-    "geometry_design_tools",
-    "geostatistics_tools",
-    "harness_eval",
-    "harness_optimizer",
-    "hazard_tools",
-    "humboldt",
-    "install_requirements",
-    "landscape_metrics_tools",
-    "layer_store",
-    "live_context_tools",
-    "live_environment_tools",
-    "live_environment_us_tools",
-    "live_space_geo_tools",
-    "llm_config",
-    "llm_utils",
-    "mcp_profiles",
-    "mcp_server",
-    "network_routing",
-    "open_data_tools",
-    "osm_harvesting",
-    "planetary_grid_tools",
-    "pysal_stats_tools",
-    "raster_analysis_tools",
-    "raster_hydro_grid_tools",
-    "raster_tools",
-    "rs_timeseries_tools",
-    "safe_expression",
-    "spatial_analysis_tools",
-    "spatial_relationships_tools",
-    "spatial_stats",
-    "terrain_tools",
-    "tool_categories",
-    "tool_common",
-    "tool_registry",
-    "turf_geometry_tools",
-    "urban_carto_tools",
-    "validation",
-    "vector_cartography_tools",
-    "vector_tools",
-    "webchat",
-    "workbench_server",
-    "workflow_tools",
-]
-packages = ["plugins", "geoai_data"]
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["humboldt_geoai*", "plugins*"]
 
 [tool.setuptools.package-data]
-geoai_data = ["*.json"]
+humboldt_geoai = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,6 +1,6 @@
 import math
 import pytest
-from dd2dms import dd_to_dms_value, format_dms, convert_dd_to_dms
+from humboldt_geoai.dd2dms import dd_to_dms_value, format_dms, convert_dd_to_dms
 
 import math
 
@@ -89,7 +89,7 @@ def test_convert_dd_to_dms_near_zero_direction():
 def test_dd_to_dms_value_51_25_components():
     import math
     import pytest
-    from dd2dms import dd_to_dms_value
+    from humboldt_geoai.dd2dms import dd_to_dms_value
 
     d, m, s = dd_to_dms_value(51.25)
 
@@ -103,7 +103,7 @@ def test_dd_to_dms_value_51_25_components():
 def test_dd_to_dms_value_88_888_components():
     import math
     import pytest
-    from dd2dms import dd_to_dms_value
+    from humboldt_geoai.dd2dms import dd_to_dms_value
 
     d, m, s = dd_to_dms_value(88.888)
     assert d == 88

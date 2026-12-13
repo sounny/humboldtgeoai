@@ -1,5 +1,5 @@
 import pytest
-from tool_registry import parse_tool_args, ToolRegistry, create_registry
+from humboldt_geoai.tool_registry import parse_tool_args, ToolRegistry, create_registry
 
 def test_parse_tool_args_dict():
     assert parse_tool_args({"key": "value"}) == {"key": "value"}

@@ -1,5 +1,5 @@
 import pytest
-from webchat import parse_table_coordinates
+from humboldt_geoai.webchat import parse_table_coordinates
 
 def test_parse_table_coordinates_valid():
     table = """| Location | Latitude | Longitude |

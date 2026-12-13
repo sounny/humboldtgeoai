@@ -7,8 +7,8 @@ import re
 
 import pytest
 
-from file_loaders import load_geojson
-from vector_tools import buffer_geometry, filter_features
+from humboldt_geoai.file_loaders import load_geojson
+from humboldt_geoai.vector_tools import buffer_geometry, filter_features
 
 POINT_A = {"type": "Point", "coordinates": [1.0, 2.0]}
 POINT_B = {"type": "Point", "coordinates": [3.0, 4.0]}

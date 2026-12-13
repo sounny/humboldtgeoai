@@ -13,7 +13,7 @@ def test_no_raise_new_exception_in_except_without_from():
     """
     offenders = []
 
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     for filename in files_to_check:
         try:

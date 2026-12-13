@@ -33,8 +33,8 @@ def get_open_path_count(filepath: str) -> int:
 
 def test_meta_no_open_path_calls():
     repo_root = Path(__file__).parent.parent
-    top_level_files = list(repo_root.glob("*.py"))
-    plugin_files = list((repo_root / "plugins").glob("*.py"))
+    top_level_files = list(repo_root.glob("src/humboldt_geoai/*.py"))
+    plugin_files = list(repo_root.glob("src/humboldt_geoai/plugins/*.py"))
 
     all_files = top_level_files + plugin_files
 

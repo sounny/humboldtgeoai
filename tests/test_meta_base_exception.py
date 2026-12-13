@@ -21,7 +21,7 @@ def test_meta_no_unreraised_base_exception():
     Meta-test to parse every top-level .py module and plugins/*.py using ast
     and fail on except BaseException handlers that do not re-raise.
     """
-    files = list(itertools.chain(glob.glob("*.py"), glob.glob("plugins/*.py")))
+    files = list(itertools.chain(glob.glob("src/humboldt_geoai/*.py"), glob.glob("src/humboldt_geoai/plugins/*.py")))
 
     violations = []
 

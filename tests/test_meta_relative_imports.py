@@ -9,7 +9,7 @@ def test_no_relative_imports_beyond_toplevel():
     Ensures that top-level modules and plugins do not contain relative imports
     that go beyond the top-level package (too many leading dots).
     """
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     violations = []
 
     for filepath in files_to_check:
