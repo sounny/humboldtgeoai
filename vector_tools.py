@@ -57,33 +57,32 @@ def _extract_geometries_and_props(
     props: List[Dict[str, Any]] = []
     skipped = 0
 
-    def add_feature(feat: Dict[str, Any]) -> None:
-        nonlocal skipped
+    def add_feature(feat: Dict[str, Any]) -> int:
+        """Append the feature and return 1 when it was skipped, else 0."""
         raw = feat.get("geometry")
         feature_props = dict(feat.get("properties") or {})
         if not raw:
             if keep_null:
                 geoms.append(None)
                 props.append(feature_props)
-            else:
-                skipped += 1
-            return
+                return 0
+            return 1
         try:
             geoms.append(shape(raw))
         except Exception:
-            skipped += 1
-            return
+            return 1
         props.append(feature_props)
+        return 0
 
     gtype = geojson_obj.get("type")
     if gtype == "FeatureCollection":
         for feat in geojson_obj.get("features", []):
             if isinstance(feat, dict):
-                add_feature(feat)
+                skipped += add_feature(feat)
     elif gtype == "Feature":
-        add_feature(geojson_obj)
+        skipped += add_feature(geojson_obj)
     elif "coordinates" in geojson_obj or gtype == "GeometryCollection":
-        add_feature({"geometry": geojson_obj, "properties": {}})
+        skipped += add_feature({"geometry": geojson_obj, "properties": {}})
     if skipped:
         logger.warning("Skipped %d feature(s) with null or invalid geometry.", skipped)
     return geoms, props

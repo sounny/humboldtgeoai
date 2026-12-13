@@ -263,7 +263,7 @@ def _reverse_single(lat: float, lon: float, *, timeout: float = 5.0, language: s
         resp.raise_for_status()
         data = resp.json()
         return data.get("display_name") or "Not found"
-    except Exception:
+    except (requests.RequestException, ValueError, AttributeError):
         return "Not found"
 
 

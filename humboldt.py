@@ -14,6 +14,7 @@ from agent_harness import HumboldtAgent, OpenAICompatibleClient
 from layer_store import LayerStore, get_default_store, set_default_store
 from llm_config import (
     PROVIDER_PRESETS,
+    missing_api_key_message,
     resolve_api_key,
     resolve_base_url,
     resolve_llm_config,
@@ -222,6 +223,10 @@ def main() -> None:
         api_key=args.api_key,
         model=args.model,
     )
+    key_problem = missing_api_key_message(cfg)
+    if key_problem:
+        print(key_problem, file=sys.stderr)
+        raise SystemExit(2)
     client = OpenAICompatibleClient(base_url=cfg.base_url, api_key=cfg.api_key)
 
     logging.basicConfig(

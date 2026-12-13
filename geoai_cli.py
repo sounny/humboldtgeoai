@@ -3,13 +3,20 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import logging
 import os
+import re
 import sys
-from typing import Any, Dict
+from typing import Any, Dict, List, Sequence
 
-from agent_harness import HumboldtAgent, OpenAICompatibleClient
+from agent_harness import (
+    HumboldtAgent,
+    OpenAICompatibleClient,
+    find_unknown_parameters,
+    validate_and_repair_call,
+)
 from geo_cache import ToolResponseCache
 from geoai_version import get_version
 from harness_eval import format_eval_summary, run_harness_eval
@@ -18,6 +25,7 @@ from layer_store import LayerStore, get_default_store, set_default_store
 from llm_config import (
     PROVIDER_PRESETS,
     explicit_or_none,
+    missing_api_key_message,
     resolve_api_key,
     resolve_base_url,
     resolve_llm_config,
@@ -44,8 +52,54 @@ TEXT_FIELD_BY_TOOL = {
 }
 
 
+class GeoaiArgumentParser(argparse.ArgumentParser):
+    """ArgumentParser that suggests the closest subcommand for a mistyped one."""
+
+    def error(self, message: str):  # type: ignore[override]
+        match = re.search(r"invalid choice: '([^']*)' \(choose from (.*)\)", message)
+        hint = ""
+        if match:
+            choices = re.findall(r"'([^']*)'", match.group(2))
+            close = difflib.get_close_matches(match.group(1), choices, n=1, cutoff=0.6)
+            if close:
+                hint = f"\nDid you mean '{close[0]}'?"
+        self.print_usage(sys.stderr)
+        self.exit(2, f"{self.prog}: error: {message}{hint}\n")
+
+
+_COORD_COMMANDS = {"reverse", "dms", "distance"}
+_NEGATIVE_COORD_TOKEN = re.compile(r"^-\d+(\.\d*)?\s*[,;]")
+
+
+def _normalize_argv(argv: Sequence[str]) -> List[str]:
+    """Route negative-looking coordinates (``-33.9,151.2``) to ``--coords`` so argparse keeps them as values."""
+    out: List[str] = []
+    in_coord_command = False
+    skip = False
+    for i, token in enumerate(argv):
+        if skip:
+            skip = False
+            continue
+        if token == "--":
+            out.extend(argv[i:])
+            break
+        if not in_coord_command and token in _COORD_COMMANDS:
+            in_coord_command = True
+            out.append(token)
+            continue
+        if in_coord_command and token == "--coords" and i + 1 < len(argv):
+            out.append(f"--coords={argv[i + 1]}")
+            skip = True
+            continue
+        if in_coord_command and _NEGATIVE_COORD_TOKEN.match(token):
+            out.append(f"--coords={token}")
+            continue
+        out.append(token)
+    return out
+
+
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = GeoaiArgumentParser(
         prog="geoai",
         description="GeoAI CLI, Spatial Harness, LLM Chat, and stdio MCP Server.",
     )
@@ -68,7 +122,16 @@ def _build_parser() -> argparse.ArgumentParser:
 
     subparsers = parser.add_subparsers(dest="command")
 
-    subparsers.add_parser("list-tools", help="List all registered tools and exit.")
+    list_tools_cmd = subparsers.add_parser("list-tools", help="List registered tools and exit.")
+    list_tools_cmd.add_argument(
+        "--search", default="", help="Only tools whose name or description contains every given word."
+    )
+    list_tools_cmd.add_argument(
+        "--category", default="", help="Only tools in this category (for example 'Surface & Terrain' or 'terrain')."
+    )
+    list_tools_cmd.add_argument(
+        "--json", action="store_true", help="Print name, description, category, and parameters as JSON."
+    )
 
     describe_tool = subparsers.add_parser(
         "describe-tool", help="Print the JSON parameter schema for a registered tool."
@@ -92,17 +155,17 @@ def _build_parser() -> argparse.ArgumentParser:
     run_tool.add_argument(
         "--args-file",
         default="",
-        help="Path to a UTF-8 JSON file containing a tool arguments object.",
+        help="Path to a UTF-8 JSON file containing a tool arguments object (- reads stdin).",
     )
     run_tool.add_argument(
         "--args-json",
         default="",
-        help='JSON object of named arguments (e.g. \'{"latitude": 48.5, "longitude": 7.7}\').',
+        help='JSON object of named arguments (e.g. \'{"latitude": 48.5, "longitude": 7.7}\'); - reads stdin.',
     )
     run_tool.add_argument(
         "--payload",
         default="",
-        help="Primary string payload (or JSON args object) for the tool.",
+        help="Primary string payload (or JSON args object) for the tool (- reads stdin).",
     )
     run_tool.add_argument(
         "--adm",
@@ -131,8 +194,14 @@ def _build_parser() -> argparse.ArgumentParser:
             "value",
             nargs="?",
             default="",
-            help="Input text. If omitted, stdin is used.",
+            help="Input text. Use - or omit it to read stdin.",
         )
+        if cmd_name in _COORD_COMMANDS:
+            cmd.add_argument(
+                "--coords",
+                default="",
+                help="Same as the positional input; use for values starting with a minus sign.",
+            )
 
     boundaries = subparsers.add_parser(
         "boundaries",
@@ -206,6 +275,8 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def _read_value_or_stdin(value: str) -> str:
+    if value == "-":
+        return sys.stdin.read().strip()
     if value:
         return value
     if not sys.stdin.isatty():
@@ -240,8 +311,11 @@ def _tool_args_for(
         merged: Dict[str, Any] = {}
         if args_file:
             try:
-                with open(args_file, "r", encoding="utf-8") as fh:
-                    file_obj = json.load(fh)
+                if args_file == "-":
+                    file_obj = json.loads(sys.stdin.read())
+                else:
+                    with open(args_file, "r", encoding="utf-8") as fh:
+                        file_obj = json.load(fh)
             except OSError as exc:
                 raise ValueError(f"Could not read --args-file '{args_file}': {exc}") from exc
             except json.JSONDecodeError as exc:
@@ -251,7 +325,7 @@ def _tool_args_for(
             merged.update(file_obj)
         if args_json:
             try:
-                parsed = json.loads(args_json)
+                parsed = json.loads(sys.stdin.read() if args_json == "-" else args_json)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"--args-json is not valid JSON: {exc}") from exc
             if not isinstance(parsed, dict):
@@ -295,21 +369,74 @@ def _tool_args_for(
     return {"input": payload}
 
 
+def _fit_payload_to_schema(registry, tool_name: str, tool_args: Dict[str, Any]) -> Dict[str, Any]:
+    """Map the generic ``{"input": ...}`` fallback onto the tool's only required parameter."""
+    if set(tool_args) != {"input"}:
+        return tool_args
+    tool = registry.get_tool(tool_name)
+    props = (tool.parameters.get("properties") or {}) if tool else {}
+    if "input" in props:
+        return tool_args
+    required = list((tool.parameters.get("required") or [])) if tool else []
+    if len(required) == 1:
+        return {required[0]: tool_args["input"]}
+    return tool_args
+
+
+def _print_tool_usage_error(registry, tool_name: str, lines: List[str]) -> None:
+    tool = registry.get_tool(tool_name)
+    for line in lines:
+        print(line, file=sys.stderr)
+    if tool:
+        print(f"Parameters for {tool_name}:", file=sys.stderr)
+        print(json.dumps(tool.parameters, indent=2), file=sys.stderr)
+
+
+def _check_tool_args(registry, tool_name: str, tool_args: Dict[str, Any]) -> Dict[str, Any] | None:
+    """Validate and repair CLI arguments; print the schema and a hint to stderr and return None on failure."""
+    tool = registry.get_tool(tool_name)
+    required = set((tool.parameters.get("required") or [])) if tool else set()
+    tool_args = {k: v for k, v in tool_args.items() if not (k in required and v == "")}
+    unknown = find_unknown_parameters(registry, tool_name, tool_args)
+    if unknown:
+        valid = ", ".join((registry.get_tool(tool_name).parameters.get("properties") or {}).keys())
+        _print_tool_usage_error(
+            registry,
+            tool_name,
+            [
+                f"Error: unknown parameter(s) for {tool_name}: {', '.join(sorted(unknown))}.",
+                f"Hint: valid parameters are: {valid or '(none)'}.",
+            ],
+        )
+        return None
+    check = validate_and_repair_call(registry, get_default_store(), tool_name, tool_args)
+    if not check["valid"]:
+        _print_tool_usage_error(
+            registry,
+            tool_name,
+            [f"Error: {check['error']}", f"Hint: {check.get('repair_hint', '')}".rstrip()],
+        )
+        return None
+    for note in check.get("repairs") or []:
+        logging.debug("Repaired %s call: %s", tool_name, note)
+    return check["args"]
+
+
 def _run_tool_command(args: argparse.Namespace, registry) -> int:
     if args.command == "geocode":
         payload = _read_value_or_stdin(args.value)
         print(registry.invoke("geocode_locations", {"locations": payload}) or "")
         return 0
     if args.command == "reverse":
-        payload = _read_value_or_stdin(args.value)
+        payload = _read_value_or_stdin(args.coords or args.value)
         print(registry.invoke("reverse_geocode_coordinates", {"coordinates": payload}) or "")
         return 0
     if args.command == "dms":
-        payload = _read_value_or_stdin(args.value)
+        payload = _read_value_or_stdin(args.coords or args.value)
         print(registry.invoke("convert_dd_to_dms", {"coordinates": payload}) or "")
         return 0
     if args.command == "distance":
-        payload = _read_value_or_stdin(args.value)
+        payload = _read_value_or_stdin(args.coords or args.value)
         print(registry.invoke("calculate_distance", {"coordinates": payload}) or "")
         return 0
     if args.command == "boundaries":
@@ -319,7 +446,7 @@ def _run_tool_command(args: argparse.Namespace, registry) -> int:
         if not registry.has_tool(args.tool_name):
             print(f"Unknown tool: {args.tool_name}", file=sys.stderr)
             return 2
-        payload = args.payload
+        payload = _read_value_or_stdin(args.payload) if args.payload == "-" else args.payload
         if (
             not payload
             and not args.args_json
@@ -340,9 +467,13 @@ def _run_tool_command(args: argparse.Namespace, registry) -> int:
         except ValueError as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2
+        tool_args = _fit_payload_to_schema(registry, args.tool_name, tool_args)
+        checked = _check_tool_args(registry, args.tool_name, tool_args)
+        if checked is None:
+            return 2
         result = registry.invoke(
             args.tool_name,
-            tool_args,
+            checked,
             compact_layers=bool(args.compact),
             save_as=args.save_as,
         )
@@ -378,6 +509,10 @@ def _run_chat_mode(args: argparse.Namespace, registry) -> int:
         api_key=explicit_or_none(args.api_key, resolve_api_key()),
         model=explicit_or_none(args.model, resolve_model()),
     )
+    key_problem = missing_api_key_message(cfg)
+    if key_problem:
+        print(key_problem, file=sys.stderr)
+        return 2
     client = OpenAICompatibleClient(base_url=cfg.base_url, api_key=cfg.api_key)
     agent = HumboldtAgent(
         registry=registry,
@@ -433,9 +568,10 @@ def _run_chat_mode(args: argparse.Namespace, registry) -> int:
             history = history[-20:]
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
-    args = parser.parse_args()
+    raw_argv = sys.argv[1:] if argv is None else list(argv)
+    args = parser.parse_args(_normalize_argv(raw_argv))
 
     if args.command == "mcp":
         return run_mcp_server(workspace=args.workspace, compact_layers=not args.raw_geojson)
@@ -458,8 +594,19 @@ def main() -> int:
     registry = create_registry()
 
     if args.command == "list-tools":
-        for tool in registry.openai_functions():
-            print(f"- {tool['name']}: {tool['description']}")
+        category = args.category.strip()
+        entries = registry.list_tools(search=args.search, category=category)
+        if category and not entries and not registry.list_tools(category=category):
+            print(
+                f"Unknown category: {category}. Valid categories: {', '.join(registry.list_categories())}",
+                file=sys.stderr,
+            )
+            return 2
+        if args.json:
+            print(json.dumps(entries, indent=2))
+        else:
+            for entry in entries:
+                print(f"- {entry['name']}: {entry['description']}")
         return 0
 
     if args.command == "describe-tool":

@@ -126,6 +126,7 @@ py-modules = [
     "spatial_relationships_tools",
     "spatial_stats",
     "terrain_tools",
+    "tool_categories",
     "tool_common",
     "tool_registry",
     "turf_geometry_tools",

@@ -478,6 +478,25 @@ def validate_and_repair_call(
     return {"valid": True, "tool": tool_name, "args": repaired, "repairs": repairs}
 
 
+RESERVED_ARGUMENTS = frozenset({"save_as"})
+
+
+def find_unknown_parameters(
+    registry: Any,
+    tool_name: str,
+    args: Dict[str, Any],
+    knowledge: Optional[Dict[str, Any]] = None,
+) -> List[str]:
+    """Return argument names that are neither schema properties, known aliases nor reserved keys."""
+    tool = registry.get_tool(tool_name)
+    if not tool:
+        return []
+    know = knowledge if knowledge is not None else load_harness_knowledge()
+    props = normalize_parameters_schema(tool_name, tool.parameters).get("properties") or {}
+    remapped, _ = _apply_param_aliases(args, props, know.get("param_aliases") or {})
+    return [k for k in remapped if k not in props and k not in RESERVED_ARGUMENTS]
+
+
 DISCOVER_TOOLS_SCHEMA: Dict[str, Any] = {
     "type": "function",
     "function": {

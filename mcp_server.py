@@ -48,15 +48,10 @@ class HumboldtMCPServer:
         self.compact_layers = compact_layers
 
     def list_tools_payload(self) -> Dict[str, Any]:
-        tools = []
-        for fn in self.registry.openai_functions():
-            tools.append(
-                {
-                    "name": fn["name"],
-                    "description": fn["description"],
-                    "inputSchema": fn["parameters"],
-                }
-            )
+        tools = [
+            {"name": t["name"], "description": t["description"], "inputSchema": t["parameters"]}
+            for t in self.registry.list_tools()
+        ]
         return {"tools": tools}
 
     def handle_request(self, message: Dict[str, Any]) -> Optional[Dict[str, Any]]:
