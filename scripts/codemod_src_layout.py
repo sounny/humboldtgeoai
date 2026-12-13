@@ -37,14 +37,15 @@ PACKAGE_DIR = SRC_DIR / PACKAGE
 NOT_LIBRARY = {"submit.py", "test_humboldt_draft.py", "patch_script.py"}
 SUBPACKAGES = {"plugins": "plugins", "geoai_data": "data"}
 
-SHIM_DOC = '''"""Deprecated flat import name for ``{target}``; it is removed in 0.10. Import ``{target}`` instead."""
+SHIM_DOC = '''"""Deprecated flat import name for ``{target}``; removed in 0.10."""
 
 import sys
 import warnings
 from importlib import import_module
 
 warnings.warn(
-    "Flat module import '{name}' is deprecated and will be removed in 0.10; use 'import {target}' instead.",
+    "Flat module import '{name}' is deprecated and will be removed in 0.10; "
+    "use 'import {target}' instead.",
     DeprecationWarning,
     stacklevel=2,
 )
