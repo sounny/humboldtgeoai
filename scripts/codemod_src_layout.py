@@ -70,7 +70,8 @@ def step_move() -> None:
     PACKAGE_DIR.mkdir(parents=True, exist_ok=True)
     init = PACKAGE_DIR / "__init__.py"
     if not init.exists():
-        init.write_text('"""Humboldt GeoAI: open GIS and remote sensing tools for agents, CLI and MCP."""\n', encoding="utf-8")
+        doc = '"""Humboldt GeoAI: open GIS and remote sensing tools for agents, CLI and MCP."""\n'
+        init.write_text(doc, encoding="utf-8")
     for path in sorted(REPO_ROOT.glob("*.py")):
         if path.name in NOT_LIBRARY:
             continue
@@ -145,7 +146,8 @@ class _Rewriter(ast.NodeVisitor):
             root = node.module.split(".")[0]
             if root in self.modules:
                 segment = self._segment(node)
-                new = re.sub(rf"^(from\s+){re.escape(node.module)}\b", rf"\g<1>{PACKAGE}.{node.module}", segment, count=1)
+                pattern = rf"^(from\s+){re.escape(node.module)}\b"
+                new = re.sub(pattern, rf"\g<1>{PACKAGE}.{node.module}", segment, count=1)
                 if new != segment:
                     self._edit(node, new)
 
