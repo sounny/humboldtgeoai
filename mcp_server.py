@@ -20,6 +20,7 @@ from typing import Any, Dict, Optional, TextIO
 
 from geoai_version import get_version
 from layer_store import LayerStore, set_default_store
+from tool_common import set_paths_unrestricted
 from tool_registry import ToolRegistry, create_registry
 
 SERVER_NAME = "humboldt-geoai"
@@ -186,7 +187,14 @@ def main() -> int:
         action="version",
         version=f"geoai-mcp {SERVER_VERSION}",
     )
+    parser.add_argument(
+        "--allow-paths",
+        action="store_true",
+        help="Let tools write files anywhere (default: inside --workspace, or the current directory).",
+    )
     args = parser.parse_args()
+    if args.allow_paths:
+        set_paths_unrestricted(True)
     return run_mcp_server(workspace=args.workspace, compact_layers=not args.raw_geojson)
 
 

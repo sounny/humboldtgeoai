@@ -1,0 +1,13 @@
+title = "humboldtgeoai gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public GBIF dataset UUIDs in recorded API fixtures and dummy credentials used by secret-handling tests"
+paths = [
+  '''tests/fixtures/.*''',
+  '''tests/test_humboldt\.py''',
+  '''tests/test_dd2dms\.py''',
+  '''tests/test_meta_secrets\.py''',
+]

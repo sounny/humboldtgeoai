@@ -98,7 +98,7 @@
         }
         try {
             await syncUnsyncedLayersToBridge();
-            const resp = await fetch(`${state.bridgeUrl}/api/route`, {
+            const resp = await bridgeFetch(`${state.bridgeUrl}/api/route`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ q: String(promptText || ''), top_k: 12 })

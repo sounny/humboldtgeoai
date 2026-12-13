@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import csv
 import io
-import xml.etree.ElementTree as ET
 from typing import List, Tuple
+from xml.parsers import expat
 
 import requests
 
@@ -98,27 +98,78 @@ def load_geojson(geojson: str) -> str:
     return _table(coords) + _skip_note(null_geometries, invalid_positions)
 
 
+MAX_KML_CHARS = 10_000_000
+
+
+class UnsafeKMLError(ValueError):
+    """Raised for KML that carries a DTD, entity declarations, or exceeds the size cap."""
+
+
+def _kml_coordinate_texts(kml: str) -> List[str]:
+    """Return the text of every `<coordinates>` element, in any namespace, without a DTD or entity expansion."""
+    if len(kml) > MAX_KML_CHARS:
+        raise UnsafeKMLError(f"KML input is too large ({len(kml)} characters; limit {MAX_KML_CHARS}).")
+
+    def _reject_dtd(*_args: object) -> None:
+        raise UnsafeKMLError("KML containing a DOCTYPE or entity declaration is not allowed.")
+
+    texts: List[str] = []
+    chunks: List[str] = []
+    state = {"depth": 0}
+
+    def _start(name: str, _attrs: object) -> None:
+        if name.rsplit(":", 1)[-1].lower() == "coordinates":
+            state["depth"] += 1
+            if state["depth"] == 1:
+                chunks.clear()
+
+    def _end(name: str) -> None:
+        if name.rsplit(":", 1)[-1].lower() == "coordinates":
+            state["depth"] -= 1
+            if state["depth"] == 0:
+                texts.append("".join(chunks))
+
+    def _text(data: str) -> None:
+        if state["depth"] > 0:
+            chunks.append(data)
+
+    parser = expat.ParserCreate()
+    parser.StartDoctypeDeclHandler = _reject_dtd
+    parser.EntityDeclHandler = _reject_dtd
+    parser.ExternalEntityRefHandler = _reject_dtd
+    parser.StartElementHandler = _start
+    parser.EndElementHandler = _end
+    parser.CharacterDataHandler = _text
+    try:
+        parser.Parse(kml, True)
+    except expat.ExpatError as exc:
+        raise ValueError(str(exc)) from exc
+    return texts
+
+
 def load_kml(kml: str) -> str:
-    """Parse KML text (any KML namespace or no namespace) and return a coordinate table."""
+    """Parse KML text (any KML namespace or no namespace) and return a coordinate table.
+
+    DOCTYPE and entity declarations are rejected (XXE and entity-expansion defence) and input is capped at
+    `MAX_KML_CHARS` characters.
+    """
     coords: List[Tuple[float, float]] = []
     try:
-        root = ET.fromstring(kml)
+        coordinate_texts = _kml_coordinate_texts(kml)
     except Exception as exc:
         return f"Error parsing KML: {exc}\n\n" + _table(coords)
 
-    for elem in root.iter():
-        local_name = elem.tag.split("}", 1)[-1].lower()
-        if local_name == "coordinates" and elem.text:
-            for item in elem.text.strip().split():
-                parts = item.split(",")
-                if len(parts) >= 2:
-                    try:
-                        lon = float(parts[0])
-                        lat = float(parts[1])
-                    except ValueError:
-                        continue
-                    if is_valid_lat_lon(lat, lon):
-                        coords.append((lat, lon))
+    for text in coordinate_texts:
+        for item in text.strip().split():
+            parts = item.split(",")
+            if len(parts) >= 2:
+                try:
+                    lon = float(parts[0])
+                    lat = float(parts[1])
+                except ValueError:
+                    continue
+                if is_valid_lat_lon(lat, lon):
+                    coords.append((lat, lon))
     return _table(coords)
 
 

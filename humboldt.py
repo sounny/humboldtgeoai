@@ -6,6 +6,7 @@ import argparse
 import importlib.util
 import logging
 import os
+import re
 import subprocess
 import sys
 from typing import Any, Dict
@@ -34,19 +35,19 @@ def check_and_install_dependencies() -> None:
 
     missing_packages = []
 
-    with open(requirements_file, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line and not line.startswith("#"):
-                package_name = (
-                    line.split(">=")[0]
-                    .split("==")[0]
-                    .split("<")[0]
-                    .split(">")[0]
-                    .strip()
-                )
-                if not is_package_installed(package_name):
-                    missing_packages.append(line)
+    from install_requirements import UnsafeRequirementsPath, parse_requirements
+
+    try:
+        requirements, rejected = parse_requirements(requirements_file, base_dir=os.getcwd())
+    except UnsafeRequirementsPath as exc:
+        print(f"Warning: {exc} Assuming dependencies are installed.")
+        return
+    for rejected_line, _reason in rejected:
+        print(f"Warning: ignoring unsafe line in {requirements_file}: {rejected_line!r}")
+    for line in requirements:
+        package_name = re.split(r"[\s\[;<>=!~]", line, maxsplit=1)[0]
+        if not is_package_installed(package_name):
+            missing_packages.append(line)
 
     if missing_packages:
         print(f"Missing packages found: {', '.join(missing_packages)}")
@@ -56,7 +57,7 @@ def check_and_install_dependencies() -> None:
             try:
                 print(f"Installing {package}...")
                 subprocess.run(
-                    [sys.executable, "-m", "pip", "install", "--user", package],
+                    [sys.executable, "-m", "pip", "install", "--user", "--", package],
                     check=True,
                     capture_output=True,
                     text=True,
@@ -73,6 +74,7 @@ def check_and_install_dependencies() -> None:
                             "pip",
                             "install",
                             "--break-system-packages",
+                            "--",
                             package,
                         ],
                         check=True,

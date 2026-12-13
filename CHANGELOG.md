@@ -7,3 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 - Entries start from this point.
+
+### Security
+- `geoai serve` bridge: exact-match CORS allowlist (no `*`), `Host` validation against DNS rebinding, `415` for non-JSON POST bodies, per-run bearer token on every endpoint except `GET /api/health`, Private Network Access header only for allowed origins, and a new `geoai serve --allow-origin` flag.
+- `export_layer` and other file-writing tools are confined to the workspace (or current directory); suffix allowlist; `--allow-paths` / `GEOAI_ALLOW_PATHS=1` opt out. Added `tool_common.safe_output_path`.
+- `load_kml` rejects DOCTYPE and entity declarations (XXE, entity expansion) and caps input size.
+- `install_requirements.py` validates every requirements line (no option injection), confines the file to the working directory, and calls `pip install --`.
+- `.env` is no longer tracked and is gitignored (`.env.example` is the template); gitleaks now blocks CI on findings, with a `.gitleaks.toml` config.

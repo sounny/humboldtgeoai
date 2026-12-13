@@ -65,7 +65,8 @@ def test_webchat_provider_fallback():
 
 def test_webchat_provider_unavailable_defaults():
     env_vars = {
-        "PATH": os.environ.get("PATH", "")
+        "PATH": os.environ.get("PATH", ""),
+        "OPENAI_BASE_URL": "http://localhost:5272/v1/",
     }
     with patch.dict(os.environ, env_vars, clear=True):
         import webchat

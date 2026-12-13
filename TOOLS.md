@@ -2468,7 +2468,7 @@ Export a stored @layer to disk as GeoJSON, KML, CSV, WKT, or standalone Leaflet 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `layer` | `string` | no | `@last` | Layer handle to export |
-| `output_path` | `string` | yes | - | Destination file path |
+| `output_path` | `string` | yes | - | Destination file path inside the workspace (relative paths resolve there); suffix must be .geojson, .json, .kml, .csv, .wkt or .html |
 | `format` | `string (geojson, kml, csv, wkt, html)` | no | - | Format option for export_layer (geojson, kml, csv, wkt, html) |
 | `title` | `string` | no | `Humboldt Spatial Map` | Title for export_layer (default: Humboldt Spatial Map) |
 | `basemap` | `string (positron, dark, osm)` | no | `positron` | Basemap option for export_layer (positron, dark, osm) |

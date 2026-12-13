@@ -113,6 +113,7 @@ from terrain_tools import (
 )
 from tool_categories import CATEGORIES as TOOL_CATEGORIES
 from tool_categories import CATEGORY_ORDER, DEFAULT_CATEGORY
+from tool_common import PathConfinementError, safe_output_path
 from vector_tools import (
     aggregate_points_in_polygons,
     buffer_geometry,
@@ -129,6 +130,9 @@ from vector_tools import (
 )
 
 ToolHandler = Callable[[Dict[str, Any]], str]
+
+_EXPORT_FORMATS = frozenset({"geojson", "kml", "csv", "wkt", "html"})
+_EXPORT_SUFFIXES = frozenset({".geojson", ".json", ".kml", ".csv", ".wkt", ".html", ".htm"})
 
 
 @dataclass
@@ -1184,37 +1188,48 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
         output_path = str(args.get("output_path", "")).strip()
         if not output_path:
             return json.dumps({"error": "output_path is required."})
+        store = get_default_store()
         try:
-            geojson_obj = get_default_store().get_layer(handle)
+            geojson_obj = store.get_layer(handle)
         except KeyError as exc:
             return json.dumps({"error": str(exc)})
 
         fmt = str(args.get("format", "")).strip().lower()
-        target = Path(output_path)
+        suffix = Path(output_path).suffix.lower()
         if not fmt:
-            ext = target.suffix.lower().lstrip(".")
+            ext = suffix.lstrip(".")
             fmt = "geojson" if ext in ("geojson", "json", "") else ext
+        if fmt not in _EXPORT_FORMATS:
+            return json.dumps(
+                {"error": f"Unsupported export format '{fmt}'. Use geojson, kml, csv, wkt, or html."}
+            )
+        if not suffix:
+            output_path += f".{fmt}"
+        elif suffix not in _EXPORT_SUFFIXES:
+            return json.dumps(
+                {"error": f"Refusing to write '{suffix}' files; use one of {', '.join(sorted(_EXPORT_SUFFIXES))}."}
+            )
+        try:
+            target = safe_output_path(output_path, store.workspace_dir)
+        except PathConfinementError as exc:
+            return json.dumps({"error": str(exc)})
 
-        target.parent.mkdir(parents=True, exist_ok=True)
         if fmt == "geojson":
             content = json.dumps(geojson_obj, indent=2)
         elif fmt in ("csv", "kml", "wkt"):
             content = convert_spatial_format(geojson_obj, fmt)
-        elif fmt == "html":
+        else:
             title = str(args.get("title", f"Humboldt Layer {handle}"))
             basemap = str(args.get("basemap", "positron"))
             content = generate_leaflet_html(geojson_obj, title=title, basemap=basemap)
-        else:
-            return json.dumps(
-                {"error": f"Unsupported export format '{fmt}'. Use geojson, kml, csv, wkt, or html."}
-            )
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
         return json.dumps(
             {
                 "operation": "export_layer",
                 "layer": handle,
                 "format": fmt,
-                "output_path": str(target.resolve()),
+                "output_path": str(target),
                 "bytes_written": len(content.encode("utf-8")),
             },
             indent=2,
@@ -1257,7 +1272,7 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
             "type": "object",
             "properties": {
                 "layer": {"type": "string", "default": "@last", "description": "Layer handle to export"},
-                "output_path": {"type": "string", "description": "Destination file path"},
+                "output_path": {"type": "string", "description": "Destination file path inside the workspace (relative paths resolve there); suffix must be .geojson, .json, .kml, .csv, .wkt or .html"},
                 "format": {"type": "string", "enum": ["geojson", "kml", "csv", "wkt", "html"]},
                 "title": {"type": "string", "default": "Humboldt Spatial Map"},
                 "basemap": {"type": "string", "enum": ["positron", "dark", "osm"], "default": "positron"},

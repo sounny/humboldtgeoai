@@ -70,6 +70,13 @@ Keep entries concise but informative. Include the date and a brief description o
 - Updated README with examples for direct command usage and stdin-based workflows for file-oriented tools.
 
 
+### 2026-12-13 - P1 Security Hardening (Bridge, Paths, KML XXE, Installer, Secrets)
+- `workbench_server.py`: exact-match origin allowlist (public site, own loopback origins, `--allow-origin` extras; never `*`), Host check (403), `Content-Type: application/json` required on POST (415), per-run bearer token (`hmac.compare_digest`, `GEOAI_BRIDGE_TOKEN` to pin; only `/api/health` is public), `Access-Control-Allow-Private-Network` only for allowed origins. `workbench.html` / `assets/workbench-agent.js` send the token through `bridgeFetch`.
+- `tool_common.safe_output_path` confines file writes (`export_layer`) to the workspace or cwd with a suffix allowlist; `--allow-paths` or `GEOAI_ALLOW_PATHS=1` opts out.
+- `file_loaders.load_kml` uses expat handlers that reject DOCTYPE/ENTITY and a size cap; `install_requirements.py` validates PEP 508 lines, confines the file, and uses `pip install --`.
+- `.env` untracked and gitignored; gitleaks CI is a blocking gate with `.gitleaks.toml`; `SECURITY.md` documents the model. Full-history scan found no real secrets (only test dummies and public GBIF UUIDs).
+- **Tests**: `tests/test_bridge_security.py`, `tests/test_path_confinement.py`, `tests/test_kml_hardening.py`, `tests/test_install_requirements_security.py`, `tests/test_secrets_hygiene.py`.
+
 ## Guidelines for Future Development
 
 1. **Tool Design**: Each tool should be self-contained with clear input/output formats
