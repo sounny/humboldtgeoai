@@ -96,7 +96,7 @@ def evaluate_tool_routing(
     top_k: int = _DEFAULT_TOP_K,
     benchmark: Optional[Sequence[Tuple[str, str]]] = None,
 ) -> Dict[str, Any]:
-    """Measure Recall@K, Recall@5, Top-1 accuracy, MRR, and token savings across 120 tools."""
+    """Measure Recall@K, Recall@5, Top-1 accuracy, MRR, and token savings across every registered tool."""
     reg = registry or create_registry()
     fn = router_fn or _naive_substring_router
     cases = list(benchmark or load_routing_benchmark())

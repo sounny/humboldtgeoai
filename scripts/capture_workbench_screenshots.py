@@ -24,6 +24,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from layer_store import LayerStore
+from tool_registry import create_registry
 from workbench_server import create_workbench_server
 
 
@@ -55,6 +56,7 @@ def _settle_map(page: Page, ms: int = 1200) -> None:
 def capture_all(out_dir: Path) -> List[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     static_port = _free_port()
+    tool_count = len(create_registry().list_tool_names())
     saved: List[Path] = []
 
     with tempfile.TemporaryDirectory(prefix="humboldt_guide_") as tmpdir:
@@ -213,7 +215,8 @@ def capture_all(out_dir: Path) -> List[Path]:
                     # 10: Eval results (/api/eval)
                     page.click("#local-config-box button:has-text('Audit')")
                     page.wait_for_function(
-                        "() => document.getElementById('agent-stream-log').innerText.includes('Audit: 138 tools')",
+                        "() => document.getElementById('agent-stream-log').innerText"
+                        f".includes('Audit: {tool_count} tools')",
                         timeout=25000,
                     )
                     page.wait_for_timeout(300)

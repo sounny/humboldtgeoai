@@ -18,11 +18,12 @@ import logging
 import sys
 from typing import Any, Dict, Optional, TextIO
 
+from geoai_version import get_version
 from layer_store import LayerStore, set_default_store
 from tool_registry import ToolRegistry, create_registry
 
 SERVER_NAME = "humboldt-geoai"
-SERVER_VERSION = "0.8.0"
+SERVER_VERSION = get_version()
 SUPPORTED_PROTOCOL_VERSION = "2024-11-05"
 
 
@@ -77,7 +78,8 @@ class HumboldtMCPServer:
                     "capabilities": {"tools": {"listChanged": False}},
                     "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
                     "instructions": (
-                        "Humboldt GeoAI provides 120 open geospatial tools (vector & Turf/PostGIS geometry, "
+                        f"Humboldt GeoAI provides {len(self.registry.list_tool_names())} open geospatial "
+                        "tools (vector & Turf/PostGIS geometry, "
                         "2SFCA/Huff/segregation urban metrics, great-circle arcs, schema validation, "
                         "attribute tables/expressions/joins, shape compactness & survey sampling, "
                         "PySAL LISA/Geary-C/Fisher-Jenks/Ripley-K/weights/k-means/Kriging/GWR, "
@@ -183,6 +185,11 @@ def main() -> int:
         "--raw-geojson",
         action="store_true",
         help="Return full raw GeoJSON payloads instead of compact @layer summaries.",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"geoai-mcp {SERVER_VERSION}",
     )
     args = parser.parse_args()
     return run_mcp_server(workspace=args.workspace, compact_layers=not args.raw_geojson)
