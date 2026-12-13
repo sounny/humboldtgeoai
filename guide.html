@@ -13,7 +13,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Workbench Guide | Humboldt GeoAI</title>
     <meta name="description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 138-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
+    <link rel="canonical" href="https://humboldt.sounny.com/guide.html">
+    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#090D16" media="(prefers-color-scheme: dark)">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Humboldt GeoAI">
+    <meta property="og:title" content="Workbench Guide | Humboldt GeoAI">
+    <meta property="og:description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 138-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
+    <meta property="og:url" content="https://humboldt.sounny.com/guide.html">
+    <meta property="og:image" content="https://humboldt.sounny.com/assets/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Humboldt GeoAI spatial workbench showing a map with Strasbourg tram stops, a layer stack and an attribute table.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Workbench Guide | Humboldt GeoAI">
+    <meta name="twitter:description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 138-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
+    <meta name="twitter:image" content="https://humboldt.sounny.com/assets/social-preview.png">
+    <link rel="icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +49,7 @@
             --text-primary: #0F172A;
             --text-secondary: #475569;
             --text-muted: #64748B;
-            --brand-primary: #0284C7;
+            --brand-primary: #0369A1;
             --brand-secondary: #6366F1;
             --brand-accent: #EA580C;
             --brand-emerald: #059669;
@@ -154,6 +173,23 @@
             color: var(--text-primary);
         }
 
+        .skip-link {
+            position: absolute;
+            left: 12px;
+            top: -64px;
+            z-index: 2000;
+            padding: 10px 16px;
+            background: var(--brand-primary);
+            color: #FFFFFF;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .skip-link:focus { top: 12px; }
+
+        .table-scroll { overflow-x: auto; }
+        .table-scroll table.guide-table { margin: 14px 0; min-width: 560px; }
+
         .hero {
             padding: 52px 0 32px;
             border-bottom: 1px solid var(--border-color);
@@ -240,7 +276,7 @@
 
         .shot-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
             gap: 18px;
             margin-top: 18px;
         }
@@ -304,6 +340,7 @@
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
     <nav class="navbar">
         <div class="container navbar-content">
             <a href="index.html" class="nav-brand">
@@ -316,7 +353,7 @@
                 <li><a href="reference.html">API Reference</a></li>
             </ul>
             <div class="nav-actions">
-                <button id="theme-toggle" class="theme-btn" title="Toggle Theme">🌓</button>
+                <button id="theme-toggle" class="theme-btn" type="button" title="Toggle Theme" aria-label="Toggle light or dark theme">🌓</button>
                 <a href="workbench.html" class="btn-workbench">Open Workbench</a>
                 <a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener" class="btn-github">GitHub</a>
             </div>
@@ -345,7 +382,7 @@
         </div>
     </header>
 
-    <main class="container">
+    <main id="main" class="container">
         <section id="quickstart" class="guide-section">
             <h2>1. Quick Start &amp; Welcome Tour</h2>
             <p>
@@ -465,6 +502,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
             <p>
                 For local AI chat (<code>geoai chat</code> or Workbench <strong>Local Python (138)</strong> <code>POST /api/chat</code>), configure credentials in <code>.env</code> using any preset supported by <code>llm_config.py</code>:
             </p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls horizontally on small screens">
             <table class="guide-table">
                 <thead><tr><th>Provider Preset</th><th>.env API Key Variable</th><th>Base URL</th><th>Default Model</th></tr></thead>
                 <tbody>
@@ -475,6 +513,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
                     <tr><td><code>foundry</code></td><td><code>OPENAI_API_KEY</code> (default <code>unused</code>)</td><td><code>http://localhost:5272/v1/</code></td><td><code>Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx</code></td></tr>
                 </tbody>
             </table>
+            </div>
             <div class="shot-grid">
                 <figure class="shot-card">
                     <img src="assets/guide/08-bridge-connected.png" alt="Local Python Bridge connected to 138 tools">
@@ -511,6 +550,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
 
         <section id="shortcuts" class="guide-section">
             <h2>9. Keyboard Shortcuts &amp; Troubleshooting</h2>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls horizontally on small screens">
             <table class="guide-table">
                 <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
                 <tbody>
@@ -520,6 +560,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
                     <tr><td><code>Esc</code></td><td>Close Help / Command Palette / Tour or cancel active drawing</td></tr>
                 </tbody>
             </table>
+            </div>
             <ul>
                 <li><strong>Bridge Offline or CORS Block:</strong> Run <code>geoai serve --port 8765</code> locally and verify the Bridge URL matches <code>http://127.0.0.1:8765</code>.</li>
                 <li><strong>Missing API Key:</strong> Browser Engine works with zero keys. BYO LLM accepts OpenAI, OpenRouter, or Google AI Studio keys; local <code>POST /api/chat</code> reads your <code>.env</code> provider settings.</li>
@@ -532,6 +573,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
             <p>
                 Built to bridge common analytical gaps across ArcGIS Pro (<code>arcpy</code>), QGIS Processing (<code>native</code> / <code>qgis</code>), and the Rust GIS ecosystem (<code>opengeos/RustGIS</code>, <code>GeoRust</code>, and <code>WhiteboxTools</code>):
             </p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls horizontally on small screens">
             <table class="guide-table">
                 <thead>
                     <tr><th>Humboldt Tool</th><th>ArcPy Equivalent</th><th>PyQGIS Equivalent</th><th>Rust / WhiteboxTools Equivalent</th></tr>
@@ -551,6 +593,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
                     <tr><td><code>hypsometric_analysis</code></td><td>Elevation distribution stats</td><td>Elevation percentiles</td><td>WhiteboxTools <code>HypsometricAnalysis</code></td></tr>
                 </tbody>
             </table>
+            </div>
         </section>
     </main>
 

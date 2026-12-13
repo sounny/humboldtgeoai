@@ -240,8 +240,80 @@ def capture_all(out_dir: Path) -> List[Path]:
     return saved
 
 
+def capture_site_assets(root: Path) -> List[Path]:
+    """Render the favicon set from the SVG emblem and a 1200x630 social preview from the live Workbench.
+
+    The preview is a real screenshot: the Strasbourg tram stops example layer imported into the Workbench, with
+    a 1 km buffer drawn by the browser engine. Needs Pillow only for the multi-size favicon.ico.
+    """
+    from PIL import Image
+
+    assets = root / "assets"
+    saved: List[Path] = []
+    static_port = _free_port()
+    static_proc = subprocess.Popen(
+        [sys.executable, "-m", "http.server", str(static_port), "--bind", "127.0.0.1"],
+        cwd=str(REPO_ROOT),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        _wait_for_port(static_port)
+        base = f"http://127.0.0.1:{static_port}"
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            try:
+                for size, name in ((32, "favicon-32.png"), (48, "favicon-48.png"), (180, "apple-touch-icon.png")):
+                    ctx = browser.new_context(viewport={"width": size, "height": size})
+                    page = ctx.new_page()
+                    page.set_content(
+                        '<body style="margin:0;background:transparent">'
+                        f'<img src="{base}/assets/humboldt-icon.svg" '
+                        'style="width:100vw;height:100vh;display:block"></body>'
+                    )
+                    page.wait_for_function("() => document.images[0].complete")
+                    target = assets / name
+                    page.screenshot(path=str(target), omit_background=True)
+                    saved.append(target)
+                    ctx.close()
+
+                ctx = browser.new_context(viewport={"width": 1200, "height": 630})
+                ctx.add_init_script("localStorage.setItem('humboldt_tour_done', '1');")
+                page = ctx.new_page()
+                page.goto(f"{base}/workbench.html", wait_until="domcontentloaded")
+                page.wait_for_selector("#map", timeout=8000)
+                tram_stops = REPO_ROOT / "examples" / "strasbourg_tram_stops.geojson"
+                page.set_input_files("#file-import-input", str(tram_stops))
+                page.wait_for_selector(".layer-card", timeout=6000)
+                _settle_map(page, 2500)
+                preview = assets / "social-preview.png"
+                page.screenshot(path=str(preview))
+                saved.append(preview)
+                ctx.close()
+            finally:
+                browser.close()
+    finally:
+        static_proc.terminate()
+        try:
+            static_proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            static_proc.kill()
+
+    ico_source = Image.open(assets / "favicon-48.png").convert("RGBA")
+    ico_path = root / "favicon.ico"
+    ico_source.save(ico_path, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+    saved.append(ico_path)
+    (assets / "favicon-48.png").unlink()
+    return [p for p in saved if p.exists()]
+
+
 def main() -> int:
     os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+    if "--site-assets" in sys.argv[1:]:
+        for p in capture_site_assets(REPO_ROOT):
+            if p.stat().st_size <= 0:
+                raise RuntimeError(f"Empty asset: {p}")
+        return 0
     out_dir = REPO_ROOT / "assets" / "guide"
     paths = capture_all(out_dir)
     for p in paths:

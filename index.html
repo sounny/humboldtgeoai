@@ -13,7 +13,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Humboldt GeoAI | Autonomous Spatial Agent Framework</title>
     <meta name="description" content="Autonomous spatial intelligence and GeoAI agent framework for GIS, Remote Sensing, and Planetary Cartography. Powered by Humboldt.">
+    <link rel="canonical" href="https://humboldt.sounny.com/">
+    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#090D16" media="(prefers-color-scheme: dark)">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Humboldt GeoAI">
+    <meta property="og:title" content="Humboldt GeoAI | Autonomous Spatial Agent Framework">
+    <meta property="og:description" content="138 geospatial and remote sensing tools for GIS workflows, callable from a CLI, an MCP server, a browser workbench, or an LLM agent.">
+    <meta property="og:url" content="https://humboldt.sounny.com/">
+    <meta property="og:image" content="https://humboldt.sounny.com/assets/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Humboldt GeoAI spatial workbench showing a map with Strasbourg tram stops, a layer stack and an attribute table.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Humboldt GeoAI | Autonomous Spatial Agent Framework">
+    <meta name="twitter:description" content="138 geospatial and remote sensing tools for GIS workflows, callable from a CLI, an MCP server, a browser workbench, or an LLM agent.">
+    <meta name="twitter:image" content="https://humboldt.sounny.com/assets/social-preview.png">
+    <link rel="icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
     
     <!-- Google Fonts -->
@@ -35,9 +54,9 @@
             
             --text-primary: #0F172A;
             --text-secondary: #475569;
-            --text-muted: #94A3B8;
+            --text-muted: #64748B;
             
-            --brand-primary: #0284C7;      /* Sky Blue */
+            --brand-primary: #0369A1;      /* Sky Blue */
             --brand-secondary: #6366F1;    /* Indigo */
             --brand-accent: #EA580C;       /* Orange */
             --brand-emerald: #059669;      /* Emerald */
@@ -69,9 +88,9 @@
             
             --text-primary: #0F172A;
             --text-secondary: #475569;
-            --text-muted: #94A3B8;
+            --text-muted: #64748B;
             
-            --brand-primary: #0284C7;
+            --brand-primary: #0369A1;
             --brand-secondary: #6366F1;
             --brand-accent: #EA580C;
             --brand-emerald: #059669;
@@ -1268,17 +1287,103 @@
             }
         }
 
+        .skip-link {
+            position: absolute;
+            left: 12px;
+            top: -64px;
+            z-index: 2000;
+            padding: 10px 16px;
+            background: var(--brand-primary);
+            color: #FFFFFF;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .skip-link:focus {
+            top: 12px;
+        }
+
+        .nav-links .nav-github {
+            display: none;
+        }
+
+        .nav-menu-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
         @media (max-width: 768px) {
             .hero-title {
                 font-size: 2.5rem;
             }
+            .navbar-content {
+                gap: 10px;
+            }
+            .nav-brand {
+                margin-right: auto;
+                min-width: 0;
+            }
+            .nav-menu-btn {
+                display: inline-flex;
+                order: 3;
+            }
             .nav-links {
                 display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding: 6px 24px 12px;
+                background: var(--bg-secondary);
+                border-bottom: 1px solid var(--border-color);
+                box-shadow: var(--shadow-md);
+            }
+            .nav-links.open {
+                display: flex;
+            }
+            .nav-links a {
+                display: block;
+                padding: 12px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar-content {
+                gap: 8px;
+            }
+            .brand-text {
+                font-size: 1.05rem;
+                line-height: 1.2;
+            }
+            .nav-actions {
+                gap: 8px;
+            }
+            .btn-github {
+                padding: 8px;
+            }
+            .btn-github,
+            .btn-workbench .wb-icon {
+                display: none;
+            }
+            .nav-links .nav-github {
+                display: block;
             }
         }
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
 
     <div class="grid-pattern"></div>
     <div class="ambient-glow"></div>
@@ -1293,19 +1398,23 @@
                 </div>
                 <div class="brand-text">Humboldt <span class="accent">GeoAI</span></div>
             </a>
-            <ul class="nav-links">
+            <button id="nav-menu-btn" class="nav-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <ul id="nav-links" class="nav-links">
                 <li><a href="guide.html">Workbench Guide</a></li>
                 <li><a href="reference.html">API Reference</a></li>
                 <li><a href="#cli">CLI &amp; Terminal</a></li>
                 <li><a href="#team">Research &amp; Team</a></li>
+                <li class="nav-github"><a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener">GitHub</a></li>
             </ul>
             <div class="nav-actions">
-                <button id="theme-toggle" class="theme-btn" title="Toggle Theme">🌓</button>
+                <button id="theme-toggle" class="theme-btn" type="button" title="Toggle Theme" aria-label="Toggle light or dark theme">🌓</button>
                 <a href="workbench.html" class="btn-workbench">
-                    <span>🖥️ Workbench</span>
+                    <span><span class="wb-icon" aria-hidden="true">🖥️ </span>Workbench</span>
                 </a>
-                <a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener" class="btn-github">
-                    <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor">
+                <a href="https://github.com/sounny/humboldtgeoai" target="_blank" rel="noopener" class="btn-github" aria-label="GitHub repository (opens in a new tab)">
+                    <svg height="16" aria-hidden="true" width="16" viewBox="0 0 16 16" fill="currentColor">
                         <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
                     </svg>
                     <span>GitHub</span>
@@ -1314,6 +1423,7 @@
         </div>
     </nav>
 
+    <main id="main">
     <!-- Hero Section -->
     <section class="hero-section">
         <div class="container">
@@ -1537,7 +1647,7 @@
                 <div class="tool-card">
                     <div class="tool-icon-wrapper">🧩</div>
                     <h3>aggregate_points_in_polygons</h3>
-                    <p><strong>Vector Geoprocessing &amp; @layer Harness.</strong> STRtree point-in-polygon counts, WGS84 density (points/km²), and attribute summaries — flagship of 12 vector tools (buffers, overlays, topology repair, hulls &amp; TINs).</p>
+                    <p><strong>Vector Geoprocessing &amp; @layer Harness.</strong> STRtree point-in-polygon counts, WGS84 density (points/km²), and attribute summaries, flagship of 12 vector tools (buffers, overlays, topology repair, hulls &amp; TINs).</p>
                     <div class="tool-schema-preview">aggregate_points_in_polygons(polygons_geojson, points_geojson)</div>
                     <div class="tool-card-actions">
                         <a class="btn-tool-link" href="reference.html#aggregate_points_in_polygons">API Docs →</a>
@@ -1744,6 +1854,8 @@
     </section>
 
     <!-- Footer -->
+    </main>
+
     <footer>
         <div class="container footer-content">
             <div class="footer-brand">
@@ -1794,7 +1906,7 @@
             },
             satellite: {
                 url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                attribution: '&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+                attribution: '&copy; Esri | Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
                 maxZoom: 19
             },
             topo: {
@@ -1866,7 +1978,7 @@
                 iconSize: [14, 14],
                 iconAnchor: [7, 7]
             });
-            const marker = L.marker([lat, lon], { icon: svgIcon }).bindPopup(popupHtml);
+            const marker = L.marker([lat, lon], { icon: svgIcon, title: 'Map marker' }).bindPopup(popupHtml);
             markerLayerGroup.addLayer(marker);
             return marker;
         }
@@ -2984,6 +3096,22 @@
                 if (sel) sel.value = 'dark';
             }
         });
+
+        // Mobile navigation menu
+        (function () {
+            const menuBtn = document.getElementById('nav-menu-btn');
+            const menu = document.getElementById('nav-links');
+            function setMenu(open) {
+                menu.classList.toggle('open', open);
+                menuBtn.setAttribute('aria-expanded', String(open));
+                menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            }
+            menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+            menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
+            });
+        })();
 
         // Mode switch (Client vs BYO Key)
         document.getElementById('mode-client').addEventListener('click', function() {
