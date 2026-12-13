@@ -1,6 +1,22 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
+type: software
+title: "Humboldt GeoAI"
+abstract: >-
+  Humboldt GeoAI (distribution humboldt-geoai, formerly geoaiagents) is an
+  agent harness with a registry of open-source GIS, geodesy, remote sensing and
+  live environmental data tools, a command line, a stdio MCP server and a
+  browser workbench.
 authors:
-  - name: "sounny"
-title: "geoaiagents"
+  - family-names: "Sounny-Slitine"
+    given-names: "Moulay Anwar"
+    alias: "sounny"
 license: "MIT"
+repository-code: "https://github.com/sounny/humboldtgeoai"
+url: "https://humboldt.sounny.com/"
+keywords:
+  - GIS
+  - geospatial
+  - remote sensing
+  - LLM agents
+  - Model Context Protocol
