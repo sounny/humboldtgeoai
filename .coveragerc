@@ -1,7 +1,7 @@
 [coverage:run]
-source = .
+source = src/humboldt_geoai
 omit =
     tests/*
-    plugins/example_plugin.py
+    src/humboldt_geoai/plugins/example_plugin.py
 
 [coverage:report]
