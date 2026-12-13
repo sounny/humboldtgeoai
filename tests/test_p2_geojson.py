@@ -157,3 +157,23 @@ def test_filter_features_spatial_filters_drop_null_geometry_and_report_it():
     assert len(out["features"]) == 1
     assert out["features"][0]["geometry"] is not None
     assert out["properties"]["null_geometry_count"] == 1
+
+
+def test_filter_features_attribute_filter_works_on_null_only_collection():
+    fc = {
+        "type": "FeatureCollection",
+        "features": [
+            {"type": "Feature", "properties": {"kind": "a"}, "geometry": None},
+            {"type": "Feature", "properties": {"kind": "b"}, "geometry": None},
+        ],
+    }
+    out = json.loads(filter_features(json.dumps(fc), field="kind", operator="eq", value="a"))
+    assert "error" not in out
+    assert [f["properties"]["kind"] for f in out["features"]] == ["a"]
+    assert out["properties"]["null_geometry_count"] == 2
+
+
+def test_filter_features_spatial_filter_on_null_only_collection_is_an_error():
+    fc = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {}, "geometry": None}]}
+    out = json.loads(filter_features(json.dumps(fc), geometry_type="Point"))
+    assert "No valid geometries" in out["error"]

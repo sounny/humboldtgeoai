@@ -658,7 +658,10 @@ def filter_features(
         bbox_poly = box(min_lon, min_lat, max_lon, max_lat)
 
     geoms, props = _extract_geometries_and_props(obj, keep_null=True)
-    if not any(g is not None for g in geoms):
+    spatial_filter = bbox_poly is not None or bool(
+        isinstance(geometry_type, str) and geometry_type.strip()
+    )
+    if not geoms or (spatial_filter and not any(g is not None for g in geoms)):
         return json.dumps({"error": "No valid geometries found to filter."})
     null_geometry_count = sum(1 for g in geoms if g is None)
 
@@ -667,7 +670,6 @@ def filter_features(
 
     matched_geoms = []
     matched_props = []
-    spatial_filter = bbox_poly is not None or gtype_filter is not None
     for g, p in zip(geoms, props):
         if g is None:
             if spatial_filter:
