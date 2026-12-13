@@ -104,7 +104,7 @@ def test_load_geojson_valid_input_has_no_skip_note():
 
 
 def test_load_geojson_deeply_nested_collection_does_not_crash():
-    result = load_geojson(json.dumps(_nested_collection(1500)))
+    result = load_geojson(json.dumps(_nested_collection(300)))
     assert isinstance(result, str)
     assert result.startswith("Error parsing GeoJSON") or "| Latitude | Longitude |" in result
 

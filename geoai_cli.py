@@ -59,7 +59,7 @@ class GeoaiArgumentParser(argparse.ArgumentParser):
         match = re.search(r"invalid choice: '([^']*)' \(choose from (.*)\)", message)
         hint = ""
         if match:
-            choices = re.findall(r"'([^']*)'", match.group(2))
+            choices = [c.strip().strip("'") for c in match.group(2).split(",")]
             close = difflib.get_close_matches(match.group(1), choices, n=1, cutoff=0.6)
             if close:
                 hint = f"\nDid you mean '{close[0]}'?"
