@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Union
 
 from pyproj import Transformer
-from shapely.geometry import MultiPoint, Point, box, mapping, shape
+from shapely.geometry import MultiPoint, box, mapping, shape
 from shapely.ops import transform as shapely_transform, unary_union
 
 from validation import detect_utm_epsg, is_valid_lat_lon, load_geojson_input

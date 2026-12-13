@@ -113,7 +113,6 @@ def test_dd_to_dms_value_88_888_components():
     assert 0 <= s < 60
     assert math.copysign(1, d) == math.copysign(1, 88.888)
 
-@pytest.mark.xfail(reason="dd_to_dms_value returns unsigned 0 for -0.1 due to int truncation of floats")
 def test_dd_to_dms_value_negative_longitudes():
     # Test for -0.1
     d, m, s = dd_to_dms_value(-0.1)
@@ -151,3 +150,16 @@ def test_convert_dd_to_dms_str():
 def test_negative_zero_dd_to_dms_value():
     res = dd_to_dms_value(-0.0)
     assert res == (-0.0, 0, 0.0)
+
+
+@pytest.mark.parametrize("value", [-0.1, -0.5, -0.0001, -12.3456789, -179.999999, 0.25, 45.5, 89.999999])
+def test_dd_to_dms_value_round_trip_preserves_sign_and_magnitude(value):
+    d, m, s = dd_to_dms_value(value)
+    assert 0 <= m <= 59
+    assert 0 <= s < 60
+    # The sign lives on the degrees component; for |value| < 1 degree it is carried by -0.0.
+    sign = -1.0 if math.copysign(1.0, d) < 0 else 1.0
+    rebuilt = sign * (abs(d) + m / 60.0 + s / 3600.0)
+    # Seconds within 0.005 of a whole minute roll over for display, so allow 0.005 s = 1.39e-6 degrees.
+    assert rebuilt == pytest.approx(value, abs=2e-6)
+

@@ -10,7 +10,7 @@ def test_geocode_fallback_on_provider_error(mocker, capsys):
 
     mock_client = MagicMock()
     mock_client.chat.completions.create.side_effect = Exception("Simulated connection error")
-    mocker.patch("geocode.OpenAI", return_value=mock_client)
+    mocker.patch("openai.OpenAI", return_value=mock_client)
 
     mock_geocode = mocker.patch("geocode.geocode_locations", return_value="| Input | Matched Address | Latitude | Longitude |\n|-------|-----------------|----------|-----------|\n| Paris | Paris, France | 48.85 | 2.35 |")
 

@@ -220,7 +220,9 @@ def generate_isochrone(
     )
 
 
-def _extract_od_latlon_list(locations: Union[List[Any], str, Dict[str, Any]]) -> Tuple[List[Tuple[float, float]], List[str]]:
+def _extract_od_latlon_list(
+    locations: Union[List[Any], str, Dict[str, Any]],
+) -> Tuple[List[Tuple[float, float]], List[str]]:
     coords: List[Tuple[float, float]] = []
     labels: List[str] = []
     if isinstance(locations, (str, dict)):

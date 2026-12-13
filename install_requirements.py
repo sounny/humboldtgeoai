@@ -45,7 +45,7 @@ def install_package(package, method="auto"):
     
     try:
         print(f"Installing {package} {method_desc}...")
-        result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        subprocess.run(cmd, capture_output=True, text=True, check=True)
         print(f"✓ Successfully installed {package}")
         return True
     except subprocess.CalledProcessError as e:
@@ -59,7 +59,7 @@ def install_package_auto(package):
     try:
         print(f"Installing {package}...")
         # Try with --user flag first (safer for managed environments)
-        result = subprocess.run([sys.executable, "-m", "pip", "install", "--user", "--", package],
+        subprocess.run([sys.executable, "-m", "pip", "install", "--user", "--", package],
                               capture_output=True, text=True, check=True)
         print(f"✓ Successfully installed {package}")
         return True
@@ -68,17 +68,17 @@ def install_package_auto(package):
         # Try with --break-system-packages as fallback
         try:
             print(f"Trying alternative installation for {package}...")
-            result = subprocess.run([sys.executable, "-m", "pip", "install", "--break-system-packages", "--", package],
+            subprocess.run([sys.executable, "-m", "pip", "install", "--break-system-packages", "--", package],
                                   capture_output=True, text=True, check=True)
             print(f"✓ Successfully installed {package}")
             return True
-        except subprocess.CalledProcessError as e2:
+        except subprocess.CalledProcessError:
             print(f"✗ Failed to install {package}")
             if e.stderr:
                 print(f"Error details: {e.stderr}")
             if e.stdout:
                 print(f"Output: {e.stdout}")
-            print(f"Manual installation options:")
+            print("Manual installation options:")
             print(f"  pip install --user {package}")
             print(f"  pip install --break-system-packages {package}")
             return False

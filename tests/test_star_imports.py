@@ -10,6 +10,7 @@ def test_no_star_imports():
 
     files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
     offenders = []
+    parse_failures = []
 
     for file_path in files_to_check:
         if file_path in allowlist:
@@ -18,10 +19,8 @@ def test_no_star_imports():
         try:
             with open(file_path, "r", encoding="utf-8") as f:
                 tree = ast.parse(f.read(), filename=file_path)
-        except Exception as e:
-            # If parsing fails for another reason, we might want to log it,
-            # but usually it means invalid python code.
-            print(f"Error parsing {file_path}: {e}")
+        except (OSError, SyntaxError) as e:
+            parse_failures.append(f"{file_path}: {e}")
             continue
 
         for node in ast.walk(tree):
@@ -29,4 +28,5 @@ def test_no_star_imports():
                 if any(alias.name == "*" for alias in node.names):
                     offenders.append(f"{file_path}:{node.lineno}")
 
+    assert not parse_failures, "Could not parse: " + "; ".join(parse_failures)
     assert not offenders, f"Found 'from module import *' in the following files:\n" + "\n".join(offenders)

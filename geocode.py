@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import re
 import time
@@ -16,6 +17,8 @@ from typing import Optional, Tuple
 import requests
 
 from validation import format_invalid_notes, parse_coordinate_pairs
+
+logger = logging.getLogger(__name__)
 
 NOMINATIM_USER_AGENT = "Humboldt-GeoAI/2.7 (https://github.com/sounny/humboldtgeoai)"
 _LAST_NOMINATIM_CALL = 0.0
@@ -79,7 +82,7 @@ def get_coordinates(
             return location.address, float(location.latitude), float(location.longitude)
         return None, None, None
     except ImportError:
-        pass
+        logger.debug("geopy is not installed; using the direct Nominatim REST fallback")
     except Exception:
         return None, None, None
 
@@ -127,7 +130,7 @@ def _reverse_single(lat: float, lon: float, *, timeout: float = 5.0, language: s
         location = geolocator.reverse((lat, lon), language=language)
         return location.address if location else "Not found"
     except ImportError:
-        pass
+        logger.debug("geopy is not installed; using the direct Nominatim REST fallback")
     except Exception:
         return "Not found"
 
@@ -244,33 +247,38 @@ def main() -> None:
         }
     ]
 
-    response = client.chat.completions.create(
-        model=args.model,
-        messages=messages,
-        functions=functions,
-        function_call="auto",
-        max_tokens=1000,
-        frequency_penalty=1,
-    )
-    message = response.choices[0].message
-
-    if getattr(message, "function_call", None):
-        fn_args = json.loads(message.function_call.arguments)
-        table = geocode_locations(fn_args["locations"])
-        messages.append({"role": "assistant", "content": None, "function_call": message.function_call})
-        messages.append({"role": "function", "name": message.function_call.name, "content": table})
-        second_resp = client.chat.completions.create(
+    try:
+        response = client.chat.completions.create(
             model=args.model,
             messages=messages,
+            functions=functions,
+            function_call="auto",
             max_tokens=1000,
             frequency_penalty=1,
         )
-        print(second_resp.choices[0].message.content)
-        print("\nDatum: WGS84 (coordinates shown in Decimal Degrees).")
-    else:
-        table = geocode_locations(user_input)
-        print(table)
-        print("\nDatum: WGS84 (coordinates shown in Decimal Degrees).")
+        message = response.choices[0].message
+
+        if getattr(message, "function_call", None):
+            fn_args = json.loads(message.function_call.arguments)
+            table = geocode_locations(fn_args["locations"])
+            messages.append({"role": "assistant", "content": None, "function_call": message.function_call})
+            messages.append({"role": "function", "name": message.function_call.name, "content": table})
+            second_resp = client.chat.completions.create(
+                model=args.model,
+                messages=messages,
+                max_tokens=1000,
+                frequency_penalty=1,
+            )
+            print(second_resp.choices[0].message.content)
+            print("\nDatum: WGS84 (coordinates shown in Decimal Degrees).")
+            return
+    except Exception as exc:
+        print(f"Error communicating with provider: {exc}")
+        print("Falling back to local geocoding...")
+
+    table = geocode_locations(user_input)
+    print(table)
+    print("\nDatum: WGS84 (coordinates shown in Decimal Degrees).")
 
 
 if __name__ == "__main__":

@@ -15,10 +15,6 @@ def test_no_logging_fstring(filepath):
     Test that logger/logging .debug/.info/.warning/.error/.exception calls
     do not use an f-string as their first argument.
     """
-    allowlist = ["llm_utils.py"]  # Based on previous grep results
-    if os.path.basename(filepath) in allowlist:
-        pytest.skip(f"File {os.path.basename(filepath)} is in the allowlist.")
-
     with open(filepath, "r", encoding="utf-8") as f:
         source = f.read()
 

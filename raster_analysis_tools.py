@@ -16,7 +16,7 @@ import heapq
 import json
 import math
 import warnings
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from shapely.geometry import LineString, mapping

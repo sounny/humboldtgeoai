@@ -19,7 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tool_registry import ToolDefinition, create_registry  # noqa: E402
+from tool_registry import ToolDefinition, create_registry
 
 CATEGORY_DESCRIPTIONS: Dict[str, str] = {
     "Core GIS & Data I/O": "Geocoding, coordinate formatting, great-circle distance, GeoJSON/KML/CSV parsing, and geoBoundaries country/admin polygon harvesting.",

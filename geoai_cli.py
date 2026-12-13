@@ -284,8 +284,8 @@ def _tool_args_for(
                 ):
                     return {"geojson": stripped}
                 return parsed
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            logging.debug("Tool payload is not JSON, passing it through as plain input: %s", exc)
     return {"input": payload}
 
 
@@ -384,7 +384,8 @@ def _run_chat_mode(args: argparse.Namespace, registry) -> int:
     history: list[Dict[str, Any]] = []
 
     print(
-        f"Hi, I'm Humboldt CLI ({len(registry.list_tool_names())} tools | provider={cfg.provider} | model={cfg.model}). "
+        f"Hi, I'm Humboldt CLI ({len(registry.list_tool_names())} tools | "
+        f"provider={cfg.provider} | model={cfg.model}). "
         "Dynamic routing + self-repair active. Type '/layers', '/tools', '/eval', or 'exit'."
     )
     while True:
@@ -504,9 +505,12 @@ def main() -> int:
             b = opt_rep["baseline"]
             f = opt_rep["final"]
             print(
-                f"Benchmark: {opt_rep['benchmark_size']} tools | Improved: {opt_rep['improved']} | Persisted: {opt_rep['persisted']}\n"
-                f"Baseline -> Recall@12={b['recall_at_k']:.4f}, Recall@5={b['recall_at_5']:.4f}, Top1={b['top1_accuracy']:.4f}, MRR={b['mrr']:.4f}\n"
-                f"Final    -> Recall@12={f['recall_at_k']:.4f}, Recall@5={f['recall_at_5']:.4f}, Top1={f['top1_accuracy']:.4f}, MRR={f['mrr']:.4f}"
+                f"Benchmark: {opt_rep['benchmark_size']} tools | Improved: {opt_rep['improved']} "
+                f"| Persisted: {opt_rep['persisted']}\n"
+                f"Baseline -> Recall@12={b['recall_at_k']:.4f}, Recall@5={b['recall_at_5']:.4f}, "
+                f"Top1={b['top1_accuracy']:.4f}, MRR={b['mrr']:.4f}\n"
+                f"Final    -> Recall@12={f['recall_at_k']:.4f}, Recall@5={f['recall_at_5']:.4f}, "
+                f"Top1={f['top1_accuracy']:.4f}, MRR={f['mrr']:.4f}"
             )
         return 0
 

@@ -1,6 +1,6 @@
+import json
+
 import pytest
-from unittest.mock import MagicMock
-import sys
 
 from tool_registry import parse_tool_args, create_registry
 import humboldt
@@ -33,20 +33,40 @@ def test_tool_failure_propagation():
     assert result is not None
     assert "Error running flaky_tool: Simulated API timeout" in result
 
-def test_retry_exhaustion_humboldt(mocker, capsys):
-    """Test that Humboldt loop exhausts gracefully when max steps are reached."""
-    mock_client = mocker.MagicMock()
-    mock_msg = mocker.MagicMock()
-    mock_msg.content = None
-    mock_msg.function_call = mocker.MagicMock()
-    mock_msg.function_call.name = "geocode_locations"
-    mock_msg.function_call.arguments = '{"locations": "Paris"}'
+def _endless_tool_call_completion(coordinates):
+    """Return a fake create_completion that always asks for the same offline tool call."""
+    calls = []
 
-    mock_resp = mocker.MagicMock()
-    mock_resp.choices = [mocker.MagicMock(message=mock_msg)]
-    mock_client.chat.completions.create.return_value = mock_resp
+    def fake_create_completion(self, *, model, messages, tools):
+        calls.append(len(messages))
+        return {
+            "choices": [
+                {
+                    "message": {
+                        "role": "assistant",
+                        "content": None,
+                        "tool_calls": [
+                            {
+                                "id": f"call_{len(calls)}",
+                                "type": "function",
+                                "function": {
+                                    "name": "convert_dd_to_dms",
+                                    "arguments": json.dumps({"coordinates": coordinates}),
+                                },
+                            }
+                        ],
+                    }
+                }
+            ]
+        }
 
-    mocker.patch("openai.OpenAI", return_value=mock_client)
+    return fake_create_completion, calls
+
+
+def test_max_steps_exhaustion_humboldt(mocker, capsys):
+    """Humboldt stops after --max-steps tool rounds and still prints a final line."""
+    fake, calls = _endless_tool_call_completion("48.8566, 2.3522")
+    mocker.patch("agent_harness.OpenAICompatibleClient.create_completion", fake)
     mocker.patch("humboldt.check_and_install_dependencies")
     mocker.patch("builtins.input", side_effect=["find Paris", "exit"])
     mocker.patch("sys.argv", ["humboldt.py", "--max-steps", "2"])
@@ -54,34 +74,23 @@ def test_retry_exhaustion_humboldt(mocker, capsys):
     humboldt.main()
 
     captured = capsys.readouterr()
-    assert "[INFO] Reached maximum tool-call steps" in captured.out
-    assert mock_client.chat.completions.create.call_count == 3
+    assert "Completed maximum tool steps" in captured.out
+    assert len(calls) == 2
 
-def test_retry_exhaustion_geoai_cli(mocker, capsys):
-    """Test that GeoAI CLI chat loop exhausts gracefully when max steps are reached."""
-    mock_client = mocker.MagicMock()
-    mock_msg = mocker.MagicMock()
-    mock_msg.content = None
-    mock_msg.function_call = mocker.MagicMock()
-    mock_msg.function_call.name = "geocode_locations"
-    mock_msg.function_call.arguments = '{"locations": "London"}'
 
-    mock_resp = mocker.MagicMock()
-    mock_resp.choices = [mocker.MagicMock(message=mock_msg)]
-    mock_client.chat.completions.create.return_value = mock_resp
-
-    mocker.patch("openai.OpenAI", return_value=mock_client)
+def test_max_steps_exhaustion_geoai_cli(mocker, capsys):
+    """geoai chat stops after --max-steps tool rounds and still prints a final line."""
+    fake, calls = _endless_tool_call_completion("51.5074, -0.1278")
+    mocker.patch("agent_harness.OpenAICompatibleClient.create_completion", fake)
     mocker.patch("builtins.input", side_effect=["find London", "exit"])
     mocker.patch("sys.argv", ["geoai_cli.py", "chat", "--max-steps", "1"])
 
-    try:
-        geoai_cli.main()
-    except SystemExit:
-        pass
+    assert geoai_cli.main() == 0
 
     captured = capsys.readouterr()
-    assert "[INFO] Reached max tool-call steps for this turn." in captured.out
-    assert mock_client.chat.completions.create.call_count == 2
+    assert "Completed maximum tool steps" in captured.out
+    assert len(calls) == 1
+
 
 def test_malformed_response_missing_choices(mocker):
     """Test that missing choices triggers a retry/failure."""
