@@ -75,7 +75,7 @@ Keep entries concise but informative. Include the date and a brief description o
 - `tool_common.safe_output_path` confines file writes (`export_layer`) to the workspace or cwd with a suffix allowlist; `--allow-paths` or `GEOAI_ALLOW_PATHS=1` opts out.
 - `file_loaders.load_kml` uses expat handlers that reject DOCTYPE/ENTITY and a size cap; `install_requirements.py` validates PEP 508 lines, confines the file, and uses `pip install --`.
 - `.env` untracked and gitignored; gitleaks CI is a blocking gate with `.gitleaks.toml`; `SECURITY.md` documents the model. Full-history scan found no real secrets (only test dummies and public GBIF UUIDs).
-- **Tests**: `test_bridge_security.py`, `test_path_confinement.py`, `test_kml_hardening.py`, `test_install_requirements_security.py`, `test_secrets_hygiene.py`.
+- **Tests**: `tests/test_bridge_security.py`, `tests/test_path_confinement.py`, `tests/test_kml_hardening.py`, `tests/test_install_requirements_security.py`, `tests/test_secrets_hygiene.py`.
 
 ## Guidelines for Future Development
 
