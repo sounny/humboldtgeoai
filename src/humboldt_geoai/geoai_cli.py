@@ -17,6 +17,7 @@ from humboldt_geoai.agent_harness import (
     find_unknown_parameters,
     validate_and_repair_call,
 )
+from humboldt_geoai.doctor import format_report, run_doctor
 from humboldt_geoai.geo_cache import ToolResponseCache
 from humboldt_geoai.geoai_version import get_version
 from humboldt_geoai.harness_eval import format_eval_summary, run_harness_eval
@@ -272,6 +273,17 @@ def _build_parser() -> argparse.ArgumentParser:
     opt_cmd.add_argument("--apply", action="store_true", help="Persist improved knowledge to harness_knowledge.json.")
     opt_cmd.add_argument("--max-rounds", type=int, default=5, help="Maximum optimization rounds (default: 5).")
     opt_cmd.add_argument("--json", action="store_true", help="Print full optimizer JSON report.")
+
+    doctor_cmd = subparsers.add_parser(
+        "doctor",
+        help="Check Python, dependencies, API reachability and the MCP server; paste the output into bug reports.",
+    )
+    doctor_cmd.add_argument("--json", action="store_true", help="Print the report as JSON.")
+    doctor_cmd.add_argument("--offline", action="store_true", help="Skip the network reachability probes.")
+    doctor_cmd.add_argument("--skip-mcp", action="store_true", help="Skip the stdio MCP server self-test.")
+    doctor_cmd.add_argument(
+        "--timeout", type=float, default=5.0, help="Seconds to wait for each network probe (default: 5)."
+    )
 
     chat = subparsers.add_parser(
         "chat",
@@ -605,6 +617,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             profile=args.profile,
             toolsets=args.toolsets,
         )
+
+    if args.command == "doctor":
+        report = run_doctor(offline=args.offline, timeout=args.timeout, skip_mcp=args.skip_mcp)
+        print(json.dumps(report, indent=2) if args.json else format_report(report))
+        return 0 if report["ok"] else 1
 
     if args.command == "serve":
         logging.basicConfig(

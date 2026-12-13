@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/sounny/humboldtgeoai/security/policy
+    about: Please report security problems privately, following SECURITY.md.
+  - name: Tool reference and guides
+    url: https://humboldt.sounny.com/reference.html
+    about: Check the generated tool reference before filing a question.

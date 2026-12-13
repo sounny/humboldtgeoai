@@ -20,8 +20,11 @@ def _package_module_names() -> list[str]:
     return sorted(path.stem for path in PACKAGE_DIR.glob("*.py") if path.stem != "__init__")
 
 
+NO_SHIM = {"doctor"}  # added after the package move, so there is no legacy flat import to keep
+
+
 def test_every_package_module_has_a_shim_and_vice_versa():
-    assert _shim_names() == _package_module_names()
+    assert _shim_names() == sorted(set(_package_module_names()) - NO_SHIM)
     assert len(_shim_names()) > 50
 
 
