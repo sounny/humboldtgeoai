@@ -1,4 +1,4 @@
-# Humboldt GeoAI (`geoaiagents`)
+# Humboldt GeoAI (`humboldt-geoai`)
 
 Autonomous spatial agent harness with **138 open-source GIS, geodesy, remote sensing, hydrology, urban accessibility, geostatistics, planetary, and live environment tools**, unified CLI, Python library, and zero-dependency stdio MCP server, live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
 
@@ -43,7 +43,7 @@ geoai serve --port 8765
 | **Command line (`geoai`)** | Core install (Python 3.10+) | `geoai run-tool geohash_convert --arg "lat=48.5734" --arg "lon=7.7521" --arg "precision=7"` |
 | **AI chat in terminal (`humboldt`)** | `[llm]` extra + one LLM key (or local Ollama) | `humboldt --provider gemini` |
 | **Inside an AI app via MCP (`geoai-mcp`)** | Core install + MCP client (Claude, Cursor, VS Code, Antigravity) | Configure `geoai-mcp` (see [Use Inside AI Apps (MCP)](#use-inside-ai-apps-mcp)) |
-| **Python library** | Core install | `python -c "import tool_registry; print(len(tool_registry.create_registry().list_tool_names()))"` |
+| **Python library** | Core install | `python -c "import humboldt_geoai.tool_registry as tr; print(len(tr.create_registry().list_tool_names()))"` |
 
 ## Install Options
 
@@ -71,15 +71,15 @@ pip install "git+https://github.com/sounny/humboldtgeoai.git"
   ```
 - **Add AI terminal chat (`[llm]`)** (adds `openai` client + `geopy`):
   ```bash
-  pip install "geoaiagents[llm] @ git+https://github.com/sounny/humboldtgeoai.git"
+  pip install "humboldt-geoai[llm] @ git+https://github.com/sounny/humboldtgeoai.git"
   ```
 - **Add Gradio + Folium web chat UI (`[web]`):**
   ```bash
-  pip install "geoaiagents[web] @ git+https://github.com/sounny/humboldtgeoai.git"
+  pip install "humboldt-geoai[web] @ git+https://github.com/sounny/humboldtgeoai.git"
   ```
 - **Everything (`[all]`):**
   ```bash
-  pip install "geoaiagents[all] @ git+https://github.com/sounny/humboldtgeoai.git"
+  pip install "humboldt-geoai[all] @ git+https://github.com/sounny/humboldtgeoai.git"
   ```
 
 ### Developer Install (From Cloned Repo)
@@ -91,6 +91,12 @@ pip install -e ".[all,dev]"
 ```
 
 Console commands installed: `geoai`, `humboldt`, `geoai-mcp`, `geoai-web`.
+
+### Package Layout and Upgrading
+
+The library is the `humboldt_geoai` package under `src/` (for example `humboldt_geoai.tool_registry`); the web pages (`index.html`, `workbench.html`, `guide.html`, `reference.html`) stay at the repository root for GitHub Pages. Module names in this README (for example `vector_tools.py`) refer to modules inside `src/humboldt_geoai/`.
+
+The distribution was renamed from `geoaiagents` to `humboldt-geoai`; command names and tool names are unchanged. If you installed the old name, run `pip uninstall geoaiagents` first, because both distributions install the same console scripts. The old flat imports (`import geocode`, `import plugins.example_plugin`) still work for one minor release through deprecation shims that emit a `DeprecationWarning` and are removed in 0.10; use `import humboldt_geoai.geocode` instead.
 
 ## Running Tools from the Command Line
 
@@ -156,7 +162,7 @@ geoai optimize --apply
 
 ## Self-Improving Agent Harness (`agent_harness.py`, `harness_optimizer.py`, `geo_cache.py`)
 
-Humboldt loads externalized domain knowledge from `geoai_data/harness_knowledge.json`, routes queries dynamically via BM25 instead of stuffing all 138 schemas into every prompt, normalizes all parameter JSON Schemas at registration (`0` missing types or descriptions), repairs parameter aliases/types/enums (`"500"` -> `500`, `"ROUND"` -> `"round"`, `lat` -> `latitude`), injects live `@layer` context, caches deterministic responses in SQLite/LRU TTL (`geo_cache.py`), supports mid-loop `discover_tools(query)`, and runs OpenAI/Gemini/OpenRouter/Ollama/Foundry Local via zero-dependency HTTP (`POST /chat/completions`) and localhost `POST /api/chat`, `GET`/`POST /api/route`, `GET /api/eval`, and `POST /api/optimize`.
+Humboldt loads externalized domain knowledge from `humboldt_geoai/data/harness_knowledge.json`, routes queries dynamically via BM25 instead of stuffing all 138 schemas into every prompt, normalizes all parameter JSON Schemas at registration (`0` missing types or descriptions), repairs parameter aliases/types/enums (`"500"` -> `500`, `"ROUND"` -> `"round"`, `lat` -> `latitude`), injects live `@layer` context, caches deterministic responses in SQLite/LRU TTL (`geo_cache.py`), supports mid-loop `discover_tools(query)`, and runs OpenAI/Gemini/OpenRouter/Ollama/Foundry Local via zero-dependency HTTP (`POST /chat/completions`) and localhost `POST /api/chat`, `GET`/`POST /api/route`, `GET /api/eval`, and `POST /api/optimize`.
 
 ## Use Inside AI Apps (MCP)
 
@@ -198,7 +204,7 @@ The **full** profile (every tool listed, larger context cost):
 }
 ```
 
-Or without installed entrypoints, using absolute paths to your Python interpreter and `mcp_server.py`:
+Or without the console script, using the absolute path to the Python interpreter of the environment where Humboldt is installed:
 
 **Windows:**
 ```json
@@ -206,7 +212,7 @@ Or without installed entrypoints, using absolute paths to your Python interprete
   "mcpServers": {
     "humboldt-geoai": {
       "command": "C:\\path\\to\\venv\\Scripts\\python.exe",
-      "args": ["C:\\path\\to\\humboldtgeoai\\mcp_server.py", "--workspace", "C:\\path\\to\\geoai_layers"]
+      "args": ["-m", "humboldt_geoai.mcp_server", "--workspace", "C:\\path\\to\\geoai_layers"]
     }
   }
 }
@@ -218,7 +224,7 @@ Or without installed entrypoints, using absolute paths to your Python interprete
   "mcpServers": {
     "humboldt-geoai": {
       "command": "/path/to/venv/bin/python",
-      "args": ["/path/to/humboldtgeoai/mcp_server.py", "--workspace", "/path/to/geoai_layers"]
+      "args": ["-m", "humboldt_geoai.mcp_server", "--workspace", "/path/to/geoai_layers"]
     }
   }
 }
@@ -234,7 +240,7 @@ Restart your AI app after saving, then ask: *"List your Humboldt tools."*
 
 ## AI Chat Setup
 
-Terminal chat (`humboldt` or `geoai chat`) requires the `[llm]` extra (`pip install "geoaiagents[llm] @ git+https://github.com/sounny/humboldtgeoai.git"`).
+Terminal chat (`humboldt` or `geoai chat`) requires the `[llm]` extra (`pip install "humboldt-geoai[llm] @ git+https://github.com/sounny/humboldtgeoai.git"`).
 
 1. Copy `.env.example` to **.env** in your working directory and fill in **one** API key (or leave empty to use local Ollama):
    - Windows PowerShell: `Copy-Item .env.example .env`
@@ -294,17 +300,18 @@ The 12 newest offline analytical tools (`vector_cartography_tools.py`, `analysis
 
 ## Extending with Plugins
 
-Create a Python module exposing `register_tools(registry)` (see `plugins/example_plugin.py`), then enable it with `GEOAI_PLUGIN_MODULES`:
+Create a Python module exposing `register_tools(registry)` (see `src/humboldt_geoai/plugins/example_plugin.py`), then enable it with `GEOAI_PLUGIN_MODULES`:
 
 ```bash
-export GEOAI_PLUGIN_MODULES=plugins.example_plugin
+export GEOAI_PLUGIN_MODULES=humboldt_geoai.plugins.example_plugin
 geoai list-tools
 ```
 
 ## Testing
 
 ```bash
-python -m pytest tests/test_geoai_suite.py tests/test_tools_doc.py tests/test_readme.py -v
+make test        # or: python -m pytest -q
+make check       # ruff, mypy, generated-docs drift check and tests
 ```
 
 ## License
