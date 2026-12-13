@@ -48,7 +48,13 @@ _TOOL_COUNT_PATTERNS: Tuple[Pattern[str], ...] = (
     re.compile(_BOUNDARY + r"(\d{2,3})(?=\s+open GIS/RS tools)"),
 )
 _CATEGORY_COUNT_PATTERN = re.compile(_BOUNDARY + r"(\d{1,2})(?=\s+(?:categories|toolboxes)\b)")
-_VERSION_PATTERN = re.compile(r"(?<![\w.\-/])v?(0\.\d+\.\d+)(?![\w.])")
+# Unprefixed 0.x.y literals, plus any X.Y.Z written as "vX.Y.Z" or "version X.Y.Z". Bare 1.x.y numbers are
+# not matched on their own because CDN pins (leaflet 1.9.4) and SVG path data look the same.
+_VERSION_PATTERNS: Tuple[Pattern[str], ...] = (
+    re.compile(r"(?<![\w.\-/])v?(0\.\d+\.\d+)(?![\w.])"),
+    re.compile(r"(?<![\w.\-/@])v(\d+\.\d+\.\d+)(?![\w.])"),
+    re.compile(r"[Vv]ersion\W{1,3}(\d+\.\d+\.\d+)(?![\w.])"),
+)
 
 
 @dataclass(frozen=True)
@@ -86,7 +92,7 @@ def _rules(facts: Facts) -> List[Tuple[str, Tuple[Pattern[str], ...], str]]:
     return [
         ("tool count", _TOOL_COUNT_PATTERNS, str(facts.tool_count)),
         ("category count", (_CATEGORY_COUNT_PATTERN,), str(facts.category_count)),
-        ("version", (_VERSION_PATTERN,), facts.version),
+        ("version", _VERSION_PATTERNS, facts.version),
     ]
 
 
@@ -99,7 +105,9 @@ def _scan_text(rel_path: str, text: str, facts: Facts, skip_version: bool = Fals
             for match in pattern.finditer(text):
                 if match.group(1) != expected:
                     line = text.count("\n", 0, match.start(1)) + 1
-                    drifts.append(Drift(rel_path, line, kind, match.group(1), expected))
+                    drift = Drift(rel_path, line, kind, match.group(1), expected)
+                    if drift not in drifts:
+                        drifts.append(drift)
     return drifts
 
 

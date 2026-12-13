@@ -141,6 +141,20 @@ def test_per_category_counts_are_not_flagged():
     assert doc_facts._scan_text("README.md", text, FACTS) == []
 
 
+def test_major_version_one_and_above_is_tracked():
+    facts = doc_facts.Facts(version="1.1.0", tool_count=138, category_count=14)
+    stale = 'Humboldt v1.0.0 and <meta name="x" content="version 1.0.0"> and 0.9.0'
+    found = [(d.found, d.kind) for d in doc_facts._scan_text("index.html", stale, facts)]
+    assert sorted(found) == [("0.9.0", "version"), ("1.0.0", "version")]
+    assert doc_facts._scan_text("index.html", "Humboldt v1.1.0, version 1.1.0", facts) == []
+
+
+def test_third_party_pins_are_not_mistaken_for_the_version():
+    facts = doc_facts.Facts(version="1.1.0", tool_count=138, category_count=14)
+    text = '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> 127.0.0.1 M1.08.58'
+    assert doc_facts._scan_text("index.html", text, facts) == []
+
+
 def test_apply_facts_repairs_drift(doc_tree):
     facts = doc_facts.load_facts()
     readme = doc_tree / "README.md"
