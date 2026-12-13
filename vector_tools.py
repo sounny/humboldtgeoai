@@ -19,6 +19,7 @@ Recreates core ArcGIS Analysis and Data Management vector tools using open stand
 from __future__ import annotations
 
 import json
+import logging
 import math
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -38,36 +39,53 @@ from shapely.strtree import STRtree
 
 from validation import detect_utm_epsg, is_valid_lat_lon, load_geojson_input
 
+logger = logging.getLogger(__name__)
+
 MAX_TESSELLATION_CELLS = 5000
 
 
 def _extract_geometries_and_props(
-    geojson_obj: Dict[str, Any],
+    geojson_obj: Dict[str, Any], *, keep_null: bool = False
 ) -> Tuple[List[Any], List[Dict[str, Any]]]:
-    """Extract Shapely geometries and attribute property dicts from GeoJSON."""
-    geoms = []
-    props = []
+    """Extract Shapely geometries and attribute property dicts from GeoJSON.
+
+    Features with a null, missing or unparseable geometry are skipped and logged, unless
+    ``keep_null`` is set, in which case they are returned as ``None`` geometries so that
+    attribute-only operations can keep them.
+    """
+    geoms: List[Any] = []
+    props: List[Dict[str, Any]] = []
+    skipped = 0
+
+    def add_feature(feat: Dict[str, Any]) -> None:
+        nonlocal skipped
+        raw = feat.get("geometry")
+        feature_props = dict(feat.get("properties") or {})
+        if not raw:
+            if keep_null:
+                geoms.append(None)
+                props.append(feature_props)
+            else:
+                skipped += 1
+            return
+        try:
+            geoms.append(shape(raw))
+        except Exception:
+            skipped += 1
+            return
+        props.append(feature_props)
 
     gtype = geojson_obj.get("type")
     if gtype == "FeatureCollection":
         for feat in geojson_obj.get("features", []):
-            if not isinstance(feat, dict):
-                continue
-            g = feat.get("geometry")
-            if g:
-                try:
-                    geoms.append(shape(g))
-                    props.append(dict(feat.get("properties") or {}))
-                except Exception:
-                    continue
+            if isinstance(feat, dict):
+                add_feature(feat)
     elif gtype == "Feature":
-        g = geojson_obj.get("geometry")
-        if g:
-            geoms.append(shape(g))
-            props.append(dict(geojson_obj.get("properties") or {}))
+        add_feature(geojson_obj)
     elif "coordinates" in geojson_obj or gtype == "GeometryCollection":
-        geoms.append(shape(geojson_obj))
-        props.append({})
+        add_feature({"geometry": geojson_obj, "properties": {}})
+    if skipped:
+        logger.warning("Skipped %d feature(s) with null or invalid geometry.", skipped)
     return geoms, props
 
 
@@ -640,31 +658,43 @@ def filter_features(
             return json.dumps({"error": "bbox must satisfy min_lon < max_lon and min_lat < max_lat."})
         bbox_poly = box(min_lon, min_lat, max_lon, max_lat)
 
-    geoms, props = _extract_geometries_and_props(obj)
-    if not geoms:
+    geoms, props = _extract_geometries_and_props(obj, keep_null=True)
+    if not any(g is not None for g in geoms):
         return json.dumps({"error": "No valid geometries found to filter."})
+    null_geometry_count = sum(1 for g in geoms if g is None)
 
     gtype_filter = geometry_type.strip().lower() if isinstance(geometry_type, str) and geometry_type.strip() else None
     field_name = field.strip() if isinstance(field, str) and field.strip() else None
 
     matched_geoms = []
     matched_props = []
+    spatial_filter = bbox_poly is not None or gtype_filter is not None
     for g, p in zip(geoms, props):
-        if bbox_poly is not None and not g.intersects(bbox_poly):
-            continue
-        if gtype_filter and g.geom_type.lower() != gtype_filter:
-            continue
+        if g is None:
+            if spatial_filter:
+                continue
+        else:
+            if bbox_poly is not None and not g.intersects(bbox_poly):
+                continue
+            if gtype_filter and g.geom_type.lower() != gtype_filter:
+                continue
         if field_name and not _matches_attribute_filter(p, field_name, op, value):
             continue
         matched_geoms.append(g)
         matched_props.append(p)
 
-    fc = _to_feature_collection(matched_geoms, matched_props)
+    features = [
+        {"type": "Feature", "geometry": None if g is None else mapping(g), "properties": p}
+        for g, p in zip(matched_geoms, matched_props)
+        if g is None or not g.is_empty
+    ]
+    fc = {"type": "FeatureCollection", "features": features}
     fc["properties"] = {
         "operation": "filter_features",
         "input_count": len(geoms),
         "matched_count": len(fc["features"]),
         "filtered_out_count": len(geoms) - len(fc["features"]),
+        "null_geometry_count": null_geometry_count,
         "filters_applied": {
             "field": field_name,
             "operator": op if field_name else None,
