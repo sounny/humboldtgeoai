@@ -174,6 +174,46 @@ Humboldt can retrieve simplified boundary data from the
 `fetch_geo_boundaries` tool with an ISO country code to download GeoJSON
 boundaries and display them on the map.
 
+### Supervised Learning Tools
+
+Humboldt includes a supervised-learning toolset whose methods follow
+[Geospatial Supervised Learning using R](https://www.wvview.org/gslr/index.html)
+by Aaron Maxwell, Sarah Farhadpour, and Behnam Solouki (West Virginia
+View), a free online text on geospatial data preprocessing, machine
+learning, and accuracy assessment. The tools accept CSV text and return
+markdown tables:
+
+- `spectral_indices` - NDVI, NDBI, NDSI, NDWI, NDMI, and tasseled cap
+  brightness/greenness/wetness from band samples (Chapter 2)
+- `principal_components` - PCA eigenvalues, variance explained, and
+  loadings for feature reduction (Chapter 2)
+- `apply_convolution` - 3x3 convolution filters (mean, sharpen,
+  laplacian, Sobel) over a text grid (Chapter 2)
+- `terrain_parameters` - slope and aspect summaries from an elevation
+  grid using Horn's method (Chapter 2)
+- `lidar_metrics` - per-cell point count and height metrics (max, mean,
+  95th percentile) from x,y,z points (Chapter 5)
+- `zonal_statistics` - per-object statistics of a value grid within
+  segment zones (Chapter 7)
+- `assess_classification` - confusion matrix with overall accuracy,
+  kappa, balanced accuracy, and per-class producer's/user's accuracy
+  and F1 (Chapter 8)
+- `fit_linear_regression` - OLS coefficients with R-squared, RMSE, and
+  MAE (Chapters 8-9)
+- `train_random_forest` - random forest classifier with out-of-bag
+  accuracy and permutation importance (Chapter 10)
+- `cross_validate` - random k-fold cross-validation for a k-NN or
+  random forest classifier (Chapters 13-14)
+- `spatial_cross_validate` - spatial block and leave-location-out
+  cross-validation, which avoid the optimistic estimates random
+  resampling gives for spatially autocorrelated data (Chapter 15)
+
+Example:
+
+```bash
+printf 'ref,pred\nforest,forest\nforest,water\nwater,water\n' | python3 geoai_cli.py run-tool assess_classification
+```
+
 ### webchat.py
 
 `webchat.py` launches a simple Gradio interface that exposes Humboldt in your

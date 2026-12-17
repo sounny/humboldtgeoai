@@ -148,3 +148,9 @@ Keep entries concise but informative. Include the date and a brief description o
 - Combined `tests/test_distance.py` and `tests/test_validation.py` so both suites run; left `tests/test_tool_registry.py` as added by this PR.
 - `pytest.ini` already matched `main` (`pythonpath = .`), so that add/add resolved without a content change.
 
+### 2026-12-17 - GSLR Supervised Learning Tools
+- Integrated capabilities from *Geospatial Supervised Learning using R* (Maxwell, Farhadpour, and Solouki, https://www.wvview.org/gslr/index.html) as 11 new built-in tools in `spectral_tools.py`, `ml_tools.py`, and `raster_tools.py`, registered via `_register_supervised_tools()` in `tool_registry.py`.
+- Coverage by chapter: band ratios, tasseled cap, and PCA (Ch. 2); convolution filters and terrain parameters (Ch. 2); lidar grid metrics (Ch. 5); zonal statistics for image objects (Ch. 7); accuracy assessment (Ch. 8); OLS regression (Ch. 9); random forest with out-of-bag accuracy and permutation importance (Ch. 10); k-fold cross-validation (Ch. 13-14); spatial block and leave-location-out cross-validation (Ch. 15).
+- **Technical Notes**: Pure standard-library implementations (no numpy/scikit-learn dependency) to match the project's dependency footprint; all randomized methods take an explicit seed so results are reproducible.
+- **Limitations**: The deep-learning chapters (torch-based CNN/UNet semantic segmentation), GAM/EBM interpretable models, and MaxEnt presence-only modeling are not implemented. Grid tools operate on small text grids rather than GeoTIFF files, and classifiers expect small in-memory CSV samples.
+
