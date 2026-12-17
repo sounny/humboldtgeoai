@@ -1,0 +1,5 @@
+{
+  "polygons_geojson": "examples/strasbourg_cathedral_1km.geojson",
+  "lines_geojson": "examples/strasbourg_station_to_cathedral_route.geojson",
+  "extend_lines_meters": 1500.0
+}

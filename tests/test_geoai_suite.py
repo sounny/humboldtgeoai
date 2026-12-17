@@ -391,9 +391,9 @@ def test_osm_tag_injection_rejected():
 def test_registry_has_all_126_tools_and_modern_schemas():
     reg = tool_registry.create_registry()
     names = reg.list_tool_names()
-    assert len(names) == 138
+    assert len(names) == 150
     tools_schema = reg.openai_tools()
-    assert len(tools_schema) == 138
+    assert len(tools_schema) == 150
     assert all(t["type"] == "function" and "name" in t["function"] for t in tools_schema)
 
 

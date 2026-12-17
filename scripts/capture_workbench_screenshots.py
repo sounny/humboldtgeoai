@@ -202,7 +202,7 @@ def capture_all(out_dir: Path) -> List[Path]:
                     page.keyboard.press("Escape")
                     page.wait_for_timeout(200)
 
-                    # Switch back to Copilot & Local Python (126) mode
+                    # Switch back to Copilot & Local Python (150) mode
                     page.click("#rtab-copilot")
                     page.click("#mode-local")
                     page.click("#local-config-box button:has-text('Connect')")

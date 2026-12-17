@@ -9,7 +9,8 @@ import logging
 import os
 import re
 import sys
-from typing import Any, Dict, List, Sequence
+from pathlib import Path
+from typing import Any, Dict, List, NoReturn, Sequence
 
 from humboldt_geoai.agent_harness import (
     HumboldtAgent,
@@ -32,10 +33,17 @@ from humboldt_geoai.llm_config import (
     resolve_llm_config,
     resolve_model,
 )
-from humboldt_geoai.mcp_server import add_profile_arguments, run_mcp_server
+from humboldt_geoai.mcp_profiles import DEFAULT_PROFILE, PROFILES
+from humboldt_geoai.mcp_server import add_profile_arguments, build_mcp_client_config, run_mcp_server
+from humboldt_geoai.session_store import SessionStore
 from humboldt_geoai.tool_common import set_paths_unrestricted
 from humboldt_geoai.tool_registry import create_registry
 from humboldt_geoai.workbench_server import DEFAULT_HOST, DEFAULT_PORT, run_workbench_server
+
+_DEFAULT_MISSION_MAX_STEPS = 12
+_DEFAULT_TOP_K = 12
+_HISTORY_LIMIT = 20
+_MCP_CLIENTS = ("claude", "cursor", "vscode", "antigravity", "gemini")
 
 SYSTEM_PROMPT = (
     "You are Humboldt, an expert GIS, Remote Sensing, and GeoAI Agent named after "
@@ -57,7 +65,7 @@ TEXT_FIELD_BY_TOOL = {
 class GeoaiArgumentParser(argparse.ArgumentParser):
     """ArgumentParser that suggests the closest subcommand for a mistyped one."""
 
-    def error(self, message: str):  # type: ignore[override]
+    def error(self, message: str) -> NoReturn:
         match = re.search(r"invalid choice: '([^']*)' \(choose from (.*)\)", message)
         hint = ""
         if match:
@@ -231,6 +239,70 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Return raw GeoJSON payloads instead of compact @layer summaries.",
     )
     add_profile_arguments(mcp_cmd)
+
+    mcp_cfg_cmd = subparsers.add_parser(
+        "mcp-config",
+        help="Generate ready-to-paste MCP client configuration JSON.",
+    )
+    mcp_cfg_cmd.add_argument(
+        "--client",
+        choices=_MCP_CLIENTS,
+        default="claude",
+        help="Target MCP client format (default: claude).",
+    )
+    mcp_cfg_cmd.add_argument(
+        "--profile",
+        choices=PROFILES,
+        default=DEFAULT_PROFILE,
+        help=f"MCP profile to configure in generated args (default: {DEFAULT_PROFILE}).",
+    )
+
+    mission_cmd = subparsers.add_parser(
+        "mission",
+        help="Run an autonomous multi-step GeoAI mission.",
+    )
+    mission_cmd.add_argument("goal", nargs="+", help="Mission goal prompt.")
+    mission_cmd.add_argument(
+        "--report",
+        default=None,
+        help="Optional file path to write the Markdown mission report.",
+    )
+    mission_cmd.add_argument(
+        "--max-steps",
+        type=int,
+        default=int(os.getenv("HUMBOLDT_MAX_STEPS", _DEFAULT_MISSION_MAX_STEPS)),
+        help=f"Maximum mission steps (default: {_DEFAULT_MISSION_MAX_STEPS}).",
+    )
+    mission_cmd.add_argument(
+        "--provider",
+        choices=["auto", *PROVIDER_PRESETS.keys()],
+        default=None,
+        help="LLM provider preset.",
+    )
+    mission_cmd.add_argument("--base-url", default=None, help="OpenAI-compatible API base URL.")
+    mission_cmd.add_argument("--api-key", default=None, help="API key.")
+    mission_cmd.add_argument("--model", default=None, help="Model name.")
+    mission_cmd.add_argument(
+        "--top-k",
+        type=int,
+        default=_DEFAULT_TOP_K,
+        help=f"Initial routed tools count (default: {_DEFAULT_TOP_K}).",
+    )
+    mission_cmd.add_argument("--session-id", default=None, help="Existing session ID to append to.")
+    mission_cmd.add_argument("--json", action="store_true", help="Print full JSON mission output.")
+
+    sessions_cmd = subparsers.add_parser(
+        "sessions",
+        help="List, inspect, or export persisted Humboldt sessions.",
+    )
+    sessions_sub = sessions_cmd.add_subparsers(dest="sessions_command")
+    sessions_list = sessions_sub.add_parser("list", help="List saved sessions.")
+    sessions_list.add_argument("--json", action="store_true", help="Print JSON output.")
+    sessions_show = sessions_sub.add_parser("show", help="Show full JSON for a session.")
+    sessions_show.add_argument("session_id", help="Session ID.")
+    sessions_export = sessions_sub.add_parser("export", help="Export a session as Markdown.")
+    sessions_export.add_argument("session_id", help="Session ID.")
+    sessions_export.add_argument("--out", default=None, help="Output Markdown file path.")
 
     serve_cmd = subparsers.add_parser(
         "serve",
@@ -598,8 +670,213 @@ def _run_chat_mode(args: argparse.Namespace, registry) -> int:
 
         print(turn.reply)
         history.extend([{"role": "user", "content": user_input}, {"role": "assistant", "content": turn.reply}])
-        if len(history) > 20:
-            history = history[-20:]
+        if len(history) > _HISTORY_LIMIT:
+            history = history[-_HISTORY_LIMIT:]
+
+
+def _run_mission_cmd(args: argparse.Namespace, registry: Any) -> int:
+    """Execute an autonomous GeoAI mission via HumboldtAgent.run_mission."""
+    goal = " ".join(args.goal).strip()
+    if not goal:
+        print("Error: Mission goal cannot be empty.", file=sys.stderr)
+        return 2
+
+    cfg = resolve_llm_config(
+        provider=args.provider,
+        base_url=args.base_url,
+        api_key=args.api_key,
+        model=args.model,
+    )
+    key_problem = missing_api_key_message(cfg)
+    if key_problem:
+        print(key_problem, file=sys.stderr)
+        return 2
+
+    store = get_default_store()
+    ws_str = str(store.workspace_dir) if store.workspace_dir else None
+    db_path = str(store.workspace_dir / "tool_cache.sqlite3") if store.workspace_dir else None
+    cache = ToolResponseCache(db_path=db_path)
+    session_store = SessionStore(workspace_dir=ws_str)
+    client = OpenAICompatibleClient(base_url=cfg.base_url, api_key=cfg.api_key)
+    agent = HumboldtAgent(
+        registry=registry,
+        client=client,
+        model=cfg.model,
+        layer_store=store,
+        cache=cache,
+        system_prompt=SYSTEM_PROMPT,
+        top_k=args.top_k,
+    )
+
+    def _on_step(step: Dict[str, Any]) -> None:
+        if args.debug or step.get("repairs") or not step.get("ok"):
+            print(f"[TRACE] {step['tool']} ok={step['ok']} ({step.get('ms', 0)} ms)", file=sys.stderr)
+
+    try:
+        turn = agent.run_mission(
+            goal,
+            max_steps=args.max_steps,
+            step_callback=_on_step,
+            session_store=session_store,
+            session_id=args.session_id,
+        )
+    except (RuntimeError, ValueError, TypeError, LookupError, OSError) as exc:
+        print(f"[ERROR] Mission failed ({cfg.provider} @ {cfg.base_url}): {exc}", file=sys.stderr)
+        return 1
+
+    report_text = turn.report_markdown or turn.reply
+    if args.report:
+        out_path = Path(args.report)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(report_text, encoding="utf-8")
+
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "reply": turn.reply,
+                    "plan": turn.plan,
+                    "report_markdown": turn.report_markdown,
+                    "session_id": turn.session_id,
+                    "telemetry": turn.telemetry,
+                    "trace": turn.trace,
+                    "created_layers": turn.created_layers,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+    else:
+        print(report_text)
+    return 0
+
+
+def _run_sessions_cmd(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """List, inspect, or export persisted Humboldt sessions."""
+    store = get_default_store()
+    ws = str(store.workspace_dir) if store.workspace_dir else args.workspace
+    sstore = SessionStore(workspace_dir=ws)
+    sub = args.sessions_command
+    if sub == "list":
+        items = sstore.list_sessions()
+        if args.json:
+            print(json.dumps({"sessions": items}, indent=2, ensure_ascii=False))
+            return 0
+        if not items:
+            print("No sessions found.")
+            return 0
+        for item in items:
+            print(f"{item['session_id']} | {item.get('title', '')} | turns={item.get('turn_count', 0)}")
+        return 0
+
+    if sub == "show":
+        try:
+            sess = sstore.get_session(args.session_id)
+        except (KeyError, ValueError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(sess, indent=2, ensure_ascii=False))
+        return 0
+
+    if sub == "export":
+        try:
+            markdown = sstore.export_markdown(args.session_id)
+        except (KeyError, ValueError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
+        if args.out:
+            out_path = Path(args.out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(markdown, encoding="utf-8")
+            print(f"Exported session {args.session_id} to {out_path}")
+        else:
+            print(markdown)
+        return 0
+
+    parser.print_help()
+    return 0
+
+
+def _run_list_tools_cmd(args: argparse.Namespace, registry: Any) -> int:
+    category = args.category.strip()
+    entries = registry.list_tools(search=args.search, category=category)
+    if category and not entries and not registry.list_tools(category=category):
+        print(
+            f"Unknown category: {category}. Valid categories: {', '.join(registry.list_categories())}",
+            file=sys.stderr,
+        )
+        return 2
+    if args.json:
+        print(json.dumps(entries, indent=2))
+    else:
+        for entry in entries:
+            print(f"- {entry['name']}: {entry['description']}")
+    return 0
+
+
+def _run_optimize_cmd(args: argparse.Namespace, registry: Any) -> int:
+    store = get_default_store()
+    trace_path = (store.workspace_dir / "traces.jsonl") if store.workspace_dir else None
+    opt_rep = run_self_improvement_loop(
+        registry=registry,
+        trace_path=trace_path,
+        max_rounds=args.max_rounds,
+        apply=bool(args.apply),
+    )
+    if args.json:
+        print(json.dumps(opt_rep, indent=2))
+    else:
+        b = opt_rep["baseline"]
+        f = opt_rep["final"]
+        print(
+            f"Benchmark: {opt_rep['benchmark_size']} tools | Improved: {opt_rep['improved']} "
+            f"| Persisted: {opt_rep['persisted']}\n"
+            f"Baseline -> Recall@12={b['recall_at_k']:.4f}, Recall@5={b['recall_at_5']:.4f}, "
+            f"Top1={b['top1_accuracy']:.4f}, MRR={b['mrr']:.4f}\n"
+            f"Final    -> Recall@12={f['recall_at_k']:.4f}, Recall@5={f['recall_at_5']:.4f}, "
+            f"Top1={f['top1_accuracy']:.4f}, MRR={f['mrr']:.4f}"
+        )
+    return 0
+
+
+def _dispatch_command(args: argparse.Namespace, parser: argparse.ArgumentParser, registry: Any) -> int:
+    if args.command == "list-tools":
+        return _run_list_tools_cmd(args, registry)
+    if args.command == "describe-tool":
+        tool = registry.get_tool(args.tool_name)
+        if not tool:
+            print(f"Unknown tool: {args.tool_name}", file=sys.stderr)
+            return 2
+        print(
+            json.dumps(
+                {"name": tool.name, "description": tool.description, "parameters": tool.parameters},
+                indent=2,
+            )
+        )
+        return 0
+    if args.command == "layers":
+        store = get_default_store()
+        if args.clear:
+            print(f"Cleared {store.clear()} layer(s).")
+            return 0
+        print(json.dumps({"layers": store.list_layers()}, indent=2))
+        return 0
+    if args.command == "mission":
+        return _run_mission_cmd(args, registry)
+    if args.command == "sessions":
+        return _run_sessions_cmd(args, parser)
+    if args.command == "chat":
+        return _run_chat_mode(args, registry)
+    if args.command == "eval":
+        report = run_harness_eval(top_k=args.top_k, registry=registry)
+        print(json.dumps(report, indent=2) if args.json else format_eval_summary(report))
+        return 0
+    if args.command == "optimize":
+        return _run_optimize_cmd(args, registry)
+    if args.command in {"geocode", "reverse", "dms", "distance", "boundaries", "run-tool"}:
+        return _run_tool_command(args, registry)
+    parser.print_help()
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -617,6 +894,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             profile=args.profile,
             toolsets=args.toolsets,
         )
+
+    if args.command == "mcp-config":
+        cfg = build_mcp_client_config(
+            client=args.client,
+            workspace=args.workspace,
+            profile=args.profile,
+        )
+        print(json.dumps(cfg, indent=2))
+        return 0
 
     if args.command == "doctor":
         report = run_doctor(offline=args.offline, timeout=args.timeout, skip_mcp=args.skip_mcp)
@@ -644,86 +930,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         set_default_store(LayerStore(workspace_dir=args.workspace))
 
     registry = create_registry()
-
-    if args.command == "list-tools":
-        category = args.category.strip()
-        entries = registry.list_tools(search=args.search, category=category)
-        if category and not entries and not registry.list_tools(category=category):
-            print(
-                f"Unknown category: {category}. Valid categories: {', '.join(registry.list_categories())}",
-                file=sys.stderr,
-            )
-            return 2
-        if args.json:
-            print(json.dumps(entries, indent=2))
-        else:
-            for entry in entries:
-                print(f"- {entry['name']}: {entry['description']}")
-        return 0
-
-    if args.command == "describe-tool":
-        tool = registry.get_tool(args.tool_name)
-        if not tool:
-            print(f"Unknown tool: {args.tool_name}", file=sys.stderr)
-            return 2
-        print(
-            json.dumps(
-                {
-                    "name": tool.name,
-                    "description": tool.description,
-                    "parameters": tool.parameters,
-                },
-                indent=2,
-            )
-        )
-        return 0
-
-    if args.command == "layers":
-        store = get_default_store()
-        if args.clear:
-            cleared = store.clear()
-            print(f"Cleared {cleared} layer(s).")
-            return 0
-        print(json.dumps({"layers": store.list_layers()}, indent=2))
-        return 0
-
-    if args.command == "chat":
-        return _run_chat_mode(args, registry)
-
-    if args.command == "eval":
-        report = run_harness_eval(top_k=args.top_k, registry=registry)
-        print(json.dumps(report, indent=2) if args.json else format_eval_summary(report))
-        return 0
-
-    if args.command == "optimize":
-        store = get_default_store()
-        trace_path = (store.workspace_dir / "traces.jsonl") if store.workspace_dir else None
-        opt_rep = run_self_improvement_loop(
-            registry=registry,
-            trace_path=trace_path,
-            max_rounds=args.max_rounds,
-            apply=bool(args.apply),
-        )
-        if args.json:
-            print(json.dumps(opt_rep, indent=2))
-        else:
-            b = opt_rep["baseline"]
-            f = opt_rep["final"]
-            print(
-                f"Benchmark: {opt_rep['benchmark_size']} tools | Improved: {opt_rep['improved']} "
-                f"| Persisted: {opt_rep['persisted']}\n"
-                f"Baseline -> Recall@12={b['recall_at_k']:.4f}, Recall@5={b['recall_at_5']:.4f}, "
-                f"Top1={b['top1_accuracy']:.4f}, MRR={b['mrr']:.4f}\n"
-                f"Final    -> Recall@12={f['recall_at_k']:.4f}, Recall@5={f['recall_at_5']:.4f}, "
-                f"Top1={f['top1_accuracy']:.4f}, MRR={f['mrr']:.4f}"
-            )
-        return 0
-
-    if args.command in {"geocode", "reverse", "dms", "distance", "boundaries", "run-tool"}:
-        return _run_tool_command(args, registry)
-
-    parser.print_help()
-    return 0
+    return _dispatch_command(args, parser, registry)
 
 
 if __name__ == "__main__":

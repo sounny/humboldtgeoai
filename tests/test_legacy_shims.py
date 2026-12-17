@@ -20,7 +20,12 @@ def _package_module_names() -> list[str]:
     return sorted(path.stem for path in PACKAGE_DIR.glob("*.py") if path.stem != "__init__")
 
 
-NO_SHIM = {"doctor"}  # added after the package move, so there is no legacy flat import to keep
+NO_SHIM = {
+    "doctor",
+    "geoprocessing_pro_tools",
+    "remote_sensing_pro_tools",
+    "session_store",
+}  # added after the package move, so there is no legacy flat import to keep
 
 
 def test_every_package_module_has_a_shim_and_vice_versa():

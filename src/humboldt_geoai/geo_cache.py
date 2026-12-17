@@ -58,6 +58,18 @@ CACHEABLE_TOOLS: Set[str] = {
     "euclidean_distance_raster",
     "raster_aggregate_resample",
     "hypsometric_analysis",
+    "create_fishnet_and_graticule",
+    "polygon_to_centerline_and_skeleton",
+    "spatial_index_join_nearest_k",
+    "split_polygon_by_lines",
+    "calculate_service_area_isochrone_network",
+    "generate_spatial_report_markdown",
+    "compute_glcm_texture_features",
+    "raster_otsu_and_adaptive_threshold",
+    "raster_morphological_filter",
+    "calculate_confusion_matrix_accuracy",
+    "calculate_raster_slope_position_landforms",
+    "extract_raster_profile_transect",
 }
 
 

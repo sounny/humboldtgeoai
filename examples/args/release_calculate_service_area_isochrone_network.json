@@ -1,0 +1,12 @@
+{
+  "network_geojson": "examples/strasbourg_station_to_cathedral_route.geojson",
+  "origins_geojson": "examples/strasbourg_tram_stops.geojson",
+  "thresholds": [
+    300.0,
+    750.0,
+    1500.0
+  ],
+  "cost_unit": "meters",
+  "snap_tolerance_m": 150.0,
+  "buffer_meters": 45.0
+}

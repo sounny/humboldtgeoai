@@ -1,6 +1,6 @@
 # Humboldt GeoAI: working rules for coding agents
 
-Humboldt GeoAI (distribution `humboldt-geoai`, import package `humboldt_geoai`) is a registry of 138 geospatial tools with four front ends: the `geoai` CLI, the `humboldt` terminal chat agent, the `geoai-mcp` stdio MCP server, and `geoai serve`, a localhost bridge for the browser workbench (`workbench.html`). Read [docs/architecture.md](docs/architecture.md) first; this file only holds the rules.
+Humboldt GeoAI (distribution `humboldt-geoai`, import package `humboldt_geoai`) is a registry of 150 geospatial tools with four front ends: the `geoai` CLI, the `humboldt` terminal chat agent, the `geoai-mcp` stdio MCP server, and `geoai serve`, a localhost bridge for the browser workbench (`workbench.html`). Read [docs/architecture.md](docs/architecture.md) first; this file only holds the rules.
 
 ## Layout
 

@@ -107,9 +107,12 @@ def test_repository_docs_are_in_sync():
 
 
 def test_stale_tool_count_is_reported(doc_tree):
-    readme = doc_tree / "README.md"
-    readme.write_text(readme.read_text(encoding="utf-8").replace("138 tools", "120 tools"), encoding="utf-8")
     facts = doc_facts.load_facts()
+    readme = doc_tree / "README.md"
+    readme.write_text(
+        readme.read_text(encoding="utf-8").replace(f"{facts.tool_count} tools", "120 tools"),
+        encoding="utf-8",
+    )
     drifts = doc_facts.find_drift(root=doc_tree, facts=facts)
     assert drifts
     assert {d.path for d in drifts} == {"README.md"}
@@ -158,7 +161,10 @@ def test_third_party_pins_are_not_mistaken_for_the_version():
 def test_apply_facts_repairs_drift(doc_tree):
     facts = doc_facts.load_facts()
     readme = doc_tree / "README.md"
-    readme.write_text(readme.read_text(encoding="utf-8").replace("138 tools", "120 tools"), encoding="utf-8")
+    readme.write_text(
+        readme.read_text(encoding="utf-8").replace(f"{facts.tool_count} tools", "120 tools"),
+        encoding="utf-8",
+    )
     (doc_tree / "manifest.json").write_text(json.dumps({"version": "0.1.0"}), encoding="utf-8")
     assert doc_facts.find_drift(root=doc_tree, facts=facts)
     changed = doc_facts.apply_facts(root=doc_tree, facts=facts)
@@ -171,11 +177,15 @@ def test_check_command_fails_on_drift_and_passes_when_fixed(doc_tree, monkeypatc
     monkeypatch.setattr(sys, "argv", ["generate_tools_md.py", "--check"])
     assert generate_tools_md.main() == 0
 
+    facts = doc_facts.load_facts()
     readme = doc_tree / "README.md"
-    readme.write_text(readme.read_text(encoding="utf-8").replace("138 tools", "120 tools"), encoding="utf-8")
+    readme.write_text(
+        readme.read_text(encoding="utf-8").replace(f"{facts.tool_count} tools", "120 tools"),
+        encoding="utf-8",
+    )
     assert generate_tools_md.main() == 1
     err = capsys.readouterr().err
-    assert "README.md" in err and "'120'" in err and "'138'" in err
+    assert "README.md" in err and "'120'" in err and f"'{facts.tool_count}'" in err
 
     doc_facts.apply_facts(root=doc_tree)
     assert generate_tools_md.main() == 0

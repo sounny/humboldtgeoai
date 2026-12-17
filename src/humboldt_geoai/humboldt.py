@@ -9,9 +9,12 @@ import os
 import re
 import subprocess
 import sys
-from typing import Any, Dict
+from pathlib import Path
+from typing import Any, Dict, Optional
 
 from humboldt_geoai.agent_harness import HumboldtAgent, OpenAICompatibleClient
+from humboldt_geoai.doctor import format_report, run_doctor
+from humboldt_geoai.geo_cache import ToolResponseCache
 from humboldt_geoai.layer_store import LayerStore, get_default_store, set_default_store
 from humboldt_geoai.llm_config import (
     PROVIDER_PRESETS,
@@ -21,7 +24,13 @@ from humboldt_geoai.llm_config import (
     resolve_llm_config,
     resolve_model,
 )
+from humboldt_geoai.session_store import SessionStore
 from humboldt_geoai.tool_registry import create_registry
+
+_DEFAULT_MAX_STEPS = 5
+_DEFAULT_MISSION_STEPS = 12
+_DEFAULT_TOP_K = 12
+_HISTORY_LIMIT = 20
 
 
 def check_and_install_dependencies() -> None:
@@ -115,24 +124,152 @@ def is_package_installed(package_name: str) -> bool:
         return False
 
 
-def _request_completion(client, model: str, messages: list, tool_registry):
-    """Use modern OpenAI `tools` parameter with fallback to legacy `functions`."""
+def _print_repl_help() -> None:
+    """Print available Humboldt interactive REPL slash commands."""
+    print(
+        "Humboldt REPL commands:\n"
+        "  /help              Show this command list\n"
+        "  /layers            List active @layer handles in the workspace\n"
+        "  /inspect <@layer>  Inspect feature count, bbox, and sample attributes\n"
+        "  /tools [query]     List all tools or search tools matching query\n"
+        "  /mission <goal>    Run an autonomous multi-step GeoAI mission\n"
+        "  /doctor            Check environment, dependencies, registry, and LLM config\n"
+        "  /save [path.md]    Persist and export the current session as Markdown\n"
+        "  /geocode <text>    Geocode locations\n"
+        "  /reverse <coords>  Reverse geocode lat,lon pairs\n"
+        "  /dms <coords>      Convert decimal degrees to DMS\n"
+        "  /distance <coords> Compute haversine distance\n"
+        "  exit | quit        Exit the REPL"
+    )
+
+
+def _ensure_session_id(session_store: SessionStore, state: Dict[str, Optional[str]]) -> str:
+    """Return active session ID, creating one lazily on first use."""
+    if not state.get("session_id"):
+        state["session_id"] = session_store.create_session(title="Humboldt REPL")
+    return str(state["session_id"])
+
+
+def _cmd_tools(arg: str, tool_registry: Any, agent: HumboldtAgent) -> None:
+    """List all registered tools or search tools matching query."""
+    if not arg:
+        for tool in tool_registry.openai_functions():
+            print(f"- {tool['name']}: {tool['description']}")
+        return
+    matches = agent.router.select_tools(arg, top_k=_DEFAULT_TOP_K)
+    if not matches:
+        print(f"No matching tools for '{arg}'.")
+        return
+    for tool in matches:
+        print(f"- {tool.name}: {tool.description}")
+
+
+def _cmd_save(
+    arg: str, store: LayerStore, session_store: SessionStore, state: Dict[str, Optional[str]]
+) -> None:
+    """Persist and optionally export the active session as Markdown."""
+    sid = _ensure_session_id(session_store, state)
+    markdown = session_store.export_markdown(sid)
+    if arg:
+        out_path = Path(arg)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(markdown, encoding="utf-8")
+        print(f"Saved session {sid} to {out_path}")
+        return
+    if store.workspace_dir is not None:
+        out_path = store.workspace_dir / "sessions" / f"{sid}.md"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(markdown, encoding="utf-8")
+        print(f"Saved session {sid} to {out_path}")
+        return
+    print(f"Session {sid} active in memory. Pass '/save <path.md>' to export Markdown.")
+
+
+def _cmd_mission(
+    arg: str,
+    agent: HumboldtAgent,
+    session_store: SessionStore,
+    state: Dict[str, Optional[str]],
+    max_steps: int,
+) -> None:
+    """Run an autonomous multi-step GeoAI mission from the REPL."""
+    if not arg:
+        print("Usage: /mission <goal>")
+        return
+    sid = _ensure_session_id(session_store, state)
+    mission_steps = max(max_steps, _DEFAULT_MISSION_STEPS)
     try:
-        return client.chat.completions.create(
-            model=model,
-            messages=messages,
-            tools=tool_registry.openai_tools(),
-            tool_choice="auto",
-            max_tokens=1200,
+        turn = agent.run_mission(
+            arg,
+            max_steps=mission_steps,
+            session_store=session_store,
+            session_id=sid,
         )
-    except Exception:
-        return client.chat.completions.create(
-            model=model,
-            messages=messages,
-            functions=tool_registry.openai_functions(),
-            function_call="auto",
-            max_tokens=1200,
+        if turn.session_id:
+            state["session_id"] = turn.session_id
+        print(turn.report_markdown or turn.reply)
+    except (RuntimeError, ValueError, TypeError, LookupError, OSError) as exc:
+        print(f"[ERROR] Mission failed: {exc}")
+
+
+def _handle_slash_command(
+    user_input: str,
+    *,
+    tool_registry: Any,
+    agent: HumboldtAgent,
+    store: LayerStore,
+    session_store: SessionStore,
+    state: Dict[str, Optional[str]],
+    max_steps: int,
+) -> bool:
+    """Handle built-in REPL slash commands; return True if input was handled."""
+    if not user_input.startswith("/"):
+        return False
+
+    cmd, _, arg = user_input.partition(" ")
+    arg = arg.strip()
+
+    if cmd == "/help":
+        _print_repl_help()
+        return True
+    if cmd == "/layers":
+        print(tool_registry.invoke("list_layers", {}, layer_store=store))
+        return True
+    if cmd == "/inspect":
+        msg = (
+            tool_registry.invoke("inspect_layer", {"layer": arg}, layer_store=store)
+            if arg
+            else "Usage: /inspect <@layer>"
         )
+        print(msg)
+        return True
+    if cmd == "/tools":
+        _cmd_tools(arg, tool_registry, agent)
+        return True
+    if cmd == "/doctor":
+        full_mode = arg.lower() == "full"
+        print(format_report(run_doctor(offline=not full_mode, skip_mcp=not full_mode)))
+        return True
+    if cmd == "/save":
+        _cmd_save(arg, store, session_store, state)
+        return True
+    if cmd == "/mission":
+        _cmd_mission(arg, agent, session_store, state, max_steps)
+        return True
+
+    direct_map = {
+        "/geocode": ("geocode_locations", "locations"),
+        "/reverse": ("reverse_geocode_coordinates", "coordinates"),
+        "/dms": ("convert_dd_to_dms", "coordinates"),
+        "/distance": ("calculate_distance", "coordinates"),
+    }
+    if cmd in direct_map:
+        tool_name, field = direct_map[cmd]
+        print(tool_registry.invoke(tool_name, {field: arg}, layer_store=store) if arg else f"Usage: {cmd} <input>")
+        return True
+
+    print(f"Unknown command: {cmd}. Type /help for available commands.")
+    return True
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -202,8 +339,8 @@ def main() -> None:
     parser.add_argument(
         "--max-steps",
         type=int,
-        default=int(os.getenv("HUMBOLDT_MAX_STEPS", 5)),
-        help="Max consecutive tool calls per turn (default: 5)",
+        default=int(os.getenv("HUMBOLDT_MAX_STEPS", _DEFAULT_MAX_STEPS)),
+        help=f"Max consecutive tool calls per turn (default: {_DEFAULT_MAX_STEPS})",
     )
     parser.add_argument(
         "--debug",
@@ -244,20 +381,28 @@ def main() -> None:
         "Chain downstream tools by passing those @layer handles instead of copying raw coordinates."
     )
 
+    store = get_default_store()
+    ws_str = str(store.workspace_dir) if store.workspace_dir else None
+    db_path = str(store.workspace_dir / "tool_cache.sqlite3") if store.workspace_dir else None
+    cache = ToolResponseCache(db_path=db_path)
+    session_store = SessionStore(workspace_dir=ws_str)
+    session_state: Dict[str, Optional[str]] = {"session_id": None}
+
     history: list[Dict[str, Any]] = []
     tool_registry = create_registry()
     agent = HumboldtAgent(
         registry=tool_registry,
         client=client,
         model=cfg.model,
-        layer_store=get_default_store(),
+        layer_store=store,
+        cache=cache,
         system_prompt=system_prompt,
     )
 
     print(
         f"Hi, I'm Humboldt ({len(tool_registry.list_tool_names())} tools | "
         f"provider={cfg.provider} | model={cfg.model}).\n"
-        "Commands: /tools, /layers, /geocode, /reverse, /dms, /distance, or 'exit'."
+        "Commands: /help, /layers, /inspect <@layer>, /tools [query], /mission <goal>, /doctor, /save, or 'exit'."
     )
     if args.debug:
         print(f"[DEBUG] Endpoint: {cfg.base_url}")
@@ -275,28 +420,15 @@ def main() -> None:
             print("Exiting Humboldt. Goodbye!")
             break
 
-        if user_input == "/tools":
-            for tool in tool_registry.openai_functions():
-                print(f"- {tool['name']}: {tool['description']}")
-            continue
-        if user_input == "/layers":
-            print(tool_registry.invoke("list_layers", {}))
-            continue
-        if user_input.startswith("/geocode "):
-            payload = user_input[len("/geocode ") :]
-            print(tool_registry.invoke("geocode_locations", {"locations": payload}))
-            continue
-        if user_input.startswith("/reverse "):
-            payload = user_input[len("/reverse ") :]
-            print(tool_registry.invoke("reverse_geocode_coordinates", {"coordinates": payload}))
-            continue
-        if user_input.startswith("/dms "):
-            payload = user_input[len("/dms ") :]
-            print(tool_registry.invoke("convert_dd_to_dms", {"coordinates": payload}))
-            continue
-        if user_input.startswith("/distance "):
-            payload = user_input[len("/distance ") :]
-            print(tool_registry.invoke("calculate_distance", {"coordinates": payload}))
+        if _handle_slash_command(
+            user_input,
+            tool_registry=tool_registry,
+            agent=agent,
+            store=store,
+            session_store=session_store,
+            state=session_state,
+            max_steps=args.max_steps,
+        ):
             continue
 
         try:
@@ -305,10 +437,12 @@ def main() -> None:
             print(f"[ERROR] LLM request failed ({cfg.provider} @ {cfg.base_url}): {exc}")
             continue
 
+        sid = _ensure_session_id(session_store, session_state)
+        session_store.append_turn(sid, user_input, turn.reply, turn.trace, turn.created_layers)
         print(turn.reply)
         history.extend([{"role": "user", "content": user_input}, {"role": "assistant", "content": turn.reply}])
-        if len(history) > 20:
-            history = history[-20:]
+        if len(history) > _HISTORY_LIMIT:
+            history = history[-_HISTORY_LIMIT:]
 
 
 if __name__ == "__main__":

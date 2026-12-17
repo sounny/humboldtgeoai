@@ -15,7 +15,7 @@ flowchart LR
         CACHE["ToolResponseCache<br/>SQLite + LRU, TTL"]
     end
 
-    REG["ToolRegistry<br/>138 tools + plugins"]
+    REG["ToolRegistry<br/>150 tools + plugins"]
     STORE["LayerStore<br/>@layer handles"]
     TOOLS["Tool modules<br/>vector, terrain, raster, stats, live feeds, ..."]
 
@@ -39,7 +39,7 @@ The registry is the only place that knows which tools exist. `ToolRegistry.list_
 
 ## The router and repair loop
 
-With 138 tools, sending every schema on each model call costs about 24k tokens. `agent_harness.ToolRouter` scores tools against the user prompt (BM25 over names, descriptions and parameters, plus geospatial synonyms and boost rules from `data/harness_knowledge.json`) and exposes only the top K. The model can call `discover_tools(query)` mid-conversation to widen the set.
+With 150 tools, sending every schema on each model call costs about 27k tokens. `agent_harness.ToolRouter` scores tools against the user prompt (BM25 over names, descriptions and parameters, plus geospatial synonyms and boost rules from `data/harness_knowledge.json`) and exposes only the top K. The model can call `discover_tools(query)` mid-conversation to widen the set.
 
 Before a call runs, `validate_and_repair_call` fixes what can be fixed safely (parameter aliases such as `lat` to `latitude`, `"500"` to `500`, enum case) and returns a repair hint for everything else. The same function backs `geoai run-tool` and the MCP server, so a bad call fails the same way everywhere.
 

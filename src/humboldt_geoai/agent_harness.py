@@ -10,7 +10,7 @@ import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple
 
 import requests
 
@@ -20,6 +20,7 @@ from humboldt_geoai.layer_store import LayerStore, get_default_store, is_geojson
 DEFAULT_KNOWLEDGE_PATH = Path(__file__).resolve().parent / "data" / "harness_knowledge.json"
 _DEFAULT_TOP_K = 12
 _DEFAULT_MAX_STEPS = 6
+_DEFAULT_MISSION_MAX_STEPS = 12
 _DISCOVER_LIMIT_DEFAULT = 8
 _MAX_DISCOVER_LIMIT = 25
 _RETRY_LIMIT = 3
@@ -27,6 +28,10 @@ _RETRY_BASE_SEC = 0.75
 _TIMEOUT_SEC = 60
 _CHARS_PER_TOKEN = 4
 _TOOL_MSG_CHAR_LIMIT = 6000
+_DEFAULT_CONTEXT_CHAR_BUDGET = 32000
+_DEFAULT_MAX_CONTEXT_MESSAGES = 40
+_REPEAT_ERROR_GUIDE_COUNT = 2
+_REPEAT_ERROR_HALT_COUNT = 3
 _SUGGESTION_CUTOFF = 0.45
 _BM25_K1 = 1.4
 _BM25_B = 0.55
@@ -525,6 +530,137 @@ DISCOVER_TOOLS_SCHEMA: Dict[str, Any] = {
 _PINNED_TOOLS = ("list_layers", "inspect_layer")
 
 
+def _message_char_len(msg: Dict[str, Any]) -> int:
+    total = len(str(msg.get("content") or ""))
+    if msg.get("tool_calls"):
+        total += len(json.dumps(msg["tool_calls"], ensure_ascii=False))
+    if msg.get("function_call"):
+        total += len(json.dumps(msg["function_call"], ensure_ascii=False))
+    return total
+
+
+def _group_atomic_messages(body: Sequence[Dict[str, Any]]) -> List[List[Dict[str, Any]]]:
+    """Group assistant tool_calls/function_call messages with their corresponding responses."""
+    groups: List[List[Dict[str, Any]]] = []
+    idx = 0
+    total = len(body)
+    while idx < total:
+        msg = body[idx]
+        role = msg.get("role")
+        if role == "assistant" and isinstance(msg.get("tool_calls"), list) and msg["tool_calls"]:
+            expected_ids = {
+                str(tc.get("id")) for tc in msg["tool_calls"] if isinstance(tc, dict) and tc.get("id") is not None
+            }
+            group = [msg]
+            j = idx + 1
+            seen_ids: Set[str] = set()
+            while j < total and body[j].get("role") == "tool":
+                t_msg = body[j]
+                group.append(t_msg)
+                if t_msg.get("tool_call_id") is not None:
+                    seen_ids.add(str(t_msg["tool_call_id"]))
+                j += 1
+            if not expected_ids or expected_ids.issubset(seen_ids):
+                groups.append(group)
+            idx = j
+            continue
+        if role == "assistant" and isinstance(msg.get("function_call"), dict):
+            group = [msg]
+            if idx + 1 < total and body[idx + 1].get("role") == "function":
+                group.append(body[idx + 1])
+                idx += 2
+            else:
+                idx += 1
+            groups.append(group)
+            continue
+        if role in {"tool", "function"}:
+            idx += 1
+            continue
+        groups.append([msg])
+        idx += 1
+    return groups
+
+
+def trim_messages_preserving_pairs(
+    messages: List[Dict[str, Any]],
+    *,
+    max_chars: int = _DEFAULT_CONTEXT_CHAR_BUDGET,
+    max_messages: int = _DEFAULT_MAX_CONTEXT_MESSAGES,
+    preserve_goal_index: Optional[int] = None,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Trim oldest conversation blocks while keeping system, goal, and tool_calls/tool pairs intact."""
+    if not messages:
+        return [], 0
+
+    msg_limit = max(2, int(max_messages))
+    char_limit = max(200, int(max_chars))
+
+    has_orphans = False
+    for idx, msg in enumerate(messages):
+        if msg.get("role") in {"tool", "function"}:
+            if idx == 0:
+                has_orphans = True
+                break
+            prev_role = messages[idx - 1].get("role")
+            if prev_role not in {"assistant", "tool"}:
+                has_orphans = True
+                break
+
+    total_chars = sum(_message_char_len(m) for m in messages)
+    if not has_orphans and len(messages) <= msg_limit and total_chars <= char_limit:
+        return list(messages), 0
+
+    head: List[Dict[str, Any]] = []
+    body_start = 0
+    if messages[0].get("role") == "system":
+        head.append(messages[0])
+        body_start = 1
+
+    goal_msg: Optional[Dict[str, Any]] = None
+    if preserve_goal_index is not None and body_start <= preserve_goal_index < len(messages):
+        candidate = messages[preserve_goal_index]
+        if candidate.get("role") == "user":
+            goal_msg = candidate
+
+    groups = _group_atomic_messages(messages[body_start:])
+    if not groups:
+        trimmed = list(head)
+        return trimmed, max(0, len(messages) - len(trimmed))
+
+    used_msgs = len(head) + (1 if goal_msg is not None else 0)
+    used_chars = sum(_message_char_len(m) for m in head) + (_message_char_len(goal_msg) if goal_msg else 0)
+
+    kept_tail_reversed: List[List[Dict[str, Any]]] = []
+    goal_included_in_tail = False
+
+    for g_idx in range(len(groups) - 1, -1, -1):
+        group = groups[g_idx]
+        contains_goal = goal_msg is not None and any(m is goal_msg for m in group)
+        g_msgs = len(group)
+        g_chars = sum(_message_char_len(m) for m in group)
+        extra_msgs = 0 if contains_goal else g_msgs
+        extra_chars = 0 if contains_goal else g_chars
+
+        is_latest = g_idx == len(groups) - 1
+        if not is_latest and (used_msgs + extra_msgs > msg_limit or used_chars + extra_chars > char_limit):
+            break
+        if contains_goal:
+            goal_included_in_tail = True
+        else:
+            used_msgs += g_msgs
+            used_chars += g_chars
+        kept_tail_reversed.append(group)
+
+    kept_tail = list(reversed(kept_tail_reversed))
+    result: List[Dict[str, Any]] = list(head)
+    if goal_msg is not None and not goal_included_in_tail:
+        result.append(goal_msg)
+    for group in kept_tail:
+        result.extend(group)
+
+    return result, max(0, len(messages) - len(result))
+
+
 def _to_openai_tool_schema(tool: Any) -> Dict[str, Any]:
     params = normalize_parameters_schema(tool.name, tool.parameters)
     return {"type": "function", "function": {"name": tool.name, "description": tool.description, "parameters": params}}
@@ -579,7 +715,7 @@ class OpenAICompatibleClient:
 
 @dataclass
 class AgentTurnResult:
-    """Structured output returned by HumboldtAgent.run_turn."""
+    """Structured output returned by HumboldtAgent.run_turn and HumboldtAgent.run_mission."""
 
     reply: str
     trace: List[Dict[str, Any]] = field(default_factory=list)
@@ -588,6 +724,72 @@ class AgentTurnResult:
     schema_tokens_saved_pct: float = 0.0
     active_tools_count: int = 0
     messages: List[Dict[str, Any]] = field(default_factory=list)
+    plan: List[str] = field(default_factory=list)
+    report_markdown: str = ""
+    session_id: Optional[str] = None
+    telemetry: Dict[str, Any] = field(default_factory=dict)
+
+
+def _extract_error_signature(
+    tool_name: str, raw_args: Any, out_text: str, entry: Dict[str, Any]
+) -> Optional[str]:
+    if entry.get("ok"):
+        return None
+    args_obj = entry.get("args")
+    if isinstance(args_obj, dict):
+        args_key = json.dumps(args_obj, sort_keys=True, ensure_ascii=False)
+    else:
+        args_key = str(raw_args or "")
+    err_key = out_text[:160]
+    try:
+        decoded = json.loads(out_text)
+        if isinstance(decoded, dict) and decoded.get("error"):
+            err_key = str(decoded["error"])[:160]
+    except json.JSONDecodeError as exc:
+        logging.debug("Plain text tool output in error signature (%s)", exc)
+    return f"{tool_name}::{args_key}::{err_key}"
+
+
+def _extract_plan_lines(content: Optional[str]) -> List[str]:
+    text = str(content or "").strip()
+    if not text:
+        return []
+    lines: List[str] = []
+    for raw_line in text.splitlines():
+        cleaned = re.sub(r"^(?:[-*]|\d+[.)])\s*", "", raw_line.strip()).strip()
+        if cleaned and not cleaned.lower().startswith("plan:"):
+            lines.append(cleaned)
+    return lines[:8]
+
+
+def _aggregate_telemetry(
+    *,
+    started_at: float,
+    trace: Sequence[Dict[str, Any]],
+    created_layers: Sequence[str],
+    step_count: int,
+    discovered_count: int,
+    trimmed_messages_count: int = 0,
+    loop_guard_reason: Optional[str] = None,
+) -> Dict[str, Any]:
+    repairs_total = sum(len(e.get("repairs") or []) for e in trace)
+    telemetry: Dict[str, Any] = {
+        "total_ms": round((time.perf_counter() - started_at) * 1000.0, 2),
+        "tool_ms": round(sum(float(e.get("ms") or 0.0) for e in trace), 2),
+        "step_count": step_count,
+        "tool_calls_count": len(trace),
+        "cache_hits": sum(1 for e in trace if e.get("cached")),
+        "repairs": repairs_total,
+        "repairs_count": repairs_total,
+        "errors_count": sum(1 for e in trace if not e.get("ok")),
+        "discovered_tools_count": discovered_count,
+        "created_layers_count": len(created_layers),
+        "trimmed_messages_count": trimmed_messages_count,
+        "loop_guard_triggered": loop_guard_reason is not None,
+    }
+    if loop_guard_reason is not None:
+        telemetry["loop_guard_reason"] = loop_guard_reason
+    return telemetry
 
 
 class HumboldtAgent:
@@ -601,9 +803,17 @@ class HumboldtAgent:
         model: str,
         layer_store: Optional[LayerStore] = None,
         cache: Optional[ToolResponseCache] = None,
-        system_prompt: Optional[str] = None,
-        top_k: int = _DEFAULT_TOP_K,
+        **options: Any,
     ) -> None:
+        """Initialize the agent; supports system_prompt, top_k, context_char_budget, and max_context_messages."""
+        system_prompt = options.pop("system_prompt", None)
+        top_k = options.pop("top_k", _DEFAULT_TOP_K)
+        context_char_budget = options.pop("context_char_budget", _DEFAULT_CONTEXT_CHAR_BUDGET)
+        max_context_messages = options.pop("max_context_messages", _DEFAULT_MAX_CONTEXT_MESSAGES)
+        if options:
+            unknown = ", ".join(sorted(options))
+            raise TypeError(f"HumboldtAgent.__init__() got unexpected keyword argument(s): {unknown}")
+
         self.registry = registry
         self.client = client
         self.model = model
@@ -613,6 +823,8 @@ class HumboldtAgent:
         self.cache = cache
         self.top_k = max(1, int(top_k))
         self.max_steps = _DEFAULT_MAX_STEPS
+        self.context_char_budget = max(500, int(context_char_budget))
+        self.max_context_messages = max(4, int(max_context_messages))
         self.system_prompt = system_prompt or (
             "You are Humboldt, an expert GIS, Remote Sensing, and GeoAI Agent. "
             "Always call tools rather than guessing coordinates, statistics, or layers. "
@@ -636,7 +848,11 @@ class HumboldtAgent:
         if err or parsed is None:
             return {"error": err or "Invalid arguments", "loaded": []}
         query = str(parsed.get("query") or "").strip()
-        limit = min(_MAX_DISCOVER_LIMIT, max(1, int(parsed.get("limit") or _DISCOVER_LIMIT_DEFAULT)))
+        try:
+            raw_limit = int(parsed.get("limit") or _DISCOVER_LIMIT_DEFAULT)
+        except (TypeError, ValueError):
+            raw_limit = _DISCOVER_LIMIT_DEFAULT
+        limit = min(_MAX_DISCOVER_LIMIT, max(1, raw_limit))
         found = self.router.select_tools(query, top_k=limit)
         loaded: List[Dict[str, str]] = []
         for tool in found:
@@ -734,36 +950,190 @@ class HumboldtAgent:
         except OSError as exc:
             logging.debug("Unable to append harness trace: %s", exc)
 
-    def _dispatch_step(
-        self, msg: Dict[str, Any], messages: List[Dict[str, Any]], active_map: Dict[str, Any],
-        trace: List[Dict[str, Any]], created_layers: List[str],
-        step_callback: Optional[Callable[[Dict[str, Any]], None]],
-    ) -> Optional[str]:
+    def _prepare_turn(
+        self,
+        user_message: str,
+        *,
+        history: Optional[List[Dict[str, Any]]] = None,
+        extra_system_instruction: Optional[str] = None,
+    ) -> Tuple[Dict[str, Any], float, List[Dict[str, Any]], int]:
+        routed = self.router.select_tools(user_message, top_k=self.top_k, pinned=_PINNED_TOOLS)
+        active_map: Dict[str, Any] = {t.name: t for t in routed}
+        full_bytes = len(json.dumps(self.registry.openai_tools(), ensure_ascii=False).encode("utf-8"))
+        routed_schemas = [_to_openai_tool_schema(t) for t in active_map.values()] + [DISCOVER_TOOLS_SCHEMA]
+        routed_bytes = len(json.dumps(routed_schemas, ensure_ascii=False).encode("utf-8"))
+        saved_pct = round(100.0 * (1.0 - (routed_bytes / full_bytes)), 2) if full_bytes else 0.0
+
+        sys_text = self.system_prompt
+        if extra_system_instruction:
+            sys_text = f"{sys_text}\n{extra_system_instruction}"
+        sys_text += self._active_layer_context()
+        messages: List[Dict[str, Any]] = [{"role": "system", "content": sys_text}]
+        for item in history or []:
+            if isinstance(item, dict) and item.get("role") in {"user", "assistant"} and item.get("content"):
+                messages.append({"role": item["role"], "content": str(item["content"])})
+        goal_idx = len(messages)
+        messages.append({"role": "user", "content": user_message})
+        return active_map, saved_pct, messages, goal_idx
+
+    def _active_tool_schemas(self, active_map: Dict[str, Any]) -> List[Dict[str, Any]]:
+        return [_to_openai_tool_schema(t) for t in active_map.values()] + [DISCOVER_TOOLS_SCHEMA]
+
+    def _build_mission_report_markdown(
+        self,
+        *,
+        goal: str,
+        reply: str,
+        plan: Sequence[str],
+        trace: Sequence[Dict[str, Any]],
+        created_layers: Sequence[str],
+        telemetry: Dict[str, Any],
+        session_id: Optional[str],
+    ) -> str:
+        lines: List[str] = [
+            "# Humboldt GeoAI Mission Report",
+            "",
+            f"- **Goal:** {goal}",
+            f"- **Model:** `{self.model}`",
+        ]
+        if session_id:
+            lines.append(f"- **Session ID:** `{session_id}`")
+        lines.extend(["", "## Execution Plan", ""])
+        if plan:
+            for item in plan:
+                lines.append(f"- {item}")
+        else:
+            lines.append("- Direct synthesis completed without tool plan steps.")
+
+        lines.extend(["", "## Tool Execution Steps", ""])
+        if trace:
+            lines.append("| Step | Tool | Status | Cached | Duration (ms) | Layer | Repairs |")
+            lines.append("| --- | --- | --- | --- | --- | --- | --- |")
+            for idx, entry in enumerate(trace, start=1):
+                status = "OK" if entry.get("ok") else "ERROR"
+                cached = "yes" if entry.get("cached") else "no"
+                layer = str(entry.get("layer_handle") or "-")
+                repairs = "; ".join(str(r) for r in (entry.get("repairs") or [])) or "-"
+                repairs_safe = repairs.replace("|", "/")
+                tool_label = entry.get("tool", "")
+                duration_ms = entry.get("ms", 0.0)
+                lines.append(
+                    f"| {idx} | `{tool_label}` | {status} | {cached} "
+                    f"| {duration_ms} | `{layer}` | {repairs_safe} |"
+                )
+        else:
+            lines.append("_No tool calls were executed._")
+
+        lines.extend(["", "## Created Layers", ""])
+        if created_layers:
+            for handle in created_layers:
+                try:
+                    meta = self.layer_store.inspect_layer(handle)
+                    geoms = ", ".join(meta.get("geometry_types") or []) or "unknown"
+                    bbox = meta.get("bbox")
+                    fcount = meta.get("feature_count", 0)
+                    lines.append(f"- `{handle}`: {fcount} feature(s), geometry [{geoms}], bbox {bbox}")
+                except KeyError:
+                    lines.append(f"- `{handle}`")
+        else:
+            lines.append("_No new spatial layers created._")
+
+        lines.extend(
+            [
+                "",
+                "## Telemetry Summary",
+                "",
+                f"- **Steps:** {telemetry.get('step_count', 0)}",
+                f"- **Tool Calls:** {telemetry.get('tool_calls_count', 0)}",
+                f"- **Total Duration (ms):** {telemetry.get('total_ms', 0.0)}",
+                f"- **Cache Hits:** {telemetry.get('cache_hits', 0)}",
+                f"- **Argument Repairs:** {telemetry.get('repairs_count', 0)}",
+                f"- **Loop Guard Triggered:** {telemetry.get('loop_guard_triggered', False)}",
+                "",
+                "## Final Output",
+                "",
+                reply,
+                "",
+            ]
+        )
+        return "\n".join(lines).strip() + "\n"
+
+    @staticmethod
+    def _extract_msg_calls(msg: Dict[str, Any]) -> Tuple[str, List[Tuple[str, str, Any]]]:
+        """Return (mode, [(call_id, tool_name, raw_args), ...]) for a choice message."""
         tool_calls = msg.get("tool_calls") or []
         if tool_calls:
-            messages.append({"role": "assistant", "content": msg.get("content"), "tool_calls": tool_calls})
+            items: List[Tuple[str, str, Any]] = []
             for tc in tool_calls:
                 fn_obj = tc.get("function") or {}
                 t_name = str(fn_obj.get("name") or "")
                 tc_args = fn_obj.get("arguments") or "{}"
-                out_text, entry = self._execute_tool_call(t_name, tc_args, active_map, created_layers)
-                trace.append(entry)
-                if step_callback:
-                    step_callback(entry)
                 tc_id = str(tc.get("id") or t_name)
-                messages.append({"role": "tool", "tool_call_id": tc_id, "name": t_name, "content": out_text})
-            return None
+                items.append((tc_id, t_name, tc_args))
+            return "tool", items
 
         legacy_call = msg.get("function_call")
         if isinstance(legacy_call, dict) and legacy_call.get("name"):
             t_name = str(legacy_call["name"])
             lg_args = legacy_call.get("arguments") or "{}"
-            out_text, entry = self._execute_tool_call(t_name, lg_args, active_map, created_layers)
-            trace.append(entry)
-            if step_callback:
-                step_callback(entry)
-            messages.append({"role": "assistant", "content": None, "function_call": legacy_call})
-            messages.append({"role": "function", "name": t_name, "content": out_text})
+            return "function", [(t_name, t_name, lg_args)]
+
+        return "reply", []
+
+    @staticmethod
+    def _apply_loop_guard(
+        error_counts: Dict[str, int],
+        tool_name: str,
+        raw_args: Any,
+        out_text: str,
+        entry: Dict[str, Any],
+    ) -> Tuple[str, Optional[str]]:
+        err_sig = _extract_error_signature(tool_name, raw_args, out_text, entry)
+        if err_sig is None:
+            return out_text, None
+        error_counts[err_sig] = error_counts.get(err_sig, 0) + 1
+        repeat_count = error_counts[err_sig]
+        if repeat_count == _REPEAT_ERROR_GUIDE_COUNT:
+            guided = (
+                out_text
+                + f"\n[LOOP GUARD] Identical error repeated for '{tool_name}'. "
+                "Fix arguments using repair_hint, call discover_tools, or choose another approach."
+            )
+            return guided, None
+        if repeat_count >= _REPEAT_ERROR_HALT_COUNT:
+            return out_text, f"Loop guard halted mission after {repeat_count} identical failures on '{tool_name}'."
+        return out_text, None
+
+    @staticmethod
+    def _append_assistant_call_msg(mode: str, msg: Dict[str, Any], messages: List[Dict[str, Any]]) -> None:
+        if mode == "tool":
+            messages.append({"role": "assistant", "content": msg.get("content"), "tool_calls": msg.get("tool_calls")})
+        else:
+            messages.append({"role": "assistant", "content": None, "function_call": msg.get("function_call")})
+
+    @staticmethod
+    def _append_tool_result_msg(
+        mode: str, call_id: str, tool_name: str, out_text: str, messages: List[Dict[str, Any]]
+    ) -> None:
+        if mode == "tool":
+            messages.append({"role": "tool", "tool_call_id": call_id, "name": tool_name, "content": out_text})
+        else:
+            messages.append({"role": "function", "name": tool_name, "content": out_text})
+
+    def _dispatch_step(
+        self, msg: Dict[str, Any], messages: List[Dict[str, Any]], active_map: Dict[str, Any],
+        trace: List[Dict[str, Any]], created_layers: List[str],
+        step_callback: Optional[Callable[[Dict[str, Any]], None]],
+    ) -> Optional[str]:
+        mode, calls = self._extract_msg_calls(msg)
+        if calls:
+            self._append_assistant_call_msg(mode, msg, messages)
+            for call_id, t_name, raw_args in calls:
+                out_text, entry = self._execute_tool_call(t_name, raw_args, active_map, created_layers)
+                trace.append(entry)
+                if step_callback:
+                    step_callback(entry)
+                self._append_tool_result_msg(mode, call_id, t_name, out_text, messages)
             return None
 
         reply = str(msg.get("content") or "").strip()
@@ -780,27 +1150,18 @@ class HumboldtAgent:
         max_steps: Optional[int] = None,
     ) -> AgentTurnResult:
         """Execute a full routed multi-step agent turn and return reply + trace + created layers."""
-        routed = self.router.select_tools(user_message, top_k=self.top_k, pinned=_PINNED_TOOLS)
-        active_map: Dict[str, Any] = {t.name: t for t in routed}
-        full_bytes = len(json.dumps(self.registry.openai_tools(), ensure_ascii=False).encode("utf-8"))
-        routed_schemas = [_to_openai_tool_schema(t) for t in active_map.values()] + [DISCOVER_TOOLS_SCHEMA]
-        routed_bytes = len(json.dumps(routed_schemas, ensure_ascii=False).encode("utf-8"))
-        saved_pct = round(100.0 * (1.0 - (routed_bytes / full_bytes)), 2) if full_bytes else 0.0
-
-        sys_text = self.system_prompt + self._active_layer_context()
-        messages: List[Dict[str, Any]] = [{"role": "system", "content": sys_text}]
-        for item in history or []:
-            if isinstance(item, dict) and item.get("role") in {"user", "assistant"} and item.get("content"):
-                messages.append({"role": item["role"], "content": str(item["content"])})
-        messages.append({"role": "user", "content": user_message})
+        t0 = time.perf_counter()
+        active_map, saved_pct, messages, _goal_idx = self._prepare_turn(user_message, history=history)
 
         trace: List[Dict[str, Any]] = []
         created_layers: List[str] = []
         final_reply = ""
+        steps_executed = 0
 
         step_limit = max(1, int(max_steps)) if max_steps is not None else self.max_steps
         for _step in range(step_limit):
-            schemas = [_to_openai_tool_schema(t) for t in active_map.values()] + [DISCOVER_TOOLS_SCHEMA]
+            steps_executed += 1
+            schemas = self._active_tool_schemas(active_map)
             completion = self.client.create_completion(model=self.model, messages=messages, tools=schemas)
             msg = _extract_choice_message(completion)
             step_reply = self._dispatch_step(msg, messages, active_map, trace, created_layers, step_callback)
@@ -808,6 +1169,14 @@ class HumboldtAgent:
                 final_reply = step_reply
                 break
 
+        discovered_count = sum(1 for e in trace if e.get("tool") == "discover_tools" and e.get("ok"))
+        telemetry = _aggregate_telemetry(
+            started_at=t0,
+            trace=trace,
+            created_layers=created_layers,
+            step_count=steps_executed,
+            discovered_count=discovered_count,
+        )
         result = AgentTurnResult(
             reply=final_reply or "Completed maximum tool steps without a final text summary.",
             trace=trace,
@@ -816,6 +1185,230 @@ class HumboldtAgent:
             schema_tokens_saved_pct=saved_pct,
             active_tools_count=len(active_map),
             messages=messages,
+            telemetry=telemetry,
+        )
+        self._record_trace(result)
+        return result
+
+    def stream_turn(
+        self,
+        user_message: str,
+        *,
+        history: Optional[List[Dict[str, Any]]] = None,
+        max_steps: Optional[int] = None,
+    ) -> Iterator[Dict[str, Any]]:
+        """Stream structured turn events (route, tool_start, tool_end, reply, done, error)."""
+        t0 = time.perf_counter()
+        active_map, saved_pct, messages, _goal_idx = self._prepare_turn(user_message, history=history)
+        yield {
+            "event": "route",
+            "tools": list(active_map.keys()),
+            "active_tools_count": len(active_map),
+            "schema_tokens_saved_pct": saved_pct,
+        }
+
+        trace: List[Dict[str, Any]] = []
+        created_layers: List[str] = []
+        final_reply = ""
+        steps_executed = 0
+        step_limit = max(1, int(max_steps)) if max_steps is not None else self.max_steps
+
+        for step_idx in range(1, step_limit + 1):
+            steps_executed = step_idx
+            schemas = self._active_tool_schemas(active_map)
+            try:
+                completion = self.client.create_completion(model=self.model, messages=messages, tools=schemas)
+                msg = _extract_choice_message(completion)
+            except (RuntimeError, ValueError, TypeError, LookupError, OSError, requests.RequestException) as exc:
+                yield {"event": "error", "error": str(exc)}
+                return
+
+            mode, calls = self._extract_msg_calls(msg)
+            if calls:
+                self._append_assistant_call_msg(mode, msg, messages)
+                for call_id, t_name, raw_args in calls:
+                    yield {"event": "tool_start", "step": step_idx, "tool": t_name, "arguments": raw_args}
+                    out_text, entry = self._execute_tool_call(t_name, raw_args, active_map, created_layers)
+                    trace.append(entry)
+                    self._append_tool_result_msg(mode, call_id, t_name, out_text, messages)
+                    yield {
+                        "event": "tool_end",
+                        "step": step_idx,
+                        "tool": t_name,
+                        "ok": entry["ok"],
+                        "cached": entry["cached"],
+                        "ms": entry["ms"],
+                        "layer_handle": entry["layer_handle"],
+                        "repairs": entry["repairs"],
+                        "output_preview": out_text[:300],
+                        "entry": entry,
+                    }
+                continue
+
+            final_reply = str(msg.get("content") or "").strip()
+            if final_reply:
+                messages.append({"role": "assistant", "content": final_reply})
+            break
+
+        resolved_reply = final_reply or "Completed maximum tool steps without a final text summary."
+        yield {"event": "reply", "reply": resolved_reply}
+
+        discovered_count = sum(1 for e in trace if e.get("tool") == "discover_tools" and e.get("ok"))
+        telemetry = _aggregate_telemetry(
+            started_at=t0,
+            trace=trace,
+            created_layers=created_layers,
+            step_count=steps_executed,
+            discovered_count=discovered_count,
+        )
+        geojsons = self._collect_geojsons(created_layers)
+        result = AgentTurnResult(
+            reply=resolved_reply,
+            trace=trace,
+            created_layers=created_layers,
+            geojsons=geojsons,
+            schema_tokens_saved_pct=saved_pct,
+            active_tools_count=len(active_map),
+            messages=messages,
+            telemetry=telemetry,
+        )
+        self._record_trace(result)
+        yield {
+            "event": "done",
+            "reply": result.reply,
+            "trace": result.trace,
+            "created_layers": result.created_layers,
+            "geojsons": result.geojsons,
+            "schema_tokens_saved_pct": result.schema_tokens_saved_pct,
+            "active_tools_count": result.active_tools_count,
+            "telemetry": result.telemetry,
+        }
+
+    def run_mission(
+        self,
+        goal: str,
+        *,
+        max_steps: int = _DEFAULT_MISSION_MAX_STEPS,
+        history: Optional[List[Dict[str, Any]]] = None,
+        step_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
+        session_store: Optional[Any] = None,
+        session_id: Optional[str] = None,
+    ) -> AgentTurnResult:
+        """Execute an autonomous multi-step GeoAI mission with loop guard, trimming, and reporting."""
+        t0 = time.perf_counter()
+        mission_prompt = (
+            "Mission mode: plan your spatial workflow step by step, invoke discover_tools whenever "
+            "needed, chain @layer handles between steps, and never repeat an identical failing tool call."
+        )
+        active_map, saved_pct, messages, initial_goal_idx = self._prepare_turn(
+            goal, history=history, extra_system_instruction=mission_prompt
+        )
+        goal_msg_obj = messages[initial_goal_idx]
+        goal_idx: Optional[int] = initial_goal_idx
+
+        trace: List[Dict[str, Any]] = []
+        created_layers: List[str] = []
+        plan: List[str] = []
+        error_counts: Dict[str, int] = {}
+        loop_guard_reason: Optional[str] = None
+        final_reply = ""
+        steps_executed = 0
+        trimmed_total = 0
+
+        step_limit = max(1, int(max_steps if max_steps is not None else _DEFAULT_MISSION_MAX_STEPS))
+        for _step in range(step_limit):
+            steps_executed += 1
+            trimmed_msgs, trimmed_now = trim_messages_preserving_pairs(
+                messages,
+                max_chars=self.context_char_budget,
+                max_messages=self.max_context_messages,
+                preserve_goal_index=goal_idx,
+            )
+            trimmed_total += trimmed_now
+            if trimmed_now > 0:
+                messages = trimmed_msgs
+                goal_idx = next((idx for idx, m in enumerate(messages) if m is goal_msg_obj), None)
+
+            schemas = self._active_tool_schemas(active_map)
+            completion = self.client.create_completion(model=self.model, messages=messages, tools=schemas)
+            msg = _extract_choice_message(completion)
+
+            for line in _extract_plan_lines(msg.get("content")):
+                if line not in plan:
+                    plan.append(line)
+
+            mode, calls = self._extract_msg_calls(msg)
+            if calls:
+                self._append_assistant_call_msg(mode, msg, messages)
+                for call_id, t_name, raw_args in calls:
+                    out_text, entry = self._execute_tool_call(t_name, raw_args, active_map, created_layers)
+                    trace.append(entry)
+
+                    layer_note = f" -> {entry['layer_handle']}" if entry.get("layer_handle") else ""
+                    status_note = "cached" if entry.get("cached") else ("ok" if entry.get("ok") else "error")
+                    plan.append(f"Run {t_name} ({status_note}{layer_note})")
+
+                    out_text, loop_guard_reason = self._apply_loop_guard(
+                        error_counts, t_name, raw_args, out_text, entry
+                    )
+                    if step_callback:
+                        step_callback(entry)
+                    self._append_tool_result_msg(mode, call_id, t_name, out_text, messages)
+                    if loop_guard_reason is not None:
+                        break
+                if loop_guard_reason is not None:
+                    final_reply = loop_guard_reason
+                    break
+                continue
+
+            reply = str(msg.get("content") or "").strip()
+            if reply:
+                messages.append({"role": "assistant", "content": reply})
+            final_reply = reply
+            break
+
+        resolved_reply = final_reply or "Completed maximum mission steps without a final text summary."
+        discovered_count = sum(1 for e in trace if e.get("tool") == "discover_tools" and e.get("ok"))
+        telemetry = _aggregate_telemetry(
+            started_at=t0,
+            trace=trace,
+            created_layers=created_layers,
+            step_count=steps_executed,
+            discovered_count=discovered_count,
+            trimmed_messages_count=trimmed_total,
+            loop_guard_reason=loop_guard_reason,
+        )
+
+        active_session_id = session_id
+        if session_store is not None:
+            if active_session_id is None:
+                active_session_id = session_store.create_session(
+                    title=goal[:80],
+                    metadata={"model": self.model, "mode": "mission"},
+                )
+            session_store.append_turn(active_session_id, goal, resolved_reply, trace, created_layers)
+
+        report_markdown = self._build_mission_report_markdown(
+            goal=goal,
+            reply=resolved_reply,
+            plan=plan,
+            trace=trace,
+            created_layers=created_layers,
+            telemetry=telemetry,
+            session_id=active_session_id,
+        )
+        result = AgentTurnResult(
+            reply=resolved_reply,
+            trace=trace,
+            created_layers=created_layers,
+            geojsons=self._collect_geojsons(created_layers),
+            schema_tokens_saved_pct=saved_pct,
+            active_tools_count=len(active_map),
+            messages=messages,
+            plan=plan,
+            report_markdown=report_markdown,
+            session_id=active_session_id,
+            telemetry=telemetry,
         )
         self._record_trace(result)
         return result

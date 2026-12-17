@@ -9,6 +9,33 @@ Entries before 0.9.0 were backfilled from the dated development log that used to
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
+### Added
+
+- **12 Pro GIS & Remote Sensing tools (138 -> 150 tools across 14 categories).**
+  - `geoprocessing_pro_tools.py` (+6): `create_fishnet_and_graticule`, `polygon_to_centerline_and_skeleton`, `spatial_index_join_nearest_k`, `split_polygon_by_lines`, `calculate_service_area_isochrone_network`, and `generate_spatial_report_markdown`.
+  - `remote_sensing_pro_tools.py` (+6): `compute_glcm_texture_features`, `raster_otsu_and_adaptive_threshold`, `raster_morphological_filter`, `calculate_confusion_matrix_accuracy`, `calculate_raster_slope_position_landforms`, and `extract_raster_profile_transect`.
+- **Autonomous Missions, SSE Streaming & Session Persistence (`agent_harness.py`, `session_store.py`).**
+  - `SessionStore` persists multi-turn agent and mission sessions as JSON transcripts with Markdown export.
+  - `HumboldtAgent.stream_turn()` emits live `route`, `tool_start`, `tool_end`, `reply`, and `done` events, with consecutive-failure loop detection.
+  - `HumboldtAgent.run_mission()` decomposes complex geospatial goals into a step plan, tracks telemetry (`step_count`, `tool_calls_count`, `cache_hits`, `repairs_count`), and produces a structured Markdown report.
+- **Full MCP Prompts, Logging, Framed Stdio, Client Config & HTTP Endpoint (`mcp_server.py`).**
+  - Implemented `prompts/list` and `prompts/get` (6 geospatial workflow templates), `logging/setLevel`, `Content-Length` framed stdio transport alongside NDJSON, and `build_mcp_client_config()` supporting `claude`, `cursor`, `vscode`, `antigravity`, and `gemini`.
+  - Added `POST /mcp` Streamable HTTP JSON-RPC endpoint (returning `202 Accepted` for notifications) in `workbench_server.py`.
+- **CLI & REPL Expansion (`geoai_cli.py`, `humboldt.py`).**
+  - Added `geoai mission <goal>` (`--report PATH`, `--max-steps`, `--json`), `geoai mcp-config` (`--client`, `--profile`, `--workspace`, `--out`), and `geoai sessions` (`list`, `show`, `export`).
+  - Added interactive `humboldt` REPL slash commands (`/help`, `/layers`, `/inspect`, `/tools`, `/mission`, `/doctor`, `/save`) backed by `SessionStore` and `ToolResponseCache`, and removed dead `_request_completion`.
+- **Workbench SSE Streaming, Mission UI & Container Packaging (`workbench.html`, `assets/workbench-agent.js`, `workbench_server.py`, `Dockerfile`, `docker-compose.yml`).**
+  - Added `POST /api/chat/stream` (SSE), `POST /api/mission`, `GET /api/sessions`, and `GET /api/sessions/<id>` behind the existing origin and bearer-token security guards.
+  - Wired SSE streaming (`POST /api/chat/stream` with `POST /api/chat` fallback) and Mission mode (`#mission-mode-toggle` and `#local-mission-btn` calling `POST /api/mission`) into `workbench.html` and `assets/workbench-agent.js`.
+  - Updated `Dockerfile` and `docker-compose.yml` for `humboldt-geoai` with `GEOAI_BRIDGE_TOKEN` support.
+
+### Changed
+
+- Updated `geo_cache.py`, `tool_categories.py`, `harness_benchmark_prompts.json`, and `harness_knowledge.json` for 150-tool coverage (`Recall@12=1.0`, `MRR=1.0` on train; ~91.6% schema token reduction).
+- Bumped package version, MCP server version, catalog metadata, and documentation to `1.0.0`.
+
 ## [0.9.0] - 2026-12-13
 
 The rework release: a green and gated CI, a security pass, a real Python package, a single source of truth for the version and tool count, a smaller default MCP surface, and honest routing benchmarks.
@@ -105,5 +132,6 @@ History from the original development log, oldest first. These changes were not 
 - **2026-11**: full audit. Removed all silent synthetic fallbacks (upstream failures now return explicit errors), fixed geospatial bugs (Shapely 2 `STRtree.nearest`, polygon hole areas, UTM zone clamping, sub-degree negative hemispheres, `0.0` coordinates, circular mean aspect, metric KDE, KML namespaces), hardened KML export and HTML output against injection, moved to OpenAI `tools` / `tool_calls`, replaced `scipy` with closed forms, per-session Gradio state, and added the first pytest suite.
 - **2026-12-02**: the `@layer` spatial harness (`layer_store.py`, `list_layers`, `inspect_layer`, `export_layer`, `clear_layers`), the zero-dependency MCP server, `llm_config.py` with provider presets (OpenAI, Gemini, OpenRouter, Ollama, Foundry Local), `pyproject.toml` with extras and console scripts, and zero-key Esri basemaps replacing CARTO tiles that now watermark.
 
-[Unreleased]: https://github.com/sounny/humboldtgeoai/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/sounny/humboldtgeoai/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/sounny/humboldtgeoai/releases/tag/v1.0.0
 [0.9.0]: https://github.com/sounny/humboldtgeoai/releases/tag/v0.9.0

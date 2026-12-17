@@ -23,7 +23,8 @@ import argparse
 import json
 import logging
 import sys
-from typing import Any, Dict, List, Optional, Sequence, TextIO
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, TextIO, Tuple
 
 from humboldt_geoai.agent_harness import (
     ToolRouter,
@@ -64,6 +65,168 @@ SEARCH_DEFAULT_TOP_K = 8
 SEARCH_MAX_TOP_K = 25
 
 _NO_RESPONSE_KEYS = ("result", "error")
+_BYTES_PER_UTF8_CHAR_UPPER = 4
+
+_LOG_LEVEL_MAP: Dict[str, int] = {
+    "debug": logging.DEBUG,
+    "info": logging.INFO,
+    "notice": logging.INFO,
+    "warning": logging.WARNING,
+    "error": logging.ERROR,
+    "critical": logging.CRITICAL,
+    "alert": logging.CRITICAL,
+    "emergency": logging.CRITICAL,
+}
+
+_SUPPORTED_MCP_CLIENTS: Tuple[str, ...] = (
+    "claude",
+    "cursor",
+    "vscode",
+    "antigravity",
+    "gemini",
+)
+
+_PROMPT_SPECS: Dict[str, Dict[str, Any]] = {
+    "site_suitability_study": {
+        "description": (
+            "Multi-criteria site suitability workflow with OSM/DEM inputs, tessellation, MCDA, and web map export."
+        ),
+        "arguments": [
+            {"name": "location", "description": "Study city, region, or bounding area.", "required": True},
+            {
+                "name": "criteria",
+                "description": "Weighted suitability criteria (e.g., transit, elevation, green space).",
+                "required": True,
+            },
+            {"name": "layer", "description": "Optional existing @layer handle or GeoJSON path.", "required": False},
+        ],
+        "template": (
+            "Run a spatial site suitability study for {location} evaluating criteria: {criteria}. "
+            "Starting input layer (if provided): {layer}. "
+            "Steps: (1) Geocode {location} with geocode_locations or inspect {layer} with inspect_layer; "
+            "(2) Harvest candidate features via query_osm_features and generate analysis grid cells via "
+            "generate_tessellation; (3) Score candidate cells with spatial_suitability_mcda using normalized "
+            "weights; (4) Chain outputs via @layer handles and generate an interactive map with "
+            "generate_leaflet_html or export_layer."
+        ),
+        "defaults": {
+            "location": "the target study area",
+            "criteria": "proximity, terrain, and land access",
+            "layer": "@last (if available)",
+        },
+    },
+    "hazard_exposure_assessment": {
+        "description": "Natural hazard exposure assessment combining live feeds, proximity buffers, and hotspots.",
+        "arguments": [
+            {"name": "location", "description": "Target city, region, or coordinates.", "required": True},
+            {
+                "name": "hazard_type",
+                "description": "Hazard focus (earthquake, flood, wildfire, storm, or all).",
+                "required": False,
+            },
+            {"name": "days", "description": "Lookback window in days for recent events.", "required": False},
+        ],
+        "template": (
+            "Conduct a hazard exposure assessment for {location} focusing on {hazard_type} over the past "
+            "{days} days. Steps: (1) Geocode {location} with geocode_locations and build impact buffers via "
+            "buffer_geometry; (2) Query live events via query_earthquakes, query_natural_events, and "
+            "query_nws_alerts (where applicable); (3) Intersect exposed assets with spatial_join and quantify "
+            "clustering via hot_spot_analysis_getis_ord; (4) Summarize affected feature counts and @layers."
+        ),
+        "defaults": {
+            "location": "the target study region",
+            "hazard_type": "all natural hazards",
+            "days": "30",
+        },
+    },
+    "watershed_hydrology_report": {
+        "description": "Terrain hydrology, depression filling, watershed delineation, and river discharge analysis.",
+        "arguments": [
+            {"name": "location", "description": "Watershed, basin, or coordinate area.", "required": True},
+            {"name": "pour_point", "description": "Optional outlet latitude,longitude.", "required": False},
+        ],
+        "template": (
+            "Produce a watershed hydrology report for {location} (outlet/pour point: {pour_point}). "
+            "Steps: (1) Acquire DEM data with fetch_elevation_grid (or use an existing DEM grid); "
+            "(2) Fill sinks and delineate basins with fill_depressions_and_delineate_watersheds; "
+            "(3) Compute D8 flow accumulation, TWI, TRI, and curvature with analyze_terrain_hydrology; "
+            "(4) Extract contour isolines via generate_contour_isolines and check river conditions via "
+            "query_watershed_flood_discharge and query_usgs_streamgauges."
+        ),
+        "defaults": {"location": "the target basin", "pour_point": "auto-detected outlet"},
+    },
+    "urban_accessibility_audit": {
+        "description": "Urban service accessibility audit using isochrones, 2SFCA, and street network centrality.",
+        "arguments": [
+            {"name": "city", "description": "Target city or district.", "required": True},
+            {
+                "name": "amenity",
+                "description": "Target amenity type (e.g., hospital, school, transit).",
+                "required": True,
+            },
+            {
+                "name": "travel_minutes",
+                "description": "Catchment travel-time threshold in minutes.",
+                "required": False,
+            },
+        ],
+        "template": (
+            "Run an urban accessibility audit in {city} for '{amenity}' within {travel_minutes} minutes. "
+            "Steps: (1) Geocode {city} with geocode_locations and extract supply amenities with query_osm_features; "
+            "(2) Build travel-time catchments with generate_isochrone and compute OD travel times via "
+            "calculate_route_matrix; (3) Measure spatial access equity using calculate_two_step_fca_accessibility "
+            "and street connectivity via analyze_spatial_network_graph; (4) Summarize underserved zones."
+        ),
+        "defaults": {
+            "city": "the target municipality",
+            "amenity": "healthcare and transit",
+            "travel_minutes": "15",
+        },
+    },
+    "remote_sensing_change_report": {
+        "description": "Earth observation STAC search, spectral indices, change detection, and zonal stats.",
+        "arguments": [
+            {"name": "aoi", "description": "Area of interest as place name, GeoJSON, or @layer.", "required": True},
+            {
+                "name": "date_range",
+                "description": "Comparison dates or window (e.g., 2024-06 to 2025-06).",
+                "required": False,
+            },
+            {
+                "name": "index",
+                "description": "Primary spectral index (NDVI, NBR, NDWI, NDBI, MNDWI).",
+                "required": False,
+            },
+        ],
+        "template": (
+            "Generate a remote sensing change report for {aoi} across {date_range} using {index}. "
+            "Steps: (1) Search imagery scenes via search_stac_imagery; "
+            "(2) Compute spectral indices via calculate_spectral_indices and bi-temporal deltas via "
+            "calculate_change_detection; (3) Summarize regional patterns with calculate_raster_zonal_stats, "
+            "unsupervised_kmeans_raster, or analyze_ndvi_phenology_timeseries; (4) Report quantitative shifts."
+        ),
+        "defaults": {"aoi": "@last or target AOI", "date_range": "baseline vs latest period", "index": "NDVI"},
+    },
+    "spatial_data_qa_audit": {
+        "description": "Schema, RFC 7946 winding, OGC geometry validity, CRS/UTM, and attribute QA audit.",
+        "arguments": [
+            {"name": "layer", "description": "Input GeoJSON string, file path, or @layer handle.", "required": True},
+            {
+                "name": "required_fields",
+                "description": "Optional comma-separated required property names.",
+                "required": False,
+            },
+        ],
+        "template": (
+            "Perform a comprehensive spatial data QA audit on {layer} (required fields: {required_fields}). "
+            "Steps: (1) Inspect layer metadata with inspect_layer and validate RFC 7946 compliance via "
+            "validate_geojson_schema; (2) Detect and repair invalid geometries with validate_and_repair_geometries; "
+            "(3) Identify optimal metric CRS via detect_optimal_utm and compute shape compactness via "
+            "calculate_shape_metrics; (4) Summarize attribute completeness and anomalies with summarize_attributes."
+        ),
+        "defaults": {"layer": "@last", "required_fields": "none specified"},
+    },
+}
 
 SEARCH_TOOLS_SCHEMA: Dict[str, Any] = {
     "name": "search_tools",
@@ -129,6 +292,74 @@ def _layer_resource_name(handle: str) -> str:
     return handle[1:] if handle.startswith("@") else handle
 
 
+def _read_exact_utf8_bytes(stream: TextIO, num_bytes: int) -> str:
+    """Read `num_bytes` UTF-8 bytes from a text stream without over-reading past the message."""
+    if num_bytes <= 0:
+        return ""
+    chunks: List[str] = []
+    bytes_read = 0
+    while bytes_read < num_bytes:
+        remaining = num_bytes - bytes_read
+        chars_to_read = max(1, remaining // _BYTES_PER_UTF8_CHAR_UPPER)
+        chunk = stream.read(chars_to_read)
+        if not chunk:
+            break
+        chunks.append(chunk)
+        bytes_read += len(chunk.encode("utf-8"))
+    return "".join(chunks)
+
+
+def _write_jsonrpc_message(stdout: TextIO, payload_obj: Dict[str, Any], *, framed: bool) -> None:
+    body = json.dumps(payload_obj, ensure_ascii=False)
+    if framed:
+        byte_len = len(body.encode("utf-8"))
+        stdout.write(f"Content-Length: {byte_len}\r\n\r\n{body}")
+    else:
+        stdout.write(body + "\n")
+    stdout.flush()
+
+
+def build_mcp_client_config(
+    client: str = "claude",
+    workspace: Optional[str] = None,
+    profile: str = DEFAULT_PROFILE,
+) -> Dict[str, Any]:
+    """Generate a ready-to-paste MCP client configuration dictionary pointing to `geoai-mcp`."""
+    normalized = (client or "claude").strip().lower()
+    if normalized not in _SUPPORTED_MCP_CLIENTS:
+        supported = ", ".join(_SUPPORTED_MCP_CLIENTS)
+        raise ValueError(f"Unsupported MCP client '{client}'. Expected one of: {supported}.")
+
+    normalized_profile = (profile or DEFAULT_PROFILE).strip().lower()
+    if normalized_profile not in PROFILES:
+        raise ValueError(f"Unsupported MCP profile '{profile}'. Expected one of: {', '.join(PROFILES)}.")
+
+    args: List[str] = []
+    if workspace:
+        args.extend(["--workspace", str(Path(workspace).resolve())])
+    args.extend(["--profile", normalized_profile])
+
+    if normalized == "vscode":
+        return {
+            "servers": {
+                SERVER_NAME: {
+                    "type": "stdio",
+                    "command": "geoai-mcp",
+                    "args": args,
+                }
+            }
+        }
+
+    return {
+        "mcpServers": {
+            SERVER_NAME: {
+                "command": "geoai-mcp",
+                "args": args,
+            }
+        }
+    }
+
+
 class HumboldtMCPServer:
     """Minimal, spec-compliant JSON-RPC 2.0 MCP server backed by ToolRegistry."""
 
@@ -146,6 +377,7 @@ class HumboldtMCPServer:
         self.profile = profile if not toolsets else "custom"
         self.toolsets = list(toolsets or [])
         self._layer_store = layer_store
+        self._log_level = "warning"
         self._router: Optional[ToolRouter] = None
         self._knowledge: Optional[Dict[str, Any]] = None
         self._listed: List[str] = select_listed_names(
@@ -185,6 +417,8 @@ class HumboldtMCPServer:
             "capabilities": {
                 "tools": {"listChanged": False},
                 "resources": {"subscribe": False, "listChanged": False},
+                "prompts": {"listChanged": False},
+                "logging": {},
             },
             "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
             "instructions": (
@@ -397,6 +631,64 @@ class HumboldtMCPServer:
         contents = [{"uri": uri, "mimeType": LAYER_MIME_TYPE, "text": json.dumps(layer)}]
         return _jsonrpc_result(req_id, {"contents": contents})
 
+    @staticmethod
+    def list_prompts_payload() -> Dict[str, Any]:
+        prompts = [
+            {
+                "name": name,
+                "description": spec["description"],
+                "arguments": spec["arguments"],
+            }
+            for name, spec in _PROMPT_SPECS.items()
+        ]
+        return {"prompts": prompts}
+
+    @staticmethod
+    def _get_prompt(req_id: Any, params: Dict[str, Any]) -> Dict[str, Any]:
+        prompt_name = str(params.get("name") or "").strip()
+        if not prompt_name:
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'name' is required.")
+        spec = _PROMPT_SPECS.get(prompt_name)
+        if spec is None:
+            return _jsonrpc_error(req_id, -32602, f"Unknown prompt: '{prompt_name}'")
+
+        raw_args = params.get("arguments")
+        if raw_args is None:
+            raw_args = {}
+        if not isinstance(raw_args, dict):
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'arguments' must be an object.")
+
+        rendered_args: Dict[str, str] = {}
+        for arg_spec in spec["arguments"]:
+            arg_name = arg_spec["name"]
+            val = raw_args.get(arg_name)
+            if val is None or str(val).strip() == "":
+                rendered_args[arg_name] = str(spec["defaults"].get(arg_name, arg_name))
+            else:
+                rendered_args[arg_name] = str(val).strip()
+
+        rendered_text = spec["template"].format(**rendered_args)
+        return _jsonrpc_result(
+            req_id,
+            {
+                "description": spec["description"],
+                "messages": [{"role": "user", "content": {"type": "text", "text": rendered_text}}],
+            },
+        )
+
+    def _set_logging_level(self, req_id: Any, params: Dict[str, Any]) -> Dict[str, Any]:
+        raw_level = params.get("level")
+        if not raw_level or not isinstance(raw_level, str):
+            return _jsonrpc_error(req_id, -32602, "Invalid params: 'level' is required.")
+        level = raw_level.strip().lower()
+        py_level = _LOG_LEVEL_MAP.get(level)
+        if py_level is None:
+            allowed = ", ".join(_LOG_LEVEL_MAP.keys())
+            return _jsonrpc_error(req_id, -32602, f"Invalid log level '{level}'. Allowed: {allowed}.")
+        self._log_level = level
+        logging.getLogger().setLevel(py_level)
+        return _jsonrpc_result(req_id, {})
+
     def handle_request(self, message: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Process one parsed JSON-RPC 2.0 message; return None for notifications and responses."""
         method = message.get("method")
@@ -427,32 +719,83 @@ class HumboldtMCPServer:
             return _jsonrpc_result(req_id, self._list_resource_templates())
         if method == "resources/read":
             return self._read_resource(req_id, params)
+        if method == "prompts/list":
+            return _jsonrpc_result(req_id, self.list_prompts_payload())
+        if method == "prompts/get":
+            return self._get_prompt(req_id, params)
+        if method == "logging/setLevel":
+            return self._set_logging_level(req_id, params)
         return _jsonrpc_error(req_id, -32601, f"Method not found: '{method}'")
 
-    def serve_streams(self, stdin: TextIO, stdout: TextIO) -> int:
-        """Serve newline-delimited JSON-RPC messages from stdin to stdout."""
-        for raw_line in stdin:
-            line = raw_line.strip()
-            if not line:
-                continue
-            resp: Optional[Dict[str, Any]]
-            try:
-                msg = json.loads(line)
-            except json.JSONDecodeError as exc:
-                resp = _jsonrpc_error(None, -32700, f"Parse error: {exc}")
-            else:
-                if not isinstance(msg, dict):
-                    resp = _jsonrpc_error(None, -32600, "Invalid Request")
-                else:
-                    try:
-                        resp = self.handle_request(msg)
-                    except Exception as exc:
-                        logging.exception("Unexpected MCP server error")
-                        resp = None if "id" not in msg else _jsonrpc_error(msg["id"], -32603, f"Internal error: {exc}")
+    def _read_framed_body(self, first_header_line: str, stdin: TextIO) -> Tuple[Optional[str], Optional[str]]:
+        headers: Dict[str, str] = {}
+        line = first_header_line
+        while True:
+            stripped = line.strip()
+            if not stripped:
+                break
+            if ":" in line:
+                key, _, val = line.partition(":")
+                headers[key.strip().lower()] = val.strip()
+            line = stdin.readline()
+            if line == "":
+                break
 
-            if resp is not None:
-                stdout.write(json.dumps(resp) + "\n")
-                stdout.flush()
+        raw_len = headers.get("content-length")
+        if raw_len is None:
+            return None, "Missing Content-Length header"
+        try:
+            length = int(raw_len)
+        except ValueError:
+            return None, f"Invalid Content-Length header: '{raw_len}'"
+        if length < 0:
+            return None, f"Negative Content-Length header: {length}"
+        return _read_exact_utf8_bytes(stdin, length), None
+
+    def _dispatch_raw_payload(self, raw_json: str) -> Optional[Dict[str, Any]]:
+        try:
+            msg = json.loads(raw_json)
+        except json.JSONDecodeError as exc:
+            return _jsonrpc_error(None, -32700, f"Parse error: {exc}")
+        if not isinstance(msg, dict):
+            return _jsonrpc_error(None, -32600, "Invalid Request")
+        try:
+            return self.handle_request(msg)
+        except (RuntimeError, ValueError, TypeError, LookupError, OSError) as exc:
+            logging.exception("Unexpected MCP server error")
+            return None if "id" not in msg else _jsonrpc_error(msg["id"], -32603, f"Internal error: {exc}")
+
+    def serve_streams(self, stdin: TextIO, stdout: TextIO) -> int:
+        """Serve newline-delimited or Content-Length framed JSON-RPC messages from stdin to stdout."""
+        while True:
+            raw_line = stdin.readline()
+            if raw_line == "":
+                break
+            stripped = raw_line.strip()
+            if not stripped:
+                continue
+
+            lower = stripped.lower()
+            is_header = lower.startswith("content-length:") or (
+                not stripped.startswith("{")
+                and not stripped.startswith("[")
+                and ":" in stripped
+                and stripped.split(":", 1)[0].strip().lower() in {"content-length", "content-type"}
+            )
+            if is_header:
+                body, header_err = self._read_framed_body(raw_line, stdin)
+                if header_err is not None or body is None:
+                    resp: Optional[Dict[str, Any]] = _jsonrpc_error(
+                        None, -32700, f"Parse error: {header_err}"
+                    )
+                else:
+                    resp = self._dispatch_raw_payload(body)
+                if resp is not None:
+                    _write_jsonrpc_message(stdout, resp, framed=True)
+            else:
+                resp = self._dispatch_raw_payload(stripped)
+                if resp is not None:
+                    _write_jsonrpc_message(stdout, resp, framed=False)
         return 0
 
 

@@ -28,6 +28,7 @@ from humboldt_geoai.geodesy_tools import (
     slippy_tile_convert,
 )
 from humboldt_geoai.geometry_design_tools import register_tools as register_geometry_design_tools
+from humboldt_geoai.geoprocessing_pro_tools import register_geoprocessing_pro_tools
 from humboldt_geoai.geostatistics_tools import register_tools as register_geostatistics_tools
 from humboldt_geoai.hazard_tools import query_earthquakes, query_natural_events
 from humboldt_geoai.landscape_metrics_tools import register_tools as register_landscape_metrics_tools
@@ -40,6 +41,7 @@ from humboldt_geoai.live_space_geo_tools import register_tools as register_live_
 from humboldt_geoai.open_data_tools import register_tools as register_open_data_tools
 from humboldt_geoai.planetary_grid_tools import register_tools as register_planetary_grid_tools
 from humboldt_geoai.raster_analysis_tools import register_tools as register_raster_analysis_tools
+from humboldt_geoai.remote_sensing_pro_tools import register_remote_sensing_pro_tools
 from humboldt_geoai.rs_timeseries_tools import register_tools as register_rs_timeseries_tools
 from humboldt_geoai.spatial_relationships_tools import register_tools as register_spatial_relationships_tools
 from humboldt_geoai.urban_carto_tools import register_tools as register_urban_carto_tools
@@ -2064,6 +2066,8 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
     register_open_data_tools(registry)
     register_vector_cartography_tools(registry)
     register_analysis_extras_tools(registry)
+    register_geoprocessing_pro_tools(registry)
+    register_remote_sensing_pro_tools(registry)
 
 
 def _load_plugins(registry: ToolRegistry) -> None:

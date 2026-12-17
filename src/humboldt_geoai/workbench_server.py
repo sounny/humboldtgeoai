@@ -1,4 +1,4 @@
-"""Zero-dependency local HTTP JSON bridge connecting workbench.html to all 138 GeoAI tools."""
+"""Zero-dependency local HTTP JSON bridge connecting workbench.html to all registered GeoAI tools."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import secrets
 import sys
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Dict, FrozenSet, Iterable, Optional, Tuple
+from typing import Any, Dict, FrozenSet, Iterable, Optional, Tuple, cast
 
 from humboldt_geoai.agent_harness import (
     HumboldtAgent,
@@ -30,13 +30,15 @@ from humboldt_geoai.layer_store import (
     set_default_store,
 )
 from humboldt_geoai.llm_config import resolve_llm_config
-from humboldt_geoai.mcp_server import SERVER_VERSION
+from humboldt_geoai.mcp_server import HumboldtMCPServer, SERVER_VERSION
+from humboldt_geoai.session_store import SessionStore
 from humboldt_geoai.tool_registry import ToolRegistry, create_registry
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 
 _HTTP_OK = 200
+_HTTP_ACCEPTED = 202
 _HTTP_NO_CONTENT = 204
 _HTTP_BAD_REQUEST = 400
 _HTTP_UNAUTHORIZED = 401
@@ -46,18 +48,20 @@ _HTTP_TOO_LARGE = 413
 _HTTP_UNSUPPORTED_MEDIA_TYPE = 415
 _HTTP_BAD_GATEWAY = 502
 _DEFAULT_ROUTE_K = 12
+_DEFAULT_MISSION_MAX_STEPS = 12
 
 _MAX_BODY_BYTES = 10_485_760
 _MIN_PORT = 0
 _MAX_PORT = 65_535
 _LAYER_PREFIX = "/api/layers/"
+_SESSION_PREFIX = "/api/sessions/"
 TOKEN_ENV = "GEOAI_BRIDGE_TOKEN"
 _MIN_TOKEN_LEN = 16
 _PUBLIC_ORIGINS = ("https://humboldt.sounny.com",)
 _ORIGIN_RE = re.compile(r"^https?://[A-Za-z0-9.\-]+(?::\d{1,5})?$|^https?://\[[0-9A-Fa-f:]+\](?::\d{1,5})?$")
 _LOOPBACK_NAMES = ("127.0.0.1", "localhost", "[::1]")
 _ALLOWED_METHODS = "GET, POST, DELETE, OPTIONS"
-_ALLOWED_HEADERS = "Authorization, Content-Type, Accept"
+_ALLOWED_HEADERS = "Authorization, Content-Type, Accept, Mcp-Session-Id"
 _PUBLIC_PATHS = frozenset({"/api/health"})
 
 
@@ -184,18 +188,14 @@ def _build_invoke_payload(
     }
 
 
-def _build_chat_payload(
+def _create_agent_for_request(
     registry: ToolRegistry,
     store: LayerStore,
     payload: Dict[str, Any],
     chat_client: Optional[Any] = None,
     cache: Optional[ToolResponseCache] = None,
-) -> Tuple[int, Dict[str, Any]]:
-    """Execute a routed HumboldtAgent multi-step chat turn via the local bridge."""
-    message = str(payload.get("message") or "").strip()
-    if not message:
-        return _HTTP_BAD_REQUEST, {"error": "Missing required 'message' field."}
-
+) -> Tuple[HumboldtAgent, Any]:
+    """Build a configured HumboldtAgent and LLMConfig for HTTP request handlers."""
     set_default_store(store)
     cfg = resolve_llm_config(
         provider=payload.get("provider"),
@@ -213,6 +213,22 @@ def _build_chat_payload(
         cache=cache,
         top_k=top_k,
     )
+    return agent, cfg
+
+
+def _build_chat_payload(
+    registry: ToolRegistry,
+    store: LayerStore,
+    payload: Dict[str, Any],
+    chat_client: Optional[Any] = None,
+    cache: Optional[ToolResponseCache] = None,
+) -> Tuple[int, Dict[str, Any]]:
+    """Execute a routed HumboldtAgent multi-step chat turn via the local bridge."""
+    message = str(payload.get("message") or "").strip()
+    if not message:
+        return _HTTP_BAD_REQUEST, {"error": "Missing required 'message' field."}
+
+    agent, cfg = _create_agent_for_request(registry, store, payload, chat_client=chat_client, cache=cache)
     try:
         turn = agent.run_turn(message, history=payload.get("history"))
     except (RuntimeError, ValueError) as exc:
@@ -235,6 +251,74 @@ def _build_chat_payload(
         "provider": cfg.provider,
         "model": cfg.model,
     }
+
+
+def _build_mission_payload(
+    registry: ToolRegistry,
+    store: LayerStore,
+    payload: Dict[str, Any],
+    chat_client: Optional[Any] = None,
+    cache: Optional[ToolResponseCache] = None,
+    session_store: Optional[SessionStore] = None,
+) -> Tuple[int, Dict[str, Any]]:
+    """Execute an autonomous multi-step mission via HumboldtAgent.run_mission."""
+    goal = str(payload.get("goal") or payload.get("message") or "").strip()
+    if not goal:
+        return _HTTP_BAD_REQUEST, {"error": "Missing required 'goal' field."}
+
+    agent, cfg = _create_agent_for_request(registry, store, payload, chat_client=chat_client, cache=cache)
+    max_steps = int(payload.get("max_steps") or _DEFAULT_MISSION_MAX_STEPS)
+    try:
+        turn = agent.run_mission(
+            goal,
+            max_steps=max_steps,
+            history=payload.get("history"),
+            session_store=session_store,
+            session_id=payload.get("session_id"),
+        )
+    except (RuntimeError, ValueError) as exc:
+        return _HTTP_BAD_GATEWAY, {
+            "ok": False,
+            "error": str(exc),
+            "provider": cfg.provider,
+            "model": cfg.model,
+        }
+    return _HTTP_OK, {
+        "ok": True,
+        "reply": turn.reply,
+        "plan": turn.plan,
+        "report_markdown": turn.report_markdown,
+        "session_id": turn.session_id,
+        "telemetry": turn.telemetry,
+        "trace": turn.trace,
+        "created_layers": turn.created_layers,
+        "geojsons": turn.geojsons,
+        "layers": store.list_layers(),
+        "schema_tokens_saved_pct": turn.schema_tokens_saved_pct,
+        "active_tools_count": turn.active_tools_count,
+        "cache_stats": cache.stats() if cache is not None else None,
+        "provider": cfg.provider,
+        "model": cfg.model,
+    }
+
+
+def _build_mcp_http_payload(
+    registry: ToolRegistry,
+    store: LayerStore,
+    payload: Dict[str, Any],
+    mcp_server: Optional[HumboldtMCPServer] = None,
+) -> Tuple[int, Optional[Dict[str, Any]]]:
+    """Delegate a Streamable HTTP JSON-RPC MCP message to HumboldtMCPServer."""
+    set_default_store(store)
+    server_obj = (
+        mcp_server
+        if mcp_server is not None
+        else HumboldtMCPServer(registry=registry, compact_layers=True, layer_store=store)
+    )
+    resp = server_obj.handle_request(payload)
+    if resp is None:
+        return _HTTP_ACCEPTED, None
+    return _HTTP_OK, resp
 
 
 def _build_route_payload(registry: ToolRegistry, query: str, raw_k: Any) -> Tuple[int, Dict[str, Any]]:
@@ -275,8 +359,9 @@ def _handle_get_request(
     raw_path: str,
     cache: Optional[ToolResponseCache] = None,
     authenticated: bool = True,
+    session_store: Optional[SessionStore] = None,
 ) -> Tuple[int, Dict[str, Any]]:
-    """Route GET endpoints for health, tool catalog, eval, routing, and layers."""
+    """Route GET endpoints for health, tool catalog, eval, routing, layers, and sessions."""
     path = urllib.parse.urlparse(raw_path).path
     if path == "/api/health":
         body: Dict[str, Any] = {
@@ -298,12 +383,22 @@ def _handle_get_request(
         return _HTTP_OK, {"version": SERVER_VERSION, "tool_count": len(tools), "tools": tools}
     if path == "/api/layers":
         return _HTTP_OK, {"layers": store.list_layers()}
+    if path == "/api/sessions":
+        return _HTTP_OK, {"sessions": session_store.list_sessions() if session_store is not None else []}
+    if path.startswith(_SESSION_PREFIX):
+        sid = urllib.parse.unquote(path[len(_SESSION_PREFIX) :]).strip()
+        if session_store is None:
+            return _HTTP_NOT_FOUND, {"error": f"Unknown session '{sid}'."}
+        try:
+            return _HTTP_OK, session_store.get_session(sid)
+        except (KeyError, ValueError) as exc:
+            return _HTTP_NOT_FOUND, {"error": str(exc)}
     if path == "/api/eval":
         return _HTTP_OK, run_harness_eval(registry=registry)
     if path == "/api/route":
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(raw_path).query)
         query = (qs.get("q") or qs.get("query") or [""])[0]
-        raw_k = (qs.get("top_k") or [_DEFAULT_ROUTE_K])[0]
+        raw_k = (qs.get("top_k") or [str(_DEFAULT_ROUTE_K)])[0]
         return _build_route_payload(registry, query, raw_k)
     if path.startswith(_LAYER_PREFIX):
         layer_key = urllib.parse.unquote(path[len(_LAYER_PREFIX) :]).strip()
@@ -321,8 +416,9 @@ def _handle_post_request(
     payload: Dict[str, Any],
     chat_client: Optional[Any] = None,
     cache: Optional[ToolResponseCache] = None,
+    session_store: Optional[SessionStore] = None,
 ) -> Tuple[int, Dict[str, Any]]:
-    """Route POST endpoints for tool execution, chat harness, optimizer, and layer upload."""
+    """Route POST endpoints for tool execution, chat, missions, optimizer, and layer upload."""
     path = urllib.parse.urlparse(raw_path).path
     if path == "/api/invoke":
         return _build_invoke_payload(registry, store, payload)
@@ -330,6 +426,10 @@ def _handle_post_request(
         return _build_upload_payload(store, payload)
     if path == "/api/chat":
         return _build_chat_payload(registry, store, payload, chat_client=chat_client, cache=cache)
+    if path == "/api/mission":
+        return _build_mission_payload(
+            registry, store, payload, chat_client=chat_client, cache=cache, session_store=session_store
+        )
     if path == "/api/route":
         query = str(payload.get("q") or payload.get("query") or "")
         return _build_route_payload(registry, query, payload.get("top_k"))
@@ -361,9 +461,25 @@ def _handle_delete_request(store: LayerStore, raw_path: str) -> Tuple[int, Dict[
     return _HTTP_NOT_FOUND, {"error": f"Unknown endpoint: {path}"}
 
 
+class WorkbenchHTTPServer(ThreadingHTTPServer):
+    """Typed ThreadingHTTPServer carrying Workbench runtime components."""
+
+    workbench_registry: ToolRegistry
+    workbench_store: LayerStore
+    workbench_cache: ToolResponseCache
+    workbench_session_store: SessionStore
+    workbench_mcp_server: HumboldtMCPServer
+    workbench_chat_client: Optional[Any]
+    workbench_token: str
+    workbench_allowed_origins: FrozenSet[str]
+    workbench_allowed_hosts: FrozenSet[str]
+    workbench_wildcard_bind: bool
+
+
 class WorkbenchRequestHandler(BaseHTTPRequestHandler):
     """HTTP JSON handler for local GeoAI tool execution and @layer sync."""
 
+    server: WorkbenchHTTPServer
     server_version = f"HumboldtWorkbench/{SERVER_VERSION}"
 
     def log_message(self, fmt: str, *args: Any) -> None:
@@ -397,7 +513,8 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
         if not getattr(self.server, "workbench_wildcard_bind", False):
             return False
         name, _, port = host.rpartition(":")
-        if not name or port != str(self.server.server_address[1]):
+        server_port = int(cast(Tuple[Any, ...], self.server.server_address)[1])
+        if not name or port != str(server_port):
             return False
         try:
             ipaddress.ip_address(name.strip("[]"))
@@ -462,15 +579,90 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
             return None, (_HTTP_BAD_REQUEST, "Request body must be a JSON object.")
         return parsed, None
 
+    def _write_empty(self, status: int) -> None:
+        self.send_response(status)
+        self._send_cors_headers()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _write_sse_event(self, event_name: str, payload: Dict[str, Any]) -> None:
+        frame = f"event: {event_name}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n".encode("utf-8")
+        self.wfile.write(frame)
+        self.wfile.flush()
+
+    def _handle_chat_stream_post(self, body: Dict[str, Any]) -> None:
+        """Stream HumboldtAgent.stream_turn events over Server-Sent Events (SSE)."""
+        message = str(body.get("message") or "").strip()
+        if not message:
+            self._write_json(_HTTP_BAD_REQUEST, {"error": "Missing required 'message' field."})
+            return
+
+        chat_client = self.server.workbench_chat_client if hasattr(self.server, "workbench_chat_client") else None
+        cache = self.server.workbench_cache if hasattr(self.server, "workbench_cache") else None
+        agent, _cfg = _create_agent_for_request(
+            self.server.workbench_registry,
+            self.server.workbench_store,
+            body,
+            chat_client=chat_client,
+            cache=cache,
+        )
+        max_steps = int(body["max_steps"]) if body.get("max_steps") is not None else None
+
+        self.send_response(_HTTP_OK)
+        self._send_cors_headers()
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Connection", "close")
+        self.end_headers()
+
+        try:
+            for event in agent.stream_turn(message, history=body.get("history"), max_steps=max_steps):
+                ev_name = str(event.get("type") or event.get("event") or "message")
+                self._write_sse_event(ev_name, event)
+        except (RuntimeError, ValueError, TypeError, LookupError, OSError) as exc:
+            self._write_sse_event("error", {"event": "error", "error": str(exc)})
+
+    def _handle_post_http(self, route: str, cache: Optional[ToolResponseCache]) -> None:
+        """Handle authenticated POST endpoints including SSE chat stream and Streamable HTTP /mcp."""
+        body, err = self._read_json_body()
+        if err is not None:
+            self._write_json(err[0], {"error": err[1]})
+            return
+        payload = body or {}
+        if route == "/api/chat/stream":
+            self._handle_chat_stream_post(payload)
+            return
+        if route == "/mcp":
+            mcp_srv = self.server.workbench_mcp_server if hasattr(self.server, "workbench_mcp_server") else None
+            status, resp = _build_mcp_http_payload(
+                self.server.workbench_registry, self.server.workbench_store, payload, mcp_server=mcp_srv
+            )
+            if resp is None:
+                self._write_empty(status)
+            else:
+                self._write_json(status, resp)
+            return
+
+        session_store = (
+            self.server.workbench_session_store if hasattr(self.server, "workbench_session_store") else None
+        )
+        chat_client = self.server.workbench_chat_client if hasattr(self.server, "workbench_chat_client") else None
+        status, resp = _handle_post_request(
+            self.server.workbench_registry,
+            self.server.workbench_store,
+            self.path,
+            payload,
+            chat_client=chat_client,
+            cache=cache,
+            session_store=session_store,
+        )
+        self._write_json(status, resp)
+
     def handle_http_request(self) -> None:
         """Dispatch HTTP requests behind the Host, Origin, content-type and token guards."""
         if not self._guard_origin_and_host():
             return
         if self.command == "OPTIONS":
-            self.send_response(_HTTP_NO_CONTENT)
-            self._send_cors_headers()
-            self.send_header("Content-Length", "0")
-            self.end_headers()
+            self._write_empty(_HTTP_NO_CONTENT)
             return
         if self.command not in ("GET", "POST", "DELETE"):
             self._write_json(_HTTP_NOT_FOUND, {"error": f"Unsupported method: {self.command}"})
@@ -484,31 +676,23 @@ class WorkbenchRequestHandler(BaseHTTPRequestHandler):
         if not authenticated and not is_public:
             self._reject_unauthorized()
             return
-        cache = getattr(self.server, "workbench_cache", None)
+        cache = self.server.workbench_cache if hasattr(self.server, "workbench_cache") else None
         if self.command == "GET":
+            session_store = (
+                self.server.workbench_session_store if hasattr(self.server, "workbench_session_store") else None
+            )
             status, body = _handle_get_request(
                 self.server.workbench_registry,
                 self.server.workbench_store,
                 self.path,
                 cache=cache,
                 authenticated=authenticated,
+                session_store=session_store,
             )
             self._write_json(status, body)
             return
         if self.command == "POST":
-            body, err = self._read_json_body()
-            if err is not None:
-                self._write_json(err[0], {"error": err[1]})
-                return
-            status, resp = _handle_post_request(
-                self.server.workbench_registry,
-                self.server.workbench_store,
-                self.path,
-                body or {},
-                chat_client=getattr(self.server, "workbench_chat_client", None),
-                cache=cache,
-            )
-            self._write_json(status, resp)
+            self._handle_post_http(route, cache)
             return
         status, body = _handle_delete_request(self.server.workbench_store, self.path)
         self._write_json(status, body)
@@ -548,11 +732,16 @@ def create_workbench_server(
     set_default_store(active_store)
 
     db_path = str(active_store.workspace_dir / "tool_cache.sqlite3") if active_store.workspace_dir else None
-    server = ThreadingHTTPServer((host, int(port)), WorkbenchRequestHandler)
-    bound_port = server.server_address[1]
+    ws_str = str(active_store.workspace_dir) if active_store.workspace_dir else None
+    server = WorkbenchHTTPServer((host, int(port)), WorkbenchRequestHandler)
+    bound_port = int(cast(Tuple[Any, ...], server.server_address)[1])
     server.workbench_registry = registry or create_registry()
     server.workbench_store = active_store
     server.workbench_cache = ToolResponseCache(db_path=db_path)
+    server.workbench_session_store = SessionStore(workspace_dir=ws_str)
+    server.workbench_mcp_server = HumboldtMCPServer(
+        registry=server.workbench_registry, compact_layers=True, layer_store=active_store
+    )
     server.workbench_chat_client = None
     server.workbench_token = resolved_token
     server.workbench_allowed_origins = build_allowed_origins(bound_port, extra_origins)
@@ -569,10 +758,16 @@ def run_workbench_server(
     allow_origins: Iterable[str] = (),
 ) -> int:
     """Run the local GeoAI Workbench bridge until KeyboardInterrupt."""
-    server = create_workbench_server(
-        host=host, port=port, workspace=workspace, token=token, allow_origins=allow_origins
+    server = cast(
+        WorkbenchHTTPServer,
+        create_workbench_server(
+            host=host, port=port, workspace=workspace, token=token, allow_origins=allow_origins
+        ),
     )
-    bound_host, bound_port = server.server_address[:2]
+    addr = cast(Tuple[Any, ...], server.server_address)
+    raw_host = addr[0]
+    bound_host = raw_host.decode("utf-8") if isinstance(raw_host, bytes) else str(raw_host)
+    bound_port = int(addr[1])
     banner = [
         f"Humboldt Workbench local bridge listening at http://{bound_host}:{bound_port} (Ctrl+C to stop)",
         f"Bridge token (paste it into the workbench once): {server.workbench_token}",

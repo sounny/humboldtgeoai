@@ -1,6 +1,6 @@
 # Humboldt GeoAI documentation
 
-Humboldt GeoAI (`humboldt-geoai`) is a set of 138 geospatial tools behind one registry, with a command line, an MCP server, a terminal chat agent and a browser workbench on top.
+Humboldt GeoAI (`humboldt-geoai`) is a set of 150 geospatial tools behind one registry, with a command line, an MCP server, a terminal chat agent and a browser workbench on top.
 
 | I want to... | Read |
 |---|---|
@@ -22,7 +22,7 @@ Humboldt GeoAI (`humboldt-geoai`) is a set of 138 geospatial tools behind one re
 2. **Real data in tests and examples.** Fixtures under `examples/` are real datasets with attribution, and analytical tools are checked against hand computed or published reference values.
 3. **One registry.** Every tool is registered once in `tool_registry.py` with a JSON Schema. The CLI, the chat agent, the MCP server and the workbench bridge all read from it, so they cannot drift apart.
 4. **Layers, not blobs.** Tools that return GeoJSON store it as an `@layer` handle, so a model passes `@last` to the next tool instead of copying coordinates through its context window.
-5. **Small context cost.** The router and the MCP `core` profile send a few relevant schemas instead of all 138.
+5. **Small context cost.** The router and the MCP `core` profile send a few relevant schemas instead of all 150.
 6. **One source of truth for numbers.** The version lives in `pyproject.toml` and the tool count in the registry. `python scripts/generate_tools_md.py --check` fails when any doc or page states a stale value.
 
 ## Troubleshooting

@@ -136,5 +136,17 @@
   ["Locate points along route linear referencing station measure, offset, and left/right side", "locate_points_along_route"],
   ["Calculate exact Euclidean distance raster transform in meters from source cells", "euclidean_distance_raster"],
   ["Aggregate resample raster grid blocks by integer factor using mean sum min max median", "raster_aggregate_resample"],
-  ["Compute hypsometric analysis area-elevation curve and hypsometric integral for DEM", "hypsometric_analysis"]
+  ["Compute hypsometric analysis area-elevation curve and hypsometric integral for DEM", "hypsometric_analysis"],
+  ["Create a rectangular UTM fishnet grid or geographic lat/lon graticule over a bounding box", "create_fishnet_and_graticule"],
+  ["Extract polygon centerline and Voronoi medial axis skeleton from corridor polygon", "polygon_to_centerline_and_skeleton"],
+  ["Join k nearest neighbor features using STRtree spatial index and geodesic distance", "spatial_index_join_nearest_k"],
+  ["Split parcel polygons by intersecting cutter lines and calculate part area shares", "split_polygon_by_lines"],
+  ["Compute offline network service area isochrone bands along street lines from origin points", "calculate_service_area_isochrone_network"],
+  ["Generate a structured Markdown spatial report summarizing geometry extent and attributes", "generate_spatial_report_markdown"],
+  ["Compute Haralick GLCM gray-level co-occurrence matrix texture contrast homogeneity entropy", "compute_glcm_texture_features"],
+  ["Threshold a raster grid with Otsu multi-Otsu or adaptive local thresholding", "raster_otsu_and_adaptive_threshold"],
+  ["Apply raster morphological filter erosion dilation opening closing gradient top_hat black_hat", "raster_morphological_filter"],
+  ["Calculate remote sensing confusion matrix overall accuracy Kappa producer user accuracy F1", "calculate_confusion_matrix_accuracy"],
+  ["Classify DEM slope position landforms using Weiss dual-scale TPI 10-class taxonomy", "calculate_raster_slope_position_landforms"],
+  ["Extract a bilinear or nearest raster profile transect along waypoints or line geometry", "extract_raster_profile_transect"]
 ]

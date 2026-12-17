@@ -861,6 +861,54 @@ EXAMPLES: Dict[str, Dict[str, Any]] = {
         "prompt": "Compute hypsometric curve and hypsometric integral for the Kilimanjaro 32x32 DEM.",
         "args_file": "examples/args/hypsometric_kilimanjaro_dem.json",
     },
+    "create_fishnet_and_graticule": {
+        "prompt": "Generate a 4x4 metric UTM fishnet polygon grid over the Strasbourg Cathedral 1 km sector.",
+        "args_file": "examples/args/release_create_fishnet_and_graticule.json",
+    },
+    "polygon_to_centerline_and_skeleton": {
+        "prompt": "Extract Voronoi medial-axis skeleton and primary centerline from the Strasbourg street corridor polygon.",
+        "args_file": "examples/args/release_polygon_to_centerline_and_skeleton.json",
+    },
+    "spatial_index_join_nearest_k": {
+        "prompt": "Find the 3 nearest Strasbourg tram stops to the Cathedral zone using STRtree indexed spatial join.",
+        "args_file": "examples/args/release_spatial_index_join_nearest_k.json",
+    },
+    "split_polygon_by_lines": {
+        "prompt": "Split the Strasbourg Cathedral 1 km polygon by the station-to-cathedral route line and compute area shares.",
+        "args_file": "examples/args/release_split_polygon_by_lines.json",
+    },
+    "calculate_service_area_isochrone_network": {
+        "prompt": "Compute offline 300 m, 750 m, and 1500 m network service area isochrones along the Strasbourg route.",
+        "args_file": "examples/args/release_calculate_service_area_isochrone_network.json",
+    },
+    "generate_spatial_report_markdown": {
+        "prompt": "Generate a Markdown spatial intelligence report summarizing the Strasbourg 1 km hex grid and Cathedral overlap.",
+        "args_file": "examples/args/release_generate_spatial_report_markdown.json",
+    },
+    "compute_glcm_texture_features": {
+        "prompt": "Compute Haralick GLCM texture features (contrast, homogeneity, entropy, ASM) on the Kilimanjaro DEM.",
+        "args_file": "examples/args/release_compute_glcm_texture_features.json",
+    },
+    "raster_otsu_and_adaptive_threshold": {
+        "prompt": "Segment the Kilimanjaro 32x32 DEM into foreground and background masks using Otsu thresholding.",
+        "args_file": "examples/args/release_raster_otsu_and_adaptive_threshold.json",
+    },
+    "raster_morphological_filter": {
+        "prompt": "Apply a circular white top-hat morphological filter to isolate local peaks on the Kilimanjaro DEM.",
+        "args_file": "examples/args/release_raster_morphological_filter.json",
+    },
+    "calculate_confusion_matrix_accuracy": {
+        "prompt": "Compute classification confusion matrix, Overall Accuracy, and Cohen's Kappa for Kilimanjaro elevation zones.",
+        "args_file": "examples/args/release_calculate_confusion_matrix_accuracy.json",
+    },
+    "calculate_raster_slope_position_landforms": {
+        "prompt": "Classify Mount Kilimanjaro into Weiss 10-class TPI landforms from the 32x32 Copernicus DEM.",
+        "args_file": "examples/args/release_calculate_raster_slope_position_landforms.json",
+    },
+    "extract_raster_profile_transect": {
+        "prompt": "Extract a bilinear raster elevation profile transect diagonally across the Kilimanjaro 32x32 DEM.",
+        "args_file": "examples/args/release_extract_raster_profile_transect.json",
+    },
 }
 
 
