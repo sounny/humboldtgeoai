@@ -198,7 +198,7 @@
     window.addEventListener('DOMContentLoaded', () => {
         let done = false;
         try { done = Boolean(localStorage.getItem(TOUR_KEY)); } catch (_e) {}
-        if (!done) {
+        if (!done && !window.matchMedia('(max-width: 640px)').matches) {
             setTimeout(() => renderTourStep(), 250);
         }
     });

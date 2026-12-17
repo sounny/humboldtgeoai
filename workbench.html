@@ -687,10 +687,16 @@
         /* Right Panel: Copilot + 150-Tool Runner */
         .right-tabs {
             display: flex;
+            align-items: center;
             border-bottom: 1px solid var(--border-color);
             background: var(--bg-subtle);
             padding: 4px 8px;
             gap: 4px;
+        }
+
+        .mobile-only,
+        .mobile-bottom-nav {
+            display: none;
         }
 
         .right-tab {
@@ -1194,7 +1200,7 @@
         }
 
         @media (max-width: 640px) {
-            :root { --topbar-h: 92px; }
+            :root { --topbar-h: 96px; --mobile-nav-h: 56px; }
             .app-topbar {
                 height: var(--topbar-h);
                 flex-wrap: wrap;
@@ -1208,17 +1214,110 @@
             }
             .mode-pill {
                 flex: 1;
+                min-height: 34px;
+                padding: 6px 8px;
                 text-align: center;
                 justify-content: center;
             }
-            .topbar-controls {
-                overflow-x: auto;
-                flex-wrap: nowrap;
-                max-width: calc(100% - 86px);
+            #toggle-left-btn,
+            #toggle-bottom-btn,
+            #toggle-right-btn,
+            #cmd-palette-btn {
+                display: none !important;
             }
-            .ctrl-select { max-width: 120px; }
+            .topbar-controls {
+                max-width: none;
+                overflow: visible;
+                flex-wrap: nowrap;
+                gap: 5px;
+            }
+            .ctrl-select { max-width: 132px; min-height: 36px; }
+            .ctrl-btn { min-height: 36px; padding: 6px 10px; }
+            .workbench-shell {
+                height: calc(100vh - var(--topbar-h) - var(--mobile-nav-h));
+                height: calc(100dvh - var(--topbar-h) - var(--mobile-nav-h));
+            }
             .side-panel.left, .side-panel.right { width: 100vw; }
             .map-toolbar { left: 54px; right: 10px; transform: none; max-width: none; }
+            .tool-btn { min-height: 34px; }
+            .cursor-hud { display: none; }
+            .mobile-only {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 34px;
+                min-height: 34px;
+            }
+            .mobile-bottom-nav {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: var(--mobile-nav-h);
+                z-index: 1120;
+                background: var(--bg-surface);
+                border-top: 1px solid var(--border-color);
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                padding: 4px 4px env(safe-area-inset-bottom, 0px);
+                gap: 4px;
+                box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+            }
+            .mnav-btn {
+                min-height: 44px;
+                border: 1px solid transparent;
+                border-radius: 8px;
+                background: transparent;
+                color: var(--text-secondary);
+                font-size: 0.72rem;
+                font-weight: 700;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                cursor: pointer;
+                padding: 4px 2px;
+            }
+            .mnav-btn.active {
+                background: rgba(2, 132, 199, 0.12);
+                color: var(--brand-primary);
+                border-color: rgba(2, 132, 199, 0.3);
+            }
+            .help-body {
+                flex-direction: column;
+                min-height: 0;
+            }
+            .help-tabs {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 6px 8px;
+                scrollbar-width: none;
+            }
+            .help-tabs::-webkit-scrollbar { display: none; }
+            .help-tab-btn {
+                white-space: nowrap;
+                flex-shrink: 0;
+                min-height: 36px;
+            }
+            .help-content {
+                width: 100%;
+                padding: 12px 14px;
+                font-size: 0.88rem;
+            }
+            #agent-prompt,
+            #llm-api-key,
+            #llm-model,
+            #local-bridge-url,
+            #local-bridge-token,
+            #palette-search,
+            #runner-search,
+            #attr-filter {
+                font-size: 16px;
+            }
         }
     </style>
 </head>
@@ -1274,6 +1373,7 @@
                 <div style="display:flex; gap:5px;">
                     <button class="mini-btn" onclick="triggerFileImport()">+ Import</button>
                     <button class="mini-btn danger" onclick="clearAllLayers()">Clear</button>
+                    <button type="button" class="mini-btn mobile-only" onclick="showMobileMap()" aria-label="Close Layers" title="Back to Map">&#x2715;</button>
                 </div>
             </div>
 
@@ -1354,6 +1454,7 @@
             <div class="right-tabs">
                 <button id="rtab-copilot" class="right-tab active" onclick="switchRightTab('pane-copilot', this)">Copilot &amp; Feeds</button>
                 <button id="rtab-runner" class="right-tab" onclick="switchRightTab('pane-runner', this)">All 150 Tools</button>
+                <button type="button" class="mini-btn mobile-only" style="margin:0 0 0 2px; flex-shrink:0;" onclick="showMobileMap()" aria-label="Close Copilot" title="Back to Map">&#x2715;</button>
             </div>
 
             <!-- Copilot Tab -->
@@ -1470,6 +1571,29 @@
             </div>
         </aside>
     </div>
+
+    <nav id="mobile-nav" class="mobile-bottom-nav" aria-label="Workspace panels">
+        <button id="mnav-map" type="button" class="mnav-btn active" onclick="showMobileMap()" aria-label="Map view">
+            <span aria-hidden="true">🗺️</span>
+            <span>Map</span>
+        </button>
+        <button id="mnav-layers" type="button" class="mnav-btn" onclick="togglePanel('layers-panel', document.getElementById('toggle-left-btn'))" aria-label="Layers panel">
+            <span aria-hidden="true">🗂️</span>
+            <span>Layers</span>
+        </button>
+        <button id="mnav-copilot" type="button" class="mnav-btn" onclick="togglePanel('copilot-panel', document.getElementById('toggle-right-btn'))" aria-label="Copilot panel">
+            <span aria-hidden="true">✨</span>
+            <span>Copilot</span>
+        </button>
+        <button id="mnav-inspector" type="button" class="mnav-btn" onclick="togglePanel('bottom-drawer', document.getElementById('toggle-bottom-btn'))" aria-label="Inspector table">
+            <span aria-hidden="true">📋</span>
+            <span>Table</span>
+        </button>
+        <button id="mnav-tools" type="button" class="mnav-btn" onclick="openCommandPalette()" aria-label="Search 150 tools">
+            <span aria-hidden="true">🔍</span>
+            <span>Tools</span>
+        </button>
+    </nav>
 
     <!-- Command Palette Dialog (Ctrl+K) -->
     <dialog id="command-palette-dialog" class="wb-dialog" aria-label="Tool Command Palette">
@@ -1701,7 +1825,18 @@
         }
 
         const COMPACT_MQ = window.matchMedia('(max-width: 1100px)');
+        const MOBILE_MQ = window.matchMedia('(max-width: 640px)');
         const isCompact = () => COMPACT_MQ.matches;
+
+        function syncMobileNav() {
+            const layersOpen = !document.getElementById('layers-panel')?.classList.contains('collapsed');
+            const copilotOpen = !document.getElementById('copilot-panel')?.classList.contains('collapsed');
+            const drawerOpen = !document.getElementById('bottom-drawer')?.classList.contains('collapsed');
+            document.getElementById('mnav-layers')?.classList.toggle('active', layersOpen);
+            document.getElementById('mnav-copilot')?.classList.toggle('active', copilotOpen);
+            document.getElementById('mnav-inspector')?.classList.toggle('active', drawerOpen);
+            document.getElementById('mnav-map')?.classList.toggle('active', !layersOpen && !copilotOpen && !drawerOpen);
+        }
 
         function setPanelCollapsed(id, btnId, collapse) {
             const panel = document.getElementById(id);
@@ -1709,15 +1844,25 @@
             if (!panel) return;
             panel.classList.toggle('collapsed', collapse);
             if (btn) btn.classList.toggle('active', !collapse);
+            syncMobileNav();
+        }
+
+        function showMobileMap() {
+            setPanelCollapsed('layers-panel', 'toggle-left-btn', true);
+            setPanelCollapsed('copilot-panel', 'toggle-right-btn', true);
+            setPanelCollapsed('bottom-drawer', 'toggle-bottom-btn', true);
+            syncMobileNav();
+            setTimeout(() => { if (map) map.invalidateSize(); }, 220);
         }
 
         function applyCompactPanelDefaults() {
             if (!isCompact()) return;
             setPanelCollapsed('layers-panel', 'toggle-left-btn', true);
             setPanelCollapsed('bottom-drawer', 'toggle-bottom-btn', true);
-            if (window.matchMedia('(max-width: 640px)').matches) {
+            if (MOBILE_MQ.matches) {
                 setPanelCollapsed('copilot-panel', 'toggle-right-btn', true);
             }
+            syncMobileNav();
             setTimeout(() => { if (map) map.invalidateSize(); }, 250);
         }
 
@@ -1727,9 +1872,20 @@
             const collapsed = panel.classList.toggle('collapsed');
             if (btn) btn.classList.toggle('active', !collapsed);
             if (isCompact() && !collapsed) {
-                if (id === 'layers-panel') setPanelCollapsed('copilot-panel', 'toggle-right-btn', true);
-                if (id === 'copilot-panel') setPanelCollapsed('layers-panel', 'toggle-left-btn', true);
+                if (id === 'layers-panel') {
+                    setPanelCollapsed('copilot-panel', 'toggle-right-btn', true);
+                    if (MOBILE_MQ.matches) setPanelCollapsed('bottom-drawer', 'toggle-bottom-btn', true);
+                }
+                if (id === 'copilot-panel') {
+                    setPanelCollapsed('layers-panel', 'toggle-left-btn', true);
+                    if (MOBILE_MQ.matches) setPanelCollapsed('bottom-drawer', 'toggle-bottom-btn', true);
+                }
+                if (id === 'bottom-drawer' && MOBILE_MQ.matches) {
+                    setPanelCollapsed('layers-panel', 'toggle-left-btn', true);
+                    setPanelCollapsed('copilot-panel', 'toggle-right-btn', true);
+                }
             }
+            syncMobileNav();
             setTimeout(() => { if (map) map.invalidateSize(); }, 220);
         }
 
