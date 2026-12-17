@@ -10,4 +10,5 @@ paths = [
   '''tests/test_humboldt\.py''',
   '''tests/test_dd2dms\.py''',
   '''tests/test_meta_secrets\.py''',
+  '''tests/test_v1_mcp_cli_bridge\.py''',
 ]
