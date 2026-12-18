@@ -23,7 +23,10 @@ def _package_module_names() -> list[str]:
 NO_SHIM = {
     "doctor",
     "geoprocessing_pro_tools",
+    "gslr_raster_tools",
+    "ml_tools",
     "remote_sensing_pro_tools",
+    "spectral_tools",
     "session_store",
 }  # added after the package move, so there is no legacy flat import to keep
 

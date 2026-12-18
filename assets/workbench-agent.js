@@ -176,7 +176,7 @@
         if (!toolBundle.hybrid) {
             appendLog(
                 'THOUGHT',
-                'Local Python bridge offline: using 16 browser tools. Start "geoai serve --port 8765" and connect the bridge to unlock all 150 tools.'
+                'Local Python bridge offline: using 16 browser tools. Start "geoai serve --port 8765" and connect the bridge to unlock all 161 tools.'
             );
         } else {
             appendLog(

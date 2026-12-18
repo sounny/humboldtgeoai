@@ -105,6 +105,50 @@ NEEDS_INTERNET = {
 # - Gare de Strasbourg:   48.5852933, 7.7339249
 # - Mont Sainte-Odile:    48.4374580, 7.4044908
 EXAMPLES: Dict[str, Dict[str, Any]] = {
+    "spectral_indices": {
+        "prompt": "Compute NDVI and the tasseled cap components for this Landsat band sample.",
+        "args": {"data": "blue,green,red,nir,swir1,swir2\n0.05,0.06,0.04,0.40,0.20,0.08"},
+    },
+    "principal_components": {
+        "prompt": "Run a principal component analysis on these two correlated features.",
+        "args": {"data": "a,b\n1,2\n2,1\n3,3\n4,2\n5,4"},
+    },
+    "assess_classification": {
+        "prompt": "Build the confusion matrix and accuracy metrics for these reference/prediction pairs.",
+        "args": {"data": "ref,pred\nforest,forest\nforest,water\nwater,water\nwater,water\nfield,field\nfield,forest"},
+    },
+    "fit_linear_regression": {
+        "prompt": "Fit an OLS regression of y on x1 and x2 for this sample table.",
+        "args": {"data": "x1,x2,y\n1,1,3\n2,1,4\n3,2,6\n4,2,7\n5,3,9\n6,3,10"},
+    },
+    "train_random_forest": {
+        "prompt": "Train a random forest on this labelled sample and report out-of-bag accuracy and variable importance.",
+        "args": {"data": "f1,f2,label\n0.0,0.0,a\n0.1,0.1,a\n0.2,0.2,a\n0.3,0.0,a\n0.4,0.1,a\n0.5,0.2,a\n0.6,0.0,a\n0.7,0.1,a\n0.8,0.2,a\n0.9,0.0,a\n5.0,5.0,b\n5.1,5.1,b\n5.2,5.2,b\n5.3,5.0,b\n5.4,5.1,b\n5.5,5.2,b\n5.6,5.0,b\n5.7,5.1,b\n5.8,5.2,b\n5.9,5.0,b", "n_trees": 15},
+    },
+    "cross_validate": {
+        "prompt": "Cross-validate a k-NN classifier on this labelled sample with 4 folds.",
+        "args": {"data": "f1,f2,label\n0.0,0.0,a\n0.1,0.1,a\n0.2,0.2,a\n0.3,0.0,a\n0.4,0.1,a\n0.5,0.2,a\n0.6,0.0,a\n0.7,0.1,a\n0.8,0.2,a\n0.9,0.0,a\n5.0,5.0,b\n5.1,5.1,b\n5.2,5.2,b\n5.3,5.0,b\n5.4,5.1,b\n5.5,5.2,b\n5.6,5.0,b\n5.7,5.1,b\n5.8,5.2,b\n5.9,5.0,b", "folds": 4},
+    },
+    "spatial_cross_validate": {
+        "prompt": "Run spatial block cross-validation on this gridded labelled sample.",
+        "args": {"data": "x,y,f1,label\n0,0,0,a\n0,0,10,b\n0,1,0,a\n0,1,10,b\n1,0,0,a\n1,0,10,b\n1,1,0,a\n1,1,10,b\n2,0,0,a\n2,0,10,b\n2,1,0,a\n2,1,10,b\n3,0,0,a\n3,0,10,b\n3,1,0,a\n3,1,10,b", "folds": 2, "strategy": "block_continuous"},
+    },
+    "apply_convolution": {
+        "prompt": "Apply a 3x3 mean convolution filter to this grid.",
+        "args": {"grid": "1,2,3\n4,5,6\n7,8,9", "kernel": "mean"},
+    },
+    "terrain_parameters": {
+        "prompt": "Summarize slope and aspect for this elevation grid with 1 m cells.",
+        "args": {"grid": "3,2,1\n3,2,1\n3,2,1", "cellsize": 1.0},
+    },
+    "zonal_statistics": {
+        "prompt": "Compute per-zone statistics of the value grid grouped by the zone grid.",
+        "args": {"values": "1,2\n3,4", "zones": "1,1\n2,2"},
+    },
+    "lidar_metrics": {
+        "prompt": "Compute per-cell lidar height metrics for these x,y,z points with 10 m cells.",
+        "args": {"points": "x,y,z\n0,0,1\n1,1,3\n2,2,2\n15,15,9", "cellsize": 10},
+    },
     "geocode_locations": {
         "prompt": "Geocode Strasbourg Cathedral and Gare de Strasbourg.",
         "args": {"locations": "Strasbourg Cathedral; Gare de Strasbourg"},

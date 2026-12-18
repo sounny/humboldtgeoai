@@ -6,7 +6,7 @@ Step-by-step illustrated walkthrough of the **Humboldt Spatial Workbench** (`wor
 
 ## 1. Welcome Tour & Overview
 
-First-time visitors see an interactive 5-step tour (`localStorage['humboldt_tour_done']`) highlighting the Left Layer Stack, Map & Drawing Bar, Copilot & Bridge Controls, All 150 Tools / `Ctrl+K` Palette, and the `?` Help Center.
+First-time visitors see an interactive 5-step tour (`localStorage['humboldt_tour_done']`) highlighting the Left Layer Stack, Map & Drawing Bar, Copilot & Bridge Controls, All 161 Tools / `Ctrl+K` Palette, and the `?` Help Center.
 
 ![First-visit 5-step welcome tour](../assets/guide/00-welcome-tour.png)
 
@@ -30,7 +30,7 @@ Switch modes cleanly from the centered topbar pill bar:
 
 1. **Browser Engine**: Runs 16 client-side GIS and live-feed tools with zero setup or API key (Nominatim geocoding, WhereTheISS, USGS Earthquakes, NASA EONET, Open-Meteo weather/air quality/flood/elevation, GBIF, Wikipedia, geoBoundaries, UTM detection, geodesic distance, DMS conversion, convex hull/bbox, buffer).
 2. **BYO LLM**: Enter an OpenAI (`sk-...`), OpenRouter (`sk-or-...`), or Google AI Studio (`AIza...`) API key. When the Local Python Bridge is offline, the LLM uses the 16 browser tools. When the bridge is connected, the Workbench automatically posts your prompt to `POST /api/route` (`top_k=12`) and merges the top-routed Python tools (with full JSON schemas) alongside the 16 browser tools in hybrid mode, rendering every invocation as a collapsible tool-call card with status, elapsed ms, arguments JSON, and output preview.
-3. **Local Python (150)**: Connects directly to your local `geoai serve` bridge (`POST /api/chat/stream` SSE with `POST /api/chat` fallback, plus **Mission** mode via `POST /api/mission`), running the full server-side `HumboldtAgent` with automatic `@layer` syncing, SQLite TTL caching (`ToolResponseCache`), type coercion, and your `.env` LLM configuration.
+3. **Local Python (161)**: Connects directly to your local `geoai serve` bridge (`POST /api/chat/stream` SSE with `POST /api/chat` fallback, plus **Mission** mode via `POST /api/mission`), running the full server-side `HumboldtAgent` with automatic `@layer` syncing, SQLite TTL caching (`ToolResponseCache`), type coercion, and your `.env` LLM configuration.
 
 ---
 
@@ -56,13 +56,13 @@ Below the left layer list, **Active Layer Ops** provides one-click operations (`
 
 ---
 
-## 6. All 150 Tools Runner & Command Palette (`Ctrl+K`)
+## 6. All 161 Tools Runner & Command Palette (`Ctrl+K`)
 
-Switch the right panel to **All 150 Tools** to browse by keyword or across all 14 toolboxes. Click **Use Active @layer** to inject your active layer handle into JSON arguments, click **Execute Tool**, or copy the matching `geoai run-tool` CLI command.
+Switch the right panel to **All 161 Tools** to browse by keyword or across all 14 toolboxes. Click **Use Active @layer** to inject your active layer handle into JSON arguments, click **Execute Tool**, or copy the matching `geoai run-tool` CLI command.
 
 ![150-Tool Catalog Runner executing sinuosity metrics](../assets/guide/06-tool-runner.png)
 
-Press `Ctrl+K` (or `Cmd+K` on macOS, or click **Tools Ctrl+K** in the topbar) from anywhere to filter all 150 tools via keyboard navigation (`ArrowUp`/`ArrowDown` + `Enter`):
+Press `Ctrl+K` (or `Cmd+K` on macOS, or click **Tools Ctrl+K** in the topbar) from anywhere to filter all 161 tools via keyboard navigation (`ArrowUp`/`ArrowDown` + `Enter`):
 
 ![Keyboard Command Palette filtering dbscan tools](../assets/guide/07-command-palette.png)
 
@@ -70,7 +70,7 @@ Press `Ctrl+K` (or `Cmd+K` on macOS, or click **Tools Ctrl+K** in the topbar) fr
 
 ## 7. Run the Full Agent Locally (`geoai serve` & `.env`)
 
-To unlock all **150 Python tools** (Shapely, PySAL spatial statistics, terrain hydrology, spectral indices, ST-DBSCAN, line sinuosity, OpenFEMA, USGS 3DEP, World Bank, and iNaturalist) inside the hosted or local Workbench:
+To unlock all **161 Python tools** (Shapely, PySAL spatial statistics, terrain hydrology, spectral indices, ST-DBSCAN, line sinuosity, OpenFEMA, USGS 3DEP, World Bank, and iNaturalist) inside the hosted or local Workbench:
 
 ### Step A: Install and verify CLI flags
 
@@ -99,17 +99,17 @@ The bridge is locked down by default: it only answers requests whose `Host` is a
 | `ollama` | `OLLAMA_API_KEY` (default `ollama`) | `http://localhost:11434/v1` | `llama3.2` |
 | `foundry` | `OPENAI_API_KEY` (default `unused`) | `http://localhost:5272/v1/` | `Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx` |
 
-### Step C: Connect the Bridge & Switch to Local Python (150)
+### Step C: Connect the Bridge & Switch to Local Python (161)
 
-In the Workbench, select **Local Python (150)** (or click the topbar status pill), paste the bridge token printed by `geoai serve` into the **Token** field, and click **Connect**. When online, the pill turns green (`Local Bridge: 150 Tools`) and unlocks **Hybrid BYO LLM** tool routing as well:
+In the Workbench, select **Local Python (161)** (or click the topbar status pill), paste the bridge token printed by `geoai serve` into the **Token** field, and click **Connect**. When online, the pill turns green (`Local Bridge: 161 Tools`) and unlocks **Hybrid BYO LLM** tool routing as well:
 
-![Local Python Bridge connected to 150 tools](../assets/guide/08-bridge-connected.png)
+![Local Python Bridge connected to 161 tools](../assets/guide/08-bridge-connected.png)
 
 ---
 
 ## 8. Route Preview, Empirical Audit & Closed-Loop Optimize
 
-Inside **Local Python (150)** mode:
+Inside **Local Python (161)** mode:
 
 - **Route** (`GET` / `POST /api/route`): Previews the Top-12 BM25-routed tools selected for your current prompt:
 

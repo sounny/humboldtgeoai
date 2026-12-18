@@ -30,9 +30,12 @@ from humboldt_geoai.geodesy_tools import (
 from humboldt_geoai.geometry_design_tools import register_tools as register_geometry_design_tools
 from humboldt_geoai.geoprocessing_pro_tools import register_geoprocessing_pro_tools
 from humboldt_geoai.geostatistics_tools import register_tools as register_geostatistics_tools
+from humboldt_geoai.gslr_raster_tools import register_tools as register_gslr_raster_tools
 from humboldt_geoai.hazard_tools import query_earthquakes, query_natural_events
 from humboldt_geoai.landscape_metrics_tools import register_tools as register_landscape_metrics_tools
 from humboldt_geoai.layer_store import LayerStore, get_default_store, is_geojson_layer_payload
+from humboldt_geoai.ml_tools import register_tools as register_ml_tools
+from humboldt_geoai.spectral_tools import register_tools as register_spectral_tools
 from humboldt_geoai.agent_harness import normalize_parameters_schema
 from humboldt_geoai.analysis_extras_tools import register_tools as register_analysis_extras_tools
 from humboldt_geoai.live_context_tools import register_tools as register_live_context_tools
@@ -2068,6 +2071,9 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
     register_analysis_extras_tools(registry)
     register_geoprocessing_pro_tools(registry)
     register_remote_sensing_pro_tools(registry)
+    register_spectral_tools(registry)
+    register_ml_tools(registry)
+    register_gslr_raster_tools(registry)
 
 
 def _load_plugins(registry: ToolRegistry) -> None:

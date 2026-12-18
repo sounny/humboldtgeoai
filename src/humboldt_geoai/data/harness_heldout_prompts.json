@@ -135,7 +135,19 @@
     ["Give me the mile marker position of each incident along the highway.", "locate_points_along_route"],
     ["Distance in metres from every cell to the nearest water cell.", "euclidean_distance_raster"],
     ["Coarsen this raster from 10 m cells to 30 m cells.", "raster_aggregate_resample"],
-    ["Area-elevation curve and hypsometric integral of the basin.", "hypsometric_analysis"]
+    ["Area-elevation curve and hypsometric integral of the basin.", "hypsometric_analysis"],
+  ["From these satellite band samples in a spreadsheet, work out the vegetation and built-up indices plus the tasseled cap transform.", "spectral_indices"],
+  ["Reduce these correlated numeric features with PCA and show how much variance each component explains.", "principal_components"],
+  ["How accurate is my land cover map? Compare the predicted labels against the reference labels and give me the error matrix and kappa.", "assess_classification"],
+  ["Regress the response column on the predictors in this table and tell me the fit quality and error.", "fit_linear_regression"],
+  ["Build a random forest model on my labelled samples and rank the predictors by importance.", "train_random_forest"],
+  ["Estimate the accuracy of a k-nearest neighbour classifier with five-fold cross-validation on my sample table.", "cross_validate"],
+  ["Validate my classifier with spatially blocked folds so nearby samples do not leak between training and testing.", "spatial_cross_validate"],
+  ["Smooth this raster grid with a 3 by 3 mean filter kernel.", "apply_convolution"],
+  ["From this DEM grid, what are the typical slope and aspect values?", "terrain_parameters"],
+  ["For each segment in this zone grid, summarise the values of the matching value grid.", "zonal_statistics"],
+  ["Grid these lidar points and give me the tallest and average return heights per cell.", "lidar_metrics"]
+
   ],
   "multi_tool": [
     {"prompt": "Find the coordinates of the Louvre and the Prado, then tell me how far apart they are.", "expected": ["geocode_locations", "calculate_distance"]},

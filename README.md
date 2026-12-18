@@ -37,7 +37,7 @@ Autonomous spatial agent harness with **150 open-source GIS, geodesy, remote sen
 - **Honest failure.** Tools never fabricate data. When an upstream API is down or returns nothing, the tool returns an explicit error payload instead of a plausible fallback.
 - **One registry.** Every tool is registered once with a JSON Schema; the CLI, chat agent, MCP server and browser bridge all read from it. See [docs/architecture.md](docs/architecture.md).
 - **`@layer` store.** GeoJSON results are stored under handles (`@tram_500m`, `@last`), so a model passes a handle to the next tool instead of copying coordinates through its context.
-- **Small context cost.** A router sends a few relevant schemas, and the MCP server lists a 150 tool `core` profile by default.
+- **Small context cost.** A router sends a few relevant schemas, and the MCP server lists a 161 tool `core` profile by default.
 - **One source of truth.** The version lives in `pyproject.toml` and the tool count in the registry; a CI check fails when a doc or page states a stale number.
 
 ## Documentation
@@ -191,7 +191,7 @@ geoai optimize --apply  # regression-gated tuning of harness_knowledge.json (tra
 
 Open the full-screen `100vw x 100vh` GIS workspace at **[https://humboldt.sounny.com/workbench.html](https://humboldt.sounny.com/workbench.html)** (`workbench.html`, with an 8-tab `?` Help Center, first-visit tour, `Ctrl+K` Command Palette, collapsible tool-call cards, and step-by-step **[Illustrated Guide](guide.html)** / **[docs/WORKBENCH_GUIDE.md](docs/WORKBENCH_GUIDE.md)**) to stack multiple `@layer` outputs, draw Points/Lines/Polygons, drag-and-drop GeoJSON/KML/CSV files, run live browser feeds, and execute hybrid **BYO LLM** workflows that automatically merge top-12 `/api/route` Python tools with the 16 browser tools when connected.
 
-To unlock all **150 Python tools** directly inside the browser workbench via localhost HTTP, install Humboldt (see below) and run:
+To unlock all **161 Python tools** directly inside the browser workbench via localhost HTTP, install Humboldt (see below) and run:
 
 ```bash
 geoai serve --port 8765
@@ -201,7 +201,7 @@ geoai serve --port 8765
 
 ## Use Inside AI Apps (MCP)
 
-`geoai-mcp` is a zero-dependency stdio MCP server for all **150 tools** (plus plugins) with `@layer` chaining. By default it lists a small `core` profile (15 flagship tools plus `search_tools` and `describe_tool`, about 9 KB instead of 92 KB); every other tool stays callable by name. Add it to your client (use an absolute path for `--workspace`):
+`geoai-mcp` is a zero-dependency stdio MCP server for all **161 tools** (plus plugins) with `@layer` chaining. By default it lists a small `core` profile (15 flagship tools plus `search_tools` and `describe_tool`, about 9 KB instead of 92 KB); every other tool stays callable by name. Add it to your client (use an absolute path for `--workspace`):
 
 ```json
 {
@@ -238,6 +238,51 @@ geoai chat --provider ollama --model llama3.2
 humboldt --provider openai --model gpt-4o-mini --workspace ./.geoai_layers
 ```
 
+### Supervised Learning Tools
+
+Humboldt includes a supervised-learning toolset whose methods follow
+[Geospatial Supervised Learning using R](https://www.wvview.org/gslr/index.html)
+by Aaron Maxwell, Sarah Farhadpour, and Behnam Solouki (West Virginia
+View), a free online text on geospatial data preprocessing, machine
+learning, and accuracy assessment. The tools accept CSV text and return
+markdown tables:
+
+- `spectral_indices` - NDVI, NDBI, NDSI, NDWI, NDMI, and tasseled cap
+  brightness/greenness/wetness from band samples (Chapter 2)
+- `principal_components` - PCA eigenvalues, variance explained, and
+  loadings for feature reduction (Chapter 2)
+- `apply_convolution` - 3x3 convolution filters (mean, sharpen,
+  laplacian, Sobel) over a text grid (Chapter 2)
+- `terrain_parameters` - slope and aspect summaries from an elevation
+  grid using Horn's method (Chapter 2)
+- `lidar_metrics` - per-cell point count and height metrics (max, mean,
+  95th percentile) from x,y,z points (Chapter 5)
+- `zonal_statistics` - per-object statistics of a value grid within
+  segment zones (Chapter 7)
+- `assess_classification` - confusion matrix with overall accuracy,
+  kappa, balanced accuracy, and per-class producer's/user's accuracy
+  and F1 (Chapter 8)
+- `fit_linear_regression` - OLS coefficients with R-squared, RMSE, and
+  MAE (Chapters 8-9)
+- `train_random_forest` - random forest classifier with out-of-bag
+  accuracy and permutation importance (Chapter 10)
+- `cross_validate` - random k-fold cross-validation for a k-NN or
+  random forest classifier (Chapters 13-14)
+- `spatial_cross_validate` - spatial block and leave-location-out
+  cross-validation, which avoid the optimistic estimates random
+  resampling gives for spatially autocorrelated data (Chapter 15)
+
+Example:
+
+```bash
+geoai run-tool assess_classification --arg "data=ref,pred
+forest,forest
+forest,water
+water,water"
+```
+
+### webchat.py
+
 ## Troubleshooting (`geoai doctor`)
 
 ```bash
@@ -249,7 +294,7 @@ It exits with status 1 only for a missing core dependency, a broken registry or 
 
 ## Tool Overview
 
-All 150 tools are documented with parameter tables, interactive snippet builders, chat prompts, offline/internet requirements, and copy-paste CLI commands in the **[Interactive Web API Reference](https://humboldt.sounny.com/reference.html)** (`reference.html`), **[Illustrated Workbench Guide](https://humboldt.sounny.com/guide.html)** (`docs/WORKBENCH_GUIDE.md`), **[TOOLS.md](TOOLS.md)**, and **[assets/tools-catalog.json](assets/tools-catalog.json)** (real sample files are in **[examples/](examples/README.md)**):
+All 161 tools are documented with parameter tables, interactive snippet builders, chat prompts, offline/internet requirements, and copy-paste CLI commands in the **[Interactive Web API Reference](https://humboldt.sounny.com/reference.html)** (`reference.html`), **[Illustrated Workbench Guide](https://humboldt.sounny.com/guide.html)** (`docs/WORKBENCH_GUIDE.md`), **[TOOLS.md](TOOLS.md)**, and **[assets/tools-catalog.json](assets/tools-catalog.json)** (real sample files are in **[examples/](examples/README.md)**):
 
 - **Core GIS & Data I/O** (`geocode.py`, `dd2dms.py`, `distance.py`, `file_loaders.py`, `workflow_tools.py`): 9 tools (including RFC 7946 GeoJSON schema/winding validator)
 - **Vector Geoprocessing** (`vector_tools.py`, `turf_geometry_tools.py`, `attribute_tools.py`, `geometry_design_tools.py`, `spatial_relationships_tools.py`, `urban_carto_tools.py`, `vector_cartography_tools.py`, `geoprocessing_pro_tools.py`, `analysis_extras_tools.py`): 35 tools (buffer, multi-ring buffer, Chaikin smooth/densify, geodesic line slice/chunk, explode/kinks/polygonize, overlay, STRtree join, nearest-k spatial index join, clip, dissolve, filter, topology repair, split polygon by lines, fishnet & graticule generator, polygon centerline & skeleton, point-in-polygon aggregation, k-nearest distance matrix, Generate Near Table, concave hull / Delaunay TIN / Pole of Inaccessibility, tessellation, 2SFCA catchment accessibility, summary statistics, safe field calculator, tabular attribute join, shape compactness metrics, stratified/systematic/random sampling, minimum bounding geometry, offset lines, snap geometries, line intersections, eliminate sliver polygons, merge layers, tabulate intersection, locate points along route)

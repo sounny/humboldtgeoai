@@ -32,7 +32,7 @@ def test_six_tools_registered_with_clean_schemas():
         "spatiotemporal_dbscan",
     }
     assert expected.issubset(names)
-    assert len(names) == 150
+    assert len(names) == 161
 
 
 def test_offline_sinuosity_and_spatiotemporal_dbscan_on_real_fixtures(tmp_path):

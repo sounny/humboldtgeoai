@@ -41,3 +41,10 @@ Small, focused PRs; CI must be green (lint job, 3.10 to 3.12 tests, smoke instal
 ## Notes for the next agent
 
 - 2026-12-13, P6: docs, changelog, release workflow, held-out benchmark and `geoai doctor` landed. The dated agent log was moved into `CHANGELOG.md`; add new notes there, not here. Known gaps: 28 `xfail` placeholders remain for helpers that were never implemented, `except Exception` handlers are still numerous (ratchet in `tests/test_meta_except_handlers.py`), the held-out Top-1 is about 0.51, and PyPI publishing is not set up (it depends on the owner's distribution-name decision).
+
+### 2026-12-17 - GSLR Supervised Learning Tools
+- Integrated capabilities from *Geospatial Supervised Learning using R* (Maxwell, Farhadpour, and Solouki, https://www.wvview.org/gslr/index.html) as 11 new built-in tools in `src/humboldt_geoai/spectral_tools.py`, `src/humboldt_geoai/ml_tools.py`, and `src/humboldt_geoai/gslr_raster_tools.py`, each exposing `register_tools()` wired into `src/humboldt_geoai/tool_registry.py`.
+- Coverage by chapter: band ratios, tasseled cap, and PCA (Ch. 2); convolution filters and terrain parameters (Ch. 2); lidar grid metrics (Ch. 5); zonal statistics for image objects (Ch. 7); accuracy assessment (Ch. 8); OLS regression (Ch. 9); random forest with out-of-bag accuracy and permutation importance (Ch. 10); k-fold cross-validation (Ch. 13-14); spatial block and leave-location-out cross-validation (Ch. 15).
+- **Technical Notes**: Pure standard-library implementations (no numpy/scikit-learn dependency) to match the project's dependency footprint; all randomized methods take an explicit seed so results are reproducible.
+- **Limitations**: The deep-learning chapters (torch-based CNN/UNet semantic segmentation), GAM/EBM interpretable models, and MaxEnt presence-only modeling are not implemented. Grid tools operate on small text grids rather than GeoTIFF files, and classifiers expect small in-memory CSV samples.
+

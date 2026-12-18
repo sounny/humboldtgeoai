@@ -28,7 +28,7 @@ def test_offline_report_without_mcp_has_the_expected_groups():
     assert {"environment", "core dependencies", "optional dependencies", "tools", "llm", "network", "mcp"} <= groups
     checks = _by_name(report)
     assert checks["python"]["status"] == "ok"
-    assert checks["registry"]["detail"].startswith("150 tools")
+    assert checks["registry"]["detail"].startswith("161 tools")
     assert checks["reachability"]["status"] == "skip"
     assert checks["stdio self-test"]["status"] == "skip"
     assert report["ok"] is True

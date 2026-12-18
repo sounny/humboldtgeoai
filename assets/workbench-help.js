@@ -20,7 +20,7 @@
         },
         {
             targetId: 'rtab-runner',
-            title: '4. All 150 Tools & Ctrl+K Palette',
+            title: '4. All 161 Tools & Ctrl+K Palette',
             body: 'Browse all 14 toolboxes or press Ctrl+K anywhere to jump straight to any tool, inject your active @layer handle, and execute live or copy the CLI snippet.'
         },
         {

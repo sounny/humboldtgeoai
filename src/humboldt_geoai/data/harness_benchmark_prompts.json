@@ -148,5 +148,16 @@
   ["Apply raster morphological filter erosion dilation opening closing gradient top_hat black_hat", "raster_morphological_filter"],
   ["Calculate remote sensing confusion matrix overall accuracy Kappa producer user accuracy F1", "calculate_confusion_matrix_accuracy"],
   ["Classify DEM slope position landforms using Weiss dual-scale TPI 10-class taxonomy", "calculate_raster_slope_position_landforms"],
-  ["Extract a bilinear or nearest raster profile transect along waypoints or line geometry", "extract_raster_profile_transect"]
+  ["Extract a bilinear or nearest raster profile transect along waypoints or line geometry", "extract_raster_profile_transect"],
+  ["Compute NDVI, NDBI and the tasseled cap brightness, greenness and wetness from CSV band samples with blue, green, red, nir, swir1 and swir2 columns", "spectral_indices"],
+  ["Run principal component analysis on this numeric CSV table and report eigenvalues, variance explained and loadings", "principal_components"],
+  ["Assess my classification with a confusion matrix, overall accuracy, kappa, and producer's and user's accuracy from reference and predicted label pairs", "assess_classification"],
+  ["Fit an OLS linear regression to this CSV table and report the coefficients, R-squared, RMSE and MAE", "fit_linear_regression"],
+  ["Train a random forest classifier on this CSV table and report out-of-bag accuracy and permutation importance for each predictor", "train_random_forest"],
+  ["Run random k-fold cross-validation for a knn classifier on this labelled CSV table", "cross_validate"],
+  ["Run spatial cross-validation with spatial blocks and leave-location-out folds for a classifier on this CSV table with coordinate columns", "spatial_cross_validate"],
+  ["Apply a 3x3 convolution filter with a sobel kernel to this numeric grid given as text", "apply_convolution"],
+  ["Summarize slope and aspect statistics from this elevation grid using Horn's method and a 30 metre cell size", "terrain_parameters"],
+  ["Compute per-zone count, mean, standard deviation, min and max of a value grid grouped by a matching zone grid", "zonal_statistics"],
+  ["Compute per-cell lidar height metrics, point count, max, mean and 95th-percentile height, from CSV x,y,z points", "lidar_metrics"]
 ]

@@ -362,10 +362,10 @@
 
     <header class="hero">
         <div class="container">
-            <span class="tag-pill">Illustrated Documentation (150 Tools)</span>
+            <span class="tag-pill">Illustrated Documentation (161 Tools)</span>
             <h1>Humboldt Spatial Workbench Guide</h1>
             <p>
-                Learn how to analyze layers directly in your browser, connect the <code>geoai serve</code> local Python bridge to unlock all 150 tools, run hybrid BYO-LLM workflows, and verify harness benchmarks.
+                Learn how to analyze layers directly in your browser, connect the <code>geoai serve</code> local Python bridge to unlock all 161 tools, run hybrid BYO-LLM workflows, and verify harness benchmarks.
             </p>
             <div class="toc-bar">
                 <a class="toc-link" href="#quickstart">Quick Start &amp; Tour</a>
@@ -427,7 +427,7 @@
             <ul>
                 <li><strong>Browser Engine:</strong> Runs 16 browser-native tools immediately with zero API key or server setup (Nominatim geocoding, WhereTheISS, USGS Earthquakes, NASA EONET, Open-Meteo feeds, GBIF, Wikipedia, geoBoundaries, UTM detection, buffers, convex hulls).</li>
                 <li><strong>BYO LLM:</strong> Paste an OpenAI (<code>sk-...</code>), OpenRouter (<code>sk-or-...</code>), or Google AI Studio (<code>AIza...</code>) key. Offline, the LLM uses the 16 browser tools. When the Local Python Bridge is connected, <code>buildBrowserLlmTools</code> posts your prompt to <code>POST /api/route</code> and merges the Top-12 routed Python tools (with full JSON schemas) with the 16 browser tools in hybrid mode, rendering collapsible tool-call cards showing tool name, arguments JSON, status, and elapsed ms.</li>
-                <li><strong>Local Python (150):</strong> Streams multi-turn prompts over SSE (<code>POST /api/chat/stream</code> with <code>POST /api/chat</code> fallback) or runs autonomous <strong>Mission</strong> plans (<code>POST /api/mission</code>) via server-side <code>HumboldtAgent</code> configured by your local <code>.env</code>, with <code>ToolResponseCache</code> SQLite/LRU caching and automatic <code>@layer</code> syncing.</li>
+                <li><strong>Local Python (161):</strong> Streams multi-turn prompts over SSE (<code>POST /api/chat/stream</code> with <code>POST /api/chat</code> fallback) or runs autonomous <strong>Mission</strong> plans (<code>POST /api/mission</code>) via server-side <code>HumboldtAgent</code> configured by your local <code>.env</code>, with <code>ToolResponseCache</code> SQLite/LRU caching and automatic <code>@layer</code> syncing.</li>
             </ul>
         </section>
 
@@ -471,9 +471,9 @@
         </section>
 
         <section id="runner" class="guide-section">
-            <h2>6. All 150 Tools Runner &amp; Command Palette (Ctrl+K)</h2>
+            <h2>6. All 161 Tools Runner &amp; Command Palette (Ctrl+K)</h2>
             <p>
-                Explore all 150 tools across 14 categories inside the <strong>All 150 Tools</strong> tab, or press <code>Ctrl+K</code> anywhere to open the keyboard Command Palette, filter by keyword, and jump straight into any tool form with pre-populated example JSON arguments and CLI command previews.
+                Explore all 161 tools across 14 categories inside the <strong>All 161 Tools</strong> tab, or press <code>Ctrl+K</code> anywhere to open the keyboard Command Palette, filter by keyword, and jump straight into any tool form with pre-populated example JSON arguments and CLI command previews.
             </p>
             <div class="shot-grid">
                 <figure class="shot-card">
@@ -487,7 +487,7 @@
                     <img src="assets/guide/07-command-palette.png" alt="Keyboard Command Palette filtering DBSCAN tools">
                     <figcaption>
                         <strong>Keyboard Command Palette (Ctrl+K)</strong>
-                        Instant fuzzy filter across all 150 tools with Up/Down/Enter navigation.
+                        Instant fuzzy filter across all 161 tools with Up/Down/Enter navigation.
                     </figcaption>
                 </figure>
             </div>
@@ -495,12 +495,12 @@
 
         <section id="local-agent" class="guide-section">
             <h2>7. Run the Full Agent Locally</h2>
-            <p>Start the local HTTP bridge from the repository root so your browser Workbench can execute all 150 Python tools:</p>
+            <p>Start the local HTTP bridge from the repository root so your browser Workbench can execute all 161 Python tools:</p>
             <pre class="code-block">pip install -e .
 geoai list-tools
 geoai serve --host 127.0.0.1 --port 8765</pre>
             <p>
-                For local AI chat (<code>geoai chat</code> or Workbench <strong>Local Python (150)</strong> <code>POST /api/chat</code>), configure credentials in <code>.env</code> using any preset supported by <code>llm_config.py</code>:
+                For local AI chat (<code>geoai chat</code> or Workbench <strong>Local Python (161)</strong> <code>POST /api/chat</code>), configure credentials in <code>.env</code> using any preset supported by <code>llm_config.py</code>:
             </p>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls horizontally on small screens">
             <table class="guide-table">
@@ -516,10 +516,10 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
             </div>
             <div class="shot-grid">
                 <figure class="shot-card">
-                    <img src="assets/guide/08-bridge-connected.png" alt="Local Python Bridge connected to 150 tools">
+                    <img src="assets/guide/08-bridge-connected.png" alt="Local Python Bridge connected to 161 tools">
                     <figcaption>
                         <strong>Local Bridge Connected</strong>
-                        Green status pill confirms live connection to 150 Python tools plus Connect, Audit, Route, and Optimize controls.
+                        Green status pill confirms live connection to 161 Python tools plus Connect, Audit, Route, and Optimize controls.
                     </figcaption>
                 </figure>
             </div>

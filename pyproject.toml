@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "humboldt-geoai"
 version = "1.0.0"
-description = "Humboldt GeoAI: autonomous geospatial agent harness, 150 open GIS/RS tools, CLI, and stdio MCP server."
+description = "Humboldt GeoAI: autonomous geospatial agent harness, 161 open GIS/RS tools, CLI, and stdio MCP server."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
