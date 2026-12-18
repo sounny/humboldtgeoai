@@ -9,6 +9,11 @@ Entries before 0.9.0 were backfilled from the dated development log that used to
 
 ## [Unreleased]
 
+- **Shareable One-Click Workbench Mission URLs & Share Dialog (`workbench.html`, `assets/workbench-help.js`, `assets/humboldt-analytics.js`):**
+  - Added deep-link URL launching (`?preset=usgs-quakes`, `iss-track`, `nasa-eonet`, `gbif-species`, `city-corridor`, single presets, `?q=`, `?basemap=`, `?lat=&lon=&z=`) that runs zero-key multi-step browser workflows automatically on load without triggering the first-visit tour popup.
+  - Added a first-run floating 1-tap mission launcher (`#quick-mission-banner`) and Copilot mission pills so first-time desktop and mobile users get a multi-step map result in one tap.
+  - Added a topbar `Share` button (`#share-btn`) and modal (`#share-dialog`) to generate, copy, natively share, or post mission links to LinkedIn without ever exposing keys, tokens, or local files.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added

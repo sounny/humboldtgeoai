@@ -1152,6 +1152,140 @@
             box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.25);
         }
 
+        /* One-Tap Quick Mission Bar, Progress Toast & Share Dialog */
+        .quick-mission-banner {
+            position: absolute;
+            left: 12px;
+            bottom: 44px;
+            z-index: 620;
+            max-width: min(560px, calc(100% - 24px));
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .quick-mission-banner.hidden {
+            display: none !important;
+        }
+
+        .quick-mission-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .mission-pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .mission-pill {
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+
+        .mission-pill:hover,
+        .mission-pill:focus-visible {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+            background: rgba(2, 132, 199, 0.08);
+        }
+
+        .mission-status-toast {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 56px;
+            z-index: 640;
+            max-width: min(460px, calc(100% - 24px));
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--brand-primary);
+            border-radius: 999px;
+            box-shadow: var(--shadow-md);
+            padding: 5px 12px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
+        }
+
+        .mission-status-toast.error {
+            border-color: var(--brand-danger);
+            color: var(--brand-danger);
+        }
+
+        .copilot-missions {
+            padding: 8px 10px 6px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(2, 132, 199, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .copilot-missions-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--brand-primary);
+        }
+
+        #share-dialog {
+            width: min(520px, 94vw);
+            padding: 14px 16px;
+        }
+
+        .share-dialog-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .share-field-label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .share-actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .share-privacy-note {
+            margin: 0;
+            font-size: 0.71rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
         @media (max-width: 1280px) {
             :root { --left-w: 250px; --right-w: 330px; }
             .kbd-hint { display: none; }
@@ -1231,8 +1365,24 @@
                 flex-wrap: nowrap;
                 gap: 5px;
             }
-            .ctrl-select { max-width: 132px; min-height: 36px; }
-            .ctrl-btn { min-height: 36px; padding: 6px 10px; }
+            .ctrl-select { max-width: 112px; min-height: 36px; }
+            .ctrl-btn { min-height: 36px; padding: 6px 8px; }
+            .quick-mission-banner {
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+                max-width: none;
+            }
+            .mission-pill {
+                min-height: 36px;
+                padding: 6px 10px;
+                display: inline-flex;
+                align-items: center;
+            }
+            .mission-status-toast {
+                top: 52px;
+                max-width: calc(100% - 20px);
+            }
             .workbench-shell {
                 height: calc(100vh - var(--topbar-h) - var(--mobile-nav-h));
                 height: calc(100dvh - var(--topbar-h) - var(--mobile-nav-h));
@@ -1315,7 +1465,9 @@
             #local-bridge-token,
             #palette-search,
             #runner-search,
-            #attr-filter {
+            #attr-filter,
+            #share-url-input,
+            #share-preset-select {
                 font-size: 16px;
             }
         }
@@ -1357,6 +1509,7 @@
             <button id="toggle-bottom-btn" class="ctrl-btn active" onclick="togglePanel('bottom-drawer', this)" title="Toggle Table and GeoJSON Drawer">Inspector</button>
             <button id="toggle-right-btn" class="ctrl-btn active" onclick="togglePanel('copilot-panel', this)" title="Toggle Copilot Panel">Copilot</button>
             <button id="cmd-palette-btn" class="ctrl-btn" onclick="openCommandPalette()" title="Search all 150 tools (Ctrl+K)">🔍 Tools <kbd class="kbd-hint" style="font-size:0.65rem;opacity:0.75;">Ctrl+K</kbd></button>
+            <button id="share-btn" class="ctrl-btn" type="button" onclick="openShareDialog()" title="Share a one-click Workbench mission link">Share</button>
             <button id="help-btn" class="ctrl-btn active" onclick="openHelpDialog()" title="Workbench Help &amp; Tour (?)" style="font-weight:700;">Help</button>
             <a href="guide.html" class="ctrl-link hide-mobile">Guide</a>
             <a href="reference.html" class="ctrl-link hide-mobile">API Docs</a>
@@ -1421,6 +1574,18 @@
                     <button class="mini-btn danger" onclick="cancelActiveDrawing()">Cancel</button>
                 </div>
 
+                <div id="mission-status-toast" class="mission-status-toast" role="status" aria-live="polite" style="display:none;"></div>
+                <div id="quick-mission-banner" class="quick-mission-banner" role="region" aria-label="One-tap live missions">
+                    <div class="quick-mission-head">
+                        <span>Try a live 3-step mission (no API key)</span>
+                        <button type="button" class="mini-btn" onclick="dismissQuickMissionBanner()" aria-label="Dismiss quick missions">Dismiss</button>
+                    </div>
+                    <div class="mission-pill-row">
+                        <button type="button" class="mission-pill" data-mission="usgs-quakes" data-trigger="banner" onclick="runBrowserMission('usgs-quakes', { trigger: 'banner' })">🌋 USGS Quakes + Impact Zones</button>
+                        <button type="button" class="mission-pill" data-mission="iss-track" data-trigger="banner" onclick="runBrowserMission('iss-track', { trigger: 'banner' })">🛰️ Live ISS + Horizon + Weather</button>
+                        <button type="button" class="mission-pill" data-mission="nasa-eonet" data-trigger="banner" onclick="runBrowserMission('nasa-eonet', { trigger: 'banner' })">🔥 NASA Wildfires + Hazard Buffers</button>
+                    </div>
+                </div>
                 <div id="cursor-hud" class="cursor-hud">Lat: 48.5234° | Lon: 7.7381° | Zoom: 4</div>
                 <input id="file-import-input" type="file" accept=".geojson,.json,.csv,.kml" multiple style="display:none;" onchange="handleFileInputChange(event)">
             </div>
@@ -1502,6 +1667,15 @@
                             <code id="bridge-cmd">geoai serve</code>
                             <button class="mini-btn" type="button" onclick="copyBridgeCommand()">Copy</button>
                         </div>
+                    </div>
+                </div>
+
+                <div class="copilot-missions" aria-label="One-Tap Live Missions">
+                    <span class="copilot-missions-label">1-Tap Live Missions</span>
+                    <div class="mission-pill-row">
+                        <button type="button" class="mission-pill" data-mission="usgs-quakes" data-trigger="copilot" onclick="runBrowserMission('usgs-quakes', { trigger: 'copilot' })">🌋 Quakes + Buffers</button>
+                        <button type="button" class="mission-pill" data-mission="iss-track" data-trigger="copilot" onclick="runBrowserMission('iss-track', { trigger: 'copilot' })">🛰️ ISS + UTM + Weather</button>
+                        <button type="button" class="mission-pill" data-mission="nasa-eonet" data-trigger="copilot" onclick="runBrowserMission('nasa-eonet', { trigger: 'copilot' })">🔥 NASA Wildfires + Hull</button>
                     </div>
                 </div>
 
@@ -1704,6 +1878,41 @@
         </div>
     </dialog>
 
+    <!-- Share Workbench Link Dialog -->
+    <dialog id="share-dialog" class="wb-dialog" aria-label="Share Workbench Mission">
+        <div class="help-header" style="padding:0 0 10px;">
+            <strong style="font-size:0.95rem;">Share Workbench Link</strong>
+            <button type="button" class="mini-btn" onclick="closeShareDialog()">Close</button>
+        </div>
+        <div class="share-dialog-body">
+            <div>
+                <label class="share-field-label" for="share-preset-select">One-click mission or preset</label>
+                <select id="share-preset-select" class="field-input" aria-label="Mission or preset to share" onchange="refreshShareUrl()">
+                    <option value="">Current view / last run</option>
+                    <option value="usgs-quakes">USGS Quakes + Impact Zones (3-step mission)</option>
+                    <option value="iss-track">Live ISS + Horizon + Weather (3-step mission)</option>
+                    <option value="nasa-eonet">NASA Wildfires + Hazard Buffers (3-step mission)</option>
+                    <option value="gbif-species">GBIF Biodiversity + Air Quality</option>
+                    <option value="city-corridor">City Corridor Geocode + Distance</option>
+                </select>
+            </div>
+            <label style="display:flex; align-items:center; gap:7px; font-size:0.75rem; color:var(--text-secondary); cursor:pointer;">
+                <input id="share-include-view" type="checkbox" onchange="refreshShareUrl()">
+                <span>Include current map center and zoom</span>
+            </label>
+            <div>
+                <label class="share-field-label" for="share-url-input">Shareable URL</label>
+                <input id="share-url-input" class="field-input" type="text" readonly aria-label="Shareable Workbench URL">
+            </div>
+            <div class="share-actions-row">
+                <button id="share-copy-btn" type="button" class="primary-btn" onclick="copyShareLink()">Copy Link</button>
+                <button id="share-native-btn" type="button" class="mini-btn" onclick="triggerNativeShare()" style="display:none;">Share...</button>
+                <a id="share-linkedin-btn" class="mini-btn" href="https://www.linkedin.com/" target="_blank" rel="noopener" style="text-decoration:none; display:inline-flex; align-items:center;">Share on LinkedIn</a>
+            </div>
+            <p id="share-status-note" class="share-privacy-note">API keys, bridge tokens, and local uploaded files are never included in shared links.</p>
+        </div>
+    </dialog>
+
     <!-- First-Visit Interactive Welcome Tour -->
     <div id="welcome-tour-card" class="welcome-tour-card" role="dialog" aria-label="Welcome Tour">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -1775,7 +1984,10 @@
             drawPreviewLayer: null,
             selectedToolName: 'geocode_locations',
             drawerTab: 'pane-table',
-            chatHistory: []
+            chatHistory: [],
+            activeShareSlug: '',
+            activeSharePrompt: '',
+            quickBannerDismissed: false
         };
 
         let map;
@@ -1938,6 +2150,7 @@
             };
             state.layers.push(layerObj);
             state.activeLayerHandle = handle;
+            hideQuickMissionBanner();
             renderLayerOnMap(layerObj);
             renderLayerStack();
             renderInspector();
@@ -2935,14 +3148,363 @@
             if (m === 'local') pingLocalBridge(true);
         }
 
-        function runPreset(text) {
+        function runPreset(text, slug = '') {
+            state.activeShareSlug = slug || '';
+            state.activeSharePrompt = slug ? '' : text;
             document.getElementById('agent-prompt').value = text;
-            executePrompt();
+            executePrompt({ preserveShareMeta: true });
         }
 
-        async function executePrompt() {
+        function hideQuickMissionBanner() {
+            const b = document.getElementById('quick-mission-banner');
+            if (b) b.classList.add('hidden');
+        }
+
+        function dismissQuickMissionBanner() {
+            state.quickBannerDismissed = true;
+            hideQuickMissionBanner();
+        }
+
+        let missionToastTimer = null;
+        function setMissionToast(msg, isError = false, autoHideMs = 0) {
+            const el = document.getElementById('mission-status-toast');
+            if (!el) return;
+            if (missionToastTimer) {
+                clearTimeout(missionToastTimer);
+                missionToastTimer = null;
+            }
+            el.textContent = msg;
+            el.classList.toggle('error', Boolean(isError));
+            el.style.display = 'block';
+            if (autoHideMs > 0) {
+                missionToastTimer = setTimeout(() => {
+                    el.style.display = 'none';
+                }, autoHideMs);
+            }
+        }
+
+        const MISSION_ALIASES = {
+            'usgs-quakes': 'usgs-quakes',
+            'seismic-impact': 'usgs-quakes',
+            'quakes': 'usgs-quakes',
+            'earthquakes': 'usgs-quakes',
+            'iss-track': 'iss-track',
+            'iss': 'iss-track',
+            'live-iss': 'iss-track',
+            'nasa-eonet': 'nasa-eonet',
+            'wildfire-watch': 'nasa-eonet',
+            'eonet': 'nasa-eonet',
+            'wildfires': 'nasa-eonet',
+            'gbif-species': 'gbif-species',
+            'biodiversity-scan': 'gbif-species',
+            'gbif': 'gbif-species',
+            'species': 'gbif-species',
+            'city-corridor': 'city-corridor',
+            'geocode': 'city-corridor',
+            'distance': 'city-corridor',
+            'corridor': 'city-corridor'
+        };
+
+        const SINGLE_PRESET_SLUGS = {
+            'wikipedia': 'Find Wikipedia places near map center',
+            'air-quality': 'Air quality forecast near map center',
+            'flood': 'River flood discharge near map center',
+            'weather': 'Weather forecast near map center',
+            'boundaries': 'Fetch political boundaries for FRA and MAR',
+            'utm': 'Detect UTM zone at map center'
+        };
+
+        const BROWSER_MISSIONS = {
+            'usgs-quakes': {
+                label: 'USGS Quakes + Impact Zones',
+                async run() {
+                    setMissionToast('Step 1/3: Fetching live M4.5+ USGS earthquakes...');
+                    appendLog('TOOL', 'Mission [usgs-quakes] Step 1/3: query_earthquakes(min_magnitude=4.5, limit=25)');
+                    const qFc = await runBrowserTool('query_earthquakes', { min_magnitude: 4.5, limit: 25 });
+                    const quakeHandle = state.activeLayerHandle;
+                    const count = (qFc.features || []).length;
+                    if (!count || !quakeHandle) throw new Error('USGS returned 0 earthquake features.');
+
+                    setMissionToast('Step 2/3: Buffering 150 km seismic impact zones...');
+                    appendLog('TOOL', `Mission [usgs-quakes] Step 2/3: buffer_geometry(${quakeHandle}, 150000 m)`);
+                    await runBrowserTool('buffer_geometry', { geojson: quakeHandle, distance_meters: 150000 });
+
+                    if (count >= 3) {
+                        setMissionToast('Step 3/3: Computing regional seismic hull...');
+                        appendLog('TOOL', `Mission [usgs-quakes] Step 3/3: convex_hull_and_bbox(${quakeHandle})`);
+                        await runBrowserTool('convex_hull_and_bbox', { geojson: quakeHandle });
+                    }
+                    fitAllVisibleLayers();
+                    return `Mapped ${count} live USGS M4.5+ earthquakes, 150 km impact buffers, and convex hull.`;
+                }
+            },
+            'iss-track': {
+                label: 'Live ISS + Horizon + Weather',
+                async run() {
+                    setMissionToast('Step 1/3: Tracking live ISS telemetry and footprint...');
+                    appendLog('TOOL', 'Mission [iss-track] Step 1/3: query_iss_position_and_passes()');
+                    const issFc = await runBrowserTool('query_iss_position_and_passes', {});
+                    const coords = issFc?.features?.[0]?.geometry?.coordinates;
+                    if (!Array.isArray(coords) || coords.length < 2) throw new Error('Live ISS coordinates unavailable.');
+                    const [issLon, issLat] = coords;
+
+                    setMissionToast('Step 2/3: Computing optimal UTM zone under ISS groundtrack...');
+                    appendLog('TOOL', `Mission [iss-track] Step 2/3: detect_optimal_utm(${issLat.toFixed(2)}, ${issLon.toFixed(2)})`);
+                    await runBrowserTool('detect_optimal_utm', { latitude: issLat, longitude: issLon });
+
+                    setMissionToast('Step 3/3: Fetching Open-Meteo 7-day forecast below ISS...');
+                    appendLog('TOOL', `Mission [iss-track] Step 3/3: query_climate_weather_grid(${issLat.toFixed(2)}, ${issLon.toFixed(2)})`);
+                    await runBrowserTool('query_climate_weather_grid', { lat: issLat, lon: issLon });
+
+                    fitAllVisibleLayers();
+                    return `Mapped ISS [${issLat.toFixed(2)}, ${issLon.toFixed(2)}], groundtrack UTM zone, and 7-day surface forecast.`;
+                }
+            },
+            'nasa-eonet': {
+                label: 'NASA Wildfires + Hazard Buffers',
+                async run() {
+                    setMissionToast('Step 1/3: Fetching NASA EONET live natural events...');
+                    appendLog('TOOL', 'Mission [nasa-eonet] Step 1/3: query_natural_events(limit=25)');
+                    const eFc = await runBrowserTool('query_natural_events', { limit: 25 });
+                    const eonetHandle = state.activeLayerHandle;
+                    const count = (eFc.features || []).length;
+                    if (!count || !eonetHandle) throw new Error('NASA EONET returned 0 open events.');
+
+                    setMissionToast('Step 2/3: Buffering 100 km hazard perimeters...');
+                    appendLog('TOOL', `Mission [nasa-eonet] Step 2/3: buffer_geometry(${eonetHandle}, 100000 m)`);
+                    await runBrowserTool('buffer_geometry', { geojson: eonetHandle, distance_meters: 100000 });
+
+                    if (count >= 3) {
+                        setMissionToast('Step 3/3: Computing active events envelope hull...');
+                        appendLog('TOOL', `Mission [nasa-eonet] Step 3/3: convex_hull_and_bbox(${eonetHandle})`);
+                        await runBrowserTool('convex_hull_and_bbox', { geojson: eonetHandle });
+                    }
+                    fitAllVisibleLayers();
+                    return `Mapped ${count} NASA EONET events, 100 km hazard buffers, and envelope hull.`;
+                }
+            },
+            'gbif-species': {
+                label: 'GBIF Biodiversity + Air Quality',
+                async run() {
+                    const c = map.getCenter();
+                    setMissionToast('Step 1/3: Querying GBIF biodiversity around map center...');
+                    appendLog('TOOL', `Mission [gbif-species] Step 1/3: query_gbif_occurrences(${c.lat.toFixed(3)}, ${c.lng.toFixed(3)})`);
+                    const gFc = await runBrowserTool('query_gbif_occurrences', { lat: c.lat, lon: c.lng });
+                    const gbifHandle = state.activeLayerHandle;
+                    const count = (gFc.features || []).length;
+                    if (count >= 3 && gbifHandle) {
+                        setMissionToast('Step 2/3: Computing habitat occurrence hull...');
+                        appendLog('TOOL', `Mission [gbif-species] Step 2/3: convex_hull_and_bbox(${gbifHandle})`);
+                        await runBrowserTool('convex_hull_and_bbox', { geojson: gbifHandle });
+                    }
+                    setMissionToast('Step 3/3: Fetching Copernicus CAMS air quality...');
+                    appendLog('TOOL', 'Mission [gbif-species] Step 3/3: query_air_quality()');
+                    await runBrowserTool('query_air_quality', { lat: c.lat, lon: c.lng });
+                    fitAllVisibleLayers();
+                    return `Mapped ${count} GBIF occurrence records and local CAMS air quality.`;
+                }
+            },
+            'city-corridor': {
+                label: 'City Corridor Geocode + Distance',
+                async run() {
+                    setMissionToast('Step 1/3: Geocoding Strasbourg, Rabat, and Austin...');
+                    appendLog('TOOL', 'Mission [city-corridor] Step 1/3: geocode_locations("Strasbourg; Rabat; Austin")');
+                    const geoFc = await runBrowserTool('geocode_locations', { locations: 'Strasbourg; Rabat; Austin' });
+                    const geoHandle = state.activeLayerHandle;
+                    const feats = geoFc.features || [];
+                    if (feats.length >= 2) {
+                        const c1 = feats[0].geometry.coordinates;
+                        const c2 = feats[1].geometry.coordinates;
+                        setMissionToast('Step 2/3: Computing geodesic corridor line...');
+                        appendLog('TOOL', 'Mission [city-corridor] Step 2/3: calculate_distance()');
+                        await runBrowserTool('calculate_distance', { lat1: c1[1], lon1: c1[0], lat2: c2[1], lon2: c2[0] });
+                    }
+                    if (feats.length >= 3 && geoHandle) {
+                        setMissionToast('Step 3/3: Building multi-city convex hull...');
+                        appendLog('TOOL', `Mission [city-corridor] Step 3/3: convex_hull_and_bbox(${geoHandle})`);
+                        await runBrowserTool('convex_hull_and_bbox', { geojson: geoHandle });
+                    }
+                    fitAllVisibleLayers();
+                    return `Geocoded ${feats.length} cities, geodesic corridor line, and regional hull.`;
+                }
+            }
+        };
+
+        function resolveMissionSlug(raw) {
+            const norm = String(raw || '').trim().toLowerCase();
+            return MISSION_ALIASES[norm] || '';
+        }
+
+        async function runBrowserMission(rawSlug, options = {}) {
+            const slug = resolveMissionSlug(rawSlug);
+            const mission = BROWSER_MISSIONS[slug];
+            if (!mission) {
+                appendLog('ERROR', `Unknown mission preset "${rawSlug}".`);
+                return;
+            }
+            state.activeShareSlug = slug;
+            state.activeSharePrompt = '';
+            hideQuickMissionBanner();
+            if (typeof window.humboldtTrack === 'function') {
+                window.humboldtTrack('wb_mission_launch', {
+                    mission_slug: slug,
+                    trigger: options.trigger || 'ui'
+                });
+            }
+            appendLog('THOUGHT', `Starting 1-click mission: ${mission.label}`);
+            try {
+                const summary = await mission.run();
+                appendLog('SUCCESS', summary);
+                setMissionToast(`Ready: ${summary}`, false, 4500);
+            } catch (err) {
+                appendLog('ERROR', `Mission "${slug}" failed: ${err.message}`);
+                setMissionToast(`Mission error: ${err.message}`, true, 5000);
+            }
+        }
+
+        function buildShareUrl(opts = {}) {
+            const base = location.protocol === 'file:'
+                ? 'https://humboldt.sounny.com/workbench.html'
+                : `${location.origin}${location.pathname}`;
+            const params = new URLSearchParams();
+            const slugRaw = opts.slugOverride !== undefined ? String(opts.slugOverride || '').trim() : state.activeShareSlug;
+            const slug = resolveMissionSlug(slugRaw) || (SINGLE_PRESET_SLUGS[slugRaw] ? slugRaw : '');
+            if (slug) {
+                params.set('preset', slug);
+            } else if (state.activeSharePrompt && slugRaw === '') {
+                params.set('q', state.activeSharePrompt.slice(0, 120));
+            }
+            const basemapSel = document.getElementById('basemap-select');
+            const defaultBasemap = state.theme === 'dark' ? 'dark' : 'light';
+            if (basemapSel && basemapSel.value && basemapSel.value !== defaultBasemap) {
+                params.set('basemap', basemapSel.value);
+            }
+            const includeView = opts.includeView !== undefined
+                ? Boolean(opts.includeView)
+                : Boolean(document.getElementById('share-include-view')?.checked);
+            if (includeView && map) {
+                const c = map.getCenter();
+                params.set('lat', c.lat.toFixed(4));
+                params.set('lon', c.lng.toFixed(4));
+                params.set('z', String(map.getZoom()));
+            }
+            const qs = params.toString();
+            return qs ? `${base}?${qs}` : base;
+        }
+
+        function refreshShareUrl() {
+            const sel = document.getElementById('share-preset-select');
+            const includeView = Boolean(document.getElementById('share-include-view')?.checked);
+            const url = buildShareUrl({
+                slugOverride: sel ? sel.value : state.activeShareSlug,
+                includeView
+            });
+            const input = document.getElementById('share-url-input');
+            if (input) input.value = url;
+            const liBtn = document.getElementById('share-linkedin-btn');
+            if (liBtn) {
+                liBtn.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+            }
+        }
+
+        function openShareDialog() {
+            const dlg = document.getElementById('share-dialog');
+            if (!dlg) return;
+            const sel = document.getElementById('share-preset-select');
+            if (sel) {
+                sel.value = resolveMissionSlug(state.activeShareSlug) || '';
+            }
+            const nativeBtn = document.getElementById('share-native-btn');
+            if (nativeBtn) {
+                nativeBtn.style.display = typeof navigator.share === 'function' ? 'inline-flex' : 'none';
+            }
+            refreshShareUrl();
+            if (!dlg.open) dlg.showModal();
+        }
+
+        function closeShareDialog() {
+            const dlg = document.getElementById('share-dialog');
+            if (dlg && dlg.open) dlg.close();
+        }
+
+        async function copyShareLink() {
+            const input = document.getElementById('share-url-input');
+            const url = input ? input.value : buildShareUrl();
+            try {
+                await navigator.clipboard.writeText(url);
+                const note = document.getElementById('share-status-note');
+                if (note) note.textContent = 'Copied shareable Workbench link to clipboard.';
+                appendLog('SUCCESS', `Copied shareable link: ${url}`);
+            } catch (_err) {
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+                appendLog('INFO', `Copy link from dialog: ${url}`);
+            }
+        }
+
+        async function triggerNativeShare() {
+            if (typeof navigator.share !== 'function') return;
+            const url = document.getElementById('share-url-input')?.value || buildShareUrl();
+            try {
+                await navigator.share({
+                    title: 'Humboldt Spatial Workbench',
+                    text: 'Run this live geospatial mission directly in the browser:',
+                    url
+                });
+            } catch (_err) {
+                // User cancelled native share sheet.
+            }
+        }
+
+        async function handleUrlLaunchParams() {
+            const sp = new URLSearchParams(window.location.search);
+            const basemap = (sp.get('basemap') || '').trim().toLowerCase();
+            if (basemap && TILE_PROVIDERS[basemap]) {
+                switchBaseLayer(basemap);
+            }
+            const lat = Number(sp.get('lat'));
+            const lon = Number(sp.get('lon'));
+            const z = Number(sp.get('z'));
+            const hasCoords = sp.has('lat') && sp.has('lon') && Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+            const hasZoom = sp.has('z') && Number.isFinite(z) && z >= 1 && z <= 18;
+            if (hasCoords) {
+                map.setView([lat, lon], hasZoom ? z : map.getZoom());
+            } else if (hasZoom) {
+                map.setZoom(z);
+            }
+
+            const rawPreset = (sp.get('mission') || sp.get('preset') || '').trim().toLowerCase();
+            if (rawPreset) {
+                const missionSlug = resolveMissionSlug(rawPreset);
+                if (missionSlug) {
+                    await runBrowserMission(missionSlug, { trigger: 'url' });
+                    return;
+                }
+                if (SINGLE_PRESET_SLUGS[rawPreset]) {
+                    hideQuickMissionBanner();
+                    runPreset(SINGLE_PRESET_SLUGS[rawPreset], rawPreset);
+                    return;
+                }
+            }
+            const q = (sp.get('q') || '').trim();
+            if (q) {
+                hideQuickMissionBanner();
+                state.activeShareSlug = '';
+                state.activeSharePrompt = q.slice(0, 120);
+                document.getElementById('agent-prompt').value = q.slice(0, 300);
+                await executePrompt({ preserveShareMeta: true });
+            }
+        }
+
+        async function executePrompt(options = {}) {
             const promptText = document.getElementById('agent-prompt').value.trim();
             if (!promptText) return;
+            if (!options.preserveShareMeta) {
+                state.activeShareSlug = '';
+                state.activeSharePrompt = promptText.slice(0, 120);
+            }
             appendLog('THOUGHT', promptText);
 
             if (state.mode === 'llm') {
@@ -3449,7 +4011,17 @@
             COMPACT_MQ.addEventListener('change', () => {
                 setTimeout(() => { if (map) map.invalidateSize(); }, 220);
             });
+            handleUrlLaunchParams();
         });
+
+        window.runBrowserMission = runBrowserMission;
+        window.openShareDialog = openShareDialog;
+        window.closeShareDialog = closeShareDialog;
+        window.refreshShareUrl = refreshShareUrl;
+        window.copyShareLink = copyShareLink;
+        window.triggerNativeShare = triggerNativeShare;
+        window.buildShareUrl = buildShareUrl;
+        window.dismissQuickMissionBanner = dismissQuickMissionBanner;
     </script>
     <script src="assets/workbench-agent.js"></script>
     <script src="assets/workbench-help.js"></script>

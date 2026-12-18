@@ -134,8 +134,14 @@ def test_workbench_html_structure_and_navigation_links():
         'id="agent-prompt"',
         'id="runner-tool-list"',
         'id="file-import-input"',
+        'id="share-btn"',
+        'id="share-dialog"',
+        'id="share-url-input"',
+        'id="quick-mission-banner"',
     ):
         assert required_id in wb
+    for fn_name in ('runBrowserMission', 'buildShareUrl', 'handleUrlLaunchParams'):
+        assert fn_name in wb
 
     idx = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
     assert 'href="workbench.html"' in idx

@@ -179,6 +179,11 @@
                 helpDlg.close();
                 return;
             }
+            const shareDlg = document.getElementById('share-dialog');
+            if (shareDlg && shareDlg.open) {
+                shareDlg.close();
+                return;
+            }
             const palDlg = document.getElementById('command-palette-dialog');
             if (palDlg && palDlg.open) {
                 palDlg.close();
@@ -198,7 +203,9 @@
     window.addEventListener('DOMContentLoaded', () => {
         let done = false;
         try { done = Boolean(localStorage.getItem(TOUR_KEY)); } catch (_e) {}
-        if (!done && !window.matchMedia('(max-width: 640px)').matches) {
+        const sp = new URLSearchParams(window.location.search || '');
+        const hasLaunchParam = sp.has('preset') || sp.has('mission') || sp.has('q');
+        if (!done && !hasLaunchParam && !window.matchMedia('(max-width: 640px)').matches) {
             setTimeout(() => renderTourStep(), 250);
         }
     });
