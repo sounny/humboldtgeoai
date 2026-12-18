@@ -9,6 +9,12 @@ Entries before 0.9.0 were backfilled from the dated development log that used to
 
 ## [Unreleased]
 
+- **Guided workbench setup for the local bridge (`workbench_server.py`, `workbench.html`, `scripts/doc_facts.py`):**
+  - Added `GET /api/doctor` to the bridge (bearer token required, same origin and host guards as every other endpoint). It returns the Python version, the core and optional dependency split from `doctor.py`, the registry tool count, and the single `python -m pip install ...` command that installs whatever is missing. No network probes and no MCP self-test, so the page can poll it cheaply.
+  - Replaced the one-line offline hint in the workbench with a "Get connected in 4 steps" panel: install Python 3.10+, install Humboldt with `pip install "git+https://github.com/sounny/humboldtgeoai.git"`, start `geoai serve` and paste the printed token, then connect. While the panel is open the page retries the bridge every 3 seconds and connects on its own.
+  - When the bridge is connected but packages are missing, a second panel names each missing package in plain language, shows the one fix command with a copy button, and offers a re-check button backed by `/api/doctor`.
+  - Extended `scripts/doc_facts.py` so the generator now governs the hyphenated and prose tool-count statements ("150-Tool Runner", "150 geospatial and remote sensing tools", the runner filter's "(150)", and similar) and rewrote every stale 150 count across the site and docs to 161, including the README badge and prose. The runner filter's "All Toolboxes" option is also refreshed from the live catalog at runtime.
+
 - **Shareable One-Click Workbench Mission URLs & Share Dialog (`workbench.html`, `assets/workbench-help.js`, `assets/humboldt-analytics.js`):**
   - Added deep-link URL launching (`?preset=usgs-quakes`, `iss-track`, `nasa-eonet`, `gbif-species`, `city-corridor`, single presets, `?q=`, `?basemap=`, `?lat=&lon=&z=`) that runs zero-key multi-step browser workflows automatically on load without triggering the first-visit tour popup.
   - Added a first-run floating 1-tap mission launcher (`#quick-mission-banner`) and Copilot mission pills so first-time desktop and mobile users get a multi-step map result in one tap.

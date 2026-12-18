@@ -384,7 +384,7 @@
         if (!state.bridgeConnected) {
             const ok = await pingLocalBridge(false);
             if (!ok) {
-                appendLog('ERROR', 'Local bridge offline. Run "geoai serve" locally to enable the 150-tool Python agent harness.');
+                appendLog('ERROR', 'Local bridge offline. Run "geoai serve" locally to enable the 161-tool Python agent harness.');
                 return false;
             }
         }

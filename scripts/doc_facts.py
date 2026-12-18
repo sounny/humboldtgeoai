@@ -48,6 +48,22 @@ _TOOL_COUNT_PATTERNS: Tuple[Pattern[str], ...] = (
     ),
     re.compile(r"Local Python \((\d{2,3})\)"),
     re.compile(_BOUNDARY + r"(\d{2,3})(?=\s+open GIS/RS tools)"),
+    # Hyphenated totals ("150-Tool Runner", "the 150-tool harness"): every such phrase in the
+    # governed files names the registry size, never a per-category count.
+    re.compile(_BOUNDARY + r"(\d{2,3})(?=-(?:Tool|tool)\b)"),
+    # Hand-written prose totals on the landing page and workbench meta tags.
+    re.compile(_BOUNDARY + r"(\d{2,3})(?=\s+geospatial and remote sensing tools\b)"),
+    re.compile(_BOUNDARY + r"(\d{2,3})(?=\s+Python/MCP harness tools\b)"),
+    re.compile(_BOUNDARY + r"(\d{2,3})(?=\s+JSON-schema methods\b)"),
+    re.compile(_BOUNDARY + r"(\d{2,3})(?=\s+Humboldt Python tools\b)"),
+    re.compile(r"(?<=of )(\d{2,3})(?=\s+Registered Geospatial Tools\b)"),
+    re.compile(r"(?<=all )(\d{2,3})(?=\s+registered tools\b)"),
+    # The workbench runner's "All N Toolboxes (COUNT)" filter option.
+    re.compile(r"All \d{1,2} Toolboxes \((\d{2,3})\)"),
+    # README prose and the shields.io tool-reference badge (URL-encoded, hyphen before the count).
+    re.compile(_BOUNDARY + r"(\d{2,3})(?=\s+open-source GIS\b)"),
+    re.compile(r"(?<=all )(\d{2,3})(?=\s+schemas\b)"),
+    re.compile(r"Tool%20Reference-(\d{2,3})%20Tools"),
 )
 _CATEGORY_COUNT_PATTERN = re.compile(_BOUNDARY + r"(\d{1,2})(?=\s+(?:categories|toolboxes)\b)")
 # Unprefixed 0.x.y literals, plus any X.Y.Z written as "vX.Y.Z" or "version X.Y.Z". Bare 1.x.y numbers are

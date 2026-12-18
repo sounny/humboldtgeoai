@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import hmac
+import importlib
+import importlib.metadata
+import importlib.util
 import ipaddress
 import json
 import logging
@@ -12,7 +15,7 @@ import secrets
 import sys
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Dict, FrozenSet, Iterable, Optional, Tuple, cast
+from typing import Any, Dict, FrozenSet, Iterable, List, Optional, Tuple, cast
 
 from humboldt_geoai.agent_harness import (
     HumboldtAgent,
@@ -337,6 +340,78 @@ def _build_route_payload(registry: ToolRegistry, query: str, raw_k: Any) -> Tupl
     }
 
 
+def _probe_dependency(module_name: str, dist_name: str) -> Dict[str, Any]:
+    """Presence probe for one dependency that never executes the package's code.
+
+    ``importlib.util.find_spec`` only locates the module, so a package whose import explodes
+    (broken binary, bad environment) cannot take the bridge down with it; ``geoai doctor`` remains
+    the deep import-level check. The version comes from package metadata, also without importing.
+    """
+    try:
+        found = importlib.util.find_spec(module_name) is not None
+    except (ImportError, AttributeError, ValueError):
+        found = False
+    version: Optional[str] = None
+    if found:
+        try:
+            version = importlib.metadata.version(dist_name)
+        except importlib.metadata.PackageNotFoundError:
+            version = None
+    return {"name": dist_name, "installed": found, "version": version}
+
+
+def _build_doctor_payload(registry: ToolRegistry) -> Tuple[int, Dict[str, Any]]:
+    """Summarize the local Python environment for the workbench setup panel.
+
+    Reuses doctor.py's dependency lists and minimum Python version, but returns only the fast local
+    findings (no network probes, no MCP self-test, no third-party imports) as structured JSON the
+    page can act on: which core and optional packages are missing, and the single pip command that
+    installs them.
+    """
+    from humboldt_geoai import doctor
+
+    # Packages installed after the bridge started must show up without a restart.
+    importlib.invalidate_caches()
+    python_version = ".".join(str(part) for part in sys.version_info[:3])
+    python_supported = sys.version_info[:2] >= doctor.MIN_PYTHON
+    core = [_probe_dependency(module_name, dist_name) for module_name, dist_name in doctor.CORE_DEPENDENCIES]
+    optional: List[Dict[str, Any]] = []
+    for module_name, dist_name, extra in doctor.OPTIONAL_DEPENDENCIES:
+        entry = _probe_dependency(module_name, dist_name)
+        entry["extra"] = extra
+        optional.append(entry)
+    missing_core = [entry["name"] for entry in core if not entry["installed"]]
+    # terrio is an evaluation-only spike that no tool imports, so the panel never asks users to
+    # install it; it still appears in the "optional" array above for completeness.
+    missing_optional = [
+        entry["name"] for entry in optional if not entry["installed"] and entry["name"] != "terrio"
+    ]
+    missing = missing_core + missing_optional
+    fix_command = f"python -m pip install {' '.join(missing)}" if missing else None
+    ready = python_supported and not missing_core
+    if not python_supported:
+        status = "unsupported_python"
+    elif missing:
+        status = "missing_dependencies"
+    else:
+        status = "ok"
+    return _HTTP_OK, {
+        "status": status,
+        "ready": ready,
+        "python": {
+            "version": python_version,
+            "minimum": ".".join(str(part) for part in doctor.MIN_PYTHON),
+            "supported": python_supported,
+        },
+        "core": core,
+        "optional": optional,
+        "missing_core": missing_core,
+        "missing_optional": missing_optional,
+        "tool_count": len(registry.list_tool_names()),
+        "fix_command": fix_command,
+    }
+
+
 def _build_upload_payload(store: LayerStore, payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
     """Store a GeoJSON object from the browser inside LayerStore."""
     geojson_obj = payload.get("geojson")
@@ -375,6 +450,8 @@ def _handle_get_request(
             body["layers"] = store.list_layers()
             body["cache_stats"] = cache.stats() if cache is not None else None
         return _HTTP_OK, body
+    if path == "/api/doctor":
+        return _build_doctor_payload(registry)
     if path == "/api/tools":
         tools = [
             {"name": fn["name"], "description": fn["description"], "parameters": fn["parameters"]}

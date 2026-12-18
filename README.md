@@ -1,11 +1,11 @@
 # Humboldt GeoAI (`humboldt-geoai`)
 
-Autonomous spatial agent harness with **150 open-source GIS, geodesy, remote sensing, hydrology, urban accessibility, geostatistics, planetary, and live environment tools**, unified CLI, Python library, and zero-dependency stdio/HTTP MCP server, live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
+Autonomous spatial agent harness with **161 open-source GIS, geodesy, remote sensing, hydrology, urban accessibility, geostatistics, planetary, and live environment tools**, unified CLI, Python library, and zero-dependency stdio/HTTP MCP server, live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
 
 [![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-humboldt.sounny.com-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/)
 [![Full-Screen Workbench](https://img.shields.io/badge/Spatial%20Workbench-Full%20Screen-0284c7?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/workbench.html)
 [![Workbench Guide](https://img.shields.io/badge/Illustrated%20Guide-Step%20by%20Step-6366f1?style=for-the-badge)](https://humboldt.sounny.com/guide.html)
-[![Tool Reference](https://img.shields.io/badge/Tool%20Reference-150%20Tools-10b981?style=for-the-badge)](TOOLS.md)
+[![Tool Reference](https://img.shields.io/badge/Tool%20Reference-161%20Tools-10b981?style=for-the-badge)](TOOLS.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
 
 ## Quick Start (3 Steps)
@@ -173,7 +173,7 @@ geoai optimize --apply
 
 ## Routing Quality (`geoai eval`)
 
-Humboldt does not send all 150 schemas on every model call. A BM25 router with geospatial synonyms (`agent_harness.py`, knowledge in `humboldt_geoai/data/harness_knowledge.json`) selects the top 12, which cuts schema tokens by about 92%. Arguments are repaired before a call (`"500"` to `500`, `"ROUND"` to `"round"`, `lat` to `latitude`), live `@layer` context is injected into the prompt, and deterministic responses are cached (`geo_cache.py`). `geoai optimize` hill-climbs the knowledge file, so the prompts it tunes on must not be used to judge it. `geoai eval` therefore reports two splits:
+Humboldt does not send all 161 schemas on every model call. A BM25 router with geospatial synonyms (`agent_harness.py`, knowledge in `humboldt_geoai/data/harness_knowledge.json`) selects the top 12, which cuts schema tokens by about 92%. Arguments are repaired before a call (`"500"` to `500`, `"ROUND"` to `"round"`, `lat` to `latitude`), live `@layer` context is injected into the prompt, and deterministic responses are cached (`geo_cache.py`). `geoai optimize` hill-climbs the knowledge file, so the prompts it tunes on must not be used to judge it. `geoai eval` therefore reports two splits:
 
 | Split | Prompts | Recall@12 | Recall@5 | Top-1 | MRR |
 |---|---|---|---|---|---|

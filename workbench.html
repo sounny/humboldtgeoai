@@ -12,14 +12,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spatial Workbench | Humboldt GeoAI</title>
-    <meta name="description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 150 Humboldt Python tools.">
+    <meta name="description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 161 Humboldt Python tools.">
     <link rel="canonical" href="https://humboldt.sounny.com/workbench.html">
     <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#090D16" media="(prefers-color-scheme: dark)">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Humboldt GeoAI">
     <meta property="og:title" content="Spatial Workbench | Humboldt GeoAI">
-    <meta property="og:description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 150 Humboldt Python tools.">
+    <meta property="og:description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 161 Humboldt Python tools.">
     <meta property="og:url" content="https://humboldt.sounny.com/workbench.html">
     <meta property="og:image" content="https://humboldt.sounny.com/assets/social-preview.png">
     <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
     <meta property="og:image:alt" content="Humboldt GeoAI spatial workbench showing a map with Strasbourg tram stops, a layer stack and an attribute table.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Spatial Workbench | Humboldt GeoAI">
-    <meta name="twitter:description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 150 Humboldt Python tools.">
+    <meta name="twitter:description" content="Full-screen interactive GeoAI workbench for multi-layer cartography, file import, geometry drawing, live feeds, and all 161 Humboldt Python tools.">
     <meta name="twitter:image" content="https://humboldt.sounny.com/assets/social-preview.png">
     <link rel="icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
@@ -148,6 +148,13 @@
             border-radius: 4px;
             padding: 3px 7px;
         }
+        .setup-steps { margin: 2px 0 0; padding-left: 17px; }
+        .setup-steps li { margin-bottom: 9px; }
+        .setup-steps li > span { display: block; margin-top: 2px; }
+        .setup-steps .cmd-row { margin-top: 3px; }
+        .setup-panel-title { font-weight: 700; color: var(--text-primary); font-size: 0.78rem; }
+        #bridge-deps-list { margin: 4px 0 6px; padding-left: 17px; }
+        #bridge-deps-list li { margin-bottom: 3px; }
 
         /* Top App Bar */
         .app-topbar {
@@ -684,7 +691,7 @@
             color: var(--text-primary);
         }
 
-        /* Right Panel: Copilot + 150-Tool Runner */
+        /* Right Panel: Copilot + 161-Tool Runner */
         .right-tabs {
             display: flex;
             align-items: center;
@@ -1621,7 +1628,7 @@
             </section>
         </main>
 
-        <!-- Right Panel: Copilot & 150-Tool Runner -->
+        <!-- Right Panel: Copilot & 161-Tool Runner -->
         <aside id="copilot-panel" class="side-panel right" aria-label="Humboldt Copilot and Tool Runner">
             <div class="right-tabs">
                 <button id="rtab-copilot" class="right-tab active" onclick="switchRightTab('pane-copilot', this)">Copilot &amp; Feeds</button>
@@ -1657,7 +1664,7 @@
                 </div>
 
                 <div id="local-config-box" class="settings-card" style="display:none;">
-                    <div style="font-weight:700; margin-bottom:4px;">Local Python Harness Bridge (All 161 Tools)</div>
+                    <div style="font-weight:700; margin-bottom:4px;">Local Python Bridge (All 161 Tools)</div>
                     <div style="display:flex; gap:5px; margin-bottom:5px; flex-wrap:wrap;">
                         <input id="local-bridge-url" class="field-input" style="flex:1; min-width:130px;" type="text" aria-label="Local bridge URL">
                         <input id="local-bridge-token" class="field-input" style="flex:1; min-width:130px;" type="password" autocomplete="off" spellcheck="false" placeholder="Bridge token from geoai serve" aria-label="Local bridge token">
@@ -1667,13 +1674,54 @@
                         <button class="mini-btn" onclick="runLocalOptimize()" title="Run regression-gated closed-loop optimizer">Optimize</button>
                         <button id="local-mission-btn" class="mini-btn" onclick="triggerLocalMission()" title="Run autonomous multi-step mission via POST /api/mission">Mission</button>
                     </div>
-                    <div class="cli-snippet">pip install -e . &amp;&amp; geoai serve</div>
                     <div id="bridge-offline-hint" class="bridge-hint">
-                        <p>The bridge runs on your machine and is optional: browser mode works without it. Start it to unlock all 161 Python tools.</p>
-                        <div class="cmd-row">
-                            <code id="bridge-cmd">geoai serve</code>
-                            <button class="mini-btn" type="button" onclick="copyBridgeCommand()">Copy</button>
+                        <p class="setup-panel-title">Get connected in 4 steps</p>
+                        <p>The local bridge runs all 161 Python tools on your own computer, and your files stay on your machine. Browser mode works without it. Set it up once:</p>
+                        <ol class="setup-steps">
+                            <li>
+                                <strong>Install Python 3.10 or newer.</strong>
+                                <span>Skip this step if Python is already on your machine. Otherwise get it from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org/downloads</a>. On Windows, tick "Add python.exe to PATH" during setup. To check your version, open a terminal (Terminal on macOS or Linux, Command Prompt or PowerShell on Windows) and run:</span>
+                                <div class="cmd-row">
+                                    <code>python --version</code>
+                                    <button class="mini-btn" type="button" onclick="copyBridgeCommand(this)">Copy</button>
+                                </div>
+                                <span>On macOS or Linux the command may be <code>python3 --version</code>. Wherever these steps say <code>python</code>, use <code>python3</code> instead.</span>
+                            </li>
+                            <li>
+                                <strong>Install Humboldt GeoAI.</strong>
+                                <span>In the same terminal, run:</span>
+                                <div class="cmd-row">
+                                    <code>python -m pip install "git+https://github.com/sounny/humboldtgeoai.git"</code>
+                                    <button class="mini-btn" type="button" onclick="copyBridgeCommand(this)">Copy</button>
+                                </div>
+                                <span>This installs Humboldt and its core GIS libraries. It takes about a minute. If the command fails with an error about git, install Git from <a href="https://git-scm.com/downloads" target="_blank" rel="noopener">git-scm.com</a> first, then run it again.</span>
+                            </li>
+                            <li>
+                                <strong>Start the bridge.</strong>
+                                <span>In the same terminal, run:</span>
+                                <div class="cmd-row">
+                                    <code id="bridge-cmd">geoai serve</code>
+                                    <button class="mini-btn" type="button" onclick="copyBridgeCommand(this)">Copy</button>
+                                </div>
+                                <span>Leave that terminal window open. The bridge prints a token: paste it into the Bridge token field above.</span>
+                            </li>
+                            <li>
+                                <strong>Connect.</strong>
+                                <span id="bridge-setup-status">This page checks every few seconds and connects on its own once the bridge is running. You can also click Connect above.</span>
+                            </li>
+                        </ol>
+                    </div>
+                    <div id="bridge-deps-panel" class="bridge-hint" style="display:none;">
+                        <p class="setup-panel-title" id="bridge-deps-title">A few pieces are missing</p>
+                        <p id="bridge-deps-text"></p>
+                        <ul id="bridge-deps-list"></ul>
+                        <div class="cmd-row" id="bridge-deps-cmd-row">
+                            <code id="bridge-deps-cmd"></code>
+                            <button class="mini-btn" type="button" onclick="copyBridgeCommand(this)">Copy</button>
                         </div>
+                        <p style="margin-top:5px;" id="bridge-deps-note">Run that command in a terminal, restart <code>geoai serve</code>, paste the new token it prints into the token field above, then re-check.</p>
+                        <button class="mini-btn" type="button" onclick="recheckBridgeDoctor()">Re-check</button>
+                        <button class="mini-btn" type="button" onclick="dismissBridgeDeps()">Dismiss</button>
                     </div>
                 </div>
 
@@ -1723,12 +1771,12 @@
                 </div>
             </div>
 
-            <!-- 150-Tool Catalog & Runner Tab -->
+            <!-- 161-Tool Catalog & Runner Tab -->
             <div id="pane-runner" class="right-pane">
                 <div class="runner-controls">
                     <input id="runner-search" class="field-input" type="search" placeholder="Search all 161 tools..." oninput="filterCatalogTools()">
                     <select id="runner-category" class="field-input" onchange="filterCatalogTools()">
-                        <option value="">All 14 Toolboxes (150)</option>
+                        <option value="">All 14 Toolboxes (161)</option>
                     </select>
                 </div>
                 <div id="runner-tool-list" class="tool-catalog-list"></div>
@@ -1806,12 +1854,12 @@
                 <div class="help-content">
                     <section id="help-quickstart" class="help-pane active">
                         <h3>Quick Start</h3>
-                        <p>Start analyzing immediately with zero setup, or connect the local Python bridge for full 150-tool geoprocessing:</p>
+                        <p>Start analyzing immediately with zero setup, or connect the local Python bridge for full 161-tool geoprocessing:</p>
                         <ul>
                             <li><strong>Zero-install presets:</strong> Click any chip in <em>Copilot &amp; Feeds</em> (e.g., Live ISS, USGS Quakes, NASA EONET, GBIF, Weather) to map live features as <code>@layer</code> handles.</li>
                             <li><strong>Import local files:</strong> Click <code>+ Import</code> or drag-and-drop <code>.geojson</code>, <code>.json</code>, <code>.csv</code>, or <code>.kml</code> files onto the map.</li>
                             <li><strong>Inspect &amp; export:</strong> Click any layer row in the left stack to populate the bottom Attribute Table, GeoJSON preview, and Stats Summary drawer, then export as GeoJSON, CSV, or KML.</li>
-                            <li><strong>Connect full Python bridge:</strong> Run <code>pip install -e . &amp;&amp; geoai serve --port 8765</code> and click the bridge status pill in the top bar.</li>
+                            <li><strong>Connect full Python bridge:</strong> Run <code>pip install "git+https://github.com/sounny/humboldtgeoai.git"</code>, then <code>geoai serve --port 8765</code>, paste the printed token into the bridge token field, and click the bridge status pill in the top bar. The copilot panel walks you through the same steps.</li>
                         </ul>
                     </section>
                     <section id="help-modes" class="help-pane">
@@ -1852,7 +1900,7 @@
                         <p>Switch to <strong>Local Python (161)</strong> mode with <code>geoai serve --port 8765</code> connected to access the self-improving harness controls:</p>
                         <ul>
                             <li><strong>Route:</strong> Queries <code>GET/POST /api/route</code> for your current prompt to inspect the Top-12 BM25-routed tools and full JSON schemas.</li>
-                            <li><strong>Audit:</strong> Queries <code>GET /api/eval</code> to measure schema completeness, 150-tool routing accuracy (<code>Recall@12</code>, <code>Top1</code>, <code>MRR</code>, token savings), argument coercion/repair, E2E workflows, and SQLite TTL cache speedup.</li>
+                            <li><strong>Audit:</strong> Queries <code>GET /api/eval</code> to measure schema completeness, 161-tool routing accuracy (<code>Recall@12</code>, <code>Top1</code>, <code>MRR</code>, token savings), argument coercion/repair, E2E workflows, and SQLite TTL cache speedup.</li>
                             <li><strong>Optimize:</strong> Calls <code>POST /api/optimize</code> with <code>apply: true</code> to run regression-gated closed-loop keyword optimization and persist improvements into <code>harness_knowledge.json</code>.</li>
                         </ul>
                     </section>
@@ -1862,7 +1910,7 @@
                             <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
                             <tbody>
                                 <tr><td><code>?</code></td><td>Open Help Center (when focus is outside text fields)</td></tr>
-                                <tr><td><code>Ctrl+K</code> / <code>Cmd+K</code></td><td>Open 150-Tool Command Palette</td></tr>
+                                <tr><td><code>Ctrl+K</code> / <code>Cmd+K</code></td><td>Open 161-Tool Command Palette</td></tr>
                                 <tr><td><code>Enter</code> / <code>Ctrl+Enter</code></td><td>Execute prompt in Copilot box (<code>Shift+Enter</code> for newline)</td></tr>
                                 <tr><td><code>Esc</code></td><td>Close Help dialog, Command Palette, Welcome Tour, or cancel active drawing</td></tr>
                             </tbody>
@@ -1871,7 +1919,7 @@
                     <section id="help-trouble" class="help-pane">
                         <h3>Troubleshooting</h3>
                         <ul>
-                            <li><strong>Local Bridge Offline / CORS Error:</strong> Start the server locally with <code>pip install -e . &amp;&amp; geoai serve --port 8765</code>. Confirm the Bridge URL matches <code>http://127.0.0.1:8765</code>, paste the bridge token that <code>geoai serve</code> prints at startup into the token field, and click <strong>Connect</strong>. Pages served from other origins need <code>geoai serve --allow-origin ORIGIN</code>. If Chromium Private Network Access blocks localhost from an HTTPS origin, allow local network access or serve <code>workbench.html</code> locally.</li>
+                            <li><strong>Local Bridge Offline / CORS Error:</strong> Start the server locally with <code>pip install "git+https://github.com/sounny/humboldtgeoai.git"</code> and <code>geoai serve --port 8765</code>. Confirm the Bridge URL matches <code>http://127.0.0.1:8765</code>, paste the bridge token that <code>geoai serve</code> prints at startup into the token field, and click <strong>Connect</strong>. Pages served from other origins need <code>geoai serve --allow-origin ORIGIN</code>. If Chromium Private Network Access blocks localhost from an HTTPS origin, allow local network access or serve <code>workbench.html</code> locally.</li>
                             <li><strong>Missing API Key:</strong> Browser Engine needs no key. BYO LLM requires an OpenAI (<code>sk-...</code>), OpenRouter (<code>sk-or-...</code>), or Google AI Studio (<code>AIza...</code>) key. Local Python chat reads your repository <code>.env</code> provider settings (see <code>llm_config.py</code>).</li>
                             <li><strong>Tools Requiring the Bridge:</strong> NumPy, PySAL, Shapely, raster, hydrology, OpenFEMA, and USGS 3DEP tools run in Python and show <code>CLI/Local</code> until <code>geoai serve</code> is connected.</li>
                         </ul>
@@ -2776,19 +2824,131 @@
         }
 
         // Local Python Bridge Client
+        let bridgePollTimer = null;
+        let bridgePollInFlight = false;
+
+        function startBridgePolling() {
+            if (bridgePollTimer) return;
+            const box = document.getElementById('local-config-box');
+            if (box && box.style.display === 'none') return;
+            bridgePollTimer = setInterval(async () => {
+                if (state.bridgeConnected) { stopBridgePolling(); return; }
+                if (bridgePollInFlight) return;
+                bridgePollInFlight = true;
+                try { await pingLocalBridge(false); } finally { bridgePollInFlight = false; }
+            }, 3000);
+        }
+
+        function stopBridgePolling() {
+            if (bridgePollTimer) { clearInterval(bridgePollTimer); bridgePollTimer = null; }
+        }
+
         function setBridgeHint(offline) {
             const hint = document.getElementById('bridge-offline-hint');
             if (hint) hint.style.display = offline ? 'block' : 'none';
+            if (offline) startBridgePolling(); else stopBridgePolling();
         }
 
-        async function copyBridgeCommand() {
-            const cmd = document.getElementById('bridge-cmd').innerText;
+        async function copyBridgeCommand(btn) {
+            const row = btn ? btn.closest('.cmd-row') : null;
+            const code = row ? row.querySelector('code') : document.getElementById('bridge-cmd');
+            const cmd = code ? code.innerText : '';
+            if (!cmd) return;
             try {
                 await navigator.clipboard.writeText(cmd);
                 appendLog('SUCCESS', `Copied "${cmd}" to clipboard.`);
+                if (btn) {
+                    const original = btn.innerText;
+                    btn.innerText = 'Copied';
+                    setTimeout(() => { btn.innerText = original; }, 1500);
+                }
             } catch (e) {
                 appendLog('INFO', `Run this in a terminal: ${cmd}`);
             }
+        }
+
+        const BRIDGE_PACKAGE_INFO = {
+            requests: 'Fetches live data from online services.',
+            numpy: 'Number crunching for grids, rasters, and statistics.',
+            shapely: 'The geometry workhorse: buffers, overlays, intersections.',
+            pyproj: 'Map projections and coordinate conversions.',
+            openai: 'Powers the AI features inside a few tools.',
+            geopy: 'Address lookup for some geocoding tools.',
+            gradio: 'Powers the optional standalone web app.',
+            folium: 'Builds the maps in the standalone web app.',
+            rasterio: 'Reads and writes raster files such as GeoTIFF.',
+            terrio: 'Experimental terrain file library. No tool needs it yet.'
+        };
+
+        async function checkBridgeDoctor(verbose = false) {
+            if (!state.bridgeConnected) return null;
+            try {
+                const resp = await bridgeFetch(`${state.bridgeUrl}/api/doctor`);
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const data = await resp.json();
+                renderBridgeDeps(data, verbose);
+                return data;
+            } catch (e) {
+                if (verbose) appendLog('ERROR', 'Could not read the bridge environment check at /api/doctor.');
+                return null;
+            }
+        }
+
+        function renderBridgeDeps(data, verbose = false) {
+            const panel = document.getElementById('bridge-deps-panel');
+            if (!panel || !data) return;
+            const missingCore = data.missing_core || [];
+            const missingOptional = data.missing_optional || [];
+            const missing = missingCore.concat(missingOptional);
+            const pythonOld = Boolean(data.python && !data.python.supported);
+            if (!missing.length && !pythonOld) {
+                panel.style.display = 'none';
+                if (verbose) appendLog('SUCCESS', 'Bridge environment check passed: Python and every library are in place.');
+                return;
+            }
+            const list = document.getElementById('bridge-deps-list');
+            list.innerHTML = '';
+            missing.forEach(name => {
+                const li = document.createElement('li');
+                const strong = document.createElement('strong');
+                strong.textContent = name;
+                li.appendChild(strong);
+                li.appendChild(document.createTextNode(` - ${BRIDGE_PACKAGE_INFO[name] || 'Used by some of the tools.'}`));
+                list.appendChild(li);
+            });
+            const title = document.getElementById('bridge-deps-title');
+            const text = document.getElementById('bridge-deps-text');
+            if (pythonOld) {
+                title.innerText = 'Your Python is too old';
+                text.innerText = `The bridge is running Python ${data.python.version}, but Humboldt needs Python ${data.python.minimum} or newer. Install a newer Python from python.org/downloads, reinstall Humboldt, and restart the bridge.`;
+            } else if (missingCore.length) {
+                title.innerText = 'A few pieces are missing';
+                text.innerText = 'The bridge is running, but these required libraries are not installed, so the tools that need them will fail until you add them:';
+            } else {
+                title.innerText = 'Optional extras are missing';
+                text.innerText = 'The core tools work. These optional libraries unlock extra tools when you install them:';
+            }
+            const showCmd = Boolean(data.fix_command) && !pythonOld;
+            const cmd = document.getElementById('bridge-deps-cmd');
+            if (cmd) cmd.innerText = data.fix_command || '';
+            const row = document.getElementById('bridge-deps-cmd-row');
+            if (row) row.style.display = showCmd ? 'flex' : 'none';
+            const note = document.getElementById('bridge-deps-note');
+            if (note) note.style.display = showCmd ? 'block' : 'none';
+            panel.style.display = 'block';
+            if (verbose && missing.length) appendLog('INFO', `Bridge environment check: ${missing.length} package(s) missing. See the setup panel above the copilot.`);
+        }
+
+        function dismissBridgeDeps() {
+            const panel = document.getElementById('bridge-deps-panel');
+            if (panel) panel.style.display = 'none';
+        }
+
+        async function recheckBridgeDoctor() {
+            // A restarted bridge prints a fresh token, so re-read the token field through the
+            // normal connect path before asking for the environment check again.
+            const connected = await pingLocalBridge(true);
+            if (connected) await checkBridgeDoctor(true);
         }
 
         function bridgeFetch(url, options = {}) {
@@ -2801,6 +2961,8 @@
             state.bridgeConnected = false;
             pill.classList.remove('connected');
             textEl.innerText = label;
+            const deps = document.getElementById('bridge-deps-panel');
+            if (deps) deps.style.display = 'none';
             renderCatalogList();
             return false;
         }
@@ -2822,15 +2984,16 @@
                 if (data.auth_required) {
                     if (!state.bridgeToken) {
                         if (verbose) appendLog('ERROR', 'The local bridge needs its token. Paste the token printed by "geoai serve" into the bridge token field and click Connect.');
-                        setBridgeHint(false);
+                        setBridgeHint(true);
                         return setBridgeOffline(pill, textEl, 'Local Bridge: Token needed');
                     }
                     const authResp = await bridgeFetch(`${state.bridgeUrl}/api/layers`);
                     if (authResp.status === 401) {
                         state.bridgeToken = '';
                         sessionStorage.removeItem('humboldt_bridge_token');
+                        if (tokenInput) tokenInput.value = '';
                         if (verbose) appendLog('ERROR', 'The local bridge rejected the token. Paste the token printed by the current "geoai serve" run.');
-                        setBridgeHint(false);
+                        setBridgeHint(true);
                         return setBridgeOffline(pill, textEl, 'Local Bridge: Token needed');
                     }
                     if (!authResp.ok) throw new Error(`HTTP ${authResp.status}`);
@@ -2842,10 +3005,11 @@
                 textEl.innerText = `Local Bridge: ${data.tool_count} Tools`;
                 if (verbose) appendLog('SUCCESS', `Connected to local Python bridge (${data.tool_count} tools, v${data.version}).`);
                 renderCatalogList();
+                checkBridgeDoctor(false);
                 return true;
             } catch (err) {
                 setBridgeHint(true);
-                if (verbose) appendLog('ERROR', `Local bridge unreachable or blocked at ${state.bridgeUrl}. Start it locally with: geoai serve (use --allow-origin ORIGIN if this page is served from another origin).`);
+                if (verbose) appendLog('ERROR', `Local bridge unreachable or blocked at ${state.bridgeUrl}. Follow the 4 steps in the "Get connected" panel above the copilot (use geoai serve --allow-origin ORIGIN if this page is served from another origin).`);
                 return setBridgeOffline(pill, textEl, 'Local Bridge: Offline');
             }
         }
@@ -3152,7 +3316,7 @@
             document.getElementById('local-config-box').style.display = m === 'local' ? 'block' : 'none';
             const missionWrap = document.getElementById('mission-toggle-wrap');
             if (missionWrap) missionWrap.style.display = m === 'local' ? 'inline-flex' : 'none';
-            if (m === 'local') pingLocalBridge(true);
+            if (m === 'local') pingLocalBridge(true); else stopBridgePolling();
         }
 
         function runPreset(text, slug = '') {
@@ -3622,7 +3786,7 @@
             if (!state.bridgeConnected) {
                 const ok = await pingLocalBridge(false);
                 if (!ok) {
-                    appendLog('ERROR', 'Local bridge offline. Run "geoai serve" locally to enable the 150-tool Python agent harness.');
+                    appendLog('ERROR', 'Local bridge offline. Run "geoai serve" locally to enable the 161-tool Python agent harness.');
                     return;
                 }
             }
@@ -3679,7 +3843,7 @@
                 appendLog('ERROR', 'Local bridge offline. Start it with: geoai serve');
                 return;
             }
-            appendLog('TOOL', 'Running live harness 150-tool audit (/api/eval)...');
+            appendLog('TOOL', 'Running live harness 161-tool audit (/api/eval)...');
             try {
                 const resp = await bridgeFetch(`${state.bridgeUrl}/api/eval`);
                 const rep = await resp.json();
@@ -3831,7 +3995,7 @@
             }
         }
 
-        // Right Panel 150-Tool Catalog Runner
+        // Right Panel 161-Tool Catalog Runner
         function switchRightTab(paneId, btn) {
             document.querySelectorAll('.right-tab').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.right-pane').forEach(p => p.classList.remove('active'));
@@ -3845,6 +4009,7 @@
             if (!cat) return;
             document.getElementById('tool-count-pill').innerText = `${cat.tool_count} Tools`;
             const sel = document.getElementById('runner-category');
+            if (sel && sel.options.length) sel.options[0].textContent = `All ${(cat.categories || []).length} Toolboxes (${cat.tool_count})`;
             (cat.categories || []).forEach(c => {
                 const opt = document.createElement('option');
                 opt.value = c.slug;

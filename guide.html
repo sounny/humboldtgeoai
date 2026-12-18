@@ -12,14 +12,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Workbench Guide | Humboldt GeoAI</title>
-    <meta name="description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 150-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
+    <meta name="description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 161-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
     <link rel="canonical" href="https://humboldt.sounny.com/guide.html">
     <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#090D16" media="(prefers-color-scheme: dark)">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Humboldt GeoAI">
     <meta property="og:title" content="Workbench Guide | Humboldt GeoAI">
-    <meta property="og:description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 150-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
+    <meta property="og:description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 161-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
     <meta property="og:url" content="https://humboldt.sounny.com/guide.html">
     <meta property="og:image" content="https://humboldt.sounny.com/assets/social-preview.png">
     <meta property="og:image:width" content="1200">
@@ -27,7 +27,7 @@
     <meta property="og:image:alt" content="Humboldt GeoAI spatial workbench showing a map with Strasbourg tram stops, a layer stack and an attribute table.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Workbench Guide | Humboldt GeoAI">
-    <meta name="twitter:description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 150-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
+    <meta name="twitter:description" content="Illustrated step-by-step guide to the Humboldt GeoAI Spatial Workbench, hybrid 161-tool BYO LLM agent, local geoai serve bridge, and keyboard shortcuts.">
     <meta name="twitter:image" content="https://humboldt.sounny.com/assets/social-preview.png">
     <link rel="icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" type="image/svg+xml" href="assets/humboldt-icon.svg">
@@ -373,7 +373,7 @@
                 <a class="toc-link" href="#modes">Execution Modes</a>
                 <a class="toc-link" href="#layers">Layers &amp; Inspector</a>
                 <a class="toc-link" href="#quick-ops">Drawing &amp; Quick Ops</a>
-                <a class="toc-link" href="#runner">150-Tool Runner &amp; Palette</a>
+                <a class="toc-link" href="#runner">161-Tool Runner &amp; Palette</a>
                 <a class="toc-link" href="#local-agent">Run Full Agent Locally</a>
                 <a class="toc-link" href="#harness">Route, Audit &amp; Optimize</a>
                 <a class="toc-link" href="#shortcuts">Shortcuts &amp; Troubleshooting</a>
@@ -400,7 +400,7 @@
                     <img src="assets/guide/01-overview.png" alt="Full-screen Humboldt Spatial Workbench overview">
                     <figcaption>
                         <strong>Full-Screen Workbench Layout</strong>
-                        Left Layers stack with Active Layer Ops, center Leaflet map + Inspector drawer, and right Copilot / 150-Tool Runner.
+                        Left Layers stack with Active Layer Ops, center Leaflet map + Inspector drawer, and right Copilot / 161-Tool Runner.
                     </figcaption>
                 </figure>
             </div>
@@ -477,7 +477,7 @@
             </p>
             <div class="shot-grid">
                 <figure class="shot-card">
-                    <img src="assets/guide/06-tool-runner.png" alt="150-Tool Runner executing calculate_line_sinuosity_metrics">
+                    <img src="assets/guide/06-tool-runner.png" alt="161-Tool Runner executing calculate_line_sinuosity_metrics">
                     <figcaption>
                         <strong>Catalog Tool Runner</strong>
                         Executed <code>calculate_line_sinuosity_metrics</code> via Python bridge, plotting the Strasbourg route <code>@layer</code>.
@@ -528,7 +528,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
         <section id="harness" class="guide-section">
             <h2>8. Route, Audit &amp; Closed-Loop Optimize</h2>
             <p>
-                Preview Top-12 BM25 tool routing for any prompt, run the full 150-tool empirical audit (<code>Recall@12</code>, <code>MRR</code>, schema token savings, coercion/repair, E2E workflows, and SQLite TTL cache speedup), or run regression-gated optimization (<code>geoai optimize --apply --json</code>).
+                Preview Top-12 BM25 tool routing for any prompt, run the full 161-tool empirical audit (<code>Recall@12</code>, <code>MRR</code>, schema token savings, coercion/repair, E2E workflows, and SQLite TTL cache speedup), or run regression-gated optimization (<code>geoai optimize --apply --json</code>).
             </p>
             <div class="shot-grid">
                 <figure class="shot-card">
@@ -539,9 +539,9 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
                     </figcaption>
                 </figure>
                 <figure class="shot-card">
-                    <img src="assets/guide/10-eval-results.png" alt="Live 150-tool harness Audit metrics readout">
+                    <img src="assets/guide/10-eval-results.png" alt="Live 161-tool harness Audit metrics readout">
                     <figcaption>
-                        <strong>Live 150-Tool Harness Audit</strong>
+                        <strong>Live 161-Tool Harness Audit</strong>
                         Displays verified schema checks, routing <code>Recall=1</code> / <code>MRR=1</code>, 15/15 repair, 6/6 workflows, and cache speedup.
                     </figcaption>
                 </figure>
@@ -555,7 +555,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
                 <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
                 <tbody>
                     <tr><td><code>?</code></td><td>Open 8-tab Help Center dialog (when focus is outside inputs)</td></tr>
-                    <tr><td><code>Ctrl+K</code> / <code>Cmd+K</code></td><td>Open 150-Tool Command Palette</td></tr>
+                    <tr><td><code>Ctrl+K</code> / <code>Cmd+K</code></td><td>Open 161-Tool Command Palette</td></tr>
                     <tr><td><code>Enter</code> / <code>Ctrl+Enter</code></td><td>Send Copilot prompt (<code>Shift+Enter</code> inserts newline)</td></tr>
                     <tr><td><code>Esc</code></td><td>Close Help / Command Palette / Tour or cancel active drawing</td></tr>
                 </tbody>
@@ -599,7 +599,7 @@ geoai serve --host 127.0.0.1 --port 8765</pre>
 
     <footer>
         <div class="container">
-            Humboldt GeoAI Workbench Guide | <a href="workbench.html">Open Workbench</a> | <a href="reference.html">150-Tool API Reference</a> | <a href="index.html">Home</a>
+            Humboldt GeoAI Workbench Guide | <a href="workbench.html">Open Workbench</a> | <a href="reference.html">161-Tool API Reference</a> | <a href="index.html">Home</a>
         </div>
     </footer>
 

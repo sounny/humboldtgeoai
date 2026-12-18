@@ -1,6 +1,6 @@
 # Humboldt Spatial Workbench & Hybrid Agent Guide
 
-Step-by-step illustrated walkthrough of the **Humboldt Spatial Workbench** (`workbench.html`) and local **150-tool GeoAI Python bridge** (`geoai serve`).
+Step-by-step illustrated walkthrough of the **Humboldt Spatial Workbench** (`workbench.html`) and local **161-tool GeoAI Python bridge** (`geoai serve`).
 
 ---
 
@@ -60,7 +60,7 @@ Below the left layer list, **Active Layer Ops** provides one-click operations (`
 
 Switch the right panel to **All 161 Tools** to browse by keyword or across all 14 toolboxes. Click **Use Active @layer** to inject your active layer handle into JSON arguments, click **Execute Tool**, or copy the matching `geoai run-tool` CLI command.
 
-![150-Tool Catalog Runner executing sinuosity metrics](../assets/guide/06-tool-runner.png)
+![161-Tool Catalog Runner executing sinuosity metrics](../assets/guide/06-tool-runner.png)
 
 Press `Ctrl+K` (or `Cmd+K` on macOS, or click **Tools Ctrl+K** in the topbar) from anywhere to filter all 161 tools via keyboard navigation (`ArrowUp`/`ArrowDown` + `Enter`):
 
@@ -115,9 +115,9 @@ Inside **Local Python (161)** mode:
 
 ![Top-12 BM25 Route preview in Copilot](../assets/guide/09-route-preview.png)
 
-- **Audit** (`GET /api/eval` or `geoai eval --json [--top-k 12]`): Runs full schema completeness checks, 150-tool routing accuracy (`Recall@12`, `Top1`, `MRR`, schema token savings), 15/15 coercion/repair checks, E2E workflows, and cache speedup:
+- **Audit** (`GET /api/eval` or `geoai eval --json [--top-k 12]`): Runs full schema completeness checks, 161-tool routing accuracy (`Recall@12`, `Top1`, `MRR`, schema token savings), 15/15 coercion/repair checks, E2E workflows, and cache speedup:
 
-![Live 150-tool harness Audit readout](../assets/guide/10-eval-results.png)
+![Live 161-tool harness Audit readout](../assets/guide/10-eval-results.png)
 
 - **Optimize** (`POST /api/optimize` or `geoai optimize --apply [--max-rounds 5] [--json]`): Runs regression-gated hill-climbing over `humboldt_geoai/data/harness_knowledge.json` to refine keyword routing weights while preventing regressions.
 
@@ -128,7 +128,7 @@ Inside **Local Python (161)** mode:
 | Shortcut | Action |
 |---|---|
 | `?` | Open 8-tab Help Center (when focus is outside text inputs) |
-| `Ctrl+K` / `Cmd+K` | Open 150-Tool Command Palette |
+| `Ctrl+K` / `Cmd+K` | Open 161-Tool Command Palette |
 | `Enter` / `Ctrl+Enter` | Run prompt in Copilot box (`Shift+Enter` for newline) |
 | `Esc` | Close open dialog, dismiss Welcome Tour, or cancel active drawing |
 
