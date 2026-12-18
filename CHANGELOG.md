@@ -9,6 +9,11 @@ Entries before 0.9.0 were backfilled from the dated development log that used to
 
 ## [Unreleased]
 
+- **Shareable One-Click Workbench Mission URLs & Share Dialog (`workbench.html`, `assets/workbench-help.js`, `assets/humboldt-analytics.js`):**
+  - Added deep-link URL launching (`?preset=usgs-quakes`, `iss-track`, `nasa-eonet`, `gbif-species`, `city-corridor`, single presets, `?q=`, `?basemap=`, `?lat=&lon=&z=`) that runs zero-key multi-step browser workflows automatically on load without triggering the first-visit tour popup.
+  - Added a first-run floating 1-tap mission launcher (`#quick-mission-banner`) and Copilot mission pills so first-time desktop and mobile users get a multi-step map result in one tap.
+  - Added a topbar `Share` button (`#share-btn`) and modal (`#share-dialog`) to generate, copy, natively share, or post mission links to LinkedIn without ever exposing keys, tokens, or local files.
+
 ### Added
 
 - **11 supervised-learning tools based on *Geospatial Supervised Learning using R* (Maxwell, Farhadpour, and Solouki).** Implemented in `spectral_tools.py`, `ml_tools.py`, and `gslr_raster_tools.py` under `src/humboldt_geoai/`: `spectral_indices` and `principal_components` (Ch. 2), `apply_convolution` and `terrain_parameters` (Ch. 2), `lidar_metrics` (Ch. 5), `zonal_statistics` (Ch. 7), `assess_classification` (Ch. 8), `fit_linear_regression` (Ch. 8-9), `train_random_forest` with out-of-bag accuracy and permutation importance (Ch. 10), `cross_validate` (Ch. 13-14), and `spatial_cross_validate` with spatial block and leave-location-out resampling (Ch. 15). Pure standard-library implementations with explicit seeds for reproducibility.

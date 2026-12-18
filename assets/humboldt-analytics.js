@@ -180,6 +180,13 @@
                 humboldtTrack('wb_mobile_nav', { tab: target.id.replace('mnav-', '') });
             } else if (target.id === 'help-btn') {
                 humboldtTrack('wb_help_open', { source: 'topbar' });
+            } else if (target.id === 'share-btn') {
+                humboldtTrack('wb_share_open', { source: 'topbar' });
+            } else if (target.id === 'share-copy-btn' || target.id === 'share-native-btn' || target.id === 'share-linkedin-btn') {
+                var shareAction = target.id === 'share-copy-btn' ? 'copy' : (target.id === 'share-native-btn' ? 'native' : 'linkedin');
+                var shareSel = document.getElementById('share-preset-select');
+                var shareSlug = shareSel && shareSel.value ? shareSel.value : 'view';
+                humboldtTrack('wb_share_action', { action: shareAction, mission_slug: shareSlug });
             } else if (target.classList.contains('help-tab-btn')) {
                 humboldtTrack('wb_help_tab', { tab_id: target.getAttribute('data-help-tab') || cleanLabel(target.textContent) });
             } else if (target.id === 'cmd-palette-btn') {
