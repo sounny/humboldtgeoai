@@ -9,7 +9,7 @@ def test_no_eval_exec_in_codebase():
     and fails on any call to the builtins eval() or exec(),
     with an allowlist for current offenders.
     """
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
 
     # allowlist for current offenders
     allowlist = {} # format: { 'filename.py': ['eval', 'exec'] }

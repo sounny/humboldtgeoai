@@ -8,7 +8,7 @@ ALLOWLIST = []
 def test_no_unsafe_tarfile_extraction():
     # Gather target python files: top-level and plugins/*.py
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    target_files = glob.glob(os.path.join(project_root, "*.py")) + glob.glob(os.path.join(project_root, "plugins", "*.py"))
+    target_files = glob.glob(os.path.join(project_root, "src", "humboldt_geoai", "*.py")) + glob.glob(os.path.join(project_root, "src", "humboldt_geoai", "plugins", "*.py"))
 
     offenders = []
 

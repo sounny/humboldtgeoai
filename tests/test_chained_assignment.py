@@ -13,7 +13,7 @@ def test_no_chained_assignment():
     offenders = []
 
     # Check top-level python files and plugins
-    patterns = ('*.py', 'plugins/*.py')
+    patterns = ('src/humboldt_geoai/*.py', 'src/humboldt_geoai/plugins/*.py')
     files_to_check = []
     for pattern in patterns:
         files_to_check.extend(glob.glob(pattern))

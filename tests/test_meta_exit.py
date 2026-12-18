@@ -13,7 +13,7 @@ def test_no_sys_exit_outside_main():
         "humboldt.py",
     }
 
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     class ExitVisitor(ast.NodeVisitor):
         def __init__(self):

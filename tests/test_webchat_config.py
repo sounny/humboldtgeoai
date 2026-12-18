@@ -5,7 +5,7 @@ import sys
 
 # Ensure root directory is in sys.path if not already, to allow importing webchat
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-import webchat
+from humboldt_geoai import webchat
 
 @pytest.fixture
 def clean_env():
@@ -25,6 +25,7 @@ def clean_env():
     os.environ.update(original_env)
 
 def test_model_name_default(clean_env):
+    os.environ["OPENAI_BASE_URL"] = "http://localhost:5272/v1/"
     importlib.reload(webchat)
     assert webchat.MODEL_NAME == "Phi-4-mini-cpu-int4-rtn-block-32-acc-level-4-onnx"
 

@@ -1,0 +1,10 @@
+{
+  "geojson": "examples/strasbourg_hex_grid_1km.geojson",
+  "secondary_geojson": "examples/strasbourg_cathedral_1km.geojson",
+  "title": "Strasbourg 1 km Hex Grid and Cathedral Catchment Report",
+  "focus_fields": [
+    "point_count",
+    "area_sq_km",
+    "point_density_per_sq_km"
+  ]
+}

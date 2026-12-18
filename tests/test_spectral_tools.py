@@ -1,5 +1,5 @@
 import pytest
-from spectral_tools import principal_components, spectral_indices
+from humboldt_geoai.spectral_tools import principal_components, spectral_indices
 
 BANDS = "blue,green,red,nir,swir1,swir2\n0.05,0.06,0.04,0.40,0.20,0.08"
 

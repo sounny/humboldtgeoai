@@ -4,10 +4,18 @@ __pycache__/
 
 # Distribution / packaging
 *.egg-info/
+build/
+dist/
+
+# Test & workspace artifacts
+.pytest_cache/
+.geoai_layers/
 
 # Virtual environment
 .env/
 .env
+.env.*
+!.env.example
 .venv/
 
 # IDE / editor directories and files
@@ -15,5 +23,3 @@ __pycache__/
 
 # OS files
 .DS_Store
-venv/
-.pytest_cache/

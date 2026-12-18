@@ -1,0 +1,53 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. The `geoai doctor` output below answers most first questions
+        (Python version, optional dependencies, network reachability, MCP self-test), so please do not skip it.
+  - type: textarea
+    id: doctor
+    attributes:
+      label: geoai doctor output
+      description: Run `geoai doctor` (or `python -m humboldt_geoai.geoai_cli doctor`) and paste everything it prints. It never prints API keys.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did it happen?
+      options:
+        - geoai CLI (run-tool, chat, eval, ...)
+        - geoai-mcp (MCP client)
+        - geoai serve and the web Workbench
+        - humboldt terminal agent
+        - Python import (humboldt_geoai)
+        - Website
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the exact command or prompt, the tool name, and the error text.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal way to reproduce
+      description: A `geoai run-tool ... --arg ...` line or a small GeoJSON snippet is ideal.
+      render: shell
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed API keys, tokens and private data from everything pasted above.
+          required: true
+        - label: I searched existing issues first.
+          required: false

@@ -9,7 +9,7 @@ ALLOWLIST = {}
 
 def get_python_files():
     root_dir = os.path.dirname(os.path.dirname(__file__))
-    files = glob.glob(os.path.join(root_dir, '*.py')) + glob.glob(os.path.join(root_dir, 'plugins', '*.py'))
+    files = glob.glob(os.path.join(root_dir, "src", "humboldt_geoai", "*.py")) + glob.glob(os.path.join(root_dir, "src", "humboldt_geoai", "plugins", "*.py"))
     return [f for f in files if os.path.isfile(f)]
 
 def test_no_len_comparison_to_zero():

@@ -6,7 +6,7 @@ import pytest
 import shutil
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from install_requirements import read_requirements
+from humboldt_geoai.install_requirements import read_requirements
 
 
 def test_install_requirements_sh_syntax():

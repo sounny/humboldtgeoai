@@ -58,7 +58,7 @@ def check_file_for_invalid_input_calls(filepath):
 
 def test_no_input_calls_outside_main_or_cli():
     # Find all top-level .py files and plugins/*.py
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
 
     errors = []
 

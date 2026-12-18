@@ -1,12 +1,12 @@
 import pytest
-from ml_tools import (
+from humboldt_geoai.ml_tools import (
     assess_classification,
     cross_validate,
     fit_linear_regression,
     spatial_cross_validate,
     train_random_forest,
 )
-from tool_registry import create_registry
+from humboldt_geoai.tool_registry import create_registry
 
 PAIRS = (
     "ref,pred\nforest,forest\nforest,water\nwater,water\n"

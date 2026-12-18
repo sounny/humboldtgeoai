@@ -7,8 +7,8 @@ from pathlib import Path
 ALLOWLIST = []
 
 def get_python_files():
-    root_files = list(Path('.').glob('*.py'))
-    plugin_files = list(Path('plugins').glob('*.py'))
+    root_files = list(Path('.').glob('src/humboldt_geoai/*.py'))
+    plugin_files = list(Path('src/humboldt_geoai/plugins').glob('*.py'))
     return root_files + plugin_files
 
 @pytest.mark.parametrize("filepath", get_python_files(), ids=lambda p: str(p))

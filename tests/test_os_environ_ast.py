@@ -5,7 +5,8 @@ import pytest
 
 # Allowlist for current offenders
 # E.g., ALLOWLIST = ["humboldt.py", "plugins/some_plugin.py"]
-ALLOWLIST = []
+# llm_config.load_dotenv exists to copy .env entries into os.environ (never overriding existing keys).
+ALLOWLIST = ["llm_config.py"]
 
 class OsEnvironVisitor(ast.NodeVisitor):
     def __init__(self):
@@ -51,7 +52,7 @@ class OsEnvironVisitor(ast.NodeVisitor):
 
 
 def test_no_os_environ_modifications_outside_main():
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     all_violations = {}
 
     for filepath in files_to_check:

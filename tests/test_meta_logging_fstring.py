@@ -5,8 +5,8 @@ import pytest
 
 def get_python_files():
     base_dir = os.path.dirname(os.path.dirname(__file__))
-    top_level_files = glob.glob(os.path.join(base_dir, "*.py"))
-    plugin_files = glob.glob(os.path.join(base_dir, "plugins", "*.py"))
+    top_level_files = glob.glob(os.path.join(base_dir, "src", "humboldt_geoai", "*.py"))
+    plugin_files = glob.glob(os.path.join(base_dir, "src", "humboldt_geoai", "plugins", "*.py"))
     return top_level_files + plugin_files
 
 @pytest.mark.parametrize("filepath", get_python_files())
@@ -15,10 +15,6 @@ def test_no_logging_fstring(filepath):
     Test that logger/logging .debug/.info/.warning/.error/.exception calls
     do not use an f-string as their first argument.
     """
-    allowlist = ["llm_utils.py"]  # Based on previous grep results
-    if os.path.basename(filepath) in allowlist:
-        pytest.skip(f"File {os.path.basename(filepath)} is in the allowlist.")
-
     with open(filepath, "r", encoding="utf-8") as f:
         source = f.read()
 

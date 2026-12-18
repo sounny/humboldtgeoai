@@ -7,7 +7,7 @@ import pytest
 ALLOWLIST = set()
 
 def test_no_subprocess_string_literal_args():
-    files_to_check = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files_to_check = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
 
     errors = []
     for filepath in files_to_check:

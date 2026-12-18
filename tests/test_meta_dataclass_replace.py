@@ -2,7 +2,7 @@ import ast
 import glob
 
 def test_no_invalid_dataclasses_replace_calls():
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     offenders = []
     allowlist = []  # Add files here if needed
 

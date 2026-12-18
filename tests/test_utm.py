@@ -2,7 +2,7 @@ import pytest
 
 def test_utm_zone_helper():
     try:
-        from validation import get_utm_zone
+        from humboldt_geoai.validation import get_utm_zone
     except ImportError:
         pytest.xfail("UTM helper is missing")
 

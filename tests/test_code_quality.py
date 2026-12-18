@@ -7,7 +7,7 @@ def test_no_bare_raise_outside_except():
     Ensure that top-level .py modules and plugins/*.py do not contain
     bare 'raise' statements outside of an 'except' handler.
     """
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     # Allowlist for existing offenders (if any). Currently empty.
     allowlist = []

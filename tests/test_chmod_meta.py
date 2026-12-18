@@ -28,7 +28,7 @@ class ChmodVisitor(ast.NodeVisitor):
 
 
 def get_files_to_check():
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     # Filter to only actual files, skip directories if any
     files = [f for f in files if os.path.isfile(f)]
     return files

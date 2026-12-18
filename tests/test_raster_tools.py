@@ -1,5 +1,5 @@
 import pytest
-from raster_tools import (
+from humboldt_geoai.gslr_raster_tools import (
     apply_convolution,
     lidar_metrics,
     terrain_parameters,

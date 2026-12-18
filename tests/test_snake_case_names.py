@@ -20,8 +20,8 @@ def is_dunder(name: str) -> bool:
 
 def get_python_files() -> list:
     """Get all top-level .py modules and plugins/*.py."""
-    top_level = glob.glob("*.py")
-    plugins = glob.glob(os.path.join("plugins", "*.py"))
+    top_level = glob.glob("src/humboldt_geoai/*.py")
+    plugins = glob.glob(os.path.join("src", "humboldt_geoai", "plugins", "*.py"))
     return top_level + plugins
 
 def check_file_for_snake_case_functions(filepath: str) -> list:

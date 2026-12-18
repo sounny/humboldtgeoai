@@ -8,7 +8,7 @@ ALLOWLIST = {}
 
 def get_python_files():
     # Only parsing top-level .py modules and plugins/*.py
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
     # Filter out generated files, testing scripts, or virtual envs
     return sorted([f for f in files if os.path.isfile(f)])
 

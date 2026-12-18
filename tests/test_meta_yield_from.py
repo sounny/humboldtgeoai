@@ -56,7 +56,7 @@ def test_no_yield_from_in_try_catch_without_reraise():
     Ensure no yield from expressions occur inside a try/except block
     that catches BaseException or Exception without re-raising.
     """
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     failures = []
     for filepath in files_to_check:

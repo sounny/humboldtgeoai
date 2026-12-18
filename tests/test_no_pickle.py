@@ -10,10 +10,10 @@ def find_python_files():
     root_dir = Path(__file__).parent.parent
 
     # Top-level .py files
-    files = list(root_dir.glob("*.py"))
+    files = list(root_dir.glob("src/humboldt_geoai/*.py"))
 
     # plugins/*.py files
-    plugins_dir = root_dir / "plugins"
+    plugins_dir = root_dir / "src" / "humboldt_geoai" / "plugins"
     if plugins_dir.exists() and plugins_dir.is_dir():
         files.extend(plugins_dir.glob("*.py"))
 

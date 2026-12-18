@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import MagicMock
 import sys
-import geocode
+from humboldt_geoai import geocode
 
 def test_geocode_fallback_on_provider_error(mocker, capsys):
     """Test that when the LLM provider fails, geocode.py gracefully falls back to local geocoding."""
@@ -10,9 +10,9 @@ def test_geocode_fallback_on_provider_error(mocker, capsys):
 
     mock_client = MagicMock()
     mock_client.chat.completions.create.side_effect = Exception("Simulated connection error")
-    mocker.patch("geocode.OpenAI", return_value=mock_client)
+    mocker.patch("openai.OpenAI", return_value=mock_client)
 
-    mock_geocode = mocker.patch("geocode.geocode_locations", return_value="| Input | Matched Address | Latitude | Longitude |\n|-------|-----------------|----------|-----------|\n| Paris | Paris, France | 48.85 | 2.35 |")
+    mock_geocode = mocker.patch("humboldt_geoai.geocode.geocode_locations", return_value="| Input | Matched Address | Latitude | Longitude |\n|-------|-----------------|----------|-----------|\n| Paris | Paris, France | 48.85 | 2.35 |")
 
     geocode.main()
 

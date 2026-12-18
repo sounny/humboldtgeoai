@@ -7,7 +7,7 @@ import pytest
 ALLOWLIST = {}
 
 def test_todo_fixme_comments():
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     total_offenders = 0
     offender_counts = {}

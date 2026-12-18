@@ -34,7 +34,7 @@ def check_file(filepath):
 
 def test_no_is_literal_comparisons():
     # Only check top-level .py modules and plugins/*.py
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     all_offenders = {}
 
     # Allowlist of existing offenders

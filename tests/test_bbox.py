@@ -2,7 +2,7 @@ import pytest
 
 def test_bbox_area():
     try:
-        from distance import bbox_area
+        from humboldt_geoai.distance import bbox_area
     except ImportError:
         pytest.xfail("bbox_area helper is missing")
 

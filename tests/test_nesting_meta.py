@@ -6,7 +6,7 @@ def test_no_deep_nesting():
     Parses every top-level .py module and plugins/*.py with ast and fails when
     a function definition nests more than three levels of def/lambda deep.
     """
-    files = glob.glob('*.py') + glob.glob('plugins/*.py')
+    files = glob.glob('src/humboldt_geoai/*.py') + glob.glob('src/humboldt_geoai/plugins/*.py')
 
     allowlist = {}
     offenders = {}

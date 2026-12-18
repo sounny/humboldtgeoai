@@ -1,0 +1,23 @@
+services:
+  humboldt:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: humboldt-geoai
+    ports:
+      - "8765:8765"
+    environment:
+      GEOAI_LAYER_DIR: /data/workspace
+      GEOAI_BRIDGE_TOKEN: ${GEOAI_BRIDGE_TOKEN:-}
+      GEOAI_PROVIDER: ${GEOAI_PROVIDER:-auto}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+    volumes:
+      - humboldt_workspace:/data/workspace
+    command: ["geoai", "serve", "--host", "0.0.0.0", "--port", "8765"]
+    restart: unless-stopped
+
+volumes:
+  humboldt_workspace:

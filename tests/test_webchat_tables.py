@@ -1,5 +1,5 @@
 import pytest
-from webchat import parse_distance_table, extract_map_coords
+from humboldt_geoai.webchat import parse_distance_table, extract_map_coords
 
 def test_parse_distance_table_header_only():
     table = "| Lat1 | Lon1 | Lat2 | Lon2 |\n|---|---|---|---|"

@@ -1,0 +1,10 @@
+{
+  "target_geojson": "examples/strasbourg_cathedral_1km.geojson",
+  "join_geojson": "examples/strasbourg_tram_stops.geojson",
+  "k": 3,
+  "join_fields": [
+    "name",
+    "ref"
+  ],
+  "include_connectors": true
+}

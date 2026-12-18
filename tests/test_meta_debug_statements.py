@@ -9,7 +9,7 @@ ALLOWLIST = [
 ]
 
 def test_no_debug_statements():
-    files_to_check = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files_to_check = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
     offenses = []
 
     for filename in files_to_check:

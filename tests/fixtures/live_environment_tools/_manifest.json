@@ -1,0 +1,109 @@
+{
+ "historical_weather_austin.json": {
+  "url": "https://archive-api.open-meteo.com/v1/archive",
+  "params": {
+   "latitude": 30.2672,
+   "longitude": -97.7431,
+   "start_date": "2024-07-01",
+   "end_date": "2024-07-31",
+   "daily": "temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,wind_speed_10m_max,shortwave_radiation_sum",
+   "timezone": "UTC"
+  },
+  "captured_utc": "2026-12-08T21:13:49+00:00"
+ },
+ "nasa_power_austin.json": {
+  "url": "https://power.larc.nasa.gov/api/temporal/climatology/point",
+  "params": {
+   "parameters": "ALLSKY_SFC_SW_DWN,T2M,PRECTOTCORR,WS10M",
+   "community": "RE",
+   "latitude": 30.2672,
+   "longitude": -97.7431,
+   "format": "JSON"
+  },
+  "captured_utc": "2026-12-08T21:13:50+00:00"
+ },
+ "nws_alerts_sample.json": {
+  "url": "https://api.weather.gov/alerts/active",
+  "params": {
+   "status": "actual"
+  },
+  "captured_utc": "2026-12-08T21:14:02+00:00"
+ },
+ "nws_zones.json": {
+  "url": "https://api.weather.gov/zones/forecast/<UGC>",
+  "params": null,
+  "captured_utc": "2026-12-08T21:14:02+00:00"
+ },
+ "usgs_iv_austin.json": {
+  "url": "https://waterservices.usgs.gov/nwis/iv/",
+  "params": {
+   "format": "json",
+   "bBox": "-98.0,30.0,-97.0,31.0",
+   "parameterCd": "00060",
+   "siteStatus": "active"
+  },
+  "captured_utc": "2026-12-08T21:14:21+00:00"
+ },
+ "tide_stations_trimmed.json": {
+  "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json",
+  "params": {
+   "type": "tidepredictions"
+  },
+  "captured_utc": "2026-12-08T21:14:22+00:00"
+ },
+ "tide_predictions_9414290.json": {
+  "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter",
+  "params": {
+   "product": "predictions",
+   "interval": "hilo",
+   "datum": "MLLW",
+   "time_zone": "gmt",
+   "units": "metric",
+   "format": "json",
+   "station": "9414290",
+   "begin_date": "20261208",
+   "range": 48,
+   "application": "Humboldt-GeoAI"
+  },
+  "captured_utc": "2026-12-08T21:14:23+00:00"
+ },
+ "marine_pacific.json": {
+  "url": "https://marine-api.open-meteo.com/v1/marine",
+  "params": {
+   "latitude": 37.5,
+   "longitude": -123.0,
+   "hourly": "wave_height,wave_period,wave_direction,wind_wave_height,swell_wave_height,sea_surface_temperature",
+   "current": "wave_height,wave_period,wave_direction,wind_wave_height,swell_wave_height,sea_surface_temperature",
+   "forecast_days": 3,
+   "timezone": "UTC"
+  },
+  "captured_utc": "2026-12-08T21:14:24+00:00"
+ },
+ "marine_land.json": {
+  "url": "https://marine-api.open-meteo.com/v1/marine",
+  "params": {
+   "latitude": 39.0,
+   "longitude": -98.0,
+   "hourly": "wave_height,wave_period,wave_direction,wind_wave_height,swell_wave_height,sea_surface_temperature",
+   "current": "wave_height,wave_period,wave_direction,wind_wave_height,swell_wave_height,sea_surface_temperature",
+   "forecast_days": 1,
+   "timezone": "UTC"
+  },
+  "captured_utc": "2026-12-08T21:14:26+00:00"
+ },
+ "swpc_kp.json": {
+  "url": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
+  "params": null,
+  "captured_utc": "2026-12-08T21:14:27+00:00"
+ },
+ "swpc_kp_forecast.json": {
+  "url": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json",
+  "params": null,
+  "captured_utc": "2026-12-08T21:14:28+00:00"
+ },
+ "swpc_ovation_window.json": {
+  "url": "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json",
+  "params": "window lon 330..359,0..30 lat 55..90",
+  "captured_utc": "2026-12-08T21:14:29+00:00"
+ }
+}

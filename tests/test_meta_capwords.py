@@ -7,7 +7,7 @@ def test_class_names_are_capwords():
     Ensure that all top-level .py files and plugins/*.py files
     have CapWords class names (no underscores, must start with capital letter).
     """
-    files = glob.glob("*.py") + glob.glob("plugins/*.py")
+    files = glob.glob("src/humboldt_geoai/*.py") + glob.glob("src/humboldt_geoai/plugins/*.py")
 
     # Allowlist for existing offenders: {filename: [class_names]}
     allowlist = {}

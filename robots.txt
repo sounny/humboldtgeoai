@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://humboldt.sounny.com/sitemap.xml

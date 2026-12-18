@@ -1,0 +1,6 @@
+{
+  "geojson": "examples/strasbourg_cathedral_1km.geojson",
+  "mode": "fishnet_polygons",
+  "rows": 4,
+  "cols": 4
+}

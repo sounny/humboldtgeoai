@@ -1,5 +1,6 @@
 import pytest
-from webchat import parse_distance_table
+from humboldt_geoai import webchat
+from humboldt_geoai.webchat import parse_distance_table
 
 def test_parse_distance_table_locking_header_only_empty():
     assert parse_distance_table('| A | B | C | D |\n|---|---|---|---|') == []
@@ -7,7 +8,7 @@ def test_parse_distance_table_locking_header_only_empty():
     table = '| Lat1 | Lon1 | Lat2 | Lon2 |\n|---|---|---|---|\n| 48.8 | 2.3 | 51.5 | -0.1 |'
     assert parse_distance_table(table) == [(48.8, 2.3), (51.5, -0.1)]
 
-from webchat import parse_table_coordinates, create_map_html
+from humboldt_geoai.webchat import parse_table_coordinates, create_map_html
 import re
 
 def test_create_map_html_markers_and_skips_invalid_locking_markers():
@@ -21,3 +22,46 @@ def test_create_map_html_markers_and_skips_invalid_locking_markers():
     assert len(points) == 2
     html = create_map_html(points)
     assert len(re.findall(r"L\.marker", html)) == 2
+
+def test_parse_table_coordinates_with_fences():
+    table_with_nested = """```markdown
+Some text
+```json
+{ "foo": "bar" }
+```
+| Lat1 | Lon1 |
+|---|---|
+| 48.8 | 2.3 |
+```"""
+    assert parse_table_coordinates(table_with_nested, 0, 1) == [(48.8, 2.3)]
+
+    table_with_unclosed = """```markdown
+| Lat1 | Lon1 |
+|---|---|
+| 48.8 | 2.3 |"""
+    assert parse_table_coordinates(table_with_unclosed, 0, 1) == [(48.8, 2.3)]
+
+def test_parse_distance_table_with_fences():
+    table_with_nested = """```markdown
+Some text
+```json
+{ "foo": "bar" }
+```
+| Lat1 | Lon1 | Lat2 | Lon2 |
+|---|---|---|---|
+| 48.8 | 2.3 | 51.5 | -0.1 |
+```"""
+    assert parse_distance_table(table_with_nested) == [(48.8, 2.3), (51.5, -0.1)]
+
+    table_with_unclosed = """```markdown
+| Lat1 | Lon1 | Lat2 | Lon2 |
+|---|---|---|---|
+| 48.8 | 2.3 | 51.5 | -0.1 |"""
+    assert parse_distance_table(table_with_unclosed) == [(48.8, 2.3), (51.5, -0.1)]
+
+
+def test_webchat_string_nul():
+    assert webchat.infer_location("for \x00") is None
+    assert webchat.extract_map_coords("tool", "table\x00data") == []
+    assert webchat.parse_distance_table("table\x00data") == []
+    assert webchat.parse_table_coordinates("table\x00data", 1, 2) == []
