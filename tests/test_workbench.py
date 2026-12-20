@@ -138,13 +138,17 @@ def test_workbench_html_structure_and_navigation_links():
         'id="share-dialog"',
         'id="share-url-input"',
         'id="quick-mission-banner"',
+        'id="draw-next-bar"',
+        'id="llm-fallback-demo-btn"',
+        'id="local-fallback-demo-btn"',
     ):
         assert required_id in wb
-    for fn_name in ('runBrowserMission', 'buildShareUrl', 'handleUrlLaunchParams'):
+    for fn_name in ('runBrowserMission', 'buildShareUrl', 'handleUrlLaunchParams', 'fallbackToBrowserDemo', 'runDrawNextAction'):
         assert fn_name in wb
 
     idx = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
     assert 'href="workbench.html"' in idx
+    assert 'id="hero-live-missions"' in idx
 
     ref = (REPO_ROOT / "reference.html").read_text(encoding="utf-8")
     assert 'href="workbench.html"' in ref

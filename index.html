@@ -494,6 +494,45 @@
             margin-top: 22px;
         }
 
+        .hero-mission-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .hero-mission-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-right: 2px;
+        }
+
+        .hero-mission-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .hero-mission-pill:hover,
+        .hero-mission-pill:focus-visible {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
         .hero-links a {
             display: inline-flex;
             align-items: center;
@@ -1449,6 +1488,12 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                     <span>Try Inline Playground</span>
                 </a>
+            </div>
+            <div id="hero-live-missions" class="hero-mission-strip" aria-label="One-click live Workbench missions">
+                <span class="hero-mission-label">Instant live demos:</span>
+                <a href="workbench.html?preset=usgs-quakes" class="hero-mission-pill">🌋 Live USGS Quakes</a>
+                <a href="workbench.html?preset=iss-track" class="hero-mission-pill">🛰️ Track Live ISS</a>
+                <a href="workbench.html?preset=nasa-eonet" class="hero-mission-pill">🔥 NASA Wildfires</a>
             </div>
             <nav class="hero-links" aria-label="Resources">
                 <a href="reference.html">

@@ -1216,6 +1216,53 @@
             background: rgba(2, 132, 199, 0.08);
         }
 
+        .mission-pill.primary {
+            background: var(--brand-primary);
+            color: #FFFFFF;
+            border-color: var(--brand-primary);
+        }
+
+        .mission-pill.primary:hover,
+        .mission-pill.primary:focus-visible {
+            filter: brightness(1.06);
+            color: #FFFFFF;
+            background: var(--brand-primary);
+        }
+
+        .draw-next-bar {
+            position: absolute;
+            left: 12px;
+            bottom: 44px;
+            z-index: 625;
+            max-width: min(600px, calc(100% - 24px));
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--brand-primary);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            padding: 8px 10px;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .draw-next-bar.visible {
+            display: flex;
+        }
+
+        .mode-fallback-row {
+            margin-top: 8px;
+            padding-top: 7px;
+            border-top: 1px dashed var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.71rem;
+            color: var(--text-secondary);
+        }
+
         .mission-status-toast {
             position: absolute;
             left: 50%;
@@ -1374,7 +1421,8 @@
             }
             .ctrl-select { max-width: 112px; min-height: 36px; }
             .ctrl-btn { min-height: 36px; padding: 6px 8px; }
-            .quick-mission-banner {
+            .quick-mission-banner,
+            .draw-next-bar {
                 left: 10px;
                 right: 10px;
                 bottom: 10px;
@@ -1595,9 +1643,22 @@
                         <button type="button" class="mini-btn" onclick="dismissQuickMissionBanner()" aria-label="Dismiss quick missions">Dismiss</button>
                     </div>
                     <div class="mission-pill-row">
-                        <button type="button" class="mission-pill" data-mission="usgs-quakes" data-trigger="banner" onclick="runBrowserMission('usgs-quakes', { trigger: 'banner' })">🌋 USGS Quakes + Impact Zones</button>
+                        <button type="button" class="mission-pill primary" data-mission="usgs-quakes" data-trigger="banner" onclick="runBrowserMission('usgs-quakes', { trigger: 'banner' })">🌋 USGS Quakes + Impact Zones</button>
                         <button type="button" class="mission-pill" data-mission="iss-track" data-trigger="banner" onclick="runBrowserMission('iss-track', { trigger: 'banner' })">🛰️ Live ISS + Horizon + Weather</button>
                         <button type="button" class="mission-pill" data-mission="nasa-eonet" data-trigger="banner" onclick="runBrowserMission('nasa-eonet', { trigger: 'banner' })">🔥 NASA Wildfires + Hazard Buffers</button>
+                    </div>
+                </div>
+                <div id="draw-next-bar" class="draw-next-bar" role="region" aria-label="Next actions for drawn layer">
+                    <div class="quick-mission-head">
+                        <span id="draw-next-title">Next for @layer</span>
+                        <button type="button" class="mini-btn" onclick="hideDrawNextBar()" aria-label="Dismiss next actions">Dismiss</button>
+                    </div>
+                    <div class="mission-pill-row">
+                        <button type="button" class="mission-pill primary" data-draw-next="buffer" onclick="runDrawNextAction('buffer')">Buffer 10 km</button>
+                        <button type="button" class="mission-pill" data-draw-next="weather" onclick="runDrawNextAction('weather')">🌤️ Weather Here</button>
+                        <button type="button" class="mission-pill" data-draw-next="aqi" onclick="runDrawNextAction('aqi')">💨 Air Quality</button>
+                        <button type="button" class="mission-pill" data-draw-next="gbif" onclick="runDrawNextAction('gbif')">🦜 GBIF Species</button>
+                        <button type="button" class="mission-pill" data-draw-next="export" onclick="runDrawNextAction('export')">Export GeoJSON</button>
                     </div>
                 </div>
                 <div id="cursor-hud" class="cursor-hud">Lat: 48.5234° | Lon: 7.7381° | Zoom: 4</div>
@@ -1661,6 +1722,10 @@
                     <div style="margin-top:6px; font-size:0.72rem;">
                         <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--brand-primary); font-weight:600; text-decoration:none;">Get a free Google AI Studio key</a>
                     </div>
+                    <div class="mode-fallback-row">
+                        <span>No API key handy? Browser mode runs 16 live tools free.</span>
+                        <button id="llm-fallback-demo-btn" type="button" class="mini-btn" onclick="fallbackToBrowserDemo('llm')">Run Live Browser Demo</button>
+                    </div>
                 </div>
 
                 <div id="local-config-box" class="settings-card" style="display:none;">
@@ -1710,6 +1775,10 @@
                                 <span id="bridge-setup-status">This page checks every few seconds and connects on its own once the bridge is running. You can also click Connect above.</span>
                             </li>
                         </ol>
+                        <div class="mode-fallback-row">
+                            <span>Want to explore first without installing?</span>
+                            <button id="local-fallback-demo-btn" class="mini-btn" type="button" onclick="fallbackToBrowserDemo('local')">Try Browser Demo</button>
+                        </div>
                     </div>
                     <div id="bridge-deps-panel" class="bridge-hint" style="display:none;">
                         <p class="setup-panel-title" id="bridge-deps-title">A few pieces are missing</p>
@@ -2042,7 +2111,8 @@
             chatHistory: [],
             activeShareSlug: '',
             activeSharePrompt: '',
-            quickBannerDismissed: false
+            quickBannerDismissed: false,
+            lastDrawnHandle: null
         };
 
         let map;
@@ -2343,6 +2413,7 @@
         }
 
         async function clearAllLayers() {
+            hideDrawNextBar();
             state.layers.forEach(l => removeLeafletGroup(l.handle));
             state.layers = [];
             state.activeLayerHandle = null;
@@ -2618,6 +2689,7 @@
                 banner.classList.remove('visible');
                 map.getContainer().style.cursor = '';
             } else {
+                hideDrawNextBar();
                 map.getContainer().style.cursor = 'crosshair';
                 banner.classList.add('visible');
                 txt.innerText = mode === 'point'
@@ -2630,12 +2702,13 @@
             const pt = [latlng.lat, latlng.lng];
             if (state.drawMode === 'point') {
                 state.layerSeq += 1;
-                addOrUpdateLayer(`drawn_pt_${state.layerSeq}`, {
+                const drawnLayer = addOrUpdateLayer(`drawn_pt_${state.layerSeq}`, {
                     type: 'FeatureCollection',
                     features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [pt[1], pt[0]] }, properties: { lat: Number(pt[0].toFixed(6)), lon: Number(pt[1].toFixed(6)), created: new Date().toISOString() } }]
                 }, 'draw_point', { fit: false });
                 appendLog('SUCCESS', `Added Point [${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}].`);
                 setDrawMode('pan');
+                if (drawnLayer) showDrawNextBar(drawnLayer);
                 return;
             }
             state.drawPoints.push(pt);
@@ -2659,10 +2732,11 @@
 
         function finishActiveDrawing() {
             const pts = state.drawPoints.slice();
+            let drawnLayer = null;
             if (state.drawMode === 'polygon' && pts.length >= 3) {
                 const ring = pts.map(([lat, lon]) => [lon, lat]);
                 ring.push(ring[0]);
-                addOrUpdateLayer(`aoi_polygon_${state.layerSeq + 1}`, {
+                drawnLayer = addOrUpdateLayer(`aoi_polygon_${state.layerSeq + 1}`, {
                     type: 'FeatureCollection',
                     features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { vertices: pts.length, created: new Date().toISOString() } }]
                 }, 'draw_polygon', { fit: false });
@@ -2671,13 +2745,14 @@
                 let totalKm = 0;
                 for (let i = 1; i < pts.length; i++) totalKm += haversineDistance(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]).km;
                 const lineCoords = pts.map(([lat, lon]) => [lon, lat]);
-                addOrUpdateLayer(`drawn_line_${state.layerSeq + 1}`, {
+                drawnLayer = addOrUpdateLayer(`drawn_line_${state.layerSeq + 1}`, {
                     type: 'FeatureCollection',
                     features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: lineCoords }, properties: { length_km: Number(totalKm.toFixed(3)), vertices: pts.length } }]
                 }, 'draw_line', { fit: false });
                 appendLog('SUCCESS', `Saved line (${totalKm.toFixed(2)} km, ${pts.length} vertices).`);
             }
             setDrawMode('pan');
+            if (drawnLayer) showDrawNextBar(drawnLayer);
         }
 
         function cancelActiveDrawing() {
@@ -3316,7 +3391,97 @@
             document.getElementById('local-config-box').style.display = m === 'local' ? 'block' : 'none';
             const missionWrap = document.getElementById('mission-toggle-wrap');
             if (missionWrap) missionWrap.style.display = m === 'local' ? 'inline-flex' : 'none';
+            if (m === 'llm' || m === 'local') {
+                const cp = document.getElementById('copilot-panel');
+                if (cp && cp.classList.contains('collapsed')) {
+                    togglePanel('copilot-panel', document.getElementById('toggle-right-btn'));
+                }
+                switchRightTab('pane-copilot', document.getElementById('rtab-copilot'));
+            }
             if (m === 'local') pingLocalBridge(true); else stopBridgePolling();
+        }
+
+        function fallbackToBrowserDemo(fromMode) {
+            if (typeof window.humboldtTrack === 'function') {
+                window.humboldtTrack('wb_mode_fallback', { from_mode: fromMode || 'unknown' });
+            }
+            setMode('browser');
+            if (MOBILE_MQ.matches) {
+                showMobileMap();
+            }
+            runBrowserMission('usgs-quakes', { trigger: 'mode_fallback' });
+        }
+
+        function showDrawNextBar(layerObj) {
+            if (!layerObj || !layerObj.handle) return;
+            state.lastDrawnHandle = layerObj.handle;
+            const title = document.getElementById('draw-next-title');
+            if (title) title.textContent = `Analyze ${layerObj.handle} (no API key)`;
+            hideQuickMissionBanner();
+            const bar = document.getElementById('draw-next-bar');
+            if (bar) bar.classList.add('visible');
+        }
+
+        function hideDrawNextBar() {
+            const bar = document.getElementById('draw-next-bar');
+            if (bar) bar.classList.remove('visible');
+        }
+
+        async function runDrawNextAction(action) {
+            const layer = state.layers.find(l => l.handle === state.lastDrawnHandle) || getActiveLayer();
+            if (!layer) {
+                appendLog('ERROR', 'Draw or select a @layer first.');
+                return;
+            }
+            selectActiveLayer(layer.handle);
+            const coords = extractAllCoords(layer.geojson);
+            if (!coords.length) {
+                appendLog('ERROR', `Layer ${layer.handle} has no coordinates.`);
+                return;
+            }
+            const lon = coords.reduce((s, c) => s + c[0], 0) / coords.length;
+            const lat = coords.reduce((s, c) => s + c[1], 0) / coords.length;
+            if (typeof window.humboldtTrack === 'function') {
+                window.humboldtTrack('wb_draw_next_action', { action: String(action || 'unknown') });
+            }
+            hideDrawNextBar();
+            try {
+                if (action === 'buffer') {
+                    await runQuickOp('buffer');
+                    setMissionToast(`Added 10 km geodesic buffer around ${layer.handle}`, false, 3500);
+                    return;
+                }
+                if (action === 'weather') {
+                    setMissionToast('Fetching 7-day Open-Meteo forecast at drawn location...');
+                    await runBrowserTool('query_climate_weather_grid', { lat, lon });
+                    appendLog('SUCCESS', `Added 7-day Open-Meteo forecast at [${lat.toFixed(3)}, ${lon.toFixed(3)}].`);
+                    setMissionToast('Added 7-day forecast at drawn location.', false, 3500);
+                    return;
+                }
+                if (action === 'aqi') {
+                    setMissionToast('Fetching Copernicus CAMS air quality...');
+                    await runBrowserTool('query_air_quality', { lat, lon });
+                    appendLog('SUCCESS', `Added live CAMS air quality at [${lat.toFixed(3)}, ${lon.toFixed(3)}].`);
+                    setMissionToast('Added live CAMS air quality at drawn location.', false, 3500);
+                    return;
+                }
+                if (action === 'gbif') {
+                    setMissionToast('Querying GBIF biodiversity around drawn location...');
+                    const g = await runBrowserTool('query_gbif_occurrences', { lat, lon });
+                    const n = g?.features?.length || 0;
+                    appendLog('SUCCESS', `Mapped ${n} GBIF species records near [${lat.toFixed(3)}, ${lon.toFixed(3)}].`);
+                    setMissionToast(`Mapped ${n} GBIF species records.`, false, 3500);
+                    return;
+                }
+                if (action === 'export') {
+                    exportLayerObject(layer.handle, 'geojson');
+                    setMissionToast(`Exported ${layer.handle} as GeoJSON.`, false, 3000);
+                    return;
+                }
+            } catch (err) {
+                appendLog('ERROR', `Action "${action}" failed: ${err.message}`);
+                setMissionToast(`Action error: ${err.message}`, true, 4500);
+            }
         }
 
         function runPreset(text, slug = '') {
@@ -4194,6 +4359,10 @@
         window.triggerNativeShare = triggerNativeShare;
         window.buildShareUrl = buildShareUrl;
         window.dismissQuickMissionBanner = dismissQuickMissionBanner;
+        window.fallbackToBrowserDemo = fallbackToBrowserDemo;
+        window.showDrawNextBar = showDrawNextBar;
+        window.hideDrawNextBar = hideDrawNextBar;
+        window.runDrawNextAction = runDrawNextAction;
     </script>
     <script src="assets/workbench-agent.js"></script>
     <script src="assets/workbench-help.js"></script>

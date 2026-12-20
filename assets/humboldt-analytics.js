@@ -68,6 +68,8 @@
     function parseTargetSlug(href) {
         var h = String(href || '');
         if (!h) return 'unknown';
+        var m = h.match(/[?&]preset=([a-z0-9_-]+)/i);
+        if (m && m[1]) return 'mission_' + m[1].toLowerCase();
         if (h.indexOf('workbench') !== -1) return 'workbench';
         if (h.indexOf('reference') !== -1) return 'reference';
         if (h.indexOf('guide') !== -1) return 'guide';
@@ -137,7 +139,7 @@
                     humboldtTrack('outbound_click', { destination: host });
                     return;
                 }
-                if (pageKind === 'home' && target.closest('.hero-cta, .hero-links')) {
+                if (pageKind === 'home' && target.closest('.hero-cta, .hero-links, .hero-mission-strip')) {
                     humboldtTrack('cta_click', { cta_target: parseTargetSlug(href) });
                     return;
                 }
