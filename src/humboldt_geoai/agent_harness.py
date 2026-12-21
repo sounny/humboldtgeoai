@@ -771,14 +771,15 @@ def _aggregate_telemetry(
     created_layers: Sequence[str],
     step_count: int,
     discovered_count: int,
-    trimmed_messages_count: int = 0,
-    loop_guard_reason: Optional[str] = None,
-    usage_totals: Optional[Dict[str, int]] = None,
-    model: str = "",
+    extra: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
+    meta = extra or {}
+    trimmed_messages_count = int(meta.get("trimmed_messages_count") or 0)
+    loop_guard_reason: Optional[str] = meta.get("loop_guard_reason")
+    usage = meta.get("usage_totals") or {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+    model = str(meta.get("model") or "")
     repairs_total = sum(len(e.get("repairs") or []) for e in trace)
     warnings_total = sum(len(e.get("audit_warnings") or []) for e in trace)
-    usage = usage_totals or {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
     prompt_toks = int(usage.get("prompt_tokens") or 0)
     comp_toks = int(usage.get("completion_tokens") or 0)
     total_toks = int(usage.get("total_tokens") or (prompt_toks + comp_toks))
@@ -1231,8 +1232,7 @@ class HumboldtAgent:
             created_layers=created_layers,
             step_count=steps_executed,
             discovered_count=discovered_count,
-            usage_totals=usage_totals,
-            model=self.model,
+            extra={"usage_totals": usage_totals, "model": self.model},
         )
         result = AgentTurnResult(
             reply=final_reply or "Completed maximum tool steps without a final text summary.",
@@ -1319,8 +1319,7 @@ class HumboldtAgent:
             created_layers=created_layers,
             step_count=steps_executed,
             discovered_count=discovered_count,
-            usage_totals=usage_totals,
-            model=self.model,
+            extra={"usage_totals": usage_totals, "model": self.model},
         )
         geojsons = self._collect_geojsons(created_layers)
         result = AgentTurnResult(
@@ -1438,10 +1437,12 @@ class HumboldtAgent:
             created_layers=created_layers,
             step_count=steps_executed,
             discovered_count=discovered_count,
-            trimmed_messages_count=trimmed_total,
-            loop_guard_reason=loop_guard_reason,
-            usage_totals=usage_totals,
-            model=self.model,
+            extra={
+                "trimmed_messages_count": trimmed_total,
+                "loop_guard_reason": loop_guard_reason,
+                "usage_totals": usage_totals,
+                "model": self.model,
+            },
         )
 
         active_session_id = session_id

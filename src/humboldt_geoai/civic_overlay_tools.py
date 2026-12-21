@@ -376,14 +376,23 @@ def compute_per_capita_overlay(
     id_field: str = "ZCTA5",
     pop_field: str = "POP100",
     land_area_field: str = "AREALAND",
-    name_field: Optional[str] = None,
-    filter_field: Optional[str] = None,
-    filter_values: Optional[Sequence[Any]] = None,
-    equal_area_epsg: int = 5070,
-    min_pop: int = 500,
-    dissolve_overlay: bool = True,
+    **options: Any,
 ) -> Dict[str, Any]:
-    """Compute equal-area dissolved overlay area per capita across polygon zones."""
+    """Compute equal-area dissolved overlay area per capita across polygon zones.
+
+    Optional keyword arguments: ``name_field``, ``filter_field``, ``filter_values``,
+    ``equal_area_epsg`` (default 5070), ``min_pop`` (default 500), and
+    ``dissolve_overlay`` (default True).
+    """
+    name_field = options.pop("name_field", None)
+    filter_field = options.pop("filter_field", None)
+    filter_values = options.pop("filter_values", None)
+    equal_area_epsg = options.pop("equal_area_epsg", 5070)
+    min_pop = options.pop("min_pop", 500)
+    dissolve_overlay = options.pop("dissolve_overlay", True)
+    if options:
+        unknown = ", ".join(sorted(options))
+        raise TypeError(f"compute_per_capita_overlay() got unexpected keyword argument(s): {unknown}")
     try:
         from pyproj import Transformer
         from shapely import make_valid

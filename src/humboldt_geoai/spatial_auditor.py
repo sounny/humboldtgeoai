@@ -369,8 +369,8 @@ def attach_audit_warnings_to_output(
             warn_suffix = json.dumps({"_spatial_audit_warnings": compact_warnings}, ensure_ascii=False)
             room = max(0, char_limit - len(warn_suffix) - 24)
             return output_text[:room] + "\n" + warn_suffix
-    except (json.JSONDecodeError, TypeError):
-        pass
+    except (json.JSONDecodeError, TypeError) as exc:
+        logging.debug("Non-JSON tool output in spatial auditor (%s)", exc)
 
     lines = [
         f"[SPATIAL AUDIT WARNING:{w.get('code')}] {w.get('message')} Hint: {w.get('remediation')}"

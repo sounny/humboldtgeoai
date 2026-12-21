@@ -14,6 +14,7 @@ from typing import Any, Dict, List, NoReturn, Sequence
 
 from humboldt_geoai.agent_harness import (
     HumboldtAgent,
+    OpenAICompatibleClient,
     find_unknown_parameters,
     validate_and_repair_call,
 )
@@ -626,7 +627,12 @@ def _run_chat_mode(args: argparse.Namespace, registry) -> int:
     if key_problem:
         print(key_problem, file=sys.stderr)
         return 2
-    client = create_llm_client(provider=cfg.provider, base_url=cfg.base_url, api_key=cfg.api_key)
+    client = create_llm_client(
+        provider=cfg.provider,
+        base_url=cfg.base_url,
+        api_key=cfg.api_key,
+        default_client_cls=OpenAICompatibleClient,
+    )
     agent = HumboldtAgent(
         registry=registry,
         client=client,
@@ -704,7 +710,12 @@ def _run_mission_cmd(args: argparse.Namespace, registry: Any) -> int:
     db_path = str(store.workspace_dir / "tool_cache.sqlite3") if store.workspace_dir else None
     cache = ToolResponseCache(db_path=db_path)
     session_store = SessionStore(workspace_dir=ws_str)
-    client = create_llm_client(provider=cfg.provider, base_url=cfg.base_url, api_key=cfg.api_key)
+    client = create_llm_client(
+        provider=cfg.provider,
+        base_url=cfg.base_url,
+        api_key=cfg.api_key,
+        default_client_cls=OpenAICompatibleClient,
+    )
     agent = HumboldtAgent(
         registry=registry,
         client=client,

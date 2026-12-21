@@ -369,9 +369,19 @@ class OllamaNativeClient:
 
 
 def create_llm_client(
-    *, provider: str, base_url: str, api_key: str, timeout: int = _TIMEOUT_SEC
+    *,
+    provider: str,
+    base_url: str,
+    api_key: str,
+    timeout: int = _TIMEOUT_SEC,
+    default_client_cls: Optional[Any] = None,
 ) -> Any:
     """Instantiate the best LLM client adapter for the configured provider and endpoint."""
+    from humboldt_geoai.agent_harness import OpenAICompatibleClient
+
+    if default_client_cls is not None and default_client_cls is not OpenAICompatibleClient:
+        return default_client_cls(base_url=base_url, api_key=api_key)
+
     prov = str(provider or "").strip().lower()
     url_lower = str(base_url or "").strip().lower()
     if prov == "anthropic" or "api.anthropic.com" in url_lower:
@@ -381,6 +391,5 @@ def create_llm_client(
     if prov == "ollama" and not url_lower.rstrip("/").endswith("/v1"):
         return OllamaNativeClient(base_url=base_url, api_key=api_key, timeout=timeout)
 
-    from humboldt_geoai.agent_harness import OpenAICompatibleClient
-
-    return OpenAICompatibleClient(base_url=base_url, api_key=api_key, timeout=timeout)
+    client_cls = default_client_cls or OpenAICompatibleClient
+    return client_cls(base_url=base_url, api_key=api_key, timeout=timeout)

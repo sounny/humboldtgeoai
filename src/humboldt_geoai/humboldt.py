@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from humboldt_geoai.agent_harness import HumboldtAgent
+from humboldt_geoai.agent_harness import HumboldtAgent, OpenAICompatibleClient
 from humboldt_geoai.llm_clients import create_llm_client
 from humboldt_geoai.doctor import format_report, run_doctor
 from humboldt_geoai.geo_cache import ToolResponseCache
@@ -367,7 +367,12 @@ def main() -> None:
     if key_problem:
         print(key_problem, file=sys.stderr)
         raise SystemExit(2)
-    client = create_llm_client(provider=cfg.provider, base_url=cfg.base_url, api_key=cfg.api_key)
+    client = create_llm_client(
+        provider=cfg.provider,
+        base_url=cfg.base_url,
+        api_key=cfg.api_key,
+        default_client_cls=OpenAICompatibleClient,
+    )
 
     logging.basicConfig(
         level=logging.DEBUG if args.debug else logging.INFO,
