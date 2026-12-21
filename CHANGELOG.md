@@ -9,6 +9,10 @@ Entries before 0.9.0 were backfilled from the dated development log that used to
 
 ## [Unreleased]
 
+- **Austin Metroplex Parks per Capita by ZCTA Case Study & Upgraded Shareable URLs (`workbench.html`, `index.html`, `assets/cases/`, `scripts/build_austin_parks_zcta.py`):**
+  - Added reproducible equal-area (`EPSG:5070`) data pipeline fetching live US Census TIGERweb CBSA `12420` (Austin-Round Rock-San Marcos MSA), 2020 Census `ZCTA5` polygons with `POP100`, Census Places/CDPs, and unclipped Trust for Public Land ParkServe polygons filtered strictly to verified `park_access = 3` (`Open Access`) and dissolved before clipping (`91` ZCTAs, `86` residential >= 500 residents, `2,297,588` population, `103,857.0` dissolved Open Access park acres, metro `45.2` ac/1k, median ZCTA `15.75` ac/1k, `54/86` meeting NRPA `10.8` ac/1k, `14/86` below WHO `9 m2/cap`).
+  - Added colorblind-safe `YlGnBu` choropleth rendering, floating collapsible legend with metric switcher (`park_acres_per_1000`, `park_sqm_per_capita`, `park_acres`, `park_share_pct`, `pop_2020`), metro KPI strip, top 150 Open Access park footprints overlay, and per-ZCTA `"Share this ZCTA"` popup links.
+  - Upgraded shareable URLs to support `?case=`, `?metric=`, `?zcta=`, `?data=<https-geojson>`, and `?choropleth=<field>`, plus address-bar `history.replaceState` sync and a collapsible public HTTPS GeoJSON share option in `#share-dialog`.
 - **GA4-Driven Workbench UX Sprint (`workbench.html`, `index.html`, `assets/humboldt-analytics.js`):**
   - Auto-expanded the Copilot panel on mobile/compact screens when switching to `BYO LLM` or `Local Python` mode, and added 1-click browser demo fallbacks (`fallbackToBrowserDemo`) inside both setup panels so users without keys or a local bridge never hit a dead end.
   - Added a contextual post-draw action bar (`#draw-next-bar`) right after drawing a point, line, or polygon (`Buffer 10 km`, `Weather Here`, `Air Quality`, `GBIF Species`, `Export GeoJSON`).

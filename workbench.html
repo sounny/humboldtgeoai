@@ -1340,6 +1340,159 @@
             line-height: 1.4;
         }
 
+        /* Case Study Choropleth Legend & KPI Card */
+        .choropleth-legend {
+            position: absolute;
+            left: 12px;
+            bottom: 44px;
+            z-index: 622;
+            width: min(248px, calc(100% - 24px));
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            padding: 9px 11px;
+            display: none;
+            flex-direction: column;
+            gap: 7px;
+            font-size: 0.72rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .choropleth-legend.visible {
+            display: flex;
+        }
+
+        .choro-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .choro-title {
+            font-weight: 800;
+            font-size: 0.78rem;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .choro-sub {
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            line-height: 1.25;
+            margin-top: 1px;
+        }
+
+        .choro-select {
+            width: 100%;
+            font-size: 0.72rem;
+            padding: 4px 7px;
+        }
+
+        .choro-bins {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .choro-bin {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.69rem;
+            color: var(--text-secondary);
+        }
+
+        .choro-swatch {
+            width: 14px;
+            height: 10px;
+            border-radius: 2px;
+            border: 1px solid rgba(15, 23, 42, 0.2);
+            flex-shrink: 0;
+        }
+
+        .choro-kpis {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+            padding-top: 5px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .choro-kpi {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 4px 6px;
+        }
+
+        .choro-kpi-val {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 0.74rem;
+            color: var(--text-primary);
+        }
+
+        .choro-kpi-lbl {
+            font-size: 0.62rem;
+            color: var(--text-muted);
+        }
+
+        .choro-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding-top: 3px;
+        }
+
+        .choro-legend-body.collapsed {
+            display: none;
+        }
+
+        .popup-share-btn {
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid #0369A1;
+            background: #F0F9FF;
+            color: #0369A1;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .popup-share-btn:hover {
+            background: #0369A1;
+            color: #FFFFFF;
+        }
+
+        .share-adv {
+            border-top: 1px dashed var(--border-color);
+            padding-top: 8px;
+            font-size: 0.73rem;
+            color: var(--text-secondary);
+        }
+
+        .share-adv summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--brand-primary);
+            user-select: none;
+        }
+
+        .share-adv-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 7px;
+        }
+
         @media (max-width: 1280px) {
             :root { --left-w: 250px; --right-w: 330px; }
             .kbd-hint { display: none; }
@@ -1428,6 +1581,15 @@
                 bottom: 10px;
                 max-width: none;
             }
+            .choropleth-legend {
+                left: 8px;
+                right: 8px;
+                bottom: 8px;
+                width: auto;
+                max-height: 44vh;
+                overflow-y: auto;
+                padding: 7px 9px;
+            }
             .mission-pill {
                 min-height: 36px;
                 padding: 6px 10px;
@@ -1444,6 +1606,10 @@
                 white-space: normal;
                 text-align: center;
                 border-radius: 10px;
+            }
+            #map-stage:has(#choropleth-legend.visible) .mission-status-toast {
+                top: 96px;
+                bottom: auto;
             }
             .workbench-shell {
                 height: calc(100vh - var(--topbar-h) - var(--mobile-nav-h));
@@ -1643,11 +1809,13 @@
                         <button type="button" class="mini-btn" onclick="dismissQuickMissionBanner()" aria-label="Dismiss quick missions">Dismiss</button>
                     </div>
                     <div class="mission-pill-row">
-                        <button type="button" class="mission-pill primary" data-mission="usgs-quakes" data-trigger="banner" onclick="runBrowserMission('usgs-quakes', { trigger: 'banner' })">🌋 USGS Quakes + Impact Zones</button>
-                        <button type="button" class="mission-pill" data-mission="iss-track" data-trigger="banner" onclick="runBrowserMission('iss-track', { trigger: 'banner' })">🛰️ Live ISS + Horizon + Weather</button>
-                        <button type="button" class="mission-pill" data-mission="nasa-eonet" data-trigger="banner" onclick="runBrowserMission('nasa-eonet', { trigger: 'banner' })">🔥 NASA Wildfires + Hazard Buffers</button>
+                        <button type="button" class="mission-pill primary" data-mission="austin-parks-zcta" data-trigger="banner" onclick="runBrowserMission('austin-parks-zcta', { trigger: 'banner' })">🌳 Austin Parks / ZCTA</button>
+                        <button type="button" class="mission-pill" data-mission="usgs-quakes" data-trigger="banner" onclick="runBrowserMission('usgs-quakes', { trigger: 'banner' })">🌋 USGS Quakes</button>
+                        <button type="button" class="mission-pill" data-mission="iss-track" data-trigger="banner" onclick="runBrowserMission('iss-track', { trigger: 'banner' })">🛰️ Live ISS</button>
+                        <button type="button" class="mission-pill" data-mission="nasa-eonet" data-trigger="banner" onclick="runBrowserMission('nasa-eonet', { trigger: 'banner' })">🔥 NASA Wildfires</button>
                     </div>
                 </div>
+                <div id="choropleth-legend" class="choropleth-legend" role="region" aria-label="Case study choropleth legend"></div>
                 <div id="draw-next-bar" class="draw-next-bar" role="region" aria-label="Next actions for drawn layer">
                     <div class="quick-mission-head">
                         <span id="draw-next-title">Next for @layer</span>
@@ -1797,6 +1965,7 @@
                 <div class="copilot-missions" aria-label="One-Tap Live Missions">
                     <span class="copilot-missions-label">1-Tap Live Missions</span>
                     <div class="mission-pill-row">
+                        <button type="button" class="mission-pill" data-mission="austin-parks-zcta" data-trigger="copilot" onclick="runBrowserMission('austin-parks-zcta', { trigger: 'copilot' })">🌳 Austin Parks ZCTA</button>
                         <button type="button" class="mission-pill" data-mission="usgs-quakes" data-trigger="copilot" onclick="runBrowserMission('usgs-quakes', { trigger: 'copilot' })">🌋 Quakes + Buffers</button>
                         <button type="button" class="mission-pill" data-mission="iss-track" data-trigger="copilot" onclick="runBrowserMission('iss-track', { trigger: 'copilot' })">🛰️ ISS + UTM + Weather</button>
                         <button type="button" class="mission-pill" data-mission="nasa-eonet" data-trigger="copilot" onclick="runBrowserMission('nasa-eonet', { trigger: 'copilot' })">🔥 NASA Wildfires + Hull</button>
@@ -2013,6 +2182,7 @@
                 <label class="share-field-label" for="share-preset-select">One-click mission or preset</label>
                 <select id="share-preset-select" class="field-input" aria-label="Mission or preset to share" onchange="refreshShareUrl()">
                     <option value="">Current view / last run</option>
+                    <option value="austin-parks-zcta">Austin Metroplex Parks per Capita (ZCTA case study)</option>
                     <option value="usgs-quakes">USGS Quakes + Impact Zones (3-step mission)</option>
                     <option value="iss-track">Live ISS + Horizon + Weather (3-step mission)</option>
                     <option value="nasa-eonet">NASA Wildfires + Hazard Buffers (3-step mission)</option>
@@ -2024,6 +2194,19 @@
                 <input id="share-include-view" type="checkbox" onchange="refreshShareUrl()">
                 <span>Include current map center and zoom</span>
             </label>
+            <details class="share-adv">
+                <summary>Share any public HTTPS GeoJSON URL (?data=)</summary>
+                <div class="share-adv-grid">
+                    <div>
+                        <label class="share-field-label" for="share-data-url">Public HTTPS GeoJSON URL</label>
+                        <input id="share-data-url" class="field-input" type="url" placeholder="https://example.org/data.geojson" oninput="refreshShareUrl()">
+                    </div>
+                    <div>
+                        <label class="share-field-label" for="share-choropleth-field">Optional numeric field for choropleth</label>
+                        <input id="share-choropleth-field" class="field-input" type="text" placeholder="e.g. park_acres_per_1000" oninput="refreshShareUrl()">
+                    </div>
+                </div>
+            </details>
             <div>
                 <label class="share-field-label" for="share-url-input">Shareable URL</label>
                 <input id="share-url-input" class="field-input" type="text" readonly aria-label="Shareable Workbench URL">
@@ -2111,6 +2294,12 @@
             chatHistory: [],
             activeShareSlug: '',
             activeSharePrompt: '',
+            activeCaseMeta: null,
+            activeMetric: '',
+            activeFocusId: '',
+            activeDataUrl: '',
+            activeChoroplethField: '',
+            legendCollapsed: false,
             quickBannerDismissed: false,
             lastDrawnHandle: null
         };
@@ -2271,7 +2460,9 @@
                 geojson: fc,
                 geomTypes,
                 featureCount: fc.features.length,
-                syncedToBridge: Boolean(options.syncedToBridge)
+                syncedToBridge: Boolean(options.syncedToBridge),
+                choropleth: options.choropleth || null,
+                stylePreset: options.stylePreset || ''
             };
             state.layers.push(layerObj);
             state.activeLayerHandle = handle;
@@ -2294,10 +2485,121 @@
             leafletGroupsByHandle.delete(handle);
         }
 
+        const CHOROPLETH_PALETTES = {
+            ylgnbu: ['#edf8b1', '#c7e9b4', '#7fcdbb', '#41b6c4', '#1d91c0', '#0c2c84'],
+            nullColor: '#e2e8f0',
+            focusStroke: '#EA580C'
+        };
+
+        const AUSTIN_METRICS = {
+            park_acres_per_1000: {
+                label: 'Park Acres / 1,000 Residents',
+                unit: 'ac/1k',
+                breaks: [0, 5, 10.8, 25, 60, 150, 4000],
+                labels: ['0 to 5 (well below NRPA)', '5 to 10.8 (below NRPA)', '10.8 to 25 (meets NRPA)', '25 to 60', '60 to 150', '150+']
+            },
+            park_sqm_per_capita: {
+                label: 'Park m² / Capita',
+                unit: 'm²/cap',
+                breaks: [0, 9, 25, 60, 150, 400, 20000],
+                labels: ['0 to 9 (below WHO min)', '9 to 25', '25 to 60', '60 to 150', '150 to 400', '400+']
+            },
+            park_acres: {
+                label: 'Total Open Access Park Acres',
+                unit: 'acres',
+                breaks: [0, 25, 100, 300, 750, 2000, 12000],
+                labels: ['0 to 25 ac', '25 to 100 ac', '100 to 300 ac', '300 to 750 ac', '750 to 2,000 ac', '2,000+ ac']
+            },
+            park_share_pct: {
+                label: 'Park Land Share (%)',
+                unit: '%',
+                breaks: [0, 1, 3, 6, 12, 20, 100],
+                labels: ['0% to 1%', '1% to 3%', '3% to 6%', '6% to 12%', '12% to 20%', '20%+']
+            },
+            pop_2020: {
+                label: '2020 Census Population (POP100)',
+                unit: 'res',
+                breaks: [0, 5000, 15000, 30000, 45000, 60000, 120000],
+                labels: ['< 5k', '5k to 15k', '15k to 30k', '30k to 45k', '45k to 60k', '60k+']
+            }
+        };
+
+        function computeQuantileBreaks(values, classes = 6) {
+            const sorted = values.filter(v => Number.isFinite(v)).sort((a, b) => a - b);
+            if (!sorted.length) return [0, 1];
+            const breaks = [sorted[0]];
+            for (let i = 1; i <= classes; i++) {
+                const pos = Math.min(sorted.length - 1, Math.floor((i / classes) * (sorted.length - 1)));
+                breaks.push(sorted[pos]);
+            }
+            return breaks;
+        }
+
+        function choroplethColor(val, choro) {
+            if (val === null || val === undefined || val === '' || !Number.isFinite(Number(val))) {
+                return CHOROPLETH_PALETTES.nullColor;
+            }
+            const num = Number(val);
+            const palette = choro.palette || CHOROPLETH_PALETTES.ylgnbu;
+            const breaks = choro.breaks || [0, 1];
+            for (let i = 0; i < palette.length; i++) {
+                const upper = breaks[i + 1];
+                if (upper === undefined) return palette[palette.length - 1];
+                if (i === palette.length - 1 || num < upper || (i === 0 && num <= breaks[0])) {
+                    return palette[i];
+                }
+            }
+            return palette[palette.length - 1];
+        }
+
+        function formatMetricVal(val, unit) {
+            if (val === null || val === undefined || !Number.isFinite(Number(val))) return 'N/A';
+            const n = Number(val);
+            if (unit === 'res') return Math.round(n).toLocaleString();
+            if (unit === '%') return `${n.toFixed(2)}%`;
+            if (unit === 'acres') return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
+            if (unit === 'm²/cap') return n.toFixed(1);
+            return n.toFixed(2);
+        }
+
+        function buildZctaPopupHtml(props) {
+            const z = escapeHtml(props.zcta || '');
+            const place = escapeHtml(props.place_name || '');
+            const pop = Number(props.pop_2020 || 0).toLocaleString();
+            const acres = Number(props.park_acres || 0).toLocaleString(undefined, { maximumFractionDigits: 1 });
+            const acPer1k = props.park_acres_per_1000 === null || props.park_acres_per_1000 === undefined
+                ? 'Excluded (<500 pop)'
+                : `${Number(props.park_acres_per_1000).toFixed(2)} ac / 1k`;
+            const sqm = props.park_sqm_per_capita === null || props.park_sqm_per_capita === undefined
+                ? 'N/A'
+                : `${Number(props.park_sqm_per_capita).toFixed(1)} m² / cap`;
+            const share = `${Number(props.park_share_pct || 0).toFixed(2)}%`;
+            const rank = props.rank_per_capita ? `#${props.rank_per_capita}` : 'Unranked';
+            const topParks = escapeHtml(props.top_parks || 'None mapped');
+            const note = props.pop_note ? `<div style="margin-top:4px;color:#64748b;font-size:10px;">${escapeHtml(props.pop_note)}</div>` : '';
+            return `
+                <div style="max-width:265px;font-size:12px;line-height:1.35;">
+                    <div style="font-weight:800;font-size:13px;color:#0F172A;">ZCTA ${z} · ${place}</div>
+                    <div style="color:#0369A1;font-weight:700;margin-bottom:4px;">Rank ${rank} (${acPer1k})</div>
+                    <table style="width:100%;border-collapse:collapse;">
+                        <tr><td style="font-weight:600;padding:1px 6px 1px 0;">2020 Pop</td><td>${pop}</td></tr>
+                        <tr><td style="font-weight:600;padding:1px 6px 1px 0;">Park Acres</td><td>${acres} ac (${share})</td></tr>
+                        <tr><td style="font-weight:600;padding:1px 6px 1px 0;">Park m² / cap</td><td>${sqm}</td></tr>
+                        <tr><td style="font-weight:600;padding:1px 6px 1px 0;">Parks Count</td><td>${escapeHtml(props.park_count ?? 0)}</td></tr>
+                        <tr><td style="font-weight:600;padding:1px 6px 1px 0;vertical-align:top;">Top Parks</td><td>${topParks}</td></tr>
+                    </table>
+                    ${note}
+                    <button type="button" class="popup-share-btn" onclick="shareFocusedZcta('${z}')">Share this ZCTA</button>
+                </div>
+            `;
+        }
+
         function renderLayerOnMap(layerObj) {
             removeLeafletGroup(layerObj.handle);
             if (!layerObj.visible) return;
             const featureSublayers = [];
+            const choro = layerObj.choropleth;
+            const isParksOverlay = layerObj.stylePreset === 'parks-overlay';
             const geoLayer = L.geoJSON(layerObj.geojson, {
                 pointToLayer: (feat, latlng) => {
                     const mag = Number(feat?.properties?.magnitude ?? feat?.properties?.mag);
@@ -2306,20 +2608,58 @@
                         radius: rad,
                         color: '#FFFFFF',
                         weight: 1.5,
-                        fillColor: layerObj.color,
+                        fillColor: choro ? choroplethColor(feat?.properties?.[choro.field], choro) : layerObj.color,
                         fillOpacity: 0.85
                     });
                 },
-                style: () => ({
-                    color: layerObj.color,
-                    weight: 2.2,
-                    fillColor: layerObj.color,
-                    fillOpacity: 0.22
-                }),
+                style: (feat) => {
+                    if (isParksOverlay) {
+                        return {
+                            color: '#047857',
+                            weight: 0.9,
+                            fillColor: '#059669',
+                            fillOpacity: 0.42
+                        };
+                    }
+                    if (choro) {
+                        const rawVal = feat?.properties?.[choro.field];
+                        const isFocused = state.activeFocusId && String(feat?.properties?.zcta || '') === String(state.activeFocusId);
+                        return {
+                            color: isFocused ? CHOROPLETH_PALETTES.focusStroke : '#334155',
+                            weight: isFocused ? 3.5 : 0.85,
+                            fillColor: choroplethColor(rawVal, choro),
+                            fillOpacity: rawVal === null || rawVal === undefined ? 0.45 : 0.78
+                        };
+                    }
+                    return {
+                        color: layerObj.color,
+                        weight: 2.2,
+                        fillColor: layerObj.color,
+                        fillOpacity: 0.22
+                    };
+                },
                 onEachFeature: (feat, lyr) => {
                     const idx = featureSublayers.length;
                     featureSublayers.push(lyr);
                     const props = feat.properties || {};
+                    if (choro && props.zcta !== undefined) {
+                        lyr.bindPopup(buildZctaPopupHtml(props));
+                        lyr.on('mouseover', () => {
+                            if (typeof lyr.setStyle === 'function') {
+                                lyr.setStyle({ weight: 2.6, color: '#0F172A' });
+                            }
+                        });
+                        lyr.on('mouseout', () => {
+                            const isFocused = state.activeFocusId && String(props.zcta || '') === String(state.activeFocusId);
+                            if (typeof lyr.setStyle === 'function') {
+                                lyr.setStyle({
+                                    weight: isFocused ? 3.5 : 0.85,
+                                    color: isFocused ? CHOROPLETH_PALETTES.focusStroke : '#334155'
+                                });
+                            }
+                        });
+                        return;
+                    }
                     const rows = Object.entries(props).slice(0, 8).map(
                         ([k, v]) => `<tr><td style="font-weight:600;padding:2px 6px 2px 0;">${escapeHtml(k)}</td><td>${escapeHtml(typeof v === 'object' ? JSON.stringify(v) : v)}</td></tr>`
                     ).join('');
@@ -2330,6 +2670,161 @@
             }).addTo(map);
             geoLayer._humboldtSublayers = featureSublayers;
             leafletGroupsByHandle.set(layerObj.handle, geoLayer);
+        }
+
+        function renderChoroplethLegend() {
+            const box = document.getElementById('choropleth-legend');
+            if (!box) return;
+            const zLayer = state.layers.find(l => l.choropleth);
+            if (!zLayer || !zLayer.choropleth) {
+                box.classList.remove('visible');
+                box.innerHTML = '';
+                return;
+            }
+            const choro = zLayer.choropleth;
+            const palette = choro.palette || CHOROPLETH_PALETTES.ylgnbu;
+            const breaks = choro.breaks || [0, 1];
+            const meta = state.activeCaseMeta;
+            const isAustin = state.activeShareSlug === 'austin-parks-zcta' && meta;
+            const binsHtml = palette.map((col, i) => {
+                let lbl = (choro.labels && choro.labels[i]) || '';
+                if (!lbl) {
+                    const lo = breaks[i];
+                    const hi = breaks[i + 1];
+                    lbl = hi !== undefined ? `${formatMetricVal(lo, choro.unit)} to ${formatMetricVal(hi, choro.unit)}` : `${formatMetricVal(lo, choro.unit)}+`;
+                }
+                return `<div class="choro-bin"><span class="choro-swatch" style="background:${col};"></span><span>${escapeHtml(lbl)}</span></div>`;
+            }).join('');
+
+            const metricSelectHtml = isAustin ? `
+                <select id="choro-metric-select" class="field-input choro-select" aria-label="Choropleth metric" onchange="setCaseMetric(this.value)">
+                    ${Object.entries(AUSTIN_METRICS).map(([k, m]) => `<option value="${k}" ${k === choro.field ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}
+                </select>
+            ` : `<div class="choro-sub">Metric: ${escapeHtml(choro.label || choro.field)}</div>`;
+
+            const kpiHtml = isAustin ? `
+                <div class="choro-kpis">
+                    <div class="choro-kpi"><div class="choro-kpi-val">${Number(meta.metro_acres_per_1000).toFixed(1)} ac/1k</div><div class="choro-kpi-lbl">Metro avg (${Number(meta.metro_sqm_per_capita).toFixed(0)} m²/cap)</div></div>
+                    <div class="choro-kpi"><div class="choro-kpi-val">${Number(meta.median_zcta_acres_per_1000).toFixed(2)} ac/1k</div><div class="choro-kpi-lbl">Median ZCTA (${meta.residential_zctas} res)</div></div>
+                    <div class="choro-kpi"><div class="choro-kpi-val">${meta.zctas_meeting_nrpa}/${meta.residential_zctas}</div><div class="choro-kpi-lbl">Meet NRPA 10.8 ac/1k</div></div>
+                    <div class="choro-kpi"><div class="choro-kpi-val">${meta.zctas_below_who_9sqm}/${meta.residential_zctas}</div><div class="choro-kpi-lbl">Below WHO 9 m²/cap</div></div>
+                </div>
+                <div class="choro-sub" style="margin-top:3px;">Source: US Census 2020 ZCTA5 + TPL ParkServe (Open Access only, EPSG:5070 dissolved).</div>
+            ` : '';
+
+            box.innerHTML = `
+                <div class="choro-head">
+                    <div>
+                        <div class="choro-title">${escapeHtml(isAustin ? 'Austin Metroplex Parks / Capita' : (choro.label || 'Choropleth Layer'))}</div>
+                        <div class="choro-sub">${escapeHtml(isAustin ? `CBSA 12420 · ${Number(meta.metro_dissolved_park_acres).toLocaleString()} Open Access acres` : zLayer.handle)}</div>
+                    </div>
+                    <button type="button" class="mini-btn" onclick="toggleLegendCollapse()" aria-label="Toggle legend">${state.legendCollapsed ? 'Show' : 'Hide'}</button>
+                </div>
+                <div class="choro-legend-body ${state.legendCollapsed ? 'collapsed' : ''}">
+                    ${metricSelectHtml}
+                    <div class="choro-bins" style="margin-top:6px;">
+                        ${binsHtml}
+                        ${isAustin ? `<div class="choro-bin"><span class="choro-swatch" style="background:${CHOROPLETH_PALETTES.nullColor};"></span><span>Excluded (&lt;500 residents)</span></div>` : ''}
+                    </div>
+                    ${kpiHtml}
+                    <div class="choro-actions">
+                        <button type="button" class="mini-btn" onclick="openShareDialog()">Share This View</button>
+                        ${state.activeFocusId ? `<button type="button" class="mini-btn" onclick="clearFocusedZcta()">Clear Focus</button>` : `<button type="button" class="mini-btn" onclick="fitAllVisibleLayers()">Fit Metro</button>`}
+                    </div>
+                </div>
+            `;
+            box.classList.add('visible');
+        }
+
+        function toggleLegendCollapse() {
+            state.legendCollapsed = !state.legendCollapsed;
+            renderChoroplethLegend();
+        }
+
+        function setCaseMetric(metricKey) {
+            const spec = AUSTIN_METRICS[metricKey];
+            const zLayer = state.layers.find(l => l.handle === '@austin_parks_zcta' || l.choropleth);
+            if (!spec || !zLayer) return;
+            state.activeMetric = metricKey;
+            zLayer.choropleth = {
+                field: metricKey,
+                label: spec.label,
+                unit: spec.unit,
+                breaks: spec.breaks,
+                labels: spec.labels,
+                palette: CHOROPLETH_PALETTES.ylgnbu
+            };
+            renderLayerOnMap(zLayer);
+            const parksOverlay = state.layers.find(l => l.stylePreset === 'parks-overlay');
+            if (parksOverlay && parksOverlay.visible) {
+                const pGrp = leafletGroupsByHandle.get(parksOverlay.handle);
+                if (pGrp && typeof pGrp.bringToFront === 'function') pGrp.bringToFront();
+            }
+            renderChoroplethLegend();
+            syncAddressBarUrl();
+            if (state.activeFocusId) {
+                focusFeatureByProp(zLayer.handle, 'zcta', state.activeFocusId, false);
+            }
+        }
+
+        function focusFeatureByProp(handle, propKey, propVal, openPop = true) {
+            const grp = leafletGroupsByHandle.get(handle);
+            const lyrObj = state.layers.find(l => l.handle === handle);
+            if (!grp || !lyrObj || !grp._humboldtSublayers) return false;
+            const target = String(propVal || '').trim();
+            const idx = lyrObj.geojson.features.findIndex(f => String(f?.properties?.[propKey] || '') === target);
+            if (idx < 0) return false;
+            const sub = grp._humboldtSublayers[idx];
+            if (!sub) return false;
+            if (typeof sub.bringToFront === 'function') sub.bringToFront();
+            if (typeof sub.getBounds === 'function') {
+                map.fitBounds(sub.getBounds().pad(0.6), { maxZoom: 13 });
+            }
+            if (openPop && typeof sub.openPopup === 'function') {
+                sub.openPopup();
+            }
+            return true;
+        }
+
+        function clearFocusedZcta() {
+            state.activeFocusId = '';
+            const zLayer = state.layers.find(l => l.handle === '@austin_parks_zcta');
+            if (zLayer) renderLayerOnMap(zLayer);
+            const parksOverlay = state.layers.find(l => l.stylePreset === 'parks-overlay');
+            if (parksOverlay && parksOverlay.visible) {
+                const pGrp = leafletGroupsByHandle.get(parksOverlay.handle);
+                if (pGrp && typeof pGrp.bringToFront === 'function') pGrp.bringToFront();
+            }
+            renderChoroplethLegend();
+            syncAddressBarUrl();
+        }
+
+        async function shareFocusedZcta(zcta) {
+            state.activeFocusId = String(zcta || '').trim();
+            const zLayer = state.layers.find(l => l.handle === '@austin_parks_zcta');
+            if (zLayer) renderLayerOnMap(zLayer);
+            renderChoroplethLegend();
+            const url = buildShareUrl({ includeView: false });
+            syncAddressBarUrl();
+            try {
+                await navigator.clipboard.writeText(url);
+                setMissionToast(`Copied link for ZCTA ${state.activeFocusId}!`, false, 3500);
+                appendLog('SUCCESS', `Copied shareable ZCTA link: ${url}`);
+            } catch (_err) {
+                openShareDialog();
+            }
+        }
+
+        function syncAddressBarUrl() {
+            try {
+                if (location.protocol === 'file:') return;
+                const url = buildShareUrl({ includeView: false });
+                if (url && url !== location.href) {
+                    window.history.replaceState({}, '', url);
+                }
+            } catch (_err) {
+                // Ignore history restrictions.
+            }
         }
 
         function renderLayerStack() {
@@ -2372,6 +2867,7 @@
             state.activeLayerHandle = handle;
             renderLayerStack();
             renderInspector();
+            renderChoroplethLegend();
         }
 
         function toggleLayerVisibility(handle) {
@@ -2388,7 +2884,21 @@
             try {
                 const bounds = grp.getBounds();
                 if (bounds && bounds.isValid()) {
-                    map.fitBounds(bounds.pad(0.18), { maxZoom: 15 });
+                    const legendOpen = document.getElementById('choropleth-legend')?.classList.contains('visible');
+                    const isMobile = window.innerWidth <= 640;
+                    const fitOpts = { maxZoom: 15 };
+                    if (legendOpen) {
+                        if (isMobile) {
+                            fitOpts.paddingTopLeft = [18, 66];
+                            fitOpts.paddingBottomRight = [18, 250];
+                        } else {
+                            fitOpts.paddingTopLeft = [268, 64];
+                            fitOpts.paddingBottomRight = [24, 34];
+                        }
+                        map.fitBounds(bounds, fitOpts);
+                    } else {
+                        map.fitBounds(bounds.pad(0.18), fitOpts);
+                    }
                 }
             } catch (e) { /* single invalid bounds */ }
         }
@@ -2410,6 +2920,7 @@
             }
             renderLayerStack();
             renderInspector();
+            renderChoroplethLegend();
         }
 
         async function clearAllLayers() {
@@ -2417,6 +2928,9 @@
             state.layers.forEach(l => removeLeafletGroup(l.handle));
             state.layers = [];
             state.activeLayerHandle = null;
+            state.activeCaseMeta = null;
+            state.activeFocusId = '';
+            renderChoroplethLegend();
             renderLayerStack();
             renderInspector();
             if (state.bridgeConnected) {
@@ -3520,6 +4034,10 @@
         }
 
         const MISSION_ALIASES = {
+            'austin-parks-zcta': 'austin-parks-zcta',
+            'austin-parks': 'austin-parks-zcta',
+            'austin-zcta': 'austin-parks-zcta',
+            'parks-per-capita': 'austin-parks-zcta',
             'usgs-quakes': 'usgs-quakes',
             'seismic-impact': 'usgs-quakes',
             'quakes': 'usgs-quakes',
@@ -3551,6 +4069,75 @@
         };
 
         const BROWSER_MISSIONS = {
+            'austin-parks-zcta': {
+                label: 'Austin Metroplex Parks per Capita (ZCTA)',
+                async run(options = {}) {
+                    const metricKey = (options.metric && AUSTIN_METRICS[options.metric]) ? options.metric : (state.activeMetric && AUSTIN_METRICS[state.activeMetric] ? state.activeMetric : 'park_acres_per_1000');
+                    const spec = AUSTIN_METRICS[metricKey];
+                    setMissionToast('Step 1/2: Loading verified Austin MSA ZCTA5 parks dataset...');
+                    appendLog('TOOL', 'Case [austin-parks-zcta] Loading assets/cases/austin-parks-zcta.geojson (US Census 2020 ZCTA5 + TPL ParkServe Open Access)');
+                    const zResp = await fetch('assets/cases/austin-parks-zcta.geojson');
+                    if (!zResp.ok) throw new Error(`Failed to load Austin ZCTA dataset (HTTP ${zResp.status}).`);
+                    const zFc = await zResp.json();
+                    if (!zFc || !Array.isArray(zFc.features) || !zFc.features.length) {
+                        throw new Error('Austin ZCTA dataset returned 0 features.');
+                    }
+                    state.activeCaseMeta = zFc.properties || null;
+                    state.activeMetric = metricKey;
+                    addOrUpdateLayer('austin_parks_zcta', zFc, 'case:austin-parks-zcta', {
+                        fit: false,
+                        choropleth: {
+                            field: metricKey,
+                            label: spec.label,
+                            unit: spec.unit,
+                            breaks: spec.breaks,
+                            labels: spec.labels,
+                            palette: CHOROPLETH_PALETTES.ylgnbu
+                        }
+                    });
+
+                    setMissionToast('Step 2/2: Adding top 150 public Open Access park footprints...');
+                    try {
+                        const pResp = await fetch('assets/cases/austin-parks-footprint.geojson');
+                        if (pResp.ok) {
+                            const pFc = await pResp.json();
+                            if (pFc && Array.isArray(pFc.features) && pFc.features.length) {
+                                addOrUpdateLayer('austin_parks_footprint', pFc, 'TPL ParkServe (Open Access)', {
+                                    fit: false,
+                                    stylePreset: 'parks-overlay'
+                                });
+                            }
+                        }
+                    } catch (_err) {
+                        appendLog('INFO', 'Park footprint overlay unavailable; ZCTA choropleth remains loaded.');
+                    }
+
+                    // Keep ZCTA layer active for Attribute Table / Stats inspection
+                    selectActiveLayer('@austin_parks_zcta');
+                    renderChoroplethLegend();
+
+                    const focusZcta = String(options.zcta || state.activeFocusId || '').trim();
+                    if (focusZcta) {
+                        state.activeFocusId = focusZcta;
+                        const zLayer = state.layers.find(l => l.handle === '@austin_parks_zcta');
+                        if (zLayer) renderLayerOnMap(zLayer);
+                        const pLayer = state.layers.find(l => l.stylePreset === 'parks-overlay');
+                        if (pLayer) {
+                            const pGrp = leafletGroupsByHandle.get(pLayer.handle);
+                            if (pGrp && typeof pGrp.bringToFront === 'function') pGrp.bringToFront();
+                        }
+                        if (!focusFeatureByProp('@austin_parks_zcta', 'zcta', focusZcta, true)) {
+                            zoomToLayer('@austin_parks_zcta');
+                        }
+                        renderChoroplethLegend();
+                    } else {
+                        zoomToLayer('@austin_parks_zcta');
+                    }
+                    syncAddressBarUrl();
+                    const m = zFc.properties || {};
+                    return `Mapped ${m.residential_zctas || zFc.features.length} Austin MSA residential ZCTAs (${Number(m.metro_dissolved_park_acres || 0).toLocaleString()} Open Access park acres, median ${m.median_zcta_acres_per_1000 ?? '?'} ac/1k).`;
+                }
+            },
             'usgs-quakes': {
                 label: 'USGS Quakes + Impact Zones',
                 async run() {
@@ -3680,6 +4267,10 @@
             }
             state.activeShareSlug = slug;
             state.activeSharePrompt = '';
+            state.activeDataUrl = '';
+            state.activeChoroplethField = '';
+            if (options.metric && AUSTIN_METRICS[options.metric]) state.activeMetric = options.metric;
+            if (options.zcta) state.activeFocusId = String(options.zcta).trim();
             hideQuickMissionBanner();
             if (typeof window.humboldtTrack === 'function') {
                 window.humboldtTrack('wb_mission_launch', {
@@ -3689,7 +4280,7 @@
             }
             appendLog('THOUGHT', `Starting 1-click mission: ${mission.label}`);
             try {
-                const summary = await mission.run();
+                const summary = await mission.run(options);
                 appendLog('SUCCESS', summary);
                 setMissionToast(`Ready: ${summary}`, false, 4500);
             } catch (err) {
@@ -3703,9 +4294,22 @@
                 ? 'https://humboldt.sounny.com/workbench.html'
                 : `${location.origin}${location.pathname}`;
             const params = new URLSearchParams();
+            const customDataUrl = String(opts.dataUrlOverride !== undefined ? opts.dataUrlOverride : state.activeDataUrl || '').trim();
+            const customChoro = String(opts.choroplethOverride !== undefined ? opts.choroplethOverride : state.activeChoroplethField || '').trim();
             const slugRaw = opts.slugOverride !== undefined ? String(opts.slugOverride || '').trim() : state.activeShareSlug;
             const slug = resolveMissionSlug(slugRaw) || (SINGLE_PRESET_SLUGS[slugRaw] ? slugRaw : '');
-            if (slug) {
+            if (customDataUrl && customDataUrl.startsWith('https://')) {
+                params.set('data', customDataUrl);
+                if (customChoro) params.set('choropleth', customChoro);
+            } else if (slug === 'austin-parks-zcta') {
+                params.set('case', 'austin-parks-zcta');
+                if (state.activeMetric && state.activeMetric !== 'park_acres_per_1000') {
+                    params.set('metric', state.activeMetric);
+                }
+                if (state.activeFocusId) {
+                    params.set('zcta', state.activeFocusId);
+                }
+            } else if (slug) {
                 params.set('preset', slug);
             } else if (state.activeSharePrompt && slugRaw === '') {
                 params.set('q', state.activeSharePrompt.slice(0, 120));
@@ -3731,9 +4335,15 @@
         function refreshShareUrl() {
             const sel = document.getElementById('share-preset-select');
             const includeView = Boolean(document.getElementById('share-include-view')?.checked);
+            const dataInput = document.getElementById('share-data-url');
+            const choroInput = document.getElementById('share-choropleth-field');
+            const dataVal = dataInput ? dataInput.value.trim() : '';
+            const choroVal = choroInput ? choroInput.value.trim() : '';
             const url = buildShareUrl({
                 slugOverride: sel ? sel.value : state.activeShareSlug,
-                includeView
+                includeView,
+                dataUrlOverride: dataVal,
+                choroplethOverride: choroVal
             });
             const input = document.getElementById('share-url-input');
             if (input) input.value = url;
@@ -3750,6 +4360,10 @@
             if (sel) {
                 sel.value = resolveMissionSlug(state.activeShareSlug) || '';
             }
+            const dataInput = document.getElementById('share-data-url');
+            if (dataInput && state.activeDataUrl) dataInput.value = state.activeDataUrl;
+            const choroInput = document.getElementById('share-choropleth-field');
+            if (choroInput && state.activeChoroplethField) choroInput.value = state.activeChoroplethField;
             const nativeBtn = document.getElementById('share-native-btn');
             if (nativeBtn) {
                 nativeBtn.style.display = typeof navigator.share === 'function' ? 'inline-flex' : 'none';
@@ -3811,11 +4425,60 @@
                 map.setZoom(z);
             }
 
-            const rawPreset = (sp.get('mission') || sp.get('preset') || '').trim().toLowerCase();
+            const dataUrl = (sp.get('data') || '').trim();
+            const choroField = (sp.get('choropleth') || '').trim();
+            if (dataUrl) {
+                hideQuickMissionBanner();
+                if (!dataUrl.startsWith('https://')) {
+                    setMissionToast('Blocked non-HTTPS data URL. Share links require https://.', true, 5000);
+                    appendLog('ERROR', `Rejected non-HTTPS ?data= URL: ${dataUrl}`);
+                    return;
+                }
+                state.activeDataUrl = dataUrl;
+                state.activeChoroplethField = choroField;
+                setMissionToast('Fetching shared GeoJSON URL...');
+                try {
+                    const resp = await fetch(dataUrl);
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    const fc = await resp.json();
+                    let choroOpt = null;
+                    if (choroField && Array.isArray(fc.features)) {
+                        const vals = fc.features.map(f => Number(f?.properties?.[choroField])).filter(Number.isFinite);
+                        if (vals.length) {
+                            choroOpt = {
+                                field: choroField,
+                                label: choroField,
+                                unit: '',
+                                breaks: computeQuantileBreaks(vals, 6),
+                                palette: CHOROPLETH_PALETTES.ylgnbu
+                            };
+                        }
+                    }
+                    const lyr = addOrUpdateLayer('shared_data', fc, 'shared-url', {
+                        fit: !hasCoords,
+                        choropleth: choroOpt
+                    });
+                    if (lyr) {
+                        renderChoroplethLegend();
+                        setMissionToast(`Loaded ${lyr.featureCount} features from shared GeoJSON.`, false, 4500);
+                        appendLog('SUCCESS', `Loaded shared HTTPS GeoJSON (${lyr.featureCount} features).`);
+                    }
+                } catch (err) {
+                    setMissionToast(`Could not load shared GeoJSON: ${err.message}`, true, 5500);
+                    appendLog('ERROR', `Shared ?data= fetch failed (CORS or network error): ${err.message}`);
+                }
+                return;
+            }
+
+            const rawPreset = (sp.get('case') || sp.get('mission') || sp.get('preset') || '').trim().toLowerCase();
             if (rawPreset) {
                 const missionSlug = resolveMissionSlug(rawPreset);
                 if (missionSlug) {
-                    await runBrowserMission(missionSlug, { trigger: 'url' });
+                    await runBrowserMission(missionSlug, {
+                        trigger: 'url',
+                        metric: (sp.get('metric') || '').trim(),
+                        zcta: (sp.get('zcta') || sp.get('focus') || '').trim()
+                    });
                     return;
                 }
                 if (SINGLE_PRESET_SLUGS[rawPreset]) {
@@ -3853,6 +4516,10 @@
             }
             const lower = promptText.toLowerCase();
             try {
+                if ((lower.includes('austin') && lower.includes('park')) || lower.includes('parks per capita') || lower.includes('zcta')) {
+                    await runBrowserMission('austin-parks-zcta', { trigger: 'copilot_prompt' });
+                    return;
+                }
                 if (lower.includes('iss') || lower.includes('space station')) {
                     appendLog('TOOL', 'Running query_iss_position_and_passes()');
                     await runBrowserTool('query_iss_position_and_passes', {});
@@ -4363,6 +5030,10 @@
         window.showDrawNextBar = showDrawNextBar;
         window.hideDrawNextBar = hideDrawNextBar;
         window.runDrawNextAction = runDrawNextAction;
+        window.setCaseMetric = setCaseMetric;
+        window.shareFocusedZcta = shareFocusedZcta;
+        window.clearFocusedZcta = clearFocusedZcta;
+        window.toggleLegendCollapse = toggleLegendCollapse;
     </script>
     <script src="assets/workbench-agent.js"></script>
     <script src="assets/workbench-help.js"></script>

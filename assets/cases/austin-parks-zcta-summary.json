@@ -1,0 +1,142 @@
+{
+  "case_id": "austin-parks-zcta",
+  "title": "Austin Metroplex Parks per Capita by ZCTA",
+  "cbsa": "12420",
+  "cbsa_name": "Austin-Round Rock-San Marcos, TX Metro Area",
+  "generated_at_utc": "2026-12-21T09:47:55Z",
+  "equal_area_crs": "EPSG:5070",
+  "min_residential_pop": 500,
+  "sources": {
+    "boundaries": "US Census Bureau TIGERweb 2020 ZCTA5 (PUMA_TAD_TAZ_UGA_ZCTA MapServer/1)",
+    "population": "US Census Bureau 2020 Decennial Census POP100 (ZCTA5)",
+    "places": "US Census Bureau TIGERweb Places & CDPs (MapServer/4,5)",
+    "parks": "Trust for Public Land ParkServe Production (ParkServe_ProdNew MapServer/2)"
+  },
+  "park_access_counts_raw": {
+    "3 (Open Access)": 1680,
+    "4 (Restricted Access)": 171,
+    "5 (Unknown Access)": 162,
+    "1 (Closed)": 23,
+    "6 (Undeveloped/Open Space)": 17,
+    "2 (No Access)": 3
+  },
+  "parks_fetched_unclipped": 2056,
+  "parks_public_retained": 1680,
+  "park_access_filter": "park_access = 3 (Open Access only per Dom_Park_Access_1)",
+  "total_zctas": 91,
+  "residential_zctas": 86,
+  "excluded_low_pop_zctas": 5,
+  "total_pop_2020": 2297588,
+  "metro_dissolved_park_acres": 103857.0,
+  "metro_acres_per_1000": 45.2,
+  "metro_sqm_per_capita": 182.9,
+  "median_zcta_acres_per_1000": 15.75,
+  "median_zcta_sqm_per_capita": 63.8,
+  "nrpa_benchmark_acres_per_1000": 10.8,
+  "zctas_meeting_nrpa": 54,
+  "zctas_below_nrpa": 32,
+  "who_min_sqm_per_capita": 9.0,
+  "zctas_below_who_9sqm": 14,
+  "residential_zctas_zero_park": 11,
+  "p90_acres_per_1000": 192.94,
+  "p10_acres_per_1000": 0.0,
+  "p90_to_p10_ratio": null,
+  "austin_primary_zctas": 40,
+  "austin_primary_pop_2020": 1080760,
+  "austin_primary_park_acres_sum": 24209.3,
+  "austin_primary_median_acres_per_1000": 12.13,
+  "top_5_residential": [
+    {
+      "zcta": "76530",
+      "place_name": "Unincorporated Metro",
+      "pop_2020": 2654,
+      "park_acres": 10217.6,
+      "park_acres_per_1000": 3849.89,
+      "park_sqm_per_capita": 15579.9,
+      "top_parks": "Granger Recreation Area; Future County Park"
+    },
+    {
+      "zcta": "78659",
+      "place_name": "Unincorporated Metro",
+      "pop_2020": 3911,
+      "park_acres": 1793.49,
+      "park_acres_per_1000": 458.58,
+      "park_sqm_per_capita": 1855.8,
+      "top_parks": "Bastrop State Park"
+    },
+    {
+      "zcta": "78957",
+      "place_name": "Rosanky",
+      "pop_2020": 10214,
+      "park_acres": 3677.79,
+      "park_acres_per_1000": 360.07,
+      "park_sqm_per_capita": 1457.2,
+      "top_parks": "Buescher State Park; Bastrop State Park; Vernon L. Richards Riverbend Park"
+    },
+    {
+      "zcta": "78676",
+      "place_name": "Wimberley",
+      "pop_2020": 14713,
+      "park_acres": 5165.54,
+      "park_acres_per_1000": 351.09,
+      "park_sqm_per_capita": 1420.8,
+      "top_parks": "Storm Ranch; BryarWood Ranch; Blanco Narrows"
+    },
+    {
+      "zcta": "78669",
+      "place_name": "Unincorporated Metro",
+      "pop_2020": 12415,
+      "park_acres": 4167.56,
+      "park_acres_per_1000": 335.69,
+      "park_sqm_per_capita": 1358.5,
+      "top_parks": "Pace Bend Park; Milton Reimers Ranch Park; Muleshoe Bend Recreation Area"
+    }
+  ],
+  "bottom_5_residential": [
+    {
+      "zcta": "78662",
+      "place_name": "Red Rock",
+      "pop_2020": 2890,
+      "park_acres": 0.0,
+      "park_acres_per_1000": 0.0,
+      "park_sqm_per_capita": 0.0,
+      "top_parks": "None mapped"
+    },
+    {
+      "zcta": "78632",
+      "place_name": "Unincorporated Metro",
+      "pop_2020": 990,
+      "park_acres": 0.0,
+      "park_acres_per_1000": 0.0,
+      "park_sqm_per_capita": 0.0,
+      "top_parks": "None mapped"
+    },
+    {
+      "zcta": "76537",
+      "place_name": "Jarrell",
+      "pop_2020": 10943,
+      "park_acres": 0.0,
+      "park_acres_per_1000": 0.0,
+      "park_sqm_per_capita": 0.0,
+      "top_parks": "None mapped"
+    },
+    {
+      "zcta": "78615",
+      "place_name": "Unincorporated Metro",
+      "pop_2020": 1694,
+      "park_acres": 0.0,
+      "park_acres_per_1000": 0.0,
+      "park_sqm_per_capita": 0.0,
+      "top_parks": "None mapped"
+    },
+    {
+      "zcta": "76527",
+      "place_name": "Unincorporated Metro",
+      "pop_2020": 4688,
+      "park_acres": 0.0,
+      "park_acres_per_1000": 0.0,
+      "park_sqm_per_capita": 0.0,
+      "top_parks": "None mapped"
+    }
+  ]
+}

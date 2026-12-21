@@ -139,16 +139,64 @@ def test_workbench_html_structure_and_navigation_links():
         'id="share-url-input"',
         'id="quick-mission-banner"',
         'id="draw-next-bar"',
+        'id="choropleth-legend"',
+        'id="share-data-url"',
+        'id="share-choropleth-field"',
         'id="llm-fallback-demo-btn"',
         'id="local-fallback-demo-btn"',
     ):
         assert required_id in wb
-    for fn_name in ('runBrowserMission', 'buildShareUrl', 'handleUrlLaunchParams', 'fallbackToBrowserDemo', 'runDrawNextAction'):
+    for fn_name in (
+        'runBrowserMission',
+        'buildShareUrl',
+        'handleUrlLaunchParams',
+        'fallbackToBrowserDemo',
+        'runDrawNextAction',
+        'setCaseMetric',
+        'shareFocusedZcta',
+        'renderChoroplethLegend',
+    ):
         assert fn_name in wb
+    assert 'austin-parks-zcta' in wb
 
     idx = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
     assert 'href="workbench.html"' in idx
     assert 'id="hero-live-missions"' in idx
+    assert 'case=austin-parks-zcta' in idx
 
     ref = (REPO_ROOT / "reference.html").read_text(encoding="utf-8")
     assert 'href="workbench.html"' in ref
+
+
+def test_austin_parks_zcta_case_study_assets():
+    cases_dir = REPO_ROOT / "assets" / "cases"
+    zcta_fc = json.loads((cases_dir / "austin-parks-zcta.geojson").read_text(encoding="utf-8"))
+    parks_fc = json.loads((cases_dir / "austin-parks-footprint.geojson").read_text(encoding="utf-8"))
+    summary = json.loads((cases_dir / "austin-parks-zcta-summary.json").read_text(encoding="utf-8"))
+
+    assert zcta_fc["type"] == "FeatureCollection"
+    assert len(zcta_fc["features"]) >= 80
+    assert parks_fc["type"] == "FeatureCollection"
+    assert len(parks_fc["features"]) >= 100
+
+    assert summary["cbsa"] == "12420"
+    assert summary["equal_area_crs"] == "EPSG:5070"
+    assert "Open Access" in summary["park_access_filter"]
+    assert summary["total_pop_2020"] > 2_000_000
+    assert summary["metro_dissolved_park_acres"] > 50_000
+    assert summary["residential_zctas"] + summary["excluded_low_pop_zctas"] == len(zcta_fc["features"])
+
+    zcta_codes = {f["properties"]["zcta"] for f in zcta_fc["features"]}
+    for must_have in ("78701", "78704", "78746", "78664", "78666"):
+        assert must_have in zcta_codes
+
+    for feat in zcta_fc["features"]:
+        props = feat["properties"]
+        assert feat["geometry"]["type"] in ("Polygon", "MultiPolygon")
+        assert props["pop_2020"] >= 0
+        if props["pop_2020"] >= summary["min_residential_pop"]:
+            assert props["park_acres_per_1000"] is not None
+            assert props["rank_per_capita"] is not None
+        else:
+            assert props["park_acres_per_1000"] is None
+            assert props["rank_per_capita"] is None

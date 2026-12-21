@@ -204,7 +204,7 @@
         let done = false;
         try { done = Boolean(localStorage.getItem(TOUR_KEY)); } catch (_e) {}
         const sp = new URLSearchParams(window.location.search || '');
-        const hasLaunchParam = sp.has('preset') || sp.has('mission') || sp.has('q');
+        const hasLaunchParam = sp.has('preset') || sp.has('mission') || sp.has('case') || sp.has('data') || sp.has('q');
         if (!done && !hasLaunchParam && !window.matchMedia('(max-width: 640px)').matches) {
             setTimeout(() => renderTourStep(), 250);
         }
