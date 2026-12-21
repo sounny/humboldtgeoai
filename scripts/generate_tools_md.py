@@ -74,6 +74,8 @@ NEEDS_INTERNET = {
     "calculate_route",
     "calculate_route_matrix",
     "query_osm_features",
+    "query_arcgis_featureserver",
+    "query_census_tiger_boundaries",
     "query_climate_weather_grid",
     "query_air_quality",
     "query_watershed_flood_discharge",
@@ -105,6 +107,47 @@ NEEDS_INTERNET = {
 # - Gare de Strasbourg:   48.5852933, 7.7339249
 # - Mont Sainte-Odile:    48.4374580, 7.4044908
 EXAMPLES: Dict[str, Dict[str, Any]] = {
+    "query_arcgis_featureserver": {
+        "prompt": "Query public-access parks from the TPL ParkServe ArcGIS MapServer with coded-value domain decoding.",
+        "args": {
+            "layer_url": "https://server7.tplgis.org/arcgis7/rest/services/ParkServe/ParkServe_ProdNew/MapServer/2",
+            "bbox": [-97.8, 30.22, -97.7, 30.32],
+            "max_records": 50,
+            "decode_domains": True,
+        },
+    },
+    "query_census_tiger_boundaries": {
+        "prompt": "Fetch 2020 Census ZCTA5 polygons with POP100 population for the Austin-Round Rock-San Marcos MSA (CBSA 12420).",
+        "args": {
+            "layer": "zcta5",
+            "cbsa_code": "12420",
+            "max_records": 150,
+        },
+    },
+    "compute_per_capita_overlay": {
+        "prompt": "Compute dissolved Open Access park acres per 1,000 residents across ZCTA5 zones in equal-area EPSG:5070.",
+        "args": {
+            "zones_geojson": (
+                '{"type":"FeatureCollection","features":[{"type":"Feature",'
+                '"properties":{"ZCTA5":"78704","POP100":49197,"AREALAND":22717602},'
+                '"geometry":{"type":"Polygon","coordinates":[[[-97.80,30.21],[-97.73,30.21],'
+                '[-97.73,30.27],[-97.80,30.27],[-97.80,30.21]]]}}]}'
+            ),
+            "overlay_geojson": (
+                '{"type":"FeatureCollection","features":[{"type":"Feature",'
+                '"properties":{"park_name":"Zilker Metro Park","park_access_label":"Open Access"},'
+                '"geometry":{"type":"Polygon","coordinates":[[[-97.78,30.26],[-97.76,30.26],'
+                '[-97.76,30.27],[-97.78,30.27],[-97.78,30.26]]]}}]}'
+            ),
+            "id_field": "ZCTA5",
+            "pop_field": "POP100",
+            "name_field": "park_name",
+            "filter_field": "park_access_label",
+            "filter_values": ["Open Access"],
+            "equal_area_epsg": 5070,
+            "min_pop": 500,
+        },
+    },
     "spectral_indices": {
         "prompt": "Compute NDVI and the tasseled cap components for this Landsat band sample.",
         "args": {"data": "blue,green,red,nir,swir1,swir2\n0.05,0.06,0.04,0.40,0.20,0.08"},

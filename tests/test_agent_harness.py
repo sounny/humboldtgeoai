@@ -72,14 +72,14 @@ def _http_json(url: str, method: str = "GET", payload: Dict[str, Any] | None = N
 def test_full_126_tool_coverage_and_routing_metrics():
     reg = create_registry()
     sa = audit_tool_schemas(reg)
-    assert sa["tool_count"] == 161
+    assert sa["tool_count"] == 164
     assert sa["missing_tool_descriptions"] == 0
     assert sa["missing_param_types"] == 0
     assert sa["missing_param_descriptions"] == 0
     assert sa["invalid_required_fields"] == 0
 
     benchmark = load_routing_benchmark()
-    assert len(benchmark) == 161
+    assert len(benchmark) == 164
     assert {t for _, t in benchmark} == set(reg.list_tool_names())
 
     router = ToolRouter(reg)
@@ -361,5 +361,5 @@ def test_geoai_cli_eval_and_optimize_json():
         check=True,
     )
     opt = json.loads(proc_opt.stdout)
-    assert opt["benchmark_size"] == 161
+    assert opt["benchmark_size"] == 164
     assert opt["final"]["recall_at_k"] >= 1.0

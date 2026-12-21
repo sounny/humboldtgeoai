@@ -30,14 +30,14 @@ def _pro_registry() -> tool_registry.ToolRegistry:
 
 
 # ---------------------------------------------------------------------------
-# 1. Registration, Tool Count (161), and Schema Hygiene
+# 1. Registration, Tool Count (164), and Schema Hygiene
 # ---------------------------------------------------------------------------
 
 
 def test_registration_count_and_schema_hygiene():
     reg = tool_registry.create_registry()
     names = reg.list_tool_names()
-    assert len(names) == 161, f"Expected 161 total tools, got {len(names)}"
+    assert len(names) == 164, f"Expected 164 total tools, got {len(names)}"
 
     pro_reg = _pro_registry()
     pro_names = pro_reg.list_tool_names()

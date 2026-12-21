@@ -16,6 +16,8 @@ import requests
 
 from humboldt_geoai.geo_cache import ToolResponseCache, is_cacheable_tool
 from humboldt_geoai.layer_store import LayerStore, get_default_store, is_geojson_layer_payload
+from humboldt_geoai.llm_clients import estimate_cost_usd, extract_token_usage
+from humboldt_geoai.spatial_auditor import attach_audit_warnings_to_output, audit_tool_output
 
 DEFAULT_KNOWLEDGE_PATH = Path(__file__).resolve().parent / "data" / "harness_knowledge.json"
 _DEFAULT_TOP_K = 12
@@ -771,8 +773,16 @@ def _aggregate_telemetry(
     discovered_count: int,
     trimmed_messages_count: int = 0,
     loop_guard_reason: Optional[str] = None,
+    usage_totals: Optional[Dict[str, int]] = None,
+    model: str = "",
 ) -> Dict[str, Any]:
     repairs_total = sum(len(e.get("repairs") or []) for e in trace)
+    warnings_total = sum(len(e.get("audit_warnings") or []) for e in trace)
+    usage = usage_totals or {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+    prompt_toks = int(usage.get("prompt_tokens") or 0)
+    comp_toks = int(usage.get("completion_tokens") or 0)
+    total_toks = int(usage.get("total_tokens") or (prompt_toks + comp_toks))
+    est_cost = estimate_cost_usd(model, prompt_toks, comp_toks) if (model and total_toks > 0) else None
     telemetry: Dict[str, Any] = {
         "total_ms": round((time.perf_counter() - started_at) * 1000.0, 2),
         "tool_ms": round(sum(float(e.get("ms") or 0.0) for e in trace), 2),
@@ -781,15 +791,27 @@ def _aggregate_telemetry(
         "cache_hits": sum(1 for e in trace if e.get("cached")),
         "repairs": repairs_total,
         "repairs_count": repairs_total,
+        "audit_warnings_count": warnings_total,
         "errors_count": sum(1 for e in trace if not e.get("ok")),
         "discovered_tools_count": discovered_count,
         "created_layers_count": len(created_layers),
         "trimmed_messages_count": trimmed_messages_count,
         "loop_guard_triggered": loop_guard_reason is not None,
+        "prompt_tokens": prompt_toks,
+        "completion_tokens": comp_toks,
+        "total_tokens": total_toks,
+        "estimated_cost_usd": est_cost,
     }
     if loop_guard_reason is not None:
         telemetry["loop_guard_reason"] = loop_guard_reason
     return telemetry
+
+
+def _add_usage(totals: Dict[str, int], completion: Any) -> None:
+    u = extract_token_usage(completion)
+    totals["prompt_tokens"] += u["prompt_tokens"]
+    totals["completion_tokens"] += u["completion_tokens"]
+    totals["total_tokens"] += u["total_tokens"]
 
 
 class HumboldtAgent:
@@ -916,12 +938,25 @@ class HumboldtAgent:
         except json.JSONDecodeError as exc:
             logging.debug("Tool output for %s is plain text (%s)", tool_name, exc)
 
+        audit_warnings: List[Dict[str, Any]] = []
+        if is_ok:
+            layer_data: Optional[Dict[str, Any]] = None
+            if new_handle:
+                try:
+                    raw_layer = self.layer_store.get_layer(new_handle)
+                    if is_geojson_layer_payload(raw_layer):
+                        layer_data = raw_layer
+                except KeyError:
+                    layer_data = None
+            audit_warnings = audit_tool_output(tool_name, repaired_args, output, layer_geojson=layer_data)
+
         entry = {
             "tool": tool_name, "args": repaired_args, "repairs": check.get("repairs", []),
+            "audit_warnings": audit_warnings,
             "cached": was_cached, "ok": is_ok, "layer_handle": new_handle,
             "ms": round((time.perf_counter() - t0) * 1000.0, 2),
         }
-        return output[:_TOOL_MSG_CHAR_LIMIT], entry
+        return attach_audit_warnings_to_output(output, audit_warnings, _TOOL_MSG_CHAR_LIMIT), entry
 
     def _collect_geojsons(self, created_layers: Sequence[str]) -> Dict[str, Dict[str, Any]]:
         geojsons: Dict[str, Dict[str, Any]] = {}
@@ -944,6 +979,7 @@ class HumboldtAgent:
                 "model": self.model, "active_tools_count": turn_result.active_tools_count,
                 "schema_tokens_saved_pct": turn_result.schema_tokens_saved_pct,
                 "created_layers": turn_result.created_layers, "trace": turn_result.trace,
+                "telemetry": turn_result.telemetry,
             }
             with trace_path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -1048,8 +1084,25 @@ class HumboldtAgent:
                 f"- **Total Duration (ms):** {telemetry.get('total_ms', 0.0)}",
                 f"- **Cache Hits:** {telemetry.get('cache_hits', 0)}",
                 f"- **Argument Repairs:** {telemetry.get('repairs_count', 0)}",
+                f"- **Spatial Audit Warnings:** {telemetry.get('audit_warnings_count', 0)}",
+                f"- **Total Tokens:** {telemetry.get('total_tokens', 0)}",
+                f"- **Estimated Cost (USD):** {telemetry.get('estimated_cost_usd')}",
                 f"- **Loop Guard Triggered:** {telemetry.get('loop_guard_triggered', False)}",
                 "",
+            ]
+        )
+        all_warnings = [
+            (entry.get("tool", ""), w)
+            for entry in trace
+            for w in (entry.get("audit_warnings") or [])
+        ]
+        if all_warnings:
+            lines.extend(["## Spatial Audit Warnings", ""])
+            for tool_label, w in all_warnings:
+                lines.append(f"- `{tool_label}` [{w.get('code')}]: {w.get('message')} ({w.get('remediation')})")
+            lines.append("")
+        lines.extend(
+            [
                 "## Final Output",
                 "",
                 reply,
@@ -1155,6 +1208,7 @@ class HumboldtAgent:
 
         trace: List[Dict[str, Any]] = []
         created_layers: List[str] = []
+        usage_totals = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
         final_reply = ""
         steps_executed = 0
 
@@ -1163,6 +1217,7 @@ class HumboldtAgent:
             steps_executed += 1
             schemas = self._active_tool_schemas(active_map)
             completion = self.client.create_completion(model=self.model, messages=messages, tools=schemas)
+            _add_usage(usage_totals, completion)
             msg = _extract_choice_message(completion)
             step_reply = self._dispatch_step(msg, messages, active_map, trace, created_layers, step_callback)
             if step_reply is not None:
@@ -1176,6 +1231,8 @@ class HumboldtAgent:
             created_layers=created_layers,
             step_count=steps_executed,
             discovered_count=discovered_count,
+            usage_totals=usage_totals,
+            model=self.model,
         )
         result = AgentTurnResult(
             reply=final_reply or "Completed maximum tool steps without a final text summary.",
@@ -1209,6 +1266,7 @@ class HumboldtAgent:
 
         trace: List[Dict[str, Any]] = []
         created_layers: List[str] = []
+        usage_totals = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
         final_reply = ""
         steps_executed = 0
         step_limit = max(1, int(max_steps)) if max_steps is not None else self.max_steps
@@ -1218,6 +1276,7 @@ class HumboldtAgent:
             schemas = self._active_tool_schemas(active_map)
             try:
                 completion = self.client.create_completion(model=self.model, messages=messages, tools=schemas)
+                _add_usage(usage_totals, completion)
                 msg = _extract_choice_message(completion)
             except (RuntimeError, ValueError, TypeError, LookupError, OSError, requests.RequestException) as exc:
                 yield {"event": "error", "error": str(exc)}
@@ -1260,6 +1319,8 @@ class HumboldtAgent:
             created_layers=created_layers,
             step_count=steps_executed,
             discovered_count=discovered_count,
+            usage_totals=usage_totals,
+            model=self.model,
         )
         geojsons = self._collect_geojsons(created_layers)
         result = AgentTurnResult(
@@ -1308,6 +1369,7 @@ class HumboldtAgent:
 
         trace: List[Dict[str, Any]] = []
         created_layers: List[str] = []
+        usage_totals = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
         plan: List[str] = []
         error_counts: Dict[str, int] = {}
         loop_guard_reason: Optional[str] = None
@@ -1331,6 +1393,7 @@ class HumboldtAgent:
 
             schemas = self._active_tool_schemas(active_map)
             completion = self.client.create_completion(model=self.model, messages=messages, tools=schemas)
+            _add_usage(usage_totals, completion)
             msg = _extract_choice_message(completion)
 
             for line in _extract_plan_lines(msg.get("content")):
@@ -1377,6 +1440,8 @@ class HumboldtAgent:
             discovered_count=discovered_count,
             trimmed_messages_count=trimmed_total,
             loop_guard_reason=loop_guard_reason,
+            usage_totals=usage_totals,
+            model=self.model,
         )
 
         active_session_id = session_id

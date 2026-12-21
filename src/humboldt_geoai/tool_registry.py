@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from humboldt_geoai.attribute_tools import register_tools as register_attribute_tools
+from humboldt_geoai.civic_overlay_tools import register_tools as register_civic_overlay_tools
 from humboldt_geoai.conversion_tools import (
     convert_spatial_format,
     generate_leaflet_html,
@@ -2074,6 +2075,7 @@ def _register_builtin_tools(registry: ToolRegistry) -> None:
     register_spectral_tools(registry)
     register_ml_tools(registry)
     register_gslr_raster_tools(registry)
+    register_civic_overlay_tools(registry)
 
 
 def _load_plugins(registry: ToolRegistry) -> None:

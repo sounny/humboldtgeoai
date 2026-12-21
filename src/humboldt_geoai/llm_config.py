@@ -25,6 +25,11 @@ PROVIDER_PRESETS: Dict[str, Dict[str, str]] = {
         "env_key": "OPENAI_API_KEY",
         "default_model": "gpt-4o-mini",
     },
+    "anthropic": {
+        "base_url": "https://api.anthropic.com",
+        "env_key": "ANTHROPIC_API_KEY",
+        "default_model": "claude-sonnet-4-20250514",
+    },
     "gemini": {
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "env_key": "GEMINI_API_KEY",

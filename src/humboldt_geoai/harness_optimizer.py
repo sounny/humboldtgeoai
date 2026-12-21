@@ -42,12 +42,22 @@ def _extract_discriminative_tokens(prompt: str) -> List[str]:
 
 
 def mine_trace_lessons(trace_path: Optional[Path] = None) -> Dict[str, Any]:
-    """Analyze workspace traces.jsonl for failure patterns and learned parameter repairs."""
+    """Analyze workspace traces.jsonl for failure patterns, audit warnings, and regression cases."""
+    empty: Dict[str, Any] = {
+        "turns_scanned": 0,
+        "failed_tools": {},
+        "observed_repairs": [],
+        "audit_warnings_by_code": {},
+        "repeated_failures": [],
+        "regression_cases": [],
+    }
     if trace_path is None or not Path(trace_path).is_file():
-        return {"turns_scanned": 0, "failed_tools": {}, "observed_repairs": []}
+        return empty
     turns = 0
     failed_tools: Dict[str, int] = {}
     repairs_seen: List[str] = []
+    warnings_by_code: Dict[str, int] = {}
+    regression_cases: List[Dict[str, Any]] = []
     for raw_line in Path(trace_path).read_text(encoding="utf-8").splitlines():
         if not raw_line.strip():
             continue
@@ -58,12 +68,55 @@ def mine_trace_lessons(trace_path: Optional[Path] = None) -> Dict[str, Any]:
         turns += 1
         for step in turn.get("trace") or []:
             tname = str(step.get("tool") or "")
+            step_repairs = [str(r) for r in (step.get("repairs") or [])]
+            step_warnings = [w for w in (step.get("audit_warnings") or []) if isinstance(w, dict)]
+            for rep in step_repairs:
+                if rep not in repairs_seen:
+                    repairs_seen.append(rep)
+            for warn in step_warnings:
+                code = str(warn.get("code") or "unknown")
+                warnings_by_code[code] = warnings_by_code.get(code, 0) + 1
             if not step.get("ok") and tname:
                 failed_tools[tname] = failed_tools.get(tname, 0) + 1
-            for rep in step.get("repairs") or []:
-                if rep not in repairs_seen:
-                    repairs_seen.append(str(rep))
-    return {"turns_scanned": turns, "failed_tools": failed_tools, "observed_repairs": repairs_seen}
+                regression_cases.append(
+                    {
+                        "kind": "tool_failure",
+                        "tool": tname,
+                        "args": step.get("args"),
+                        "repairs": step_repairs,
+                    }
+                )
+            elif step_warnings and tname:
+                regression_cases.append(
+                    {
+                        "kind": "spatial_audit_warning",
+                        "tool": tname,
+                        "warning_codes": [str(w.get("code") or "unknown") for w in step_warnings],
+                    }
+                )
+    repeated = [
+        {"tool": t, "failure_count": c}
+        for t, c in sorted(failed_tools.items(), key=lambda kv: kv[1], reverse=True)
+        if c >= 2
+    ]
+    return {
+        "turns_scanned": turns,
+        "failed_tools": failed_tools,
+        "observed_repairs": repairs_seen,
+        "audit_warnings_by_code": warnings_by_code,
+        "repeated_failures": repeated,
+        "regression_cases": regression_cases[:50],
+    }
+
+
+def build_trace_regression_report(trace_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Build a structured trace-mining regression report for `geoai eval --traces`."""
+    lessons = mine_trace_lessons(trace_path)
+    return {
+        "trace_path": str(trace_path) if trace_path else "",
+        "exists": bool(trace_path and Path(trace_path).is_file()),
+        "lessons": lessons,
+    }
 
 
 def _score_knowledge(

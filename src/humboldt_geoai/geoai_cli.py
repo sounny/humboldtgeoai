@@ -14,7 +14,6 @@ from typing import Any, Dict, List, NoReturn, Sequence
 
 from humboldt_geoai.agent_harness import (
     HumboldtAgent,
-    OpenAICompatibleClient,
     find_unknown_parameters,
     validate_and_repair_call,
 )
@@ -22,7 +21,8 @@ from humboldt_geoai.doctor import format_report, run_doctor
 from humboldt_geoai.geo_cache import ToolResponseCache
 from humboldt_geoai.geoai_version import get_version
 from humboldt_geoai.harness_eval import format_eval_summary, run_harness_eval
-from humboldt_geoai.harness_optimizer import run_self_improvement_loop
+from humboldt_geoai.harness_optimizer import build_trace_regression_report, run_self_improvement_loop
+from humboldt_geoai.llm_clients import create_llm_client
 from humboldt_geoai.layer_store import LayerStore, get_default_store, set_default_store
 from humboldt_geoai.llm_config import (
     PROVIDER_PRESETS,
@@ -337,6 +337,13 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     eval_cmd.add_argument("--json", action="store_true", help="Print full JSON report.")
     eval_cmd.add_argument("--top-k", type=int, default=12, help="Top-K tools for dynamic router audit (default: 12).")
+    eval_cmd.add_argument(
+        "--traces",
+        nargs="?",
+        const="traces.jsonl",
+        default=None,
+        help="Optional path to traces.jsonl to mine failures and spatial audit warnings into regression specs.",
+    )
 
     opt_cmd = subparsers.add_parser(
         "optimize",
@@ -619,7 +626,7 @@ def _run_chat_mode(args: argparse.Namespace, registry) -> int:
     if key_problem:
         print(key_problem, file=sys.stderr)
         return 2
-    client = OpenAICompatibleClient(base_url=cfg.base_url, api_key=cfg.api_key)
+    client = create_llm_client(provider=cfg.provider, base_url=cfg.base_url, api_key=cfg.api_key)
     agent = HumboldtAgent(
         registry=registry,
         client=client,
@@ -697,7 +704,7 @@ def _run_mission_cmd(args: argparse.Namespace, registry: Any) -> int:
     db_path = str(store.workspace_dir / "tool_cache.sqlite3") if store.workspace_dir else None
     cache = ToolResponseCache(db_path=db_path)
     session_store = SessionStore(workspace_dir=ws_str)
-    client = OpenAICompatibleClient(base_url=cfg.base_url, api_key=cfg.api_key)
+    client = create_llm_client(provider=cfg.provider, base_url=cfg.base_url, api_key=cfg.api_key)
     agent = HumboldtAgent(
         registry=registry,
         client=client,
@@ -869,7 +876,21 @@ def _dispatch_command(args: argparse.Namespace, parser: argparse.ArgumentParser,
         return _run_chat_mode(args, registry)
     if args.command == "eval":
         report = run_harness_eval(top_k=args.top_k, registry=registry)
-        print(json.dumps(report, indent=2) if args.json else format_eval_summary(report))
+        if args.traces is not None:
+            trace_report = build_trace_regression_report(Path(args.traces))
+            report["trace_regressions"] = trace_report
+        if args.json:
+            print(json.dumps(report, indent=2))
+        else:
+            print(format_eval_summary(report))
+            if args.traces is not None:
+                lessons = report["trace_regressions"]["lessons"]
+                print(
+                    f"Trace regressions ({args.traces}): turns={lessons['turns_scanned']}, "
+                    f"failed_tools={len(lessons['failed_tools'])}, "
+                    f"audit_warnings={sum(lessons['audit_warnings_by_code'].values())}, "
+                    f"cases={len(lessons['regression_cases'])}"
+                )
         return 0
     if args.command == "optimize":
         return _run_optimize_cmd(args, registry)

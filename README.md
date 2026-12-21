@@ -1,11 +1,11 @@
 # Humboldt GeoAI (`humboldt-geoai`)
 
-Autonomous spatial agent harness with **161 open-source GIS, geodesy, remote sensing, hydrology, urban accessibility, geostatistics, planetary, and live environment tools**, unified CLI, Python library, and zero-dependency stdio/HTTP MCP server, live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
+Autonomous spatial agent harness with **164 open-source GIS, geodesy, remote sensing, hydrology, urban accessibility, geostatistics, planetary, and live environment tools**, unified CLI, Python library, and zero-dependency stdio/HTTP MCP server, live in your browser at **[https://humboldt.sounny.com/](https://humboldt.sounny.com/)**.
 
 [![Live Web Portal](https://img.shields.io/badge/Live%20Web%20Playground-humboldt.sounny.com-38bdf8?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/)
 [![Full-Screen Workbench](https://img.shields.io/badge/Spatial%20Workbench-Full%20Screen-0284c7?style=for-the-badge&logo=leaflet&logoColor=white)](https://humboldt.sounny.com/workbench.html)
 [![Workbench Guide](https://img.shields.io/badge/Illustrated%20Guide-Step%20by%20Step-6366f1?style=for-the-badge)](https://humboldt.sounny.com/guide.html)
-[![Tool Reference](https://img.shields.io/badge/Tool%20Reference-161%20Tools-10b981?style=for-the-badge)](TOOLS.md)
+[![Tool Reference](https://img.shields.io/badge/Tool%20Reference-164%20Tools-10b981?style=for-the-badge)](TOOLS.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
 
 ## Quick Start (3 Steps)
@@ -37,7 +37,7 @@ Autonomous spatial agent harness with **161 open-source GIS, geodesy, remote sen
 - **Honest failure.** Tools never fabricate data. When an upstream API is down or returns nothing, the tool returns an explicit error payload instead of a plausible fallback.
 - **One registry.** Every tool is registered once with a JSON Schema; the CLI, chat agent, MCP server and browser bridge all read from it. See [docs/architecture.md](docs/architecture.md).
 - **`@layer` store.** GeoJSON results are stored under handles (`@tram_500m`, `@last`), so a model passes a handle to the next tool instead of copying coordinates through its context.
-- **Small context cost.** A router sends a few relevant schemas, and the MCP server lists a 161 tool `core` profile by default.
+- **Small context cost.** A router sends a few relevant schemas, and the MCP server lists a 164 tool `core` profile by default.
 - **One source of truth.** The version lives in `pyproject.toml` and the tool count in the registry; a CI check fails when a doc or page states a stale number.
 
 ## Documentation
@@ -173,7 +173,7 @@ geoai optimize --apply
 
 ## Routing Quality (`geoai eval`)
 
-Humboldt does not send all 161 schemas on every model call. A BM25 router with geospatial synonyms (`agent_harness.py`, knowledge in `humboldt_geoai/data/harness_knowledge.json`) selects the top 12, which cuts schema tokens by about 92%. Arguments are repaired before a call (`"500"` to `500`, `"ROUND"` to `"round"`, `lat` to `latitude`), live `@layer` context is injected into the prompt, and deterministic responses are cached (`geo_cache.py`). `geoai optimize` hill-climbs the knowledge file, so the prompts it tunes on must not be used to judge it. `geoai eval` therefore reports two splits:
+Humboldt does not send all 164 schemas on every model call. A BM25 router with geospatial synonyms (`agent_harness.py`, knowledge in `humboldt_geoai/data/harness_knowledge.json`) selects the top 12, which cuts schema tokens by about 92%. Arguments are repaired before a call (`"500"` to `500`, `"ROUND"` to `"round"`, `lat` to `latitude`), live `@layer` context is injected into the prompt, and deterministic responses are cached (`geo_cache.py`). `geoai optimize` hill-climbs the knowledge file, so the prompts it tunes on must not be used to judge it. `geoai eval` therefore reports two splits:
 
 | Split | Prompts | Recall@12 | Recall@5 | Top-1 | MRR |
 |---|---|---|---|---|---|
@@ -191,7 +191,7 @@ geoai optimize --apply  # regression-gated tuning of harness_knowledge.json (tra
 
 Open the full-screen `100vw x 100vh` GIS workspace at **[https://humboldt.sounny.com/workbench.html](https://humboldt.sounny.com/workbench.html)** (`workbench.html`, with an 8-tab `?` Help Center, first-visit tour, `Ctrl+K` Command Palette, collapsible tool-call cards, and step-by-step **[Illustrated Guide](guide.html)** / **[docs/WORKBENCH_GUIDE.md](docs/WORKBENCH_GUIDE.md)**) to stack multiple `@layer` outputs, draw Points/Lines/Polygons, drag-and-drop GeoJSON/KML/CSV files, run live browser feeds, and execute hybrid **BYO LLM** workflows that automatically merge top-12 `/api/route` Python tools with the 16 browser tools when connected.
 
-To unlock all **161 Python tools** directly inside the browser workbench via localhost HTTP, install Humboldt (see below) and run:
+To unlock all **164 Python tools** directly inside the browser workbench via localhost HTTP, install Humboldt (see below) and run:
 
 ```bash
 geoai serve --port 8765
@@ -201,7 +201,7 @@ geoai serve --port 8765
 
 ## Use Inside AI Apps (MCP)
 
-`geoai-mcp` is a zero-dependency stdio MCP server for all **161 tools** (plus plugins) with `@layer` chaining. By default it lists a small `core` profile (15 flagship tools plus `search_tools` and `describe_tool`, about 9 KB instead of 92 KB); every other tool stays callable by name. Add it to your client (use an absolute path for `--workspace`):
+`geoai-mcp` is a zero-dependency stdio MCP server for all **164 tools** (plus plugins) with `@layer` chaining. By default it lists a small `core` profile (15 flagship tools plus `search_tools` and `describe_tool`, about 9 KB instead of 92 KB); every other tool stays callable by name. Add it to your client (use an absolute path for `--workspace`):
 
 ```json
 {
@@ -294,7 +294,7 @@ It exits with status 1 only for a missing core dependency, a broken registry or 
 
 ## Tool Overview
 
-All 161 tools are documented with parameter tables, interactive snippet builders, chat prompts, offline/internet requirements, and copy-paste CLI commands in the **[Interactive Web API Reference](https://humboldt.sounny.com/reference.html)** (`reference.html`), **[Illustrated Workbench Guide](https://humboldt.sounny.com/guide.html)** (`docs/WORKBENCH_GUIDE.md`), **[TOOLS.md](TOOLS.md)**, and **[assets/tools-catalog.json](assets/tools-catalog.json)** (real sample files are in **[examples/](examples/README.md)**):
+All 164 tools are documented with parameter tables, interactive snippet builders, chat prompts, offline/internet requirements, and copy-paste CLI commands in the **[Interactive Web API Reference](https://humboldt.sounny.com/reference.html)** (`reference.html`), **[Illustrated Workbench Guide](https://humboldt.sounny.com/guide.html)** (`docs/WORKBENCH_GUIDE.md`), **[TOOLS.md](TOOLS.md)**, and **[assets/tools-catalog.json](assets/tools-catalog.json)** (real sample files are in **[examples/](examples/README.md)**):
 
 - **Core GIS & Data I/O** (`geocode.py`, `dd2dms.py`, `distance.py`, `file_loaders.py`, `workflow_tools.py`): 9 tools (including RFC 7946 GeoJSON schema/winding validator)
 - **Vector Geoprocessing** (`vector_tools.py`, `turf_geometry_tools.py`, `attribute_tools.py`, `geometry_design_tools.py`, `spatial_relationships_tools.py`, `urban_carto_tools.py`, `vector_cartography_tools.py`, `geoprocessing_pro_tools.py`, `analysis_extras_tools.py`): 35 tools (buffer, multi-ring buffer, Chaikin smooth/densify, geodesic line slice/chunk, explode/kinks/polygonize, overlay, STRtree join, nearest-k spatial index join, clip, dissolve, filter, topology repair, split polygon by lines, fishnet & graticule generator, polygon centerline & skeleton, point-in-polygon aggregation, k-nearest distance matrix, Generate Near Table, concave hull / Delaunay TIN / Pole of Inaccessibility, tessellation, 2SFCA catchment accessibility, summary statistics, safe field calculator, tabular attribute join, shape compactness metrics, stratified/systematic/random sampling, minimum bounding geometry, offset lines, snap geometries, line intersections, eliminate sliver polygons, merge layers, tabulate intersection, locate points along route)

@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "repository_url": "https://github.com/sounny/humboldtgeoai",
   "portal_url": "https://humboldt.sounny.com/",
-  "tool_count": 161,
-  "offline_count": 129,
-  "live_api_count": 32,
+  "tool_count": 164,
+  "offline_count": 130,
+  "live_api_count": 34,
   "featured_tools": [
     "geocode_locations",
     "aggregate_points_in_polygons",
@@ -36,7 +36,7 @@
       "name": "Vector Geoprocessing",
       "slug": "vector-geoprocessing",
       "description": "UTM-projected buffers, concentric multi-ring proximity bands, Chaikin spline smoothing & ST_Segmentize densification, geodesic line slicing/chunking, explode/kinks/polygonize topology ops, boolean overlays, STRtree joins, clips, dissolves, attribute/bbox filters, OGC topology repair, aggregation, OD spider matrices, concave hulls, Delaunay TINs, Poles of Inaccessibility, and grids.",
-      "count": 35,
+      "count": 36,
       "tools": [
         "buffer_geometry",
         "spatial_overlay",
@@ -72,7 +72,8 @@
         "create_fishnet_and_graticule",
         "polygon_to_centerline_and_skeleton",
         "spatial_index_join_nearest_k",
-        "split_polygon_by_lines"
+        "split_polygon_by_lines",
+        "compute_per_capita_overlay"
       ]
     },
     {
@@ -166,13 +167,14 @@
       "name": "Open Data Harvesting",
       "slug": "open-data-harvesting",
       "description": "Live OpenStreetMap Overpass queries, Open-Meteo weather/climate grids, Copernicus CAMS air quality with WHO thresholds, and GloFAS river flood discharge.",
-      "count": 5,
+      "count": 6,
       "tools": [
         "query_osm_features",
         "query_climate_weather_grid",
         "query_air_quality",
         "query_watershed_flood_discharge",
-        "query_overpass_landuse_summary"
+        "query_overpass_landuse_summary",
+        "query_arcgis_featureserver"
       ]
     },
     {
@@ -246,7 +248,7 @@
       "name": "Live Context & Open Data",
       "slug": "live-context-open-data",
       "description": "Keyless live GBIF biodiversity occurrences, Wikipedia nearby articles, OpenSky/adsb.lol live aircraft, World Bank country indicators, and US Census geographies.",
-      "count": 8,
+      "count": 9,
       "tools": [
         "query_gbif_occurrences",
         "query_wikipedia_nearby",
@@ -255,7 +257,8 @@
         "query_us_census_geography",
         "query_inaturalist_observations",
         "query_country_profile",
-        "query_fema_disaster_declarations"
+        "query_fema_disaster_declarations",
+        "query_census_tiger_boundaries"
       ]
     },
     {
@@ -4893,6 +4896,206 @@
         "python": "import json\nfrom tool_registry import create_registry\n\nwith open(\"examples/args/release_split_polygon_by_lines.json\", \"r\", encoding=\"utf-8\") as f:\n    args = json.load(f)\n\nreg = create_registry()\nresult = reg.invoke(\"split_polygon_by_lines\", args)\nprint(result)",
         "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"split_polygon_by_lines\",\n    \"arguments\": {\n      \"polygons_geojson\": \"examples/strasbourg_cathedral_1km.geojson\",\n      \"lines_geojson\": \"examples/strasbourg_station_to_cathedral_route.geojson\",\n      \"extend_lines_meters\": 1500.0\n    }\n  }\n}",
         "prompt": "Split the Strasbourg Cathedral 1 km polygon by the station-to-cathedral route line and compute area shares."
+      }
+    },
+    {
+      "name": "compute_per_capita_overlay",
+      "category": "Vector Geoprocessing",
+      "category_slug": "vector-geoprocessing",
+      "description": "Compute equal-area dissolved polygon overlay area per capita across zones (e.g., open-access park acres per 1,000 residents by ZCTA5), excluding low-population denominators.",
+      "internet_required": false,
+      "browser_playground": false,
+      "layer_aware": true,
+      "featured": false,
+      "parameters": [
+        {
+          "name": "zones_geojson",
+          "type": "string",
+          "raw_type": "string",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Zone polygons GeoJSON, file path, or @layer handle."
+        },
+        {
+          "name": "overlay_geojson",
+          "type": "string",
+          "raw_type": "string",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Overlay polygons GeoJSON, file path, or @layer handle."
+        },
+        {
+          "name": "id_field",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Zone identifier property name (default 'ZCTA5')."
+        },
+        {
+          "name": "pop_field",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Population count property name (default 'POP100')."
+        },
+        {
+          "name": "land_area_field",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Land area in sq meters property name (default 'AREALAND')."
+        },
+        {
+          "name": "name_field",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Optional overlay name property (e.g. 'park_name')."
+        },
+        {
+          "name": "filter_field",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Optional overlay field used to filter retained features."
+        },
+        {
+          "name": "filter_values",
+          "type": "array",
+          "raw_type": "array",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Allowed raw or decoded label values for filter_field."
+        },
+        {
+          "name": "equal_area_epsg",
+          "type": "integer",
+          "raw_type": "integer",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Equal-area EPSG CRS for area math (default 5070)."
+        },
+        {
+          "name": "min_pop",
+          "type": "integer",
+          "raw_type": "integer",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Exclude zones below this population from per-capita rankings (default 500)."
+        },
+        {
+          "name": "dissolve_overlay",
+          "type": "boolean",
+          "raw_type": "boolean",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Dissolve overlapping overlay polygons before clipping (default true)."
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "zones_geojson": {
+            "type": "string",
+            "description": "Zone polygons GeoJSON, file path, or @layer handle."
+          },
+          "overlay_geojson": {
+            "type": "string",
+            "description": "Overlay polygons GeoJSON, file path, or @layer handle."
+          },
+          "id_field": {
+            "type": "string",
+            "description": "Zone identifier property name (default 'ZCTA5')."
+          },
+          "pop_field": {
+            "type": "string",
+            "description": "Population count property name (default 'POP100')."
+          },
+          "land_area_field": {
+            "type": "string",
+            "description": "Land area in sq meters property name (default 'AREALAND')."
+          },
+          "name_field": {
+            "type": "string",
+            "description": "Optional overlay name property (e.g. 'park_name')."
+          },
+          "filter_field": {
+            "type": "string",
+            "description": "Optional overlay field used to filter retained features."
+          },
+          "filter_values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Allowed raw or decoded label values for filter_field."
+          },
+          "equal_area_epsg": {
+            "type": "integer",
+            "description": "Equal-area EPSG CRS for area math (default 5070)."
+          },
+          "min_pop": {
+            "type": "integer",
+            "description": "Exclude zones below this population from per-capita rankings (default 500)."
+          },
+          "dissolve_overlay": {
+            "type": "boolean",
+            "description": "Dissolve overlapping overlay polygons before clipping (default true)."
+          }
+        },
+        "required": [
+          "zones_geojson",
+          "overlay_geojson"
+        ]
+      },
+      "prompt": "Compute dissolved Open Access park acres per 1,000 residents across ZCTA5 zones in equal-area EPSG:5070.",
+      "example_args": {
+        "zones_geojson": "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"ZCTA5\":\"78704\",\"POP100\":49197,\"AREALAND\":22717602},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-97.80,30.21],[-97.73,30.21],[-97.73,30.27],[-97.80,30.27],[-97.80,30.21]]]}}]}",
+        "overlay_geojson": "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"park_name\":\"Zilker Metro Park\",\"park_access_label\":\"Open Access\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[-97.78,30.26],[-97.76,30.26],[-97.76,30.27],[-97.78,30.27],[-97.78,30.26]]]}}]}",
+        "id_field": "ZCTA5",
+        "pop_field": "POP100",
+        "name_field": "park_name",
+        "filter_field": "park_access_label",
+        "filter_values": [
+          "Open Access"
+        ],
+        "equal_area_epsg": 5070,
+        "min_pop": 500
+      },
+      "args_file": null,
+      "usage_note": null,
+      "snippets": {
+        "cli": "# Pass JSON via a file when values contain double quotes:\ngeoai run-tool compute_per_capita_overlay --args-file args.json",
+        "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"compute_per_capita_overlay\", {\n  \"zones_geojson\": \"{\\\"type\\\":\\\"FeatureCollection\\\",\\\"features\\\":[{\\\"type\\\":\\\"Feature\\\",\\\"properties\\\":{\\\"ZCTA5\\\":\\\"78704\\\",\\\"POP100\\\":49197,\\\"AREALAND\\\":22717602},\\\"geometry\\\":{\\\"type\\\":\\\"Polygon\\\",\\\"coordinates\\\":[[[-97.80,30.21],[-97.73,30.21],[-97.73,30.27],[-97.80,30.27],[-97.80,30.21]]]}}]}\",\n  \"overlay_geojson\": \"{\\\"type\\\":\\\"FeatureCollection\\\",\\\"features\\\":[{\\\"type\\\":\\\"Feature\\\",\\\"properties\\\":{\\\"park_name\\\":\\\"Zilker Metro Park\\\",\\\"park_access_label\\\":\\\"Open Access\\\"},\\\"geometry\\\":{\\\"type\\\":\\\"Polygon\\\",\\\"coordinates\\\":[[[-97.78,30.26],[-97.76,30.26],[-97.76,30.27],[-97.78,30.27],[-97.78,30.26]]]}}]}\",\n  \"id_field\": \"ZCTA5\",\n  \"pop_field\": \"POP100\",\n  \"name_field\": \"park_name\",\n  \"filter_field\": \"park_access_label\",\n  \"filter_values\": [\n    \"Open Access\"\n  ],\n  \"equal_area_epsg\": 5070,\n  \"min_pop\": 500\n})\nprint(result)",
+        "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"compute_per_capita_overlay\",\n    \"arguments\": {\n      \"zones_geojson\": \"{\\\"type\\\":\\\"FeatureCollection\\\",\\\"features\\\":[{\\\"type\\\":\\\"Feature\\\",\\\"properties\\\":{\\\"ZCTA5\\\":\\\"78704\\\",\\\"POP100\\\":49197,\\\"AREALAND\\\":22717602},\\\"geometry\\\":{\\\"type\\\":\\\"Polygon\\\",\\\"coordinates\\\":[[[-97.80,30.21],[-97.73,30.21],[-97.73,30.27],[-97.80,30.27],[-97.80,30.21]]]}}]}\",\n      \"overlay_geojson\": \"{\\\"type\\\":\\\"FeatureCollection\\\",\\\"features\\\":[{\\\"type\\\":\\\"Feature\\\",\\\"properties\\\":{\\\"park_name\\\":\\\"Zilker Metro Park\\\",\\\"park_access_label\\\":\\\"Open Access\\\"},\\\"geometry\\\":{\\\"type\\\":\\\"Polygon\\\",\\\"coordinates\\\":[[[-97.78,30.26],[-97.76,30.26],[-97.76,30.27],[-97.78,30.27],[-97.78,30.26]]]}}]}\",\n      \"id_field\": \"ZCTA5\",\n      \"pop_field\": \"POP100\",\n      \"name_field\": \"park_name\",\n      \"filter_field\": \"park_access_label\",\n      \"filter_values\": [\n        \"Open Access\"\n      ],\n      \"equal_area_epsg\": 5070,\n      \"min_pop\": 500\n    }\n  }\n}",
+        "prompt": "Compute dissolved Open Access park acres per 1,000 residents across ZCTA5 zones in equal-area EPSG:5070."
       }
     },
     {
@@ -17713,6 +17916,147 @@
         "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"query_overpass_landuse_summary\", {\n  \"lat\": 48.5819,\n  \"lon\": 7.7511,\n  \"radius_m\": 400\n})\nprint(result)",
         "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"query_overpass_landuse_summary\",\n    \"arguments\": {\n      \"lat\": 48.5819,\n      \"lon\": 7.7511,\n      \"radius_m\": 400\n    }\n  }\n}",
         "prompt": "Summarize live OpenStreetMap urban morphology (buildings, roads, parks, water, amenities) within 400 m of Strasbourg Cathedral."
+      }
+    },
+    {
+      "name": "query_arcgis_featureserver",
+      "category": "Open Data Harvesting",
+      "category_slug": "open-data-harvesting",
+      "description": "Query any public HTTPS ArcGIS MapServer or FeatureServer layer as paginated RFC 7946 GeoJSON, automatically inspecting ?f=pjson coded-value domains and adding <field>_label columns.",
+      "internet_required": true,
+      "browser_playground": false,
+      "layer_aware": true,
+      "featured": false,
+      "parameters": [
+        {
+          "name": "layer_url",
+          "type": "string",
+          "raw_type": "string",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "HTTPS ArcGIS layer URL (ending in layer index, e.g. .../MapServer/2)."
+        },
+        {
+          "name": "where",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "ArcGIS SQL WHERE filter clause (default '1=1')."
+        },
+        {
+          "name": "bbox",
+          "type": "array",
+          "raw_type": "array",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Optional WGS84 envelope [minx, miny, maxx, maxy]."
+        },
+        {
+          "name": "out_fields",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Comma-separated attribute fields or '*'."
+        },
+        {
+          "name": "max_records",
+          "type": "integer",
+          "raw_type": "integer",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Maximum features to fetch (1 to 5000, default 1000)."
+        },
+        {
+          "name": "inspect_domains",
+          "type": "boolean",
+          "raw_type": "boolean",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Fetch ?f=pjson metadata to extract codedValue domains (default true)."
+        },
+        {
+          "name": "decode_domains",
+          "type": "boolean",
+          "raw_type": "boolean",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Append <field>_label properties from codedValue domains (default true)."
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "layer_url": {
+            "type": "string",
+            "description": "HTTPS ArcGIS layer URL (ending in layer index, e.g. .../MapServer/2)."
+          },
+          "where": {
+            "type": "string",
+            "description": "ArcGIS SQL WHERE filter clause (default '1=1')."
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Optional WGS84 envelope [minx, miny, maxx, maxy]."
+          },
+          "out_fields": {
+            "type": "string",
+            "description": "Comma-separated attribute fields or '*'."
+          },
+          "max_records": {
+            "type": "integer",
+            "description": "Maximum features to fetch (1 to 5000, default 1000)."
+          },
+          "inspect_domains": {
+            "type": "boolean",
+            "description": "Fetch ?f=pjson metadata to extract codedValue domains (default true)."
+          },
+          "decode_domains": {
+            "type": "boolean",
+            "description": "Append <field>_label properties from codedValue domains (default true)."
+          }
+        },
+        "required": [
+          "layer_url"
+        ]
+      },
+      "prompt": "Query public-access parks from the TPL ParkServe ArcGIS MapServer with coded-value domain decoding.",
+      "example_args": {
+        "layer_url": "https://server7.tplgis.org/arcgis7/rest/services/ParkServe/ParkServe_ProdNew/MapServer/2",
+        "bbox": [
+          -97.8,
+          30.22,
+          -97.7,
+          30.32
+        ],
+        "max_records": 50,
+        "decode_domains": true
+      },
+      "args_file": null,
+      "usage_note": null,
+      "snippets": {
+        "cli": "geoai run-tool query_arcgis_featureserver --arg \"layer_url=https://server7.tplgis.org/arcgis7/rest/services/ParkServe/ParkServe_ProdNew/MapServer/2\" --arg \"bbox=[-97.8,30.22,-97.7,30.32]\" --arg \"max_records=50\" --arg \"decode_domains=true\"",
+        "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"query_arcgis_featureserver\", {\n  \"layer_url\": \"https://server7.tplgis.org/arcgis7/rest/services/ParkServe/ParkServe_ProdNew/MapServer/2\",\n  \"bbox\": [\n    -97.8,\n    30.22,\n    -97.7,\n    30.32\n  ],\n  \"max_records\": 50,\n  \"decode_domains\": true\n})\nprint(result)",
+        "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"query_arcgis_featureserver\",\n    \"arguments\": {\n      \"layer_url\": \"https://server7.tplgis.org/arcgis7/rest/services/ParkServe/ParkServe_ProdNew/MapServer/2\",\n      \"bbox\": [\n        -97.8,\n        30.22,\n        -97.7,\n        30.32\n      ],\n      \"max_records\": 50,\n      \"decode_domains\": true\n    }\n  }\n}",
+        "prompt": "Query public-access parks from the TPL ParkServe ArcGIS MapServer with coded-value domain decoding."
       }
     },
     {
@@ -31251,6 +31595,126 @@
         "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"query_fema_disaster_declarations\", {\n  \"state\": \"TX\",\n  \"limit\": 10\n})\nprint(result)",
         "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"query_fema_disaster_declarations\",\n    \"arguments\": {\n      \"state\": \"TX\",\n      \"limit\": 10\n    }\n  }\n}",
         "prompt": "List recent OpenFEMA disaster declarations for Texas."
+      }
+    },
+    {
+      "name": "query_census_tiger_boundaries",
+      "category": "Live Context & Open Data",
+      "category_slug": "live-context-open-data",
+      "description": "Fetch zero-API-key US Census Bureau TIGERweb boundary polygons for CBSA metro areas, counties, 2020 ZCTA5 ZIP codes (including POP100, HU100, AREALAND), incorporated places, or CDPs.",
+      "internet_required": true,
+      "browser_playground": false,
+      "layer_aware": true,
+      "featured": false,
+      "parameters": [
+        {
+          "name": "layer",
+          "type": "string (cbsa, county, zcta5, place, cdp)",
+          "raw_type": "string",
+          "required": true,
+          "has_default": false,
+          "default": null,
+          "enum": [
+            "cbsa",
+            "county",
+            "zcta5",
+            "place",
+            "cdp"
+          ],
+          "description": "TIGERweb boundary layer to query."
+        },
+        {
+          "name": "where",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Optional SQL WHERE clause (e.g. CBSA='12420' or ZCTA5 IN ('78701','78704'))."
+        },
+        {
+          "name": "bbox",
+          "type": "array",
+          "raw_type": "array",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Optional WGS84 bbox [minx, miny, maxx, maxy]."
+        },
+        {
+          "name": "cbsa_code",
+          "type": "string",
+          "raw_type": "string",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Optional 5-digit CBSA code (e.g. '12420' for Austin MSA) for intersecting bounds."
+        },
+        {
+          "name": "max_records",
+          "type": "integer",
+          "raw_type": "integer",
+          "required": false,
+          "has_default": false,
+          "default": null,
+          "enum": null,
+          "description": "Maximum features to return (1 to 2000, default 500)."
+        }
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "layer": {
+            "type": "string",
+            "enum": [
+              "cbsa",
+              "county",
+              "zcta5",
+              "place",
+              "cdp"
+            ],
+            "description": "TIGERweb boundary layer to query."
+          },
+          "where": {
+            "type": "string",
+            "description": "Optional SQL WHERE clause (e.g. CBSA='12420' or ZCTA5 IN ('78701','78704'))."
+          },
+          "bbox": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Optional WGS84 bbox [minx, miny, maxx, maxy]."
+          },
+          "cbsa_code": {
+            "type": "string",
+            "description": "Optional 5-digit CBSA code (e.g. '12420' for Austin MSA) for intersecting bounds."
+          },
+          "max_records": {
+            "type": "integer",
+            "description": "Maximum features to return (1 to 2000, default 500)."
+          }
+        },
+        "required": [
+          "layer"
+        ]
+      },
+      "prompt": "Fetch 2020 Census ZCTA5 polygons with POP100 population for the Austin-Round Rock-San Marcos MSA (CBSA 12420).",
+      "example_args": {
+        "layer": "zcta5",
+        "cbsa_code": "12420",
+        "max_records": 150
+      },
+      "args_file": null,
+      "usage_note": null,
+      "snippets": {
+        "cli": "geoai run-tool query_census_tiger_boundaries --arg \"layer=zcta5\" --arg \"cbsa_code=12420\" --arg \"max_records=150\"",
+        "python": "from tool_registry import create_registry\n\nreg = create_registry()\nresult = reg.invoke(\"query_census_tiger_boundaries\", {\n  \"layer\": \"zcta5\",\n  \"cbsa_code\": \"12420\",\n  \"max_records\": 150\n})\nprint(result)",
+        "mcp": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"query_census_tiger_boundaries\",\n    \"arguments\": {\n      \"layer\": \"zcta5\",\n      \"cbsa_code\": \"12420\",\n      \"max_records\": 150\n    }\n  }\n}",
+        "prompt": "Fetch 2020 Census ZCTA5 polygons with POP100 population for the Austin-Round Rock-San Marcos MSA (CBSA 12420)."
       }
     },
     {

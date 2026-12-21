@@ -23,6 +23,8 @@ CACHEABLE_TOOLS: Set[str] = {
     "fetch_elevation_grid",
     "elevation_transect_profile",
     "query_osm_features",
+    "query_arcgis_featureserver",
+    "query_census_tiger_boundaries",
     "query_overpass_landuse_summary",
     "query_wikipedia_nearby",
     "query_gbif_occurrences",
