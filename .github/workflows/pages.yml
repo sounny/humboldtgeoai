@@ -42,7 +42,7 @@ jobs:
           rsync -a --exclude '.git' --exclude '.github' --exclude '.env' --exclude 'tests' --exclude '__pycache__' ./ _site/
 
       - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
