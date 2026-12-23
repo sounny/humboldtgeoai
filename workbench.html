@@ -2451,6 +2451,9 @@
                 state.layerSeq += 1;
             }
 
+            if (options.stylePreset === 'quakes-points') {
+                color = '#DC2626';
+            }
             const geomTypes = [...new Set(fc.features.map(f => f.geometry?.type).filter(Boolean))];
             const layerObj = {
                 handle,
@@ -2599,10 +2602,27 @@
             if (!layerObj.visible) return;
             const featureSublayers = [];
             const choro = layerObj.choropleth;
-            const isParksOverlay = layerObj.stylePreset === 'parks-overlay';
+            const preset = layerObj.stylePreset || '';
+            const isParksOverlay = preset === 'parks-overlay';
+            const isQuakesPoints = preset === 'quakes-points';
+            const isImpactBuffer = preset === 'impact-buffer';
+            const isHullEnvelope = preset === 'hull-envelope';
+            const isNonInteractive = isImpactBuffer || isHullEnvelope;
             const geoLayer = L.geoJSON(layerObj.geojson, {
+                interactive: !isNonInteractive,
                 pointToLayer: (feat, latlng) => {
                     const mag = Number(feat?.properties?.magnitude ?? feat?.properties?.mag);
+                    if (isQuakesPoints) {
+                        const mVal = Number.isFinite(mag) ? mag : 4.5;
+                        const fill = mVal >= 6 ? '#991B1B' : (mVal >= 5 ? '#DC2626' : '#EA580C');
+                        return L.circleMarker(latlng, {
+                            radius: Math.max(5.5, Math.min(16, (mVal - 2.5) * 3.2)),
+                            color: '#FFFFFF',
+                            weight: 1.8,
+                            fillColor: fill,
+                            fillOpacity: 0.9
+                        });
+                    }
                     const rad = Number.isFinite(mag) && mag > 0 ? Math.max(4, mag * 2.0) : 6.5;
                     return L.circleMarker(latlng, {
                         radius: rad,
@@ -2619,6 +2639,37 @@
                             weight: 0.9,
                             fillColor: '#059669',
                             fillOpacity: 0.42
+                        };
+                    }
+                    if (isQuakesPoints) {
+                        const mag = Number(feat?.properties?.magnitude ?? feat?.properties?.mag);
+                        const mVal = Number.isFinite(mag) ? mag : 4.5;
+                        const fill = mVal >= 6 ? '#991B1B' : (mVal >= 5 ? '#DC2626' : '#EA580C');
+                        return {
+                            color: '#FFFFFF',
+                            weight: 1.8,
+                            fillColor: fill,
+                            fillOpacity: 0.9
+                        };
+                    }
+                    if (isImpactBuffer) {
+                        return {
+                            interactive: false,
+                            color: '#EA580C',
+                            weight: 1.5,
+                            dashArray: '4 3',
+                            fillColor: '#F97316',
+                            fillOpacity: 0.14
+                        };
+                    }
+                    if (isHullEnvelope) {
+                        return {
+                            interactive: false,
+                            color: '#0D9488',
+                            weight: 1.5,
+                            dashArray: '6 5',
+                            fillColor: '#14B8A6',
+                            fillOpacity: 0.05
                         };
                     }
                     if (choro) {
@@ -2641,7 +2692,28 @@
                 onEachFeature: (feat, lyr) => {
                     const idx = featureSublayers.length;
                     featureSublayers.push(lyr);
+                    if (isNonInteractive) return;
                     const props = feat.properties || {};
+                    if (isQuakesPoints) {
+                        const magNum = Number(props.magnitude ?? props.mag);
+                        const magStr = Number.isFinite(magNum) ? magNum.toFixed(1) : '?';
+                        const depthNum = Number(props.depth_km);
+                        const depthStr = Number.isFinite(depthNum) ? `${depthNum.toFixed(1)} km` : 'N/A';
+                        const coords = feat?.geometry?.coordinates || [];
+                        const coordStr = coords.length >= 2 ? `${Number(coords[1]).toFixed(3)}, ${Number(coords[0]).toFixed(3)}` : 'N/A';
+                        const timeStr = props.time_utc ? escapeHtml(String(props.time_utc).replace('T', ' ').slice(0, 19) + ' UTC') : 'N/A';
+                        lyr.bindPopup(
+                            `<div style="max-width:255px;font-size:12px;line-height:1.38;">` +
+                            `<div style="font-weight:800;font-size:13px;color:#991B1B;">M${escapeHtml(magStr)} Earthquake</div>` +
+                            `<div style="font-weight:600;color:#0F172A;margin-bottom:4px;">${escapeHtml(props.place || 'Unknown location')}</div>` +
+                            `<table>` +
+                            `<tr><td style="font-weight:600;padding:1px 6px 1px 0;">Depth</td><td>${escapeHtml(depthStr)}</td></tr>` +
+                            `<tr><td style="font-weight:600;padding:1px 6px 1px 0;">Time</td><td>${timeStr}</td></tr>` +
+                            `<tr><td style="font-weight:600;padding:1px 6px 1px 0;">Lat/Lon</td><td>${escapeHtml(coordStr)}</td></tr>` +
+                            `</table></div>`
+                        );
+                        return;
+                    }
                     if (choro && props.zcta !== undefined) {
                         lyr.bindPopup(buildZctaPopupHtml(props));
                         lyr.on('mouseover', () => {
@@ -3082,6 +3154,90 @@
             return [((l2 * 180 / Math.PI) + 540) % 360 - 180, p2 * 180 / Math.PI];
         }
 
+        function clipRingHalfPlane(ring, boundX, keepLess) {
+            const out = [];
+            const n = ring.length;
+            if (!n) return out;
+            const inside = (pt) => keepLess ? pt[0] <= boundX : pt[0] >= boundX;
+            const intersect = (a, b) => {
+                const dx = b[0] - a[0];
+                if (Math.abs(dx) < 1e-12) return [boundX, a[1]];
+                const t = (boundX - a[0]) / dx;
+                return [boundX, a[1] + t * (b[1] - a[1])];
+            };
+            for (let i = 0; i < n; i++) {
+                const curr = ring[i];
+                const prev = ring[(i + n - 1) % n];
+                const cIn = inside(curr);
+                const pIn = inside(prev);
+                if (cIn) {
+                    if (!pIn) out.push(intersect(prev, curr));
+                    out.push([curr[0], curr[1]]);
+                } else if (pIn) {
+                    out.push(intersect(prev, curr));
+                }
+            }
+            return out;
+        }
+
+        function closeClampedRing(pts) {
+            if (pts.length < 3) return null;
+            const clamped = pts.map(([x, y]) => [
+                Math.max(-180, Math.min(180, x)),
+                Math.max(-89.9, Math.min(89.9, y))
+            ]);
+            const first = clamped[0];
+            const last = clamped[clamped.length - 1];
+            if (Math.abs(first[0] - last[0]) > 1e-9 || Math.abs(first[1] - last[1]) > 1e-9) {
+                clamped.push([first[0], first[1]]);
+            }
+            return clamped.length >= 4 ? clamped : null;
+        }
+
+        function buildGeodesicBufferGeometry(cLat, cLon, distKm, steps = 36) {
+            const raw = [];
+            let minLon = Infinity;
+            let maxLon = -Infinity;
+            for (let i = 0; i < steps; i++) {
+                const deg = (i / steps) * 360;
+                const [lon0, lat0] = geodesicDestination(cLat, cLon, distKm, deg);
+                const lat = Math.max(-89.9, Math.min(89.9, lat0));
+                let dLon = lon0 - cLon;
+                while (dLon > 180) dLon -= 360;
+                while (dLon < -180) dLon += 360;
+                const lon = cLon + dLon;
+                if (lon < minLon) minLon = lon;
+                if (lon > maxLon) maxLon = lon;
+                raw.push([lon, lat]);
+            }
+            if (minLon >= -180 && maxLon <= 180) {
+                const closed = closeClampedRing(raw);
+                return { type: 'Polygon', coordinates: [closed || raw] };
+            }
+            const parts = [];
+            if (maxLon > 180 && minLon >= -180) {
+                const west = closeClampedRing(clipRingHalfPlane(raw, 180, true));
+                const east = closeClampedRing(clipRingHalfPlane(raw, 180, false).map(([x, y]) => [x - 360, y]));
+                if (west) parts.push([west]);
+                if (east) parts.push([east]);
+            } else if (minLon < -180 && maxLon <= 180) {
+                const east = closeClampedRing(clipRingHalfPlane(raw, -180, false));
+                const west = closeClampedRing(clipRingHalfPlane(raw, -180, true).map(([x, y]) => [x + 360, y]));
+                if (east) parts.push([east]);
+                if (west) parts.push([west]);
+            } else {
+                const mid = closeClampedRing(clipRingHalfPlane(clipRingHalfPlane(raw, -180, false), 180, true));
+                const east = closeClampedRing(clipRingHalfPlane(raw, 180, false).map(([x, y]) => [x - 360, y]));
+                const west = closeClampedRing(clipRingHalfPlane(raw, -180, true).map(([x, y]) => [x + 360, y]));
+                if (mid) parts.push([mid]);
+                if (east) parts.push([east]);
+                if (west) parts.push([west]);
+            }
+            if (parts.length === 1) return { type: 'Polygon', coordinates: parts[0] };
+            if (parts.length > 1) return { type: 'MultiPolygon', coordinates: parts };
+            return { type: 'Polygon', coordinates: [closeClampedRing(raw) || raw] };
+        }
+
         function convexHullCoords(pts) {
             const uniq = Array.from(new Map(pts.map(p => [`${p[0].toFixed(6)},${p[1].toFixed(6)}`, p])).values());
             uniq.sort((a, b) => a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]);
@@ -3169,12 +3325,9 @@
                     if (!cs.length) return null;
                     const clat = cs.reduce((s, c) => s + c[1], 0) / cs.length;
                     const clon = cs.reduce((s, c) => s + c[0], 0) / cs.length;
-                    const ring = [];
-                    for (let deg = 0; deg <= 360; deg += 15) ring.push(geodesicDestination(clat, clon, 10, deg));
-                    ring[ring.length - 1] = ring[0];
-                    return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { ...(f.properties || {}), buffer_km: 10, source_feature: i + 1 } };
+                    return { type: 'Feature', geometry: buildGeodesicBufferGeometry(clat, clon, 10, 36), properties: { ...(f.properties || {}), buffer_km: 10, source_feature: i + 1 } };
                 }).filter(Boolean);
-                addOrUpdateLayer(`buf10km_${active.handle.slice(1)}`, { type: 'FeatureCollection', features: feats }, 'client_buffer');
+                addOrUpdateLayer(`buf10km_${active.handle.slice(1)}`, { type: 'FeatureCollection', features: feats }, 'client_buffer', { stylePreset: 'impact-buffer' });
                 appendLog('SUCCESS', `Generated 10 km spherical geodesic buffers for ${active.handle}.`);
                 return;
             }
@@ -3688,7 +3841,27 @@
             }
             if (name === 'query_earthquakes') {
                 const mag = args.min_magnitude ?? 4.5, lim = args.limit ?? 30;
-                const r = await fetch(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude=${encodeURIComponent(mag)}&limit=${encodeURIComponent(lim)}&orderby=time`);
+                const params = new URLSearchParams({
+                    format: 'geojson',
+                    minmagnitude: String(mag),
+                    limit: String(lim),
+                    orderby: 'time'
+                });
+                if (args.days !== undefined && args.days !== null && Number.isFinite(Number(args.days))) {
+                    const d = Math.max(1, Math.min(365, Number(args.days)));
+                    params.set('starttime', new Date(Date.now() - d * 86400000).toISOString());
+                }
+                if (Array.isArray(args.bbox) && args.bbox.length === 4) {
+                    params.set('minlongitude', String(args.bbox[0]));
+                    params.set('minlatitude', String(args.bbox[1]));
+                    params.set('maxlongitude', String(args.bbox[2]));
+                    params.set('maxlatitude', String(args.bbox[3]));
+                } else if (args.lat !== undefined && args.lon !== undefined && Number.isFinite(Number(args.lat)) && Number.isFinite(Number(args.lon))) {
+                    params.set('latitude', String(args.lat));
+                    params.set('longitude', String(args.lon));
+                    params.set('maxradiuskm', String(args.radius_km ?? 500));
+                }
+                const r = await fetch(`https://earthquake.usgs.gov/fdsnws/event/1/query?${params.toString()}`);
                 if (!r.ok) throw new Error(`USGS HTTP ${r.status}`);
                 const fc = await r.json();
                 fc.features = (fc.features || []).map(f => ({
@@ -3696,7 +3869,7 @@
                     geometry: { type: 'Point', coordinates: f.geometry.coordinates.slice(0, 2) },
                     properties: { magnitude: f.properties.mag, place: f.properties.place, depth_km: f.geometry.coordinates[2], time_utc: new Date(f.properties.time).toISOString() }
                 }));
-                addOrUpdateLayer(`usgs_quakes_${state.layerSeq + 1}`, fc, name);
+                addOrUpdateLayer(`usgs_quakes_${state.layerSeq + 1}`, fc, name, { stylePreset: 'quakes-points' });
                 return fc;
             }
             if (name === 'query_natural_events') {
@@ -3875,7 +4048,7 @@
                 if (name === 'convex_hull_and_bbox') {
                     const hull = convexHullCoords(cs);
                     const fc = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [hull] }, properties: { operation: 'convex_hull', vertices: hull.length } }] };
-                    addOrUpdateLayer(`hull_${state.layerSeq + 1}`, fc, name);
+                    addOrUpdateLayer(`hull_${state.layerSeq + 1}`, fc, name, { stylePreset: args._stylePreset || '' });
                     return fc;
                 }
                 const distKm = Number(args.distance_meters ?? 1000) / 1000;
@@ -3883,13 +4056,10 @@
                     const pts = extractAllCoords(f);
                     const cLat = pts.reduce((s, c) => s + c[1], 0) / pts.length;
                     const cLon = pts.reduce((s, c) => s + c[0], 0) / pts.length;
-                    const ring = [];
-                    for (let deg = 0; deg <= 360; deg += 15) ring.push(geodesicDestination(cLat, cLon, distKm, deg));
-                    ring[ring.length - 1] = ring[0];
-                    return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { ...(f.properties || {}), buffer_km: distKm, idx: idx + 1 } };
+                    return { type: 'Feature', geometry: buildGeodesicBufferGeometry(cLat, cLon, distKm, 36), properties: { ...(f.properties || {}), buffer_km: distKm, idx: idx + 1 } };
                 });
                 const fc = { type: 'FeatureCollection', features: feats };
-                addOrUpdateLayer(`buf_${state.layerSeq + 1}`, fc, name);
+                addOrUpdateLayer(`buf_${state.layerSeq + 1}`, fc, name, { stylePreset: args._stylePreset || '' });
                 return fc;
             }
             throw new Error(`Tool "${name}" requires the Local Python Bridge (geoai serve).`);
@@ -4150,14 +4320,24 @@
 
                     setMissionToast('Step 2/3: Buffering 150 km seismic impact zones...');
                     appendLog('TOOL', `Mission [usgs-quakes] Step 2/3: buffer_geometry(${quakeHandle}, 150000 m)`);
-                    await runBrowserTool('buffer_geometry', { geojson: quakeHandle, distance_meters: 150000 });
+                    await runBrowserTool('buffer_geometry', { geojson: quakeHandle, distance_meters: 150000, _stylePreset: 'impact-buffer' });
+                    const bufHandle = state.activeLayerHandle;
 
+                    let hullHandle = null;
                     if (count >= 3) {
                         setMissionToast('Step 3/3: Computing regional seismic hull...');
                         appendLog('TOOL', `Mission [usgs-quakes] Step 3/3: convex_hull_and_bbox(${quakeHandle})`);
-                        await runBrowserTool('convex_hull_and_bbox', { geojson: quakeHandle });
+                        await runBrowserTool('convex_hull_and_bbox', { geojson: quakeHandle, _stylePreset: 'hull-envelope' });
+                        hullHandle = state.activeLayerHandle;
                     }
-                    fitAllVisibleLayers();
+                    const hGrp = hullHandle ? leafletGroupsByHandle.get(hullHandle) : null;
+                    const bGrp = bufHandle ? leafletGroupsByHandle.get(bufHandle) : null;
+                    const qGrp = leafletGroupsByHandle.get(quakeHandle);
+                    if (hGrp && typeof hGrp.bringToBack === 'function') hGrp.bringToBack();
+                    if (bGrp && typeof bGrp.bringToBack === 'function') bGrp.bringToBack();
+                    if (qGrp && typeof qGrp.bringToFront === 'function') qGrp.bringToFront();
+                    selectActiveLayer(quakeHandle);
+                    zoomToLayer(quakeHandle);
                     return `Mapped ${count} live USGS M4.5+ earthquakes, 150 km impact buffers, and convex hull.`;
                 }
             },
@@ -4195,14 +4375,24 @@
 
                     setMissionToast('Step 2/3: Buffering 100 km hazard perimeters...');
                     appendLog('TOOL', `Mission [nasa-eonet] Step 2/3: buffer_geometry(${eonetHandle}, 100000 m)`);
-                    await runBrowserTool('buffer_geometry', { geojson: eonetHandle, distance_meters: 100000 });
+                    await runBrowserTool('buffer_geometry', { geojson: eonetHandle, distance_meters: 100000, _stylePreset: 'impact-buffer' });
+                    const bufHandle = state.activeLayerHandle;
 
+                    let hullHandle = null;
                     if (count >= 3) {
                         setMissionToast('Step 3/3: Computing active events envelope hull...');
                         appendLog('TOOL', `Mission [nasa-eonet] Step 3/3: convex_hull_and_bbox(${eonetHandle})`);
-                        await runBrowserTool('convex_hull_and_bbox', { geojson: eonetHandle });
+                        await runBrowserTool('convex_hull_and_bbox', { geojson: eonetHandle, _stylePreset: 'hull-envelope' });
+                        hullHandle = state.activeLayerHandle;
                     }
-                    fitAllVisibleLayers();
+                    const hGrp = hullHandle ? leafletGroupsByHandle.get(hullHandle) : null;
+                    const bGrp = bufHandle ? leafletGroupsByHandle.get(bufHandle) : null;
+                    const eGrp = leafletGroupsByHandle.get(eonetHandle);
+                    if (hGrp && typeof hGrp.bringToBack === 'function') hGrp.bringToBack();
+                    if (bGrp && typeof bGrp.bringToBack === 'function') bGrp.bringToBack();
+                    if (eGrp && typeof eGrp.bringToFront === 'function') eGrp.bringToFront();
+                    selectActiveLayer(eonetHandle);
+                    zoomToLayer(eonetHandle);
                     return `Mapped ${count} NASA EONET events, 100 km hazard buffers, and envelope hull.`;
                 }
             },

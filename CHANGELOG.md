@@ -9,6 +9,11 @@ Entries before 0.9.0 were backfilled from the dated development log that used to
 
 ## [Unreleased]
 
+- **USGS Earthquakes & Antimeridian Buffer Fix (`workbench.html`):**
+  - Added RFC 7946 antimeridian-safe geodesic buffer helper (`buildGeodesicBufferGeometry`) using Sutherland-Hodgman half-plane splitting so buffers near `+/-180` longitude (e.g., Fiji, Tonga, Alaska) become valid `MultiPolygon` geometries instead of horizontal world-spanning streaks.
+  - Upgraded browser `query_earthquakes` to honor `days`, `lat`/`lon`/`radius_km`, and `bbox` arguments to match the Python tool schema.
+  - Added magnitude-scaled seismic marker styling (`quakes-points`) with formatted popups, non-interactive `impact-buffer` and `hull-envelope` overlays so hulls/buffers never block marker clicks, and mission z-ordering that leaves `@usgs_quakes_1` (and `@nasa_eonet_1`) active in the Attribute Table and framed cleanly.
+
 - **Harness Upgrade Sprint: Spatial Auditor, Civic Overlay Tools (161 -> 164), Native LLM Clients & Trace Mining (`spatial_auditor.py`, `civic_overlay_tools.py`, `llm_clients.py`, `agent_harness.py`, `harness_optimizer.py`, `geoai_cli.py`):**
   - Added post-tool spatial sanity and methodology auditor (`spatial_auditor.py`) wired directly into `HumboldtAgent._execute_tool_call()`, flagging geographic CRS area/buffer math (`EPSG:4326`), undissolved overlapping polygon double-counting, undecoded integer coded domains, small-population denominators (`<500`), uniformly null/zero fields, and out-of-bounds/null geometries; counts surface in telemetry and mission reports.
   - Added 3 general-purpose zero-API-key tools (`civic_overlay_tools.py`, bumping registry `161 -> 164`): `query_arcgis_featureserver` (paginated HTTPS GeoJSON + automatic `?f=pjson` coded-value domain inspection/decoding), `query_census_tiger_boundaries` (CBSA, County, 2020 ZCTA5 with `POP100`/`HU100`/`AREALAND`, Place, CDP), and `compute_per_capita_overlay` (equal-area projection, unclipped dissolve before clipping, per-1,000 and m2/capita metrics, low-pop exclusion, and quantile breaks).
