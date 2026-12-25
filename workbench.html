@@ -1810,6 +1810,7 @@
                     </div>
                     <div class="mission-pill-row">
                         <button type="button" class="mission-pill primary" data-mission="austin-parks-zcta" data-trigger="banner" onclick="runBrowserMission('austin-parks-zcta', { trigger: 'banner' })">🌳 Austin Parks / ZCTA</button>
+                        <button type="button" class="mission-pill" data-mission="houston-flood-zcta" data-trigger="banner" onclick="runBrowserMission('houston-flood-zcta', { trigger: 'banner' })">🌊 Houston Flood / ZCTA</button>
                         <button type="button" class="mission-pill" data-mission="usgs-quakes" data-trigger="banner" onclick="runBrowserMission('usgs-quakes', { trigger: 'banner' })">🌋 USGS Quakes</button>
                         <button type="button" class="mission-pill" data-mission="iss-track" data-trigger="banner" onclick="runBrowserMission('iss-track', { trigger: 'banner' })">🛰️ Live ISS</button>
                         <button type="button" class="mission-pill" data-mission="nasa-eonet" data-trigger="banner" onclick="runBrowserMission('nasa-eonet', { trigger: 'banner' })">🔥 NASA Wildfires</button>
@@ -1966,6 +1967,7 @@
                     <span class="copilot-missions-label">1-Tap Live Missions</span>
                     <div class="mission-pill-row">
                         <button type="button" class="mission-pill" data-mission="austin-parks-zcta" data-trigger="copilot" onclick="runBrowserMission('austin-parks-zcta', { trigger: 'copilot' })">🌳 Austin Parks ZCTA</button>
+                        <button type="button" class="mission-pill" data-mission="houston-flood-zcta" data-trigger="copilot" onclick="runBrowserMission('houston-flood-zcta', { trigger: 'copilot' })">🌊 Houston Flood ZCTA</button>
                         <button type="button" class="mission-pill" data-mission="usgs-quakes" data-trigger="copilot" onclick="runBrowserMission('usgs-quakes', { trigger: 'copilot' })">🌋 Quakes + Buffers</button>
                         <button type="button" class="mission-pill" data-mission="iss-track" data-trigger="copilot" onclick="runBrowserMission('iss-track', { trigger: 'copilot' })">🛰️ ISS + UTM + Weather</button>
                         <button type="button" class="mission-pill" data-mission="nasa-eonet" data-trigger="copilot" onclick="runBrowserMission('nasa-eonet', { trigger: 'copilot' })">🔥 NASA Wildfires + Hull</button>
@@ -2183,6 +2185,7 @@
                 <select id="share-preset-select" class="field-input" aria-label="Mission or preset to share" onchange="refreshShareUrl()">
                     <option value="">Current view / last run</option>
                     <option value="austin-parks-zcta">Austin Metroplex Parks per Capita (ZCTA case study)</option>
+                    <option value="houston-flood-zcta">Houston / Harris County FEMA Flood Risk (ZCTA case study)</option>
                     <option value="usgs-quakes">USGS Quakes + Impact Zones (3-step mission)</option>
                     <option value="iss-track">Live ISS + Horizon + Weather (3-step mission)</option>
                     <option value="nasa-eonet">NASA Wildfires + Hazard Buffers (3-step mission)</option>
@@ -2490,6 +2493,7 @@
 
         const CHOROPLETH_PALETTES = {
             ylgnbu: ['#edf8b1', '#c7e9b4', '#7fcdbb', '#41b6c4', '#1d91c0', '#0c2c84'],
+            ylorrd: ['#ffffb2', '#fed976', '#feb24c', '#fd8d3c', '#f03b20', '#bd0026'],
             nullColor: '#e2e8f0',
             focusStroke: '#EA580C'
         };
@@ -2527,6 +2531,86 @@
             }
         };
 
+        const HOUSTON_METRICS = {
+            sfha_share_pct: {
+                label: '100-Yr Floodplain Share (%)',
+                unit: '%',
+                breaks: [0, 5, 15, 25, 40, 60, 100],
+                labels: ['0% to 5%', '5% to 15%', '15% to 25%', '25% to 40%', '40% to 60%', '60%+']
+            },
+            est_pop_in_sfha: {
+                label: 'Est. Residents in 100-Yr SFHA',
+                unit: 'res',
+                breaks: [0, 1500, 4000, 8000, 14000, 22000, 100000],
+                labels: ['< 1.5k', '1.5k to 4k', '4k to 8k', '8k to 14k', '14k to 22k', '22k+']
+            },
+            pop_density_sqmi: {
+                label: 'Population Density (per sq mi)',
+                unit: 'dens',
+                breaks: [0, 1500, 3500, 5500, 8000, 11000, 30000],
+                labels: ['< 1.5k', '1.5k to 3.5k', '3.5k to 5.5k', '5.5k to 8k', '8k to 11k', '11k+']
+            },
+            nri_flood_eal_usd: {
+                label: 'FEMA NRI Flood Annual Loss ($)',
+                unit: 'usd',
+                breaks: [0, 500000, 1500000, 3500000, 7500000, 15000000, 250000000],
+                labels: ['< $500k', '$500k to $1.5M', '$1.5M to $3.5M', '$3.5M to $7.5M', '$7.5M to $15M', '$15M+']
+            },
+            floodway_share_pct: {
+                label: 'Regulatory Floodway Share (%)',
+                unit: '%',
+                breaks: [0, 1, 3, 6, 12, 20, 100],
+                labels: ['0% to 1%', '1% to 3%', '3% to 6%', '6% to 12%', '12% to 20%', '20%+']
+            }
+        };
+
+        const CASE_SPECS = {
+            'austin-parks-zcta': {
+                layerHandle: '@austin_parks_zcta',
+                layerPrefix: '@austin_parks_',
+                overlayPreset: 'parks-overlay',
+                defaultMetric: 'park_acres_per_1000',
+                metrics: AUSTIN_METRICS,
+                palette: CHOROPLETH_PALETTES.ylgnbu
+            },
+            'houston-flood-zcta': {
+                layerHandle: '@houston_flood_zcta',
+                layerPrefix: '@houston_flood_',
+                overlayPreset: 'flood-overlay',
+                defaultMetric: 'sfha_share_pct',
+                metrics: HOUSTON_METRICS,
+                palette: CHOROPLETH_PALETTES.ylorrd
+            }
+        };
+
+        function getActiveCaseSpec() {
+            return CASE_SPECS[state.activeShareSlug] || null;
+        }
+
+        function getActiveCaseLayer() {
+            const spec = getActiveCaseSpec();
+            if (spec) {
+                const match = state.layers.find(l => l.handle === spec.layerHandle);
+                if (match) return match;
+            }
+            return state.layers.find(l => l.handle === '@austin_parks_zcta' || l.handle === '@houston_flood_zcta' || l.choropleth) || null;
+        }
+
+        function clearOtherCaseLayers(keepPrefix) {
+            const stale = state.layers.filter(l =>
+                (l.handle.startsWith('@austin_parks_') || l.handle.startsWith('@houston_flood_')) &&
+                !l.handle.startsWith(keepPrefix)
+            );
+            stale.forEach(l => removeLeafletGroup(l.handle));
+            if (stale.length) {
+                const staleHandles = new Set(stale.map(l => l.handle));
+                state.layers = state.layers.filter(l => !staleHandles.has(l.handle));
+                if (staleHandles.has(state.activeLayerHandle)) {
+                    state.activeLayerHandle = state.layers.length ? state.layers[state.layers.length - 1].handle : null;
+                }
+            }
+        }
+
         function computeQuantileBreaks(values, classes = 6) {
             const sorted = values.filter(v => Number.isFinite(v)).sort((a, b) => a - b);
             if (!sorted.length) return [0, 1];
@@ -2559,10 +2643,55 @@
             if (val === null || val === undefined || !Number.isFinite(Number(val))) return 'N/A';
             const n = Number(val);
             if (unit === 'res') return Math.round(n).toLocaleString();
+            if (unit === 'dens') return `${Math.round(n).toLocaleString()} /sq mi`;
+            if (unit === 'usd') {
+                if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+                if (n >= 1e3) return `$${Math.round(n / 1e3).toLocaleString()}k`;
+                return `$${Math.round(n).toLocaleString()}`;
+            }
             if (unit === '%') return `${n.toFixed(2)}%`;
             if (unit === 'acres') return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
             if (unit === 'm²/cap') return n.toFixed(1);
             return n.toFixed(2);
+        }
+
+        function buildHoustonPopupHtml(props) {
+            const z = escapeHtml(props.zcta || '');
+            const place = escapeHtml(props.place_name || '');
+            const pop = Number(props.pop_2020 || 0).toLocaleString();
+            const dens = props.pop_density_sqmi === null || props.pop_density_sqmi === undefined
+                ? 'N/A'
+                : `${Math.round(Number(props.pop_density_sqmi)).toLocaleString()} /sq mi`;
+            const sfhaPct = props.sfha_share_pct === null || props.sfha_share_pct === undefined
+                ? 'Excluded (<500 pop)'
+                : `${Number(props.sfha_share_pct).toFixed(2)}%`;
+            const fwPct = props.floodway_share_pct === null || props.floodway_share_pct === undefined
+                ? 'N/A'
+                : `${Number(props.floodway_share_pct).toFixed(2)}%`;
+            const estPop = props.est_pop_in_sfha === null || props.est_pop_in_sfha === undefined
+                ? 'N/A'
+                : Number(props.est_pop_in_sfha).toLocaleString();
+            const eal = props.nri_flood_eal_usd === null || props.nri_flood_eal_usd === undefined
+                ? 'N/A'
+                : formatMetricVal(props.nri_flood_eal_usd, 'usd');
+            const zone = escapeHtml(props.dominant_flood_zone || 'None');
+            const rank = props.rank_sfha_share ? `#${props.rank_sfha_share}` : 'Unranked';
+            const note = props.pop_note ? `<div style="margin-top:4px;color:#64748b;font-size:10px;">${escapeHtml(props.pop_note)}</div>` : '';
+            return `
+                <div style="max-width:270px;font-size:12px;line-height:1.35;">
+                    <div style="font-weight:800;font-size:13px;color:#0F172A;">ZCTA ${z} · ${place}</div>
+                    <div style="color:#B91C1C;font-weight:700;margin-bottom:4px;">Rank ${rank} (${sfhaPct} in 100-yr SFHA)</div>
+                    <table style="width:100%;border-collapse:collapse;">
+                        <tr><td style="font-weight:600;padding:1px 6px 1px 0;">2020 Pop</td><td>${pop} (${dens})</td></tr>
+                        <tr><td style="font-weight:600;padding:1px 6px 1px 0;">Est. in SFHA</td><td>${estPop} residents</td></tr>
+                        <tr><td style="font-weight:600;padding:1px 6px 1px 0;">Floodway Share</td><td>${fwPct}</td></tr>
+                        <tr><td style="font-weight:600;padding:1px 6px 1px 0;">NRI Annual Loss</td><td>${eal} / yr</td></tr>
+                        <tr><td style="font-weight:600;padding:1px 6px 1px 0;">Dominant Zone</td><td>Zone ${zone}</td></tr>
+                    </table>
+                    ${note}
+                    <button type="button" class="popup-share-btn" onclick="shareFocusedZcta('${z}')">Share this ZCTA</button>
+                </div>
+            `;
         }
 
         function buildZctaPopupHtml(props) {
@@ -2604,10 +2733,11 @@
             const choro = layerObj.choropleth;
             const preset = layerObj.stylePreset || '';
             const isParksOverlay = preset === 'parks-overlay';
+            const isFloodOverlay = preset === 'flood-overlay';
             const isQuakesPoints = preset === 'quakes-points';
             const isImpactBuffer = preset === 'impact-buffer';
             const isHullEnvelope = preset === 'hull-envelope';
-            const isNonInteractive = isImpactBuffer || isHullEnvelope;
+            const isNonInteractive = isImpactBuffer || isHullEnvelope || isFloodOverlay;
             const geoLayer = L.geoJSON(layerObj.geojson, {
                 interactive: !isNonInteractive,
                 pointToLayer: (feat, latlng) => {
@@ -2639,6 +2769,15 @@
                             weight: 0.9,
                             fillColor: '#059669',
                             fillOpacity: 0.42
+                        };
+                    }
+                    if (isFloodOverlay) {
+                        return {
+                            interactive: false,
+                            color: '#0369A1',
+                            weight: 0.7,
+                            fillColor: '#0284C7',
+                            fillOpacity: 0.28
                         };
                     }
                     if (isQuakesPoints) {
@@ -2715,7 +2854,9 @@
                         return;
                     }
                     if (choro && props.zcta !== undefined) {
-                        lyr.bindPopup(buildZctaPopupHtml(props));
+                        lyr.bindPopup(props.sfha_share_pct !== undefined || layerObj.handle === '@houston_flood_zcta'
+                            ? buildHoustonPopupHtml(props)
+                            : buildZctaPopupHtml(props));
                         lyr.on('mouseover', () => {
                             if (typeof lyr.setStyle === 'function') {
                                 lyr.setStyle({ weight: 2.6, color: '#0F172A' });
@@ -2758,6 +2899,7 @@
             const breaks = choro.breaks || [0, 1];
             const meta = state.activeCaseMeta;
             const isAustin = state.activeShareSlug === 'austin-parks-zcta' && meta;
+            const isHouston = state.activeShareSlug === 'houston-flood-zcta' && meta;
             const binsHtml = palette.map((col, i) => {
                 let lbl = (choro.labels && choro.labels[i]) || '';
                 if (!lbl) {
@@ -2768,9 +2910,10 @@
                 return `<div class="choro-bin"><span class="choro-swatch" style="background:${col};"></span><span>${escapeHtml(lbl)}</span></div>`;
             }).join('');
 
-            const metricSelectHtml = isAustin ? `
+            const metricMap = isAustin ? AUSTIN_METRICS : (isHouston ? HOUSTON_METRICS : null);
+            const metricSelectHtml = metricMap ? `
                 <select id="choro-metric-select" class="field-input choro-select" aria-label="Choropleth metric" onchange="setCaseMetric(this.value)">
-                    ${Object.entries(AUSTIN_METRICS).map(([k, m]) => `<option value="${k}" ${k === choro.field ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}
+                    ${Object.entries(metricMap).map(([k, m]) => `<option value="${k}" ${k === choro.field ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}
                 </select>
             ` : `<div class="choro-sub">Metric: ${escapeHtml(choro.label || choro.field)}</div>`;
 
@@ -2782,13 +2925,26 @@
                     <div class="choro-kpi"><div class="choro-kpi-val">${meta.zctas_below_who_9sqm}/${meta.residential_zctas}</div><div class="choro-kpi-lbl">Below WHO 9 m²/cap</div></div>
                 </div>
                 <div class="choro-sub" style="margin-top:3px;">Source: US Census 2020 ZCTA5 + TPL ParkServe (Open Access only, EPSG:5070 dissolved).</div>
-            ` : '';
+            ` : (isHouston ? `
+                <div class="choro-kpis">
+                    <div class="choro-kpi"><div class="choro-kpi-val">${Number(meta.county_sfha_share_pct).toFixed(1)}%</div><div class="choro-kpi-lbl">Harris 100-yr SFHA</div></div>
+                    <div class="choro-kpi"><div class="choro-kpi-val">${Math.round(Number(meta.est_total_pop_in_sfha) / 1000).toLocaleString()}k</div><div class="choro-kpi-lbl">Est. pop in SFHA (${Number(meta.est_pop_share_in_sfha_pct).toFixed(1)}%)</div></div>
+                    <div class="choro-kpi"><div class="choro-kpi-val">${meta.openfema_total_declarations} decls</div><div class="choro-kpi-lbl">OpenFEMA (${meta.openfema_flood_storm_declarations} flood/storm)</div></div>
+                    <div class="choro-kpi"><div class="choro-kpi-val">${formatMetricVal(meta.total_nri_flood_eal_usd, 'usd')}</div><div class="choro-kpi-lbl">NRI Flood EAL / yr</div></div>
+                </div>
+                <div class="choro-sub" style="margin-top:3px;">Source: US Census 2020 ZCTA5 + FEMA NFHL (SFHA dissolved, EPSG:5070) + FEMA NRI + OpenFEMA v2.</div>
+            ` : '');
+
+            const legendTitle = isAustin ? 'Austin Metroplex Parks / Capita' : (isHouston ? 'Harris County Flood Risk / ZCTA' : (choro.label || 'Choropleth Layer'));
+            const legendSub = isAustin
+                ? `CBSA 12420 · ${Number(meta.metro_dissolved_park_acres).toLocaleString()} Open Access acres`
+                : (isHouston ? `FIPS 48201 · ${Number(meta.county_sfha_acres).toLocaleString()} SFHA acres (${meta.residential_zctas} res ZCTAs)` : zLayer.handle);
 
             box.innerHTML = `
                 <div class="choro-head">
                     <div>
-                        <div class="choro-title">${escapeHtml(isAustin ? 'Austin Metroplex Parks / Capita' : (choro.label || 'Choropleth Layer'))}</div>
-                        <div class="choro-sub">${escapeHtml(isAustin ? `CBSA 12420 · ${Number(meta.metro_dissolved_park_acres).toLocaleString()} Open Access acres` : zLayer.handle)}</div>
+                        <div class="choro-title">${escapeHtml(legendTitle)}</div>
+                        <div class="choro-sub">${escapeHtml(legendSub)}</div>
                     </div>
                     <button type="button" class="mini-btn" onclick="toggleLegendCollapse()" aria-label="Toggle legend">${state.legendCollapsed ? 'Show' : 'Hide'}</button>
                 </div>
@@ -2796,12 +2952,12 @@
                     ${metricSelectHtml}
                     <div class="choro-bins" style="margin-top:6px;">
                         ${binsHtml}
-                        ${isAustin ? `<div class="choro-bin"><span class="choro-swatch" style="background:${CHOROPLETH_PALETTES.nullColor};"></span><span>Excluded (&lt;500 residents)</span></div>` : ''}
+                        ${(isAustin || isHouston) ? `<div class="choro-bin"><span class="choro-swatch" style="background:${CHOROPLETH_PALETTES.nullColor};"></span><span>Excluded (&lt;500 residents)</span></div>` : ''}
                     </div>
                     ${kpiHtml}
                     <div class="choro-actions">
                         <button type="button" class="mini-btn" onclick="openShareDialog()">Share This View</button>
-                        ${state.activeFocusId ? `<button type="button" class="mini-btn" onclick="clearFocusedZcta()">Clear Focus</button>` : `<button type="button" class="mini-btn" onclick="fitAllVisibleLayers()">Fit Metro</button>`}
+                        ${state.activeFocusId ? `<button type="button" class="mini-btn" onclick="clearFocusedZcta()">Clear Focus</button>` : `<button type="button" class="mini-btn" onclick="fitAllVisibleLayers()">${isHouston ? 'Fit County' : 'Fit Metro'}</button>`}
                     </div>
                 </div>
             `;
@@ -2814,9 +2970,12 @@
         }
 
         function setCaseMetric(metricKey) {
-            const spec = AUSTIN_METRICS[metricKey];
-            const zLayer = state.layers.find(l => l.handle === '@austin_parks_zcta' || l.choropleth);
-            if (!spec || !zLayer) return;
+            const caseSpec = getActiveCaseSpec();
+            const zLayer = getActiveCaseLayer();
+            if (!zLayer) return;
+            const metricsDict = caseSpec ? caseSpec.metrics : AUSTIN_METRICS;
+            const spec = metricsDict[metricKey];
+            if (!spec) return;
             state.activeMetric = metricKey;
             zLayer.choropleth = {
                 field: metricKey,
@@ -2824,13 +2983,14 @@
                 unit: spec.unit,
                 breaks: spec.breaks,
                 labels: spec.labels,
-                palette: CHOROPLETH_PALETTES.ylgnbu
+                palette: caseSpec ? caseSpec.palette : CHOROPLETH_PALETTES.ylgnbu
             };
             renderLayerOnMap(zLayer);
-            const parksOverlay = state.layers.find(l => l.stylePreset === 'parks-overlay');
-            if (parksOverlay && parksOverlay.visible) {
-                const pGrp = leafletGroupsByHandle.get(parksOverlay.handle);
-                if (pGrp && typeof pGrp.bringToFront === 'function') pGrp.bringToFront();
+            const overlayPreset = caseSpec ? caseSpec.overlayPreset : 'parks-overlay';
+            const ovLayer = state.layers.find(l => l.stylePreset === overlayPreset);
+            if (ovLayer && ovLayer.visible) {
+                const oGrp = leafletGroupsByHandle.get(ovLayer.handle);
+                if (oGrp && typeof oGrp.bringToFront === 'function') oGrp.bringToFront();
             }
             renderChoroplethLegend();
             syncAddressBarUrl();
@@ -2860,12 +3020,14 @@
 
         function clearFocusedZcta() {
             state.activeFocusId = '';
-            const zLayer = state.layers.find(l => l.handle === '@austin_parks_zcta');
+            const caseSpec = getActiveCaseSpec();
+            const zLayer = getActiveCaseLayer();
             if (zLayer) renderLayerOnMap(zLayer);
-            const parksOverlay = state.layers.find(l => l.stylePreset === 'parks-overlay');
-            if (parksOverlay && parksOverlay.visible) {
-                const pGrp = leafletGroupsByHandle.get(parksOverlay.handle);
-                if (pGrp && typeof pGrp.bringToFront === 'function') pGrp.bringToFront();
+            const overlayPreset = caseSpec ? caseSpec.overlayPreset : 'parks-overlay';
+            const ovLayer = state.layers.find(l => l.stylePreset === overlayPreset);
+            if (ovLayer && ovLayer.visible) {
+                const oGrp = leafletGroupsByHandle.get(ovLayer.handle);
+                if (oGrp && typeof oGrp.bringToFront === 'function') oGrp.bringToFront();
             }
             renderChoroplethLegend();
             syncAddressBarUrl();
@@ -2873,7 +3035,7 @@
 
         async function shareFocusedZcta(zcta) {
             state.activeFocusId = String(zcta || '').trim();
-            const zLayer = state.layers.find(l => l.handle === '@austin_parks_zcta');
+            const zLayer = getActiveCaseLayer();
             if (zLayer) renderLayerOnMap(zLayer);
             renderChoroplethLegend();
             const url = buildShareUrl({ includeView: false });
@@ -4208,6 +4370,10 @@
             'austin-parks': 'austin-parks-zcta',
             'austin-zcta': 'austin-parks-zcta',
             'parks-per-capita': 'austin-parks-zcta',
+            'houston-flood-zcta': 'houston-flood-zcta',
+            'houston-flood': 'houston-flood-zcta',
+            'harris-flood': 'houston-flood-zcta',
+            'fema-flood': 'houston-flood-zcta',
             'usgs-quakes': 'usgs-quakes',
             'seismic-impact': 'usgs-quakes',
             'quakes': 'usgs-quakes',
@@ -4242,6 +4408,7 @@
             'austin-parks-zcta': {
                 label: 'Austin Metroplex Parks per Capita (ZCTA)',
                 async run(options = {}) {
+                    clearOtherCaseLayers('@austin_parks_');
                     const metricKey = (options.metric && AUSTIN_METRICS[options.metric]) ? options.metric : (state.activeMetric && AUSTIN_METRICS[state.activeMetric] ? state.activeMetric : 'park_acres_per_1000');
                     const spec = AUSTIN_METRICS[metricKey];
                     setMissionToast('Step 1/2: Loading verified Austin MSA ZCTA5 parks dataset...');
@@ -4306,6 +4473,75 @@
                     syncAddressBarUrl();
                     const m = zFc.properties || {};
                     return `Mapped ${m.residential_zctas || zFc.features.length} Austin MSA residential ZCTAs (${Number(m.metro_dissolved_park_acres || 0).toLocaleString()} Open Access park acres, median ${m.median_zcta_acres_per_1000 ?? '?'} ac/1k).`;
+                }
+            },
+            'houston-flood-zcta': {
+                label: 'Houston / Harris County FEMA Flood Risk (ZCTA)',
+                async run(options = {}) {
+                    clearOtherCaseLayers('@houston_flood_');
+                    const metricKey = (options.metric && HOUSTON_METRICS[options.metric]) ? options.metric : (state.activeMetric && HOUSTON_METRICS[state.activeMetric] ? state.activeMetric : 'sfha_share_pct');
+                    const spec = HOUSTON_METRICS[metricKey];
+                    setMissionToast('Step 1/2: Loading verified Harris County ZCTA5 + FEMA flood risk dataset...');
+                    appendLog('TOOL', 'Case [houston-flood-zcta] Loading assets/cases/houston-flood-zcta.geojson (US Census 2020 ZCTA5 + FEMA NFHL + FEMA NRI + OpenFEMA v2)');
+                    const zResp = await fetch('assets/cases/houston-flood-zcta.geojson');
+                    if (!zResp.ok) throw new Error(`Failed to load Houston flood ZCTA dataset (HTTP ${zResp.status}).`);
+                    const zFc = await zResp.json();
+                    if (!zFc || !Array.isArray(zFc.features) || !zFc.features.length) {
+                        throw new Error('Houston flood ZCTA dataset returned 0 features.');
+                    }
+                    state.activeCaseMeta = zFc.properties || null;
+                    state.activeMetric = metricKey;
+                    addOrUpdateLayer('houston_flood_zcta', zFc, 'case:houston-flood-zcta', {
+                        fit: false,
+                        choropleth: {
+                            field: metricKey,
+                            label: spec.label,
+                            unit: spec.unit,
+                            breaks: spec.breaks,
+                            labels: spec.labels,
+                            palette: CHOROPLETH_PALETTES.ylorrd
+                        }
+                    });
+
+                    setMissionToast('Step 2/2: Adding dissolved 100-year FEMA SFHA floodplain overlay...');
+                    try {
+                        const fResp = await fetch('assets/cases/houston-flood-sfha-overlay.geojson');
+                        if (fResp.ok) {
+                            const fFc = await fResp.json();
+                            if (fFc && Array.isArray(fFc.features) && fFc.features.length) {
+                                addOrUpdateLayer('houston_flood_sfha', fFc, 'FEMA NFHL (SFHA)', {
+                                    fit: false,
+                                    stylePreset: 'flood-overlay'
+                                });
+                            }
+                        }
+                    } catch (_err) {
+                        appendLog('INFO', 'SFHA overlay unavailable; ZCTA choropleth remains loaded.');
+                    }
+
+                    selectActiveLayer('@houston_flood_zcta');
+                    renderChoroplethLegend();
+
+                    const focusZcta = String(options.zcta || state.activeFocusId || '').trim();
+                    if (focusZcta) {
+                        state.activeFocusId = focusZcta;
+                        const zLayer = state.layers.find(l => l.handle === '@houston_flood_zcta');
+                        if (zLayer) renderLayerOnMap(zLayer);
+                        const fLayer = state.layers.find(l => l.stylePreset === 'flood-overlay');
+                        if (fLayer) {
+                            const fGrp = leafletGroupsByHandle.get(fLayer.handle);
+                            if (fGrp && typeof fGrp.bringToFront === 'function') fGrp.bringToFront();
+                        }
+                        if (!focusFeatureByProp('@houston_flood_zcta', 'zcta', focusZcta, true)) {
+                            zoomToLayer('@houston_flood_zcta');
+                        }
+                        renderChoroplethLegend();
+                    } else {
+                        zoomToLayer('@houston_flood_zcta');
+                    }
+                    syncAddressBarUrl();
+                    const m = zFc.properties || {};
+                    return `Mapped ${m.residential_zctas || zFc.features.length} Harris County residential ZCTAs (${m.county_sfha_share_pct ?? '?'}% in 100-yr SFHA, ~${Number(m.est_total_pop_in_sfha || 0).toLocaleString()} est. residents, ${m.openfema_total_declarations ?? '?'} OpenFEMA declarations).`;
                 }
             },
             'usgs-quakes': {
@@ -4455,11 +4691,18 @@
                 appendLog('ERROR', `Unknown mission preset "${rawSlug}".`);
                 return;
             }
+            const prevSlug = state.activeShareSlug;
             state.activeShareSlug = slug;
             state.activeSharePrompt = '';
             state.activeDataUrl = '';
             state.activeChoroplethField = '';
-            if (options.metric && AUSTIN_METRICS[options.metric]) state.activeMetric = options.metric;
+            if (prevSlug && prevSlug !== slug && !options.zcta) state.activeFocusId = '';
+            const activeSpec = CASE_SPECS[slug];
+            if (options.metric && activeSpec && activeSpec.metrics[options.metric]) {
+                state.activeMetric = options.metric;
+            } else if (activeSpec && !activeSpec.metrics[state.activeMetric]) {
+                state.activeMetric = activeSpec.defaultMetric;
+            }
             if (options.zcta) state.activeFocusId = String(options.zcta).trim();
             hideQuickMissionBanner();
             if (typeof window.humboldtTrack === 'function') {
@@ -4491,9 +4734,10 @@
             if (customDataUrl && customDataUrl.startsWith('https://')) {
                 params.set('data', customDataUrl);
                 if (customChoro) params.set('choropleth', customChoro);
-            } else if (slug === 'austin-parks-zcta') {
-                params.set('case', 'austin-parks-zcta');
-                if (state.activeMetric && state.activeMetric !== 'park_acres_per_1000') {
+            } else if (CASE_SPECS[slug]) {
+                const cSpec = CASE_SPECS[slug];
+                params.set('case', slug);
+                if (state.activeMetric && state.activeMetric !== cSpec.defaultMetric && cSpec.metrics[state.activeMetric]) {
                     params.set('metric', state.activeMetric);
                 }
                 if (state.activeFocusId) {
@@ -4706,6 +4950,10 @@
             }
             const lower = promptText.toLowerCase();
             try {
+                if ((lower.includes('houston') || lower.includes('harris') || lower.includes('fema')) && lower.includes('flood')) {
+                    await runBrowserMission('houston-flood-zcta', { trigger: 'copilot_prompt' });
+                    return;
+                }
                 if ((lower.includes('austin') && lower.includes('park')) || lower.includes('parks per capita') || lower.includes('zcta')) {
                     await runBrowserMission('austin-parks-zcta', { trigger: 'copilot_prompt' });
                     return;

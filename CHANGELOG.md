@@ -9,6 +9,10 @@ Entries before 0.9.0 were backfilled from the dated development log that used to
 
 ## [Unreleased]
 
+- **Houston / Harris County FEMA Flood Risk vs. Population Density Case Study (`workbench.html`, `index.html`, `assets/cases/houston-flood-*`, `scripts/build_houston_flood_zcta.py`):**
+  - Added reproducible equal-area (`EPSG:5070`) pipeline fetching live US Census TIGERweb Harris County (`FIPS 48201`), 2020 Census `ZCTA5` (`POP100`/`AREALAND`), Incorporated Places/CDPs, FEMA National Flood Hazard Layer Reduced Set (`SFHA_TF='T'`, dissolved before clipping), FEMA National Risk Index Census Tracts (area-weighted inland `IFLD` + coastal `CFLD` flood Expected Annual Loss USD), and OpenFEMA v2 Disaster Declarations Summaries.
+  - Added `?case=houston-flood-zcta` (plus `houston-flood`, `harris-flood`, `fema-flood` aliases) with colorblind-safe `YlOrRd` choropleth, 5-metric switcher (`sfha_share_pct`, `est_pop_in_sfha`, `pop_density_sqmi`, `nri_flood_eal_usd`, `floodway_share_pct`), non-interactive dissolved SFHA overlay, Harris County KPI strip, per-ZCTA popup with `"Share this ZCTA"`, and clean layer switching between Austin and Houston case studies.
+
 - **USGS Earthquakes & Antimeridian Buffer Fix (`workbench.html`):**
   - Added RFC 7946 antimeridian-safe geodesic buffer helper (`buildGeodesicBufferGeometry`) using Sutherland-Hodgman half-plane splitting so buffers near `+/-180` longitude (e.g., Fiji, Tonga, Alaska) become valid `MultiPolygon` geometries instead of horizontal world-spanning streaks.
   - Upgraded browser `query_earthquakes` to honor `days`, `lat`/`lon`/`radius_km`, and `bbox` arguments to match the Python tool schema.
