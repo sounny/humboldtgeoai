@@ -576,9 +576,15 @@ def main() -> None:
 
     summary = {
         "meta": meta_props,
-        "top_10_by_sfha_share": slim(sorted(res_records, key=lambda r: r["sfha_share_pct"] or 0, reverse=True)[:10]),
-        "top_10_by_est_pop_in_sfha": slim(sorted(res_records, key=lambda r: r["est_pop_in_sfha"] or 0, reverse=True)[:10]),
-        "top_10_by_nri_flood_eal": slim(sorted(res_records, key=lambda r: r["nri_flood_eal_usd"] or 0, reverse=True)[:10]),
+        "top_10_by_sfha_share": slim(
+            sorted(res_records, key=lambda r: r["sfha_share_pct"] or 0, reverse=True)[:10]
+        ),
+        "top_10_by_est_pop_in_sfha": slim(
+            sorted(res_records, key=lambda r: r["est_pop_in_sfha"] or 0, reverse=True)[:10]
+        ),
+        "top_10_by_nri_flood_eal": slim(
+            sorted(res_records, key=lambda r: r["nri_flood_eal_usd"] or 0, reverse=True)[:10]
+        ),
         "high_density_high_flood_zctas": slim(high_dens_high_flood[:12]),
         "bottom_5_low_sfha": slim(sorted(res_records, key=lambda r: r["sfha_share_pct"] or 0)[:5]),
         "outputs": {
@@ -592,12 +598,18 @@ def main() -> None:
 
     print("\nDONE!", flush=True)
     print(f"  {zcta_out_path.name}: {zcta_out_path.stat().st_size / 1024:.1f} KB ({len(z_features)} ZCTAs)")
-    print(f"  {ov_out_path.name}: {ov_out_path.stat().st_size / 1024:.1f} KB ({len(ov_features)} dissolved SFHA polygons)")
+    print(
+        f"  {ov_out_path.name}: {ov_out_path.stat().st_size / 1024:.1f} KB "
+        f"({len(ov_features)} dissolved SFHA polygons)"
+    )
     print(f"  {summary_path.name}: {summary_path.stat().st_size / 1024:.1f} KB")
     print(
-        f"  County SFHA: {meta_props['county_sfha_share_pct']}% | Est pop in SFHA: {meta_props['est_total_pop_in_sfha']:,} "
-        f"({meta_props['est_pop_share_in_sfha_pct']}%) | NRI EAL: ${meta_props['total_nri_flood_eal_usd']:,} | "
-        f"OpenFEMA: {meta_props['openfema_total_declarations']} decls ({meta_props['openfema_flood_storm_declarations']} flood/storm)"
+        f"  County SFHA: {meta_props['county_sfha_share_pct']}% | "
+        f"Est pop in SFHA: {meta_props['est_total_pop_in_sfha']:,} "
+        f"({meta_props['est_pop_share_in_sfha_pct']}%) | "
+        f"NRI EAL: ${meta_props['total_nri_flood_eal_usd']:,} | "
+        f"OpenFEMA: {meta_props['openfema_total_declarations']} decls "
+        f"({meta_props['openfema_flood_storm_declarations']} flood/storm)"
     )
 
 
